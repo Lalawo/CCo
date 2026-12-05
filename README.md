@@ -12,19 +12,19 @@ Yêu cầu: Node.js 20 trở lên, pnpm, PostgreSQL 16 (có quyền tạo extens
 
 1. Cài thư viện: `pnpm install`
 2. Tạo tệp `.env` từ `.env.example` và điền `DATABASE_URL`, các khóa Clerk.
-3. Tạo các bảng nền trên cơ sở dữ liệu trống: `pnpm --filter @workspace/db run push`. Không dùng tùy chọn `--force` trên cơ sở dữ liệu đã có dữ liệu.
-4. Chạy các tệp SQL theo đúng thứ tự (chạy lại nhiều lần được):
-
-   ```sh
-   for f in 0003_recruitment_core 0004_recruitment_backfill 0005_recruitment_engagement 0006_recruitment_catalogue_sync; do
-     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f lib/db/drizzle/$f.sql
-   done
-   ```
-
+3. Tạo và cập nhật cơ sở dữ liệu: `DATABASE_URL=... sh deploy/migrate.sh`. Trên cơ sở dữ liệu trống, script tạo toàn bộ bảng rồi chạy các tệp SQL trong `lib/db/drizzle/` theo thứ tự. Mỗi tệp chỉ chạy một lần và script không xóa dữ liệu. Không dùng `drizzle-kit push` trên cơ sở dữ liệu trống (lệnh này lỗi vì thứ tự tạo khóa ngoại) và không dùng `--force` trên cơ sở dữ liệu đã có dữ liệu.
+4. Build: `PORT=8080 BASE_PATH=/ pnpm --filter @workspace/jobconnect run build` và `pnpm --filter @workspace/api-server run build`.
 5. Chạy API: `PORT=8080 pnpm --filter @workspace/api-server run dev`
-6. Chạy giao diện: `PORT=5173 BASE_PATH=/ pnpm --filter @workspace/jobconnect run dev`
+6. Chạy giao diện khi phát triển: `PORT=5173 BASE_PATH=/ pnpm --filter @workspace/jobconnect run dev`
 
-Giao diện gọi API qua đường dẫn `/api` trên cùng tên miền. Khi triển khai, đặt một reverse proxy (Nginx, Caddy hoặc tương đương) chuyển `/api` tới máy chủ API và phần còn lại tới giao diện.
+Giao diện gọi API qua đường dẫn `/api` trên cùng tên miền. Cách đơn giản nhất là để máy chủ API phục vụ luôn giao diện: đặt `STATIC_DIR=artifacts/jobconnect/dist/public` khi chạy API, khi đó chỉ cần một tiến trình và một cổng.
+
+## Chạy bằng Docker
+
+`Dockerfile` ở thư mục gốc dựng một image phục vụ cả giao diện và API trên cổng 8080, tự cập nhật cơ sở dữ liệu khi khởi động.
+
+- Máy có Docker: tạo `.env` (thêm `POSTGRES_PASSWORD`), rồi `docker compose up -d --build`.
+- Nhân Hòa Vibe Host: xem `docs/trien-khai-vibe-host.md`.
 
 ## Kiểm tra
 

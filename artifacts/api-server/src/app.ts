@@ -1,4 +1,6 @@
 import express, { type Express } from "express";
+import path from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
@@ -61,5 +63,41 @@ app.use(
   },
 );
 app.use("/api", apiSecurityMiddleware, router);
+
+// Single-container deployments set STATIC_DIR to the built web app so one process serves both the
+// interface and the API. Unset (the default) keeps the API-only behaviour used behind a path router.
+const staticDir = process.env["STATIC_DIR"];
+if (staticDir && existsSync(path.join(staticDir, "index.html"))) {
+  const root = path.resolve(staticDir);
+  app.use(
+    express.static(root, {
+      index: false,
+      setHeaders(res, filePath) {
+        // Vite fingerprints everything under /assets, so it can be cached for good.
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        }
+      },
+    }),
+  );
+  // Values the browser needs at run time. Only public values belong here.
+  const runtimeEnv = JSON.stringify({
+    clerkPublishableKey: process.env["CLERK_PUBLISHABLE_KEY"] ?? "",
+    clerkProxyUrl: process.env["CLERK_PROXY_URL"] ?? "",
+  }).replace(/</g, "\\u003c");
+  const indexHtml = readFileSync(path.join(root, "index.html"), "utf8").replace(
+    "<head>",
+    `<head><script>window.__CCO_ENV__=${runtimeEnv}</script>`,
+  );
+  app.get(/^\/(?!api(?:\/|$)).*/, (req, res) => {
+    // A missing fingerprinted file must not come back as the page shell.
+    if (req.path.startsWith("/assets/")) {
+      res.status(404).type("text/plain").send("Not found");
+      return;
+    }
+    res.setHeader("Cache-Control", "no-cache");
+    res.type("html").send(indexHtml);
+  });
+}
 
 export default app;

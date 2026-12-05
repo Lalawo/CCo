@@ -424,13 +424,18 @@ function Router() {
   );
 }
 
+// A single-container deployment injects these into index.html when the server starts, so one build
+// works on any host. The Clerk publishable key is public by design. Build-time values stay the fallback.
+const runtimeEnv: { clerkPublishableKey?: string; clerkProxyUrl?: string } =
+  (window as unknown as { __CCO_ENV__?: Record<string, string> }).__CCO_ENV__ ?? {};
+
 function App() {
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
   const clerkPubKey = publishableKeyFromHost(
     window.location.hostname,
-    import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+    runtimeEnv.clerkPublishableKey || import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
   );
-  const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+  const clerkProxyUrl = runtimeEnv.clerkProxyUrl || import.meta.env.VITE_CLERK_PROXY_URL;
   const stripBase = (path: string) =>
     basePath && path.startsWith(basePath) ? path.slice(basePath.length) || "/" : path;
   const navigate = (path: string, replace = false) => {
