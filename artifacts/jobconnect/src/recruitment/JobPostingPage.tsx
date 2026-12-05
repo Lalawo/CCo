@@ -133,7 +133,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
               <div className="flex gap-4">
                 <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
                 <div className="min-w-0 flex-1">
-                  <h1 className="text-xl font-extrabold leading-snug text-slate-900">{posting.title}</h1>
+                  <h1 className="font-display text-2xl font-extrabold leading-snug tracking-tight text-[#172235]">{posting.title}</h1>
                   <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
                     {posting.companyId ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="font-medium hover:underline">{owner}</Link> : owner}
                     {posting.companyVerified && <span className="inline-flex items-center gap-1 text-xs text-emerald-700"><BadgeCheck className="h-3.5 w-3.5" />Doanh nghiệp đã xác minh</span>}
@@ -143,7 +143,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
               <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {facts.map(([Icon, label, value]) => (
                   <div key={label} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-[#d9f3f0] text-[#126c68]"><Icon className="h-4 w-4" /></span>
+                    <span className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-[#f9edf0] text-[#bd1e49]"><Icon className="h-4 w-4" /></span>
                     <div><dt className="text-xs text-slate-500">{label}</dt><dd className="text-sm font-semibold text-slate-800">{value}</dd></div>
                   </div>
                 ))}
@@ -156,7 +156,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 {application
                   ? <Button asChild variant="outline"><Link href={ph("/candidate/applied-jobs")}><CheckCircle2 className="mr-1.5 h-4 w-4 text-emerald-600" />Đã ứng tuyển · xem trạng thái</Link></Button>
-                  : <Button onClick={openApply} className="bg-[#126c68] px-6 font-bold hover:bg-[#0f5b58]"><Send className="mr-1.5 h-4 w-4" />Ứng tuyển ngay</Button>}
+                  : <Button onClick={openApply} className="bg-[#bd1e49] px-6 font-bold hover:bg-[#a91840]"><Send className="mr-1.5 h-4 w-4" />Ứng tuyển ngay</Button>}
                 <Button variant="outline" aria-pressed={saved} onClick={() => (isSignedIn ? actions.toggleSaved.mutate({ publicId: posting.publicId, saved: !saved }) : signIn())}>
                   <Bookmark className="mr-1.5 h-4 w-4" fill={saved ? "currentColor" : "none"} />{saved ? "Đã lưu" : "Lưu tin"}
                 </Button>
@@ -208,7 +208,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
               {resumes.isLoading ? <Spinner /> : resumes.data && resumes.data.length > 0 ? (
                 <div className="space-y-1.5">
                   {resumes.data.map((r) => (
-                    <label key={r.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${resumeId === r.id ? "border-[#126c68] bg-[#d9f3f0]/40" : "border-slate-200"}`}>
+                    <label key={r.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${resumeId === r.id ? "border-[#bd1e49] bg-[#f9edf0]/40" : "border-slate-200"}`}>
                       <input type="radio" name="resume" checked={resumeId === r.id} onChange={() => setResumeId(r.id)} />
                       <span className="flex-1 font-medium">{r.title}</span>{r.isDefault && <Badge variant="secondary">Mặc định</Badge>}
                     </label>
@@ -228,7 +228,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setApplyOpen(false)}>Hủy</Button>
-            <Button onClick={submit} disabled={actions.apply.isPending} className="bg-[#126c68] hover:bg-[#0f5b58]">{actions.apply.isPending ? "Đang gửi…" : "Gửi hồ sơ"}</Button>
+            <Button onClick={submit} disabled={actions.apply.isPending} className="bg-[#bd1e49] hover:bg-[#a91840]">{actions.apply.isPending ? "Đang gửi…" : "Gửi hồ sơ"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

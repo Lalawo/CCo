@@ -34,7 +34,7 @@ export default function CompanyPage() {
 
   if (!companyId) return <PublicLayout><div className="container mx-auto px-4 py-16"><Empty title="Không tìm thấy doanh nghiệp" action={<Button asChild size="sm"><Link href="/doanh-nghiep">Xem danh sách doanh nghiệp</Link></Button>} /></div></PublicLayout>;
   if (company.isLoading) return <PublicLayout><div className="container mx-auto px-4 py-16"><Spinner /></div></PublicLayout>;
-  if (company.isError || !company.data) return <PublicLayout><div className="container mx-auto px-4 py-16"><ErrorNote error={company.error} onRetry={() => company.refetch()} /><p className="mt-4 text-center"><Link href="/doanh-nghiep" className="text-sm font-semibold text-[#126c68] underline">Về danh sách doanh nghiệp</Link></p></div></PublicLayout>;
+  if (company.isError || !company.data) return <PublicLayout><div className="container mx-auto px-4 py-16"><ErrorNote error={company.error} onRetry={() => company.refetch()} /><p className="mt-4 text-center"><Link href="/doanh-nghiep" className="text-sm font-semibold text-[#bd1e49] underline">Về danh sách doanh nghiệp</Link></p></div></PublicLayout>;
   const c = company.data;
   const signIn = () => navigate(`/sign-in?redirect_url=${encodeURIComponent(location)}`);
   const following = c.viewer?.following ?? false;
@@ -50,19 +50,19 @@ export default function CompanyPage() {
   return (
     <PublicLayout>
       <div className="bg-slate-50 pb-12">
-        {c.coverImage ? <img src={c.coverImage} alt="" className="h-40 w-full object-cover md:h-56" /> : <div className="h-24 bg-[#173f4a] md:h-32" />}
+        {c.coverImage ? <img src={c.coverImage} alt="" className="h-40 w-full object-cover md:h-56" /> : <div className="h-24 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 md:h-32" />}
         <div className="container mx-auto max-w-5xl px-4">
           <header className="-mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start gap-4">
               <Logo src={c.logo} name={c.name} />
               <div className="min-w-0 flex-1">
-                <h1 className="text-xl font-extrabold text-slate-900 md:text-2xl">{c.name}</h1>
+                <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#172235] md:text-3xl">{c.name}</h1>
                 {c.verified && <p className="mt-0.5 inline-flex items-center gap-1 text-sm font-medium text-emerald-700"><BadgeCheck className="h-4 w-4" />Doanh nghiệp đã xác minh</p>}
                 <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
                   <span className="inline-flex items-center gap-1"><Building2 className="h-4 w-4" />{c.industry}</span>
                   <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" />{c.province}</span>
                   <span className="inline-flex items-center gap-1"><Users className="h-4 w-4" />{c.size} nhân sự</span>
-                  {c.website && <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[#126c68] hover:underline"><Globe className="h-4 w-4" />Website</a>}
+                  {c.website && <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[#bd1e49] hover:underline"><Globe className="h-4 w-4" />Website</a>}
                 </p>
               </div>
               <Button onClick={toggleFollow} variant={following ? "outline" : "default"} disabled={actions.follow.isPending} aria-pressed={following}>
@@ -78,7 +78,7 @@ export default function CompanyPage() {
           </header>
 
           <div className="mt-5 flex gap-1 border-b border-slate-200" role="tablist">
-            {tabs.map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold ${tab === key ? "border-[#126c68] text-[#126c68]" : "border-transparent text-slate-600 hover:text-slate-900"}`}>{label}</button>)}
+            {tabs.map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold ${tab === key ? "border-[#bd1e49] text-[#bd1e49]" : "border-transparent text-slate-600 hover:text-slate-900"}`}>{label}</button>)}
           </div>
 
           <div className="mt-5">

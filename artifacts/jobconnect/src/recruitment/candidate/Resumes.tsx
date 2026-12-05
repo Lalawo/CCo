@@ -23,7 +23,7 @@ function fromProfile(p: FullProfile): CvData {
 }
 
 function Preview({ data, template }: { data: CvData; template: string }) {
-  const accent = template === "modern" ? "text-[#126c68] border-[#126c68]" : template === "compact" ? "text-slate-900 border-slate-900" : "text-violet-700 border-violet-700";
+  const accent = template === "modern" ? "text-[#bd1e49] border-[#bd1e49]" : template === "compact" ? "text-slate-900 border-slate-900" : "text-violet-700 border-violet-700";
   return (
     <div id="cv-print" className={`rounded-xl border border-slate-200 bg-white p-6 text-slate-800 ${template === "compact" ? "text-xs" : "text-sm"}`}>
       <h2 className={`text-2xl font-extrabold ${accent.split(" ")[0]}`}>{data.fullName || "Họ và tên"}</h2>

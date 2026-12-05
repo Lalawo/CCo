@@ -35,14 +35,14 @@ export default function SalaryPage() {
 
   return (
     <PublicLayout>
-      <section className="bg-[#173f4a] py-8 text-white">
+      <section className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 py-8 text-white">
         <div className="container mx-auto max-w-4xl px-4">
-          <h1 className="text-2xl font-extrabold">Tra cứu lương</h1>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight">Tra cứu lương</h1>
           <p className="mt-1 text-sm text-white/80">Mức lương tháng trước thuế do người lao động chia sẻ ẩn danh.</p>
           <form onSubmit={submit} className="mt-4 flex flex-wrap gap-2">
             <label className="relative min-w-[220px] flex-1"><span className="sr-only">Chức danh</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className="w-full rounded-lg border-0 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900" value={text} onChange={(e) => setText(e.target.value)} placeholder="VD: kế toán, backend, marketing" maxLength={80} /></label>
             <select aria-label="Tỉnh thành" className="rounded-lg border-0 bg-white px-3 py-2.5 text-sm text-slate-900" value={province} onChange={(e) => setProvince(e.target.value)}><option value="">Toàn quốc</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-            <Button type="submit" className="bg-[#e6b866] text-slate-900 hover:bg-[#d9a94f]">Tra cứu</Button>
+            <Button type="submit" className="bg-[#c51e4b] font-bold text-white hover:bg-[#a91840]">Tra cứu</Button>
           </form>
         </div>
       </section>
@@ -62,13 +62,13 @@ export default function SalaryPage() {
                   <li key={l.level}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm"><span className="font-semibold text-slate-900">{LEVEL_LABEL[l.level]}</span><span className="text-slate-600">Trung vị <strong className="text-slate-900">{million(l.median)}</strong> · {million(l.p25)} đến {million(l.p75)} · {l.sample} chia sẻ</span></div>
                     <div className="relative mt-1.5 h-3 rounded-full bg-slate-100" aria-hidden="true">
-                      <div className="absolute h-3 rounded-full bg-[#126c68]/35" style={{ left: `${(l.p25 / top) * 100}%`, width: `${Math.max(1, ((l.p75 - l.p25) / top) * 100)}%` }} />
-                      <div className="absolute top-[-2px] h-4 w-1 rounded bg-[#126c68]" style={{ left: `calc(${(l.median / top) * 100}% - 2px)` }} />
+                      <div className="absolute h-3 rounded-full bg-[#bd1e49]/35" style={{ left: `${(l.p25 / top) * 100}%`, width: `${Math.max(1, ((l.p75 - l.p25) / top) * 100)}%` }} />
+                      <div className="absolute top-[-2px] h-4 w-1 rounded bg-[#bd1e49]" style={{ left: `calc(${(l.median / top) * 100}% - 2px)` }} />
                     </div>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4"><Link href={`/viec-lam?q=${encodeURIComponent(title)}`} className="text-sm font-semibold text-[#126c68] hover:underline">Xem việc làm “{title}” đang tuyển</Link></p>
+              <p className="mt-4"><Link href={`/viec-lam?q=${encodeURIComponent(title)}`} className="text-sm font-semibold text-[#bd1e49] hover:underline">Xem việc làm “{title}” đang tuyển</Link></p>
             </section>
           )}
 

@@ -101,7 +101,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
     });
   }
 
-  const chip = (active: boolean) => `rounded-full border px-3 py-1 text-xs transition-colors ${active ? "border-[#126c68] bg-[#126c68] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`;
+  const chip = (active: boolean) => `rounded-full border px-3 py-1 text-xs transition-colors ${active ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`;
   const filters = (
     <div className="space-y-5 text-sm">
       <fieldset>
@@ -172,16 +172,16 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
 
   return (
     <PublicLayout>
-      <section className="border-b border-slate-200 bg-[#143f4a] px-4 py-8 text-white">
+      <section className="border-b border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 px-4 py-8 text-white">
         <div className="mx-auto max-w-6xl">
-          <h1 className="text-2xl font-extrabold">{kind === "internship" ? "Cơ hội thực tập" : "Tìm việc làm"}</h1>
-          <p className="mt-1 text-sm text-[#d5e5e3]">Gõ có dấu hoặc không dấu đều được: “ke toan”, “lap trinh vien react”…</p>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight">{kind === "internship" ? "Cơ hội thực tập" : "Tìm việc làm"}</h1>
+          <p className="mt-1 text-sm text-slate-300">Gõ có dấu hoặc không dấu đều được: “ke toan”, “lap trinh vien react”…</p>
           <form className="mt-4 flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); setShowSuggest(false); update({ q: keyword.trim() || undefined, "sap-xep": undefined }); }}>
             <div className="relative flex-1" ref={boxRef}>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input value={keyword} onChange={(e) => { setKeyword(e.target.value); setShowSuggest(true); }} onFocus={() => setShowSuggest(true)}
                 placeholder="Chức danh, kỹ năng hoặc từ khóa" aria-label="Từ khóa tìm kiếm" autoComplete="off"
-                className="h-11 w-full rounded-xl border-0 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[#e8bb67]" />
+                className="h-11 w-full rounded-xl border-0 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[#c51e4b]" />
               {showSuggest && suggest.data && (suggest.data.titles.length > 0 || suggest.data.companies.length > 0) && (
                 <div className="absolute left-0 right-0 top-12 z-20 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-lg">
                   {suggest.data.titles.map((title) => (
@@ -197,7 +197,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                 </div>
               )}
             </div>
-            <Button type="submit" className="h-11 rounded-xl bg-[#e8bb67] px-6 font-bold text-[#143f4a] hover:bg-[#f0c980]">Tìm kiếm</Button>
+            <Button type="submit" className="h-11 rounded-xl bg-[#c51e4b] px-6 font-bold text-white hover:bg-[#a91840]">Tìm kiếm</Button>
           </form>
         </div>
       </section>

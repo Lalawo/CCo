@@ -238,7 +238,7 @@ function FeaturedJobsSection() {
           <div className="grid gap-4 md:grid-cols-2">
             {rows.slice(0, 6).map((job: Job) => (
               <Link key={job.id} href={`/viec-lam/${job.id}`} className="group flex min-w-0 items-start gap-3 rounded-xl border border-[#e6e8ed] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#d796a7] hover:shadow-[0_12px_30px_-22px_rgba(32,42,62,.25)]" data-testid={`card-home-job-${job.id}`}>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f9edf0] text-sm font-bold text-[#bd1e49]">{job.companyName?.[0] ?? job.schoolName?.[0] ?? "C"}</span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f9edf0] text-sm font-bold text-[#bd1e49]">{(job.companyName ?? job.schoolName ?? "C").replace(/^\[Mẫu\]\s*/, "")[0] ?? "C"}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-[#202b40] group-hover:text-[#bd1e49]">{job.title}</span>
                   <span className="mt-1 block truncate text-xs text-[#687387]">{job.companyName || job.schoolName || "Đơn vị đăng tuyển chưa cập nhật"}</span>
