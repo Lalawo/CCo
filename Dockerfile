@@ -3,7 +3,9 @@
 # Run:    docker run -p 8080:8080 --env-file .env cco
 
 # ---------- build ----------
-FROM node:22-alpine AS build
+# Debian (glibc, x64) on purpose: pnpm-workspace.yaml only keeps the linux-x64-gnu native binaries
+# of esbuild, rollup, lightningcss and tailwind, so an Alpine (musl) build stage would fail.
+FROM node:22-bookworm-slim AS build
 WORKDIR /src
 RUN npm install -g pnpm@10.28.0
 COPY . .
@@ -16,7 +18,7 @@ RUN pnpm --filter @workspace/api-server run build
 
 # ---------- runtime ----------
 FROM node:22-alpine
-RUN apk add --no-cache postgresql16-client tini
+RUN apk add --no-cache postgresql-client tini
 WORKDIR /app
 # The API bundle keeps only these two packages external.
 RUN printf '{"name":"cco-runtime","private":true,"type":"module","dependencies":{"@google-cloud/storage":"8.4.0","nodemailer":"10.5.0"}}\n' > package.json \
