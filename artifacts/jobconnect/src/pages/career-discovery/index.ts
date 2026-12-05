@@ -1,0 +1,10 @@
+export { default as SelfDiscoveryPage } from "./SelfDiscovery";
+export { default as IndustryExplorePage } from "./IndustryExplore";
+export { default as MajorChoicePage } from "./MajorChoice";
+export { default as CareerPathPage } from "./CareerPath";
+export { default as OpportunitySearchPage } from "./OpportunitySearch";
+export { default as SelfDiscovery } from "./SelfDiscovery";
+export { default as IndustryExplore } from "./IndustryExplore";
+export { default as MajorChoice } from "./MajorChoice";
+export { default as CareerPath } from "./CareerPath";
+export { default as OpportunitySearch } from "./OpportunitySearch";

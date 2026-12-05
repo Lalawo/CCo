@@ -1,0 +1,114 @@
+import { clerkClient, getAuth } from "@clerk/express";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import type { Request, RequestHandler, Response } from "express";
+import {
+  db, usersTable, candidateProfilesTable, companyMembershipsTable, companiesTable,
+  type User, type CandidateProfile,
+} from "@workspace/db";
+import { HttpError } from "./http";
+
+export type ExternalProfile = { email: string; emailVerified: boolean; fullName: string; avatarUrl: string | null };
+export type ExternalIdentity = { authId: string; loadProfile: () => Promise<ExternalProfile> };
+/** Returns who the request is authenticated as at the identity provider, or null. */
+export type IdentityResolver = (req: Request) => Promise<ExternalIdentity | null>;
+
+export const clerkIdentityResolver: IdentityResolver = async (req) => {
+  const authId = getAuth(req).userId;
+  if (!authId) return null;
+  return {
+    authId,
+    loadProfile: async () => {
+      const user = await clerkClient.users.getUser(authId);
+      const primary = user.primaryEmailAddress ?? user.emailAddresses[0];
+      return {
+        email: primary?.emailAddress ?? "",
+        emailVerified: primary?.verification?.status === "verified",
+        fullName: [user.lastName, user.firstName].filter(Boolean).join(" ") || user.username || "Người dùng",
+        avatarUrl: user.imageUrl ?? null,
+      };
+    },
+  };
+};
+
+/**
+ * Maps the provider identity to exactly one `users` row.
+ * First sign-in: claim a legacy row with the same *verified* e-mail, otherwise create one.
+ */
+async function provisionUser(identity: ExternalIdentity): Promise<User> {
+  const [existing] = await db.select().from(usersTable).where(eq(usersTable.authProviderId, identity.authId));
+  if (existing) return existing;
+
+  const profile = await identity.loadProfile();
+  const email = profile.email.trim().toLowerCase();
+  if (!email) throw new HttpError(403, "Tài khoản chưa có email, vui lòng bổ sung email để tiếp tục.");
+
+  if (profile.emailVerified) {
+    const [claimed] = await db.update(usersTable)
+      .set({ authProviderId: identity.authId, avatarUrl: profile.avatarUrl, lastLoginAt: new Date() })
+      .where(and(sql`lower(${usersTable.email}) = ${email}`, isNull(usersTable.authProviderId)))
+      .returning();
+    if (claimed) return claimed;
+  }
+
+  const [created] = await db.insert(usersTable)
+    .values({ authProviderId: identity.authId, email, fullName: profile.fullName, avatarUrl: profile.avatarUrl, lastLoginAt: new Date() })
+    .onConflictDoNothing()
+    .returning();
+  if (created) return created;
+
+  // Lost a race with a parallel first request, or the e-mail belongs to another account.
+  const [raced] = await db.select().from(usersTable).where(eq(usersTable.authProviderId, identity.authId));
+  if (raced) return raced;
+  throw new HttpError(409, "Email này đã gắn với một tài khoản khác. Vui lòng xác minh email hoặc liên hệ hỗ trợ.");
+}
+
+export function createAuth(resolveIdentity: IdentityResolver) {
+  async function currentUser(req: Request, res: Response): Promise<User | null> {
+    if (res.locals.ccUserLoaded) return res.locals.ccUser as User | null;
+    const identity = await resolveIdentity(req);
+    const user = identity ? await provisionUser(identity) : null;
+    if (user && user.status !== "active") throw new HttpError(403, "Tài khoản đã bị khóa.");
+    res.locals.ccUserLoaded = true;
+    res.locals.ccUser = user;
+    return user;
+  }
+
+  const requireUser: RequestHandler = async (req, res, next) => {
+    const user = await currentUser(req, res);
+    if (!user) throw new HttpError(401, "Vui lòng đăng nhập để tiếp tục.");
+    next();
+  };
+
+  return { currentUser, requireUser };
+}
+
+export function userOf(res: Response): User {
+  return res.locals.ccUser as User;
+}
+
+export async function getOrCreateProfile(user: User): Promise<CandidateProfile> {
+  const [found] = await db.select().from(candidateProfilesTable).where(eq(candidateProfilesTable.userId, user.id));
+  if (found) return found;
+  const [created] = await db.insert(candidateProfilesTable).values({ userId: user.id }).onConflictDoNothing().returning();
+  if (created) return created;
+  const [again] = await db.select().from(candidateProfilesTable).where(eq(candidateProfilesTable.userId, user.id));
+  return again!;
+}
+
+const ROLE_RANK: Record<string, number> = { VIEWER: 1, HIRING_MANAGER: 2, RECRUITER: 3, ADMIN: 4, OWNER: 5 };
+
+/** Tenant check: the user must be an active member of this company with at least `minRole`. */
+export async function requireCompanyRole(user: User, companyId: number, minRole: keyof typeof ROLE_RANK = "VIEWER") {
+  const [row] = await db.select({ role: companyMembershipsTable.role, companyStatus: companiesTable.status, companyName: companiesTable.name })
+    .from(companyMembershipsTable)
+    .innerJoin(companiesTable, eq(companiesTable.id, companyMembershipsTable.companyId))
+    .where(and(
+      eq(companyMembershipsTable.userId, user.id),
+      eq(companyMembershipsTable.companyId, companyId),
+      eq(companyMembershipsTable.status, "active"),
+    ));
+  if (!row || (ROLE_RANK[row.role] ?? 0) < ROLE_RANK[minRole]!) {
+    throw new HttpError(403, "Bạn không có quyền thực hiện thao tác này với doanh nghiệp.");
+  }
+  return row;
+}

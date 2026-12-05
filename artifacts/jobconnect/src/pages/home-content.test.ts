@@ -1,0 +1,119 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { applyTestimonialEdit, canApproveTestimonial } from "./super-admin/WebsiteManagement/testimonial-utils.ts";
+import {
+  DEFAULT_HOME_CONTENT,
+  getApprovedHomeTestimonials,
+  getHomepageHeroContent,
+  getHomeAudienceFeatures,
+  HOME_AUDIENCES,
+} from "./home-content.ts";
+
+test("homepage audience cards hide Company Tour and Learning Hub until their shared flags are enabled", () => {
+  const studentDefaults = getHomeAudienceFeatures("student", {});
+  assert.equal(studentDefaults.length, 4);
+  assert.equal(studentDefaults.some(feature => feature.title === "Company Tour"), false);
+  assert.equal(studentDefaults.some(feature => feature.title === "Learning Hub"), false);
+
+  const studentWithModules = getHomeAudienceFeatures("student", {
+    companyTourVisible: true,
+    developmentVisible: true,
+  });
+  assert.equal(studentWithModules.some(feature => feature.title === "Company Tour"), true);
+  assert.equal(studentWithModules.some(feature => feature.title === "Learning Hub"), true);
+
+  const employerDefaults = getHomeAudienceFeatures("employer", {});
+  assert.equal(employerDefaults.some(feature => feature.title === "Campus Engagement"), false);
+  const employerWithTour = getHomeAudienceFeatures("employer", { companyTourVisible: true });
+  assert.equal(employerWithTour.some(feature => feature.title === "Campus Engagement"), true);
+
+  const schoolDefaults = getHomeAudienceFeatures("school", {});
+  assert.equal(schoolDefaults.some(feature => feature.title === "Incoming Tours"), false);
+  const schoolWithTour = getHomeAudienceFeatures("school", { companyTourVisible: true });
+  assert.equal(schoolWithTour.some(feature => feature.title === "Incoming Tours"), true);
+});
+
+test("homepage audience tabs link to registration and keep the reference heading", () => {
+  assert.equal(HOME_AUDIENCES.student.heading, "Bắt đầu sự nghiệp đúng hướng");
+  assert.equal(HOME_AUDIENCES.employer.heading, "Tuyển đúng người, đúng thời điểm");
+  assert.equal(HOME_AUDIENCES.school.heading, "Nâng tỷ lệ việc làm cho sinh viên");
+  assert.equal(HOME_AUDIENCES.student.href, "/sign-up");
+  assert.equal(HOME_AUDIENCES.employer.href, "/sign-up");
+  assert.equal(HOME_AUDIENCES.school.href, "/sign-up");
+});
+
+test("homepage testimonials exclude drafts, hidden entries, and blank quotes", () => {
+  const stories = getApprovedHomeTestimonials([
+    { id: "approved", quote: "A real quote", name: "Consenting person", role: "", status: "approved" },
+    { id: "draft", quote: "Not public", name: "Draft person", role: "", status: "draft" },
+    { id: "hidden", quote: "Withdrawn", name: "Hidden person", role: "", status: "hidden" },
+    { id: "blank", quote: " ", name: "No quote", role: "", status: "approved" },
+  ]);
+  assert.deepEqual(stories.map((story) => story.id), ["approved"]);
+  assert.deepEqual(getApprovedHomeTestimonials(undefined), []);
+});
+
+test("homepage reads published testimonials and keeps the empty state neutral", () => {
+  const source = readFileSync(new URL("./Home.tsx", import.meta.url), "utf8");
+  assert.match(source, /useGetPublishedWebsite/);
+  assert.match(source, /getHomepageHeroContent/);
+  assert.match(source, /link-home-search-suggestion-/);
+  assert.match(source, /home-stories-empty/);
+  assert.match(source, /Khi có chia sẻ với nguồn xác minh và sự đồng ý công khai/);
+  assert.doesNotMatch(source, /Company Tour 2026|Thực tập FPT|AI Engineer|Data Analyst/);
+  assert.doesNotMatch(source, /Nguyễn Minh Anh|Võ Thị Thu Hà|PGS\\.TS\\. Phạm Minh Tuấn/);
+});
+
+test("homepage hero uses safe defaults and displays saved copy and search terms", () => {
+  assert.deepEqual(getHomepageHeroContent(undefined), DEFAULT_HOME_CONTENT);
+  assert.deepEqual(getHomepageHeroContent({
+    title: "Thông điệp mới",
+    accent: "Cụm nhấn mạnh",
+    subtitle: "Mô tả mới",
+    searchSuggestions: ["Thực tập AI", " ", "Phân tích dữ liệu"],
+  }), {
+    title: "Thông điệp mới",
+    accent: "Cụm nhấn mạnh",
+    subtitle: "Mô tả mới",
+    searchSuggestions: ["Thực tập AI", "Phân tích dữ liệu"],
+  });
+  assert.deepEqual(getHomepageHeroContent({ searchSuggestions: [] }).searchSuggestions, []);
+});
+
+test("Super Admin can edit, approve, and hide testimonials with recorded permission", () => {
+  const source = readFileSync(
+    new URL("./super-admin/WebsiteManagement/WebsiteSettings.tsx", import.meta.url),
+    "utf8",
+  );
+  for (const marker of [
+    'id: "testimonials"',
+    "button-add-testimonial",
+    "button-edit-testimonial-",
+    "button-approve-testimonial-",
+    "button-hide-testimonial-",
+    "input-testimonial-source",
+    "toggle-testimonial-consent",
+    "select-testimonial-status",
+    "input-home-search-suggestion-",
+    "button-add-home-search-suggestion",
+    "button-remove-home-search-suggestion-",
+    "preview-home-search-suggestions",
+  ]) assert.ok(source.includes(marker), `Missing testimonial management control: ${marker}`);
+  assert.match(source, /canApproveTestimonial/);
+});
+
+test("editing public testimonial text clears its prior consent and approval", () => {
+  const approved = {
+    id: "approved", quote: "Original quote", name: "Consenting person", role: "Student",
+    source: "verified source", consentConfirmed: true, status: "approved" as const,
+  };
+  const edited = applyTestimonialEdit(approved, { quote: "Changed quote" });
+  assert.equal(edited.status, "draft");
+  assert.equal(edited.source, "");
+  assert.equal(edited.consentConfirmed, false);
+  assert.equal(canApproveTestimonial(edited), false);
+
+  const reconsented = applyTestimonialEdit(edited, { source: "updated source", consentConfirmed: true });
+  assert.equal(canApproveTestimonial(reconsented), true);
+});

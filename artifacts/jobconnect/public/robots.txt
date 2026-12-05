@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /student
+Disallow: /candidate
+Disallow: /employer
+Disallow: /school-admin
+Disallow: /super-admin
+Disallow: /ung-vien
+Disallow: /sinh-vien
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /login
+Disallow: /demo-login
+Disallow: /auth/
+Disallow: /dang-tin

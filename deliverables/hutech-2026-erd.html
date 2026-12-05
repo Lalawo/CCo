@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HUTECH 2026 — Mô hình dữ liệu tuyển sinh và sinh viên</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#17243b;font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#182044;color:white;padding:46px max(24px,calc((100vw - 1150px)/2))}header h1{font-size:clamp(26px,4vw,42px);line-height:1.15;margin:8px 0}header p{color:#cbd2ec;max-width:760px}.eyebrow{color:#f5cc80;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}main{max-width:1200px;margin:auto;padding:24px}.notice{border:1px solid #e9d6a8;background:#fffaf0;border-radius:14px;padding:18px 22px;margin:8px 0 28px}.flow{display:grid;gap:15px}.stage{border:1px solid #e3e6f1;background:white;border-radius:18px;padding:22px;box-shadow:0 10px 25px #2832640a}.stage h2{font-size:20px;margin:0 0 4px}.stage>p{margin:0 0 17px;color:#607088;font-size:13px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.card{border-radius:12px;border:1px solid #e6e9f3;padding:13px 14px;background:#fafbff}.card strong{display:block;color:#333180}.card small{display:block;color:#5f6b82;margin-top:4px}.card .key{display:inline-block;background:#eeeafe;border-radius:5px;color:#5140a0;padding:2px 5px;font-size:11px;font-weight:700}.arrow{text-align:center;color:#6a56bd;font-size:29px;font-weight:700;line-height:25px}.connections{margin-top:28px;border:1px solid #e3e6f1;background:white;padding:24px;border-radius:18px}h3{margin:22px 0 8px}ul{padding-left:22px}li{margin:4px 0}code{background:#eeeefa;color:#39348f;border-radius:4px;padding:2px 4px}footer{padding:26px;color:#68758a;text-align:center;font-size:12px}@media print{body{background:white}header{background:white;color:#17243b;padding:15px 24px}header p{color:#475569}.stage{box-shadow:none}.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><header><div class="eyebrow">Thiết kế logic · Không phải dữ liệu đang vận hành</div><h1>HUTECH 2026<br>Mô hình tuyển sinh → sinh viên</h1><p>Thiết kế từ template Excel 20 sheet: 18 nhóm bảng nghiệp vụ, quan hệ PK/FK và quy tắc chất lượng dữ liệu.</p></header>
+<main>
+<div class="notice"><strong>Ranh giới sử dụng:</strong> 64 chương trình và 30 đơn vị có trong template; đơn vị phụ trách ngành là ánh xạ <em>tham khảo</em>. Các bản ghi thí sinh, nguyện vọng, sinh viên, điểm, học phí là <strong>dữ liệu DEMO</strong>, không phải hồ sơ HUTECH thật. Chỉ tiêu từng ngành và điểm chuẩn để NULL khi chưa được xác nhận.</div>
+<div class="flow">
+<section class="stage"><h2>01 · Danh mục trường</h2><p>Một trường có nhiều đơn vị và chương trình; ánh xạ phụ trách cần xác nhận.</p><div class="cards">
+<div class="card"><strong>01_TRUONG</strong><small><span class="key">PK</span> id · mã trường nguồn<br>HUTECH ↔ mã tuyển sinh DKC hiện hành</small></div>
+<div class="card"><strong>02_DON_VI</strong><small><span class="key">PK</span> id · <span class="key">FK</span> school_id<br>30 khoa, viện, trường trực thuộc</small></div>
+<div class="card"><strong>03_CHUONG_TRINH</strong><small><span class="key">PK</span> id · <span class="key">FK</span> school_id, unit_id?<br>64 ngành/chương trình; đơn vị chỉ tham khảo</small></div>
+</div></section><div class="arrow">↓</div>
+<section class="stage"><h2>02 · Tuyển sinh</h2><p>Đợt × chương trình × phương thức xác định cấu hình chỉ tiêu và điểm sàn.</p><div class="cards">
+<div class="card"><strong>04_DOT_TUYEN_SINH</strong><small><span class="key">FK</span> school_id · năm, trạng thái</small></div>
+<div class="card"><strong>05_PHUONG_THUC</strong><small>PT01–PT04 trong template mới; không hoán đổi PT03/PT04 từ file cũ</small></div>
+<div class="card"><strong>06_CHI_TIEU</strong><small><span class="key">FK</span> đợt + chương trình + phương thức<br>Điểm sàn ≠ điểm chuẩn; chỉ tiêu NULL khi thiếu</small></div>
+<div class="card"><strong>07_THI_SINH</strong><small>Hồ sơ cá nhân · DEMO trong file</small></div>
+<div class="card"><strong>08_NGUYEN_VONG</strong><small><span class="key">FK</span> thí sinh, đợt, chương trình, phương thức<br>Một thí sinh có nhiều nguyện vọng</small></div>
+<div class="card"><strong>09_KET_QUA</strong><small><span class="key">FK</span> nguyện vọng · kết quả theo lần xét</small></div>
+<div class="card"><strong>10_NHAP_HOC</strong><small><span class="key">FK</span> kết quả đạt · xác nhận nhập học</small></div>
+</div></section><div class="arrow">↓</div>
+<section class="stage"><h2>03 · Đào tạo & sinh viên</h2><p>Nhập học hợp lệ tạo liên kết sinh viên; không gộp thí sinh và sinh viên thành một bảng.</p><div class="cards">
+<div class="card"><strong>11_KHOA_TUYEN_SINH</strong><small><span class="key">FK</span> đợt tuyển sinh</small></div>
+<div class="card"><strong>12_LOP</strong><small><span class="key">FK</span> khóa, chương trình, đơn vị</small></div>
+<div class="card"><strong>13_SINH_VIEN</strong><small><span class="key">FK</span> nhập học?, lớp, khóa<br>Ánh xạ bảng students đang có</small></div>
+<div class="card"><strong>14_HOC_PHAN</strong><small>Mã học phần · tín chỉ</small></div>
+<div class="card"><strong>15_DANG_KY_HP</strong><small><span class="key">FK</span> sinh viên, học phần, năm, kỳ</small></div>
+<div class="card"><strong>16_DIEM</strong><small><span class="key">FK</span> một lượt đăng ký · một kết quả</small></div>
+</div></section><div class="arrow">↓</div>
+<section class="stage"><h2>04 · Quản lý vòng đời</h2><p>Lịch sử trạng thái và học phí gắn với đúng sinh viên và chỉ truy cập qua quyền của trường.</p><div class="cards">
+<div class="card"><strong>17_LICH_SU_TRANG_THAI</strong><small><span class="key">FK</span> sinh viên · ngày bắt đầu/kết thúc</small></div>
+<div class="card"><strong>18_HOC_PHI</strong><small><span class="key">FK</span> sinh viên · năm/kỳ/khoản<br>Còn lại = phải thu − đã thu</small></div>
+</div></section>
+</div>
+<section class="connections"><h2>Nguyên tắc triển khai</h2>
+<ul><li>Giữ <code>schools</code>, <code>faculties</code>, <code>students</code> và <code>admission_seasons</code> hiện có; ánh xạ hoặc mở rộng thay vì tạo dữ liệu trùng.</li><li>Mọi khóa ngoại trong một luồng phải thuộc <strong>cùng trường</strong>; khóa chương trình/phương thức/đợt nên có ràng buộc duy nhất theo phạm vi trường.</li><li>Tách <strong>điểm sàn</strong> theo THPT, học bạ, ĐGNL, V-SAT; không so sánh bốn thang điểm trực tiếp. Điểm chuẩn/chi tiết chỉ tiêu chưa có nguồn thì để NULL.</li><li>Không công khai hoặc nhập vào bảng thật các sheet DEMO 07–18. Xác thực và phân quyền theo school_id từ phiên phía server trước mọi truy cập hồ sơ cá nhân.</li></ul>
+<p>Quy tắc PK/FK chi tiết, độ duy nhất, dữ liệu nguồn và lộ trình tích hợp nằm trong <strong>docs/hutech-2026-data-model.md</strong> của dự án.</p></section>
+</main><footer>CareerConnect.vn · Bản thiết kế logic dựa trên template do người dùng cung cấp · Chưa xác minh nghiệp vụ với HUTECH</footer></body></html>

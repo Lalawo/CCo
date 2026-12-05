@@ -1,0 +1,119 @@
+import { Router, type IRouter } from "express";
+import { eq, count, gte, sql } from "drizzle-orm";
+import { db, jobsTable, internshipsTable, companiesTable, schoolsTable, candidatesTable, applicationsTable, careerFairsTable } from "@workspace/db";
+import {
+  GetRecentJobsQueryParams,
+  GetRecentCompaniesQueryParams,
+} from "@workspace/api-zod";
+import { publicJobCondition } from "../services/job-visibility";
+
+const router: IRouter = Router();
+
+router.get("/dashboard/stats", async (_req, res): Promise<void> => {
+  const [jobs] = await db.select({ count: count() }).from(jobsTable).where(publicJobCondition);
+  const [internships] = await db.select({ count: count() }).from(internshipsTable).where(eq(internshipsTable.status, "active"));
+  const [companies] = await db.select({ count: count() }).from(companiesTable);
+  const [schools] = await db.select({ count: count() }).from(schoolsTable);
+  const [candidates] = await db.select({ count: count() }).from(candidatesTable);
+  const [applications] = await db.select({ count: count() }).from(applicationsTable);
+  const [fairs] = await db.select({ count: count() }).from(careerFairsTable).where(eq(careerFairsTable.status, "upcoming"));
+
+  res.json({
+    totalJobs: Number(jobs?.count ?? 0),
+    totalInternships: Number(internships?.count ?? 0),
+    totalCompanies: Number(companies?.count ?? 0),
+    totalSchools: Number(schools?.count ?? 0),
+    totalCandidates: Number(candidates?.count ?? 0),
+    totalApplications: Number(applications?.count ?? 0),
+    activeCareerFairs: Number(fairs?.count ?? 0),
+  });
+});
+
+router.get("/dashboard/recent-jobs", async (req, res): Promise<void> => {
+  const query = GetRecentJobsQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: query.error.message });
+    return;
+  }
+  const limit = query.data.limit ?? 6;
+
+  const jobs = await db
+    .select({
+      id: jobsTable.id,
+      title: jobsTable.title,
+      companyId: jobsTable.companyId,
+      companyName: companiesTable.name,
+      companyLogo: companiesTable.logo,
+      location: jobsTable.location,
+      province: jobsTable.province,
+      industry: jobsTable.industry,
+      jobType: jobsTable.jobType,
+      salaryMin: jobsTable.salaryMin,
+      salaryMax: jobsTable.salaryMax,
+      description: jobsTable.description,
+      requirements: jobsTable.requirements,
+      status: jobsTable.status,
+      createdAt: jobsTable.createdAt,
+    })
+    .from(jobsTable)
+    .leftJoin(companiesTable, eq(jobsTable.companyId, companiesTable.id))
+    .where(eq(jobsTable.status, "active"))
+    .limit(limit)
+    .orderBy(sql`${jobsTable.createdAt} DESC`);
+
+  res.json(jobs.map(j => ({ ...j, applicationCount: 0 })));
+});
+
+router.get("/dashboard/recent-companies", async (req, res): Promise<void> => {
+  const query = GetRecentCompaniesQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: query.error.message });
+    return;
+  }
+  const limit = query.data.limit ?? 6;
+
+  const companies = await db
+    .select({
+      id: companiesTable.id,
+      name: companiesTable.name,
+      industry: companiesTable.industry,
+      province: companiesTable.province,
+      website: companiesTable.website,
+      logo: companiesTable.logo,
+      coverImage: companiesTable.coverImage,
+      description: companiesTable.description,
+      size: companiesTable.size,
+      status: companiesTable.status,
+      createdAt: companiesTable.createdAt,
+    })
+    .from(companiesTable)
+    .limit(limit)
+    .orderBy(sql`${companiesTable.createdAt} DESC`);
+
+  res.json(companies.map(c => ({ ...c, openJobCount: 0 })));
+});
+
+router.get("/dashboard/application-pipeline", async (_req, res): Promise<void> => {
+  const stages = ["applied", "screening", "interview", "offer", "hired"];
+  const pipeline: Record<string, number> = {};
+
+  for (const stage of stages) {
+    const [result] = await db.select({ count: count() }).from(applicationsTable).where(eq(applicationsTable.status, stage));
+    pipeline[stage] = Number(result?.count ?? 0);
+  }
+
+  res.json(pipeline);
+});
+
+router.get("/dashboard/upcoming-career-fairs", async (_req, res): Promise<void> => {
+  const today = new Date().toISOString().split("T")[0];
+  const fairs = await db
+    .select()
+    .from(careerFairsTable)
+    .where(gte(careerFairsTable.startDate, today))
+    .orderBy(careerFairsTable.startDate)
+    .limit(5);
+  res.json(fairs);
+});
+
+export default router;

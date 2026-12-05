@@ -1,0 +1,22 @@
+.explore-workspace {
+  --ew-ink: #183335;
+  --ew-muted: #647777;
+  --ew-line: #dce7e2;
+  --ew-paper: #f6f8f4;
+  --ew-card: #fffefa;
+  --ew-teal: #167e73;
+  --ew-coral: #c65c46;
+  color: var(--ew-ink);
+}
+
+.explore-workspace ::selection { background: #c8e6db; color: #173a36; }
+.ew-enter { animation: ew-arrive .42s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes ew-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+
+.ew-scrollbar::-webkit-scrollbar { width: 7px; height: 7px; }
+.ew-scrollbar::-webkit-scrollbar-thumb { background: #c8d7d0; border-radius: 9px; }
+.ew-scrollbar::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-enter { animation: none; }
+}

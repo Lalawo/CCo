@@ -1,0 +1,3309 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: CareerConnect.vn API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: website
+    description: Shared website menus, pages and controlled publication
+  - name: health
+    description: Health operations
+  - name: jobs
+    description: Job listings
+  - name: internships
+    description: Internship listings
+  - name: companies
+    description: Company profiles
+  - name: schools
+    description: University/college profiles
+  - name: candidates
+    description: Candidate profiles
+  - name: applications
+    description: Job and internship applications
+  - name: career-fairs
+    description: Career fair events
+  - name: dashboard
+    description: Dashboard summaries and stats
+  - name: employer
+    description: Employer portal endpoints
+  - name: school
+    description: School portal endpoints
+  - name: candidate-portal
+    description: Candidate portal endpoints
+  - name: admission-scores
+    description: Official-source admission threshold catalog and school editing
+  - name: discovery-content
+    description: Shared discovery CMS content and reviewed publication
+
+paths:
+  /education/me/dev-school-approval:
+    post:
+      operationId: approveSchoolForDevelopment
+      tags: [school]
+      summary: Automatically approve the signed-in user for one school in development
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DevSchoolApprovalInput"
+      responses:
+        "200":
+          description: Development school membership approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DevSchoolApproval"
+        "400":
+          description: Invalid school selection
+        "401":
+          description: A valid signed-in session is required
+        "404":
+          description: Development approval is unavailable
+        "409":
+          description: User is already linked to a different school
+
+  /education/schools/{schoolId}/staff:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: listSchoolStaff
+      tags: [school]
+      summary: List persisted school staff and roles
+      description: Requires a signed-in membership for this school. Only school-scoped roles are returned.
+      responses:
+        "200":
+          description: Staff and role grants for this school
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolStaffList" }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+    post:
+      operationId: addSchoolStaff
+      tags: [school]
+      summary: Grant a school role to an existing verified account
+      description: Only school or platform administrators may grant non-platform roles. The target email must belong to a verified Clerk account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolStaffGrantInput" }
+      responses:
+        "201":
+          description: Persisted school staff role
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolStaffMember" }
+        "400": { description: Invalid email or role }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: School administrator membership required }
+        "404": { description: No verified account matches this email }
+        "409": { description: Account already belongs to a school or already has a role here }
+
+  /education/schools/{schoolId}/staff/{userId}:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+      - name: userId
+        in: path
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 255 }
+    patch:
+      operationId: updateSchoolStaffRole
+      tags: [school]
+      summary: Change a school staff role
+      description: Only school or platform administrators may change school-scoped roles. A school's last administrator cannot be demoted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolStaffRoleUpdate" }
+      responses:
+        "200":
+          description: Updated persisted school staff role
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolStaffMember" }
+        "400": { description: Invalid user identifier or role }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: School administrator membership required }
+        "404": { description: Staff membership not found for this school }
+        "409": { description: The last school administrator cannot be demoted }
+    delete:
+      operationId: revokeSchoolStaff
+      tags: [school]
+      summary: Revoke all school-scoped roles from a staff member
+      description: Only school or platform administrators may revoke roles. The last school administrator cannot be removed.
+      responses:
+        "204": { description: School role access revoked; audit history retained }
+        "400": { description: Invalid user identifier }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: School administrator membership required }
+        "404": { description: Staff membership not found for this school }
+        "409": { description: The last school administrator cannot be removed }
+
+  /education/schools/{schoolId}/profile:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: getSchoolProfile
+      tags: [school]
+      summary: Read the authenticated member's school profile
+      responses:
+        "200":
+          description: Editable school identity and operating profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolProfile" }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+        "404": { description: School not found }
+    put:
+      operationId: updateSchoolProfile
+      tags: [school]
+      summary: Update the authenticated member's school profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolProfileInput" }
+      responses:
+        "200":
+          description: Updated school profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolProfile" }
+        "400": { description: Invalid profile fields }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+        "404": { description: School not found }
+        "409": { description: School code is already in use }
+
+  /education/schools/{schoolId}/profile-history:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: getSchoolProfileHistory
+      tags: [school]
+      summary: Read recent organization profile changes
+      responses:
+        "200":
+          description: Recent audited changes for this school
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SchoolProfileAuditEntry" }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+
+  /education/schools/{schoolId}/evidence:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: listSchoolEvidence
+      tags: [school]
+      summary: List private evidence documents for a school
+      responses:
+        "200":
+          description: Tenant-scoped evidence metadata
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SchoolEvidence" }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no access to this school }
+    post:
+      operationId: createSchoolEvidence
+      tags: [school]
+      summary: Register a verified school evidence upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolEvidenceInput" }
+      responses:
+        "201":
+          description: Evidence uploaded and registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolEvidence" }
+        "400": { description: Invalid metadata or uploaded file }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no edit access to this school }
+        "404": { description: Parent record not found for this school }
+        "409": { description: Upload path already registered }
+
+  /education/schools/{schoolId}/evidence/upload-url:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: requestSchoolEvidenceUploadUrl
+      tags: [school]
+      summary: Request a short-lived private upload URL for school evidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolEvidenceUploadRequest" }
+      responses:
+        "200":
+          description: Short-lived direct upload URL and tenant-bound staging path
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolEvidenceUploadUrl" }
+        "400": { description: Invalid upload metadata or parent record }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no edit access to this school }
+        "404": { description: Parent record not found for this school }
+    delete:
+      operationId: cleanupSchoolEvidenceUpload
+      tags: [school]
+      summary: Remove an unregistered staging upload after a failed upload flow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolEvidenceUploadCleanupInput" }
+      responses:
+        "204": { description: Staging object removed or already absent }
+        "400": { description: Invalid staging object path }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no edit access to this school }
+
+  /education/schools/{schoolId}/evidence/{documentId}/download:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+      - name: documentId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: downloadSchoolEvidence
+      tags: [school]
+      summary: Download a private school evidence document
+      responses:
+        "200":
+          description: Private evidence file streamed as an attachment
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no access to this school }
+        "404": { description: Evidence document not found for this school }
+
+  /education/schools/{schoolId}/campuses:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: listSchoolCampuses
+      tags: [school]
+      summary: List a school's campuses
+      responses:
+        "200":
+          description: Tenant-scoped campus records
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SchoolCampus" }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+    post:
+      operationId: createSchoolCampus
+      tags: [school]
+      summary: Add a campus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolCampusInput" }
+      responses:
+        "201":
+          description: Created campus
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolCampus" }
+        "400": { description: Invalid campus fields }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+    put:
+      operationId: updateSchoolCampus
+      tags: [school]
+      summary: Update a campus
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolCampusInput" }
+      responses:
+        "200":
+          description: Updated campus
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolCampus" }
+        "400": { description: Invalid campus fields }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+        "404": { description: Campus not found for this school }
+
+  /education/schools/{schoolId}/organization-import/preview:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: previewSchoolOrganizationImport
+      tags: [school]
+      summary: Validate campus and unit rows before importing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolOrganizationImportRequest" }
+      responses:
+        "200":
+          description: Row-level validation results; no records are written
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolOrganizationImportPreview" }
+        "400": { description: Invalid import envelope }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user cannot edit this school's records }
+
+  /education/schools/{schoolId}/organization-import:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: importSchoolOrganizationRecords
+      tags: [school]
+      summary: Import reviewed campuses and units atomically
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolOrganizationImportRequest" }
+      responses:
+        "201":
+          description: All validated records and their audit entries were created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolOrganizationImportResult" }
+        "400": { description: Invalid import envelope }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user cannot edit this school's records }
+        "422":
+          description: One or more rows are invalid; no records were written
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolOrganizationImportValidationError" }
+
+  /education/schools/{schoolId}/contacts:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: listSchoolContacts
+      tags: [school]
+      summary: List a school's contacts
+      responses:
+        "200":
+          description: Tenant-scoped contact records
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SchoolContact" }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+    post:
+      operationId: createSchoolContact
+      tags: [school]
+      summary: Add a school contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolContactInput" }
+      responses:
+        "201":
+          description: Created contact
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolContact" }
+        "400": { description: Invalid contact fields }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+    put:
+      operationId: updateSchoolContact
+      tags: [school]
+      summary: Update a school contact
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolContactInput" }
+      responses:
+        "200":
+          description: Updated contact
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolContact" }
+        "400": { description: Invalid contact fields }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+        "404": { description: Contact not found for this school }
+
+  /education/schools/{schoolId}/units/{id}:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: updateSchoolUnit
+      tags: [school]
+      summary: Update a school department or institute
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolUnitInput" }
+      responses:
+        "200":
+          description: Updated school unit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolUnit" }
+        "400": { description: Invalid unit fields }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+        "404": { description: Unit not found for this school }
+
+  /education/schools/{schoolId}/units:
+    parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: listSchoolUnits
+      tags: [school]
+      summary: List a school's departments and institutes
+      responses:
+        "200":
+          description: Tenant-scoped school units
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SchoolUnit" }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+    post:
+      operationId: createSchoolUnit
+      tags: [school]
+      summary: Add a department or institute
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolUnitInput" }
+      responses:
+        "201":
+          description: Created school unit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolUnit" }
+        "400": { description: Invalid unit fields }
+        "401": { description: A valid signed-in session is required }
+        "403": { description: The user has no membership for this school }
+
+  /website:
+    get:
+      operationId: getPublishedWebsite
+      tags: [website]
+      responses:
+        "200":
+          description: Published website configuration, never private drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebsitePublicState" }
+  /admin/website:
+    get:
+      operationId: getAdminWebsite
+      tags: [website]
+      responses:
+        "200":
+          description: Super Admin website editor state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebsiteAdminState" }
+    put:
+      operationId: saveAdminWebsite
+      tags: [website]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebsiteSave" }
+      responses:
+        "200":
+          description: Saved shared draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebsiteAdminState" }
+        "409": { description: Another administrator changed this version }
+  /admin/website/publish:
+    post:
+      operationId: publishAdminWebsite
+      tags: [website]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision]
+              properties:
+                revision: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: Draft published atomically for all visitors
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebsiteAdminState" }
+        "409": { description: Another administrator changed this version }
+  /discovery-content:
+    get:
+      operationId: listPublishedDiscoveryContent
+      tags: [discovery-content]
+      summary: List public approved and published discovery content
+      responses:
+        "200":
+          description: Published approved records only; no review notes or private history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryContentList" }
+  /admin/discovery-content:
+    get:
+      operationId: listAdminDiscoveryContent
+      tags: [discovery-content]
+      summary: List private CMS records for platform super administrators
+      description: Requires a persisted Clerk principal with the exact platform SUPER_ADMIN role.
+      responses:
+        "200":
+          description: All non-deleted records, including drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryContentAdminList" }
+        "401": { description: Valid Clerk session required }
+        "403": { description: Platform SUPER_ADMIN required }
+    post:
+      operationId: createAdminDiscoveryContent
+      tags: [discovery-content]
+      summary: Create a private draft
+      description: Status, school name, review state, proof, version, and identity are server-owned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscoveryContentInput" }
+      responses:
+        "201":
+          description: Created private draft with atomic audit snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryContentAdminRecord" }
+        "400": { description: Invalid or inconsistent content }
+        "401": { description: Valid Clerk session required }
+        "403": { description: Platform SUPER_ADMIN required }
+  /admin/discovery-content/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: updateAdminDiscoveryContent
+      tags: [discovery-content]
+      summary: Edit content and reset review/publication to draft
+      description: Every edit retracts publication, clears all proof and review fields, and returns review to pending.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscoveryContentUpdate" }
+      responses:
+        "200":
+          description: Updated draft and atomic audit snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryContentAdminRecord" }
+        "400": { description: Invalid or inconsistent content }
+        "401": { description: Valid Clerk session required }
+        "403": { description: Platform SUPER_ADMIN required }
+        "404": { description: Record not found }
+        "409": { description: Version conflict }
+    delete:
+      operationId: deleteAdminDiscoveryContent
+      tags: [discovery-content]
+      summary: Soft-delete one record with retained audit history
+      parameters:
+        - in: query
+          name: expectedVersion
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "204": { description: Soft-deleted and audited }
+        "400": { description: Invalid expectedVersion }
+        "401": { description: Valid Clerk session required }
+        "403": { description: Platform SUPER_ADMIN required }
+        "404": { description: Record not found }
+        "409": { description: Version conflict }
+  /admin/discovery-content/{id}/publication:
+    post:
+      operationId: setAdminDiscoveryContentPublication
+      tags: [discovery-content]
+      summary: Publish approved content or retract it to draft
+      description: Both publication choices require approved review. Admissions content additionally requires verified official evidence.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscoveryContentPublicationInput" }
+      responses:
+        "200":
+          description: Publication state changed with atomic audit snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryContentAdminRecord" }
+        "400": { description: Review or official-proof publication gate failed }
+        "401": { description: Valid Clerk session required }
+        "403": { description: Platform SUPER_ADMIN required }
+        "404": { description: Record not found }
+        "409": { description: Version conflict }
+  /admin/discovery-content/{id}/review:
+    post:
+      operationId: reviewAdminDiscoveryContent
+      tags: [discovery-content]
+      summary: Approve or reject content without publishing it
+      description: Admissions approval requires an official source URL, calendar date, exact supporting evidence, and an explicit human source level.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscoveryContentReviewInput" }
+      responses:
+        "200":
+          description: Reviewed record; review identity and timestamp are server-owned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryContentAdminRecord" }
+        "400": { description: Invalid review or missing admission evidence }
+        "401": { description: Valid Clerk session required }
+        "403": { description: Platform SUPER_ADMIN required }
+        "404": { description: Record not found }
+        "409": { description: Version conflict }
+  /admin/discovery-content/{id}/history:
+    get:
+      operationId: getAdminDiscoveryContentHistory
+      tags: [discovery-content]
+      summary: Get private audit history for one record
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Audit snapshots for this record; restricted to platform super administrators
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryContentHistoryList" }
+        "401": { description: Valid Clerk session required }
+        "403": { description: Platform SUPER_ADMIN required }
+
+  /admin/discovery-content/{id}/auto-review:
+    post:
+      operationId: autoReviewAdminDiscoveryContent
+      tags: [discovery-content]
+      summary: Verify school-submitted admission news against its reviewed official source
+      description: Only a persisted SUPER_ADMIN may trigger this for pending school news. Automatic approval never publishes the item.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscoveryContentAutoReviewInput" }
+      responses:
+        "200":
+          description: Stored automatic-review result and updated draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscoveryContentAutoReviewResponse" }
+        "400": { description: Invalid request or ineligible record }
+        "401": { description: Valid Clerk session required }
+        "403": { description: Platform SUPER_ADMIN required }
+        "404": { description: Record not found }
+        "409": { description: Version conflict }
+
+  /schools/{schoolId}/admission-news:
+    parameters:
+      - in: path
+        name: schoolId
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: listSchoolAdmissionNews
+      tags: [admission-scores]
+      summary: List private admission news submissions for a school
+      description: Requires a Clerk session and persisted SCHOOL_ADMIN or ADMISSION_OFFICER membership for this exact school.
+      responses:
+        "200":
+          description: School-owned submissions and moderation state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolAdmissionNewsList" }
+        "401": { description: Valid Clerk session required }
+        "403": { description: School-scoped membership required }
+    post:
+      operationId: createSchoolAdmissionNews
+      tags: [admission-scores]
+      summary: Submit admission news from a school account
+      description: School identity, news kind, submitter, time, and pending draft state are server-assigned. Submitted sourceDate is only a claim.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolAdmissionNewsInput" }
+      responses:
+        "201":
+          description: Private pending submission and audit snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolAdmissionNewsRecord" }
+        "400": { description: Invalid submission }
+        "401": { description: Valid Clerk session required }
+        "403": { description: School-scoped membership required }
+
+  /schools/{schoolId}/admission-news/{id}:
+    parameters:
+      - in: path
+        name: schoolId
+        required: true
+        schema: { type: integer, minimum: 1 }
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: updateSchoolAdmissionNews
+      tags: [admission-scores]
+      summary: Edit an owned admission news submission
+      description: Expected-version guarded. Edits retract publication, clear approval and verification proof, and return it to pending draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SchoolAdmissionNewsUpdate" }
+      responses:
+        "200":
+          description: Updated pending submission and audit snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SchoolAdmissionNewsRecord" }
+        "400": { description: Invalid submission }
+        "401": { description: Valid Clerk session required }
+        "403": { description: School-scoped membership required }
+        "404": { description: Record not found or not owned by this school }
+        "409": { description: Version conflict }
+    delete:
+      operationId: deleteSchoolAdmissionNews
+      tags: [admission-scores]
+      summary: Soft-delete an owned admission news submission
+      parameters:
+        - in: query
+          name: expectedVersion
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "204": { description: Deleted submission; audit history retained }
+        "400": { description: Invalid expected version }
+        "401": { description: Valid Clerk session required }
+        "403": { description: School-scoped membership required }
+        "404": { description: Record not found or not owned by this school }
+        "409": { description: Version conflict }
+
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /admission-scores:
+    get:
+      operationId: listAdmissionScores
+      tags: [admission-scores]
+      summary: List explicitly publishable official admission floor/cutoff records
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - in: query
+          name: schoolId
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: programId
+          schema: { type: string, format: uuid }
+        - in: query
+          name: search
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: year
+          schema: { type: integer, minimum: 1900, maximum: 2200 }
+        - in: query
+          name: methodCode
+          schema: { type: string, maxLength: 80 }
+        - in: query
+          name: combinationCode
+          schema: { type: string, maxLength: 40 }
+        - in: query
+          name: type
+          schema: { $ref: "#/components/schemas/AdmissionScoreType" }
+      responses:
+        "200":
+          description: Bounded official score catalog page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdmissionScorePage"
+        "400":
+          description: Invalid filter or pagination input
+
+  /admission-scores/compare:
+    get:
+      operationId: compareAdmissionCutoffs
+      tags: [admission-scores]
+      summary: Compare 2–4 compatible published cutoff records; no score conversion
+      parameters:
+        - in: query
+          name: ids
+          required: true
+          description: Comma-separated 2–4 admission score UUIDs.
+          schema: { type: string, minLength: 73, maxLength: 147 }
+      responses:
+        "200":
+          description: Compatible cutoff records and their source/status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    minItems: 2
+                    maxItems: 4
+                    items: { $ref: "#/components/schemas/AdmissionScore" }
+        "400":
+          description: Invalid IDs
+        "404":
+          description: A requested record is not publicly available
+        "422":
+          description: Records are not compatible or include an admission floor
+
+  /education/schools/{schoolId}/admission-scores:
+    get:
+      operationId: listSchoolAdmissionScores
+      tags: [admission-scores]
+      summary: List all school-owned admission score records for editors
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - in: query
+          name: programId
+          schema: { type: string, format: uuid }
+        - in: query
+          name: search
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: year
+          schema: { type: integer, minimum: 1900, maximum: 2200 }
+        - in: query
+          name: methodCode
+          schema: { type: string, maxLength: 80 }
+        - in: query
+          name: combinationCode
+          schema: { type: string, maxLength: 40 }
+        - in: query
+          name: type
+          schema: { $ref: "#/components/schemas/AdmissionScoreType" }
+      responses:
+        "200":
+          description: School-scoped editor page including unpublished drafts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdmissionScorePage" }
+        "401":
+          description: Authentication required
+        "403":
+          description: No persisted membership for this school
+    post:
+      operationId: createSchoolAdmissionScore
+      tags: [admission-scores]
+      summary: Create an unverified school score record
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdmissionScoreInput" }
+      responses:
+        "201":
+          description: Created unverified record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdmissionScore" }
+        "400":
+          description: Invalid score or unapproved source URL
+        "403":
+          description: No persisted admission-editor membership for this school
+
+  /education/schools/{schoolId}/admission-scores/{id}:
+    put:
+      operationId: updateSchoolAdmissionScore
+      tags: [admission-scores]
+      summary: Update a school-owned admission score record
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdmissionScoreInput" }
+      responses:
+        "200":
+          description: Updated record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdmissionScore" }
+        "404":
+          description: Record does not belong to this school
+    delete:
+      operationId: deleteSchoolAdmissionScore
+      tags: [admission-scores]
+      summary: Delete a school-owned admission score record
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Deleted and audited
+        "404":
+          description: Record does not belong to this school
+
+  /education/schools/{schoolId}/admission-scores/{id}/review:
+    post:
+      operationId: reviewSchoolAdmissionScore
+      tags: [admission-scores]
+      summary: Verify official provenance and set publication permission
+      description: Platform SYSTEM_ADMIN or SUPER_ADMIN only. School editors cannot set verifiedAt, status, or permissionToPublish. A PUBLISHED or NOT_PUBLISHED review requires the stored sourceExcerpt, which may be added using the score update endpoint. expectedRevision must match the row revision captured before review.
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdmissionScoreReviewInput" }
+      responses:
+        "200":
+          description: Reviewed record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdmissionScore" }
+        "400":
+          description: Invalid review state or missing official source
+        "403":
+          description: Platform review role required
+        "404":
+          description: Record does not belong to this school
+        "409":
+          description: Record changed after the review snapshot; reload before reviewing
+
+  /education/schools/{schoolId}/admission-source-hosts:
+    get:
+      operationId: listSchoolAdmissionSourceHosts
+      tags: [admission-scores]
+      summary: List reviewed and pending official-source hosts with evidence and audit history
+      description: School editors may read their own school's hosts. Only platform admins may register or review hosts.
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Exact school-owned official source hosts and audit entries
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdmissionSourceHostPage" }
+        "401":
+          description: Authentication required
+        "403":
+          description: No persisted membership for this school
+    post:
+      operationId: createSchoolAdmissionSourceHost
+      tags: [admission-scores]
+      summary: Register a pending school-owned official source host with evidence
+      description: SYSTEM_ADMIN or SUPER_ADMIN only. Does not activate the host; approval is a separate audited action.
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdmissionSourceHostInput" }
+      responses:
+        "201":
+          description: Pending host registration, audited atomically
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdmissionSourceHost" }
+        "400":
+          description: Invalid DNS hostname or source evidence
+        "403":
+          description: Platform review role required
+        "409":
+          description: Host already exists for this school
+
+  /education/schools/{schoolId}/admission-source-hosts/{id}/review:
+    post:
+      operationId: reviewSchoolAdmissionSourceHost
+      tags: [admission-scores]
+      summary: Approve or disable one exact school-owned official host
+      description: SYSTEM_ADMIN or SUPER_ADMIN only. The host update and its audit entry commit atomically.
+      parameters:
+        - in: path
+          name: schoolId
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdmissionSourceHostReviewInput" }
+      responses:
+        "200":
+          description: Updated host and audit history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdmissionSourceHost" }
+        "400":
+          description: Invalid action
+        "403":
+          description: Platform review role required
+        "404":
+          description: Host does not belong to this school
+        "409":
+          description: Host is already in the requested state
+
+  # ─── Jobs ────────────────────────────────────────────────────────────────────
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List jobs
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: industry
+          schema: { type: string }
+        - in: query
+          name: province
+          schema: { type: string }
+        - in: query
+          name: type
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: offset
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Create job posting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Job found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateJob
+      tags: [jobs]
+      summary: Update job posting
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+    delete:
+      operationId: deleteJob
+      tags: [jobs]
+      summary: Delete job posting
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Internships ─────────────────────────────────────────────────────────────
+  /internships:
+    get:
+      operationId: listInternships
+      tags: [internships]
+      summary: List internship opportunities
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: industry
+          schema: { type: string }
+        - in: query
+          name: province
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: offset
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of internships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Internship"
+    post:
+      operationId: createInternship
+      tags: [internships]
+      summary: Create internship posting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InternshipInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Internship"
+
+  /internships/{id}:
+    get:
+      operationId: getInternship
+      tags: [internships]
+      summary: Get internship by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Internship found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Internship"
+        "404":
+          description: Not found
+
+  # ─── Companies ───────────────────────────────────────────────────────────────
+  /companies:
+    get:
+      operationId: listCompanies
+      tags: [companies]
+      summary: List companies
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: industry
+          schema: { type: string }
+        - in: query
+          name: province
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: offset
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+    post:
+      operationId: createCompany
+      tags: [companies]
+      summary: Create company profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+
+  /companies/{id}:
+    get:
+      operationId: getCompany
+      tags: [companies]
+      summary: Get company by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Company found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "404":
+          description: Not found
+
+  /admin/companies/{id}/review:
+    post:
+      operationId: reviewCompanyRegistration
+      tags: [companies]
+      summary: Review a company registration and notify its contact
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyReviewInput"
+      responses:
+        "200":
+          description: Review decision saved; email delivery result included
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyReviewResult"
+        "400":
+          description: Invalid review decision or reason
+        "401":
+          description: A valid signed-in session is required
+        "403":
+          description: Only a platform super administrator may review
+        "404":
+          description: Company not found
+        "409":
+          description: Company registration is no longer awaiting review
+    put:
+      operationId: updateCompany
+      tags: [companies]
+      summary: Update company profile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "404":
+          description: Not found
+
+  # ─── Schools ─────────────────────────────────────────────────────────────────
+  /schools:
+    get:
+      operationId: listSchools
+      tags: [schools]
+      summary: List universities and colleges
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: province
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of schools
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/School"
+    post:
+      operationId: createSchool
+      tags: [schools]
+      summary: Create school profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchoolInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+
+  /schools/{id}:
+    get:
+      operationId: getSchool
+      tags: [schools]
+      summary: Get school by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: School found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+    put:
+      operationId: updateSchool
+      tags: [schools]
+      summary: Update school profile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchoolInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+        "404":
+          description: Not found
+
+  # ─── Candidates ──────────────────────────────────────────────────────────────
+  /candidates:
+    get:
+      operationId: listCandidates
+      tags: [candidates]
+      summary: List candidates (talent pool)
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: major
+          schema: { type: string }
+        - in: query
+          name: experienceYears
+          schema: { type: integer }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: offset
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+    post:
+      operationId: createCandidate
+      tags: [candidates]
+      summary: Create candidate profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CandidateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/{id}:
+    get:
+      operationId: getCandidate
+      tags: [candidates]
+      summary: Get candidate profile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Candidate found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCandidate
+      tags: [candidates]
+      summary: Update candidate profile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CandidateUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  # ─── Applications ─────────────────────────────────────────────────────────────
+  /applications:
+    get:
+      operationId: listApplications
+      tags: [applications]
+      summary: List applications
+      parameters:
+        - in: query
+          name: jobId
+          schema: { type: integer }
+        - in: query
+          name: candidateId
+          schema: { type: integer }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: offset
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Application"
+    post:
+      operationId: createApplication
+      tags: [applications]
+      summary: Submit application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /applications/{id}:
+    get:
+      operationId: getApplication
+      tags: [applications]
+      summary: Get application by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Application found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateApplication
+      tags: [applications]
+      summary: Update application status (ATS stage)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  # ─── Career Fairs ────────────────────────────────────────────────────────────
+  /career-fairs:
+    get:
+      operationId: listCareerFairs
+      tags: [career-fairs]
+      summary: List career fairs
+      responses:
+        "200":
+          description: List of career fairs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CareerFair"
+    post:
+      operationId: createCareerFair
+      tags: [career-fairs]
+      summary: Create career fair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CareerFairInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareerFair"
+
+  /career-fairs/{id}:
+    get:
+      operationId: getCareerFair
+      tags: [career-fairs]
+      summary: Get career fair by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Career fair found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareerFair"
+        "404":
+          description: Not found
+
+  # ─── Dashboard / Wow endpoints ───────────────────────────────────────────────
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Overall platform stats
+      responses:
+        "200":
+          description: Platform-wide stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-jobs:
+    get:
+      operationId: getRecentJobs
+      tags: [dashboard]
+      summary: Recently posted jobs
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Recent job listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  /dashboard/recent-companies:
+    get:
+      operationId: getRecentCompanies
+      tags: [dashboard]
+      summary: Recently joined companies
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Recent companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+
+  /dashboard/application-pipeline:
+    get:
+      operationId: getApplicationPipeline
+      tags: [dashboard]
+      summary: Application counts by ATS stage
+      responses:
+        "200":
+          description: Application pipeline breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationPipeline"
+
+  /dashboard/upcoming-career-fairs:
+    get:
+      operationId: getUpcomingCareerFairs
+      tags: [dashboard]
+      summary: Upcoming career fairs
+      responses:
+        "200":
+          description: Upcoming career fairs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CareerFair"
+
+  # ─── Employer Portal ─────────────────────────────────────────────────────────
+  /employer/stats:
+    get:
+      operationId: getEmployerStats
+      tags: [employer]
+      summary: Employer dashboard KPIs
+      parameters:
+        - in: query
+          name: companyId
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Employer stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployerStats"
+
+  /employer/jobs:
+    get:
+      operationId: listEmployerJobs
+      tags: [employer]
+      summary: Jobs posted by this company
+      parameters:
+        - in: query
+          name: companyId
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Company job listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  /employer/applications:
+    get:
+      operationId: listEmployerApplications
+      tags: [employer]
+      summary: Applications received by this company
+      parameters:
+        - in: query
+          name: companyId
+          schema: { type: integer }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: offset
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Company applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Application"
+
+  # ─── School Portal ────────────────────────────────────────────────────────────
+  /school/stats:
+    get:
+      operationId: getSchoolStats
+      tags: [school]
+      summary: School dashboard KPIs
+      parameters:
+        - in: query
+          name: schoolId
+          schema: { type: integer }
+      responses:
+        "200":
+          description: School stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolStats"
+
+  /school/students:
+    get:
+      operationId: listSchoolStudents
+      tags: [school]
+      summary: Students enrolled at this school
+      parameters:
+        - in: query
+          name: schoolId
+          schema: { type: integer }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: offset
+          schema: { type: integer }
+      responses:
+        "200":
+          description: School students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+
+  /school/internships:
+    get:
+      operationId: listSchoolInternships
+      tags: [school]
+      summary: Internships linked to this school
+      parameters:
+        - in: query
+          name: schoolId
+          schema: { type: integer }
+        - in: query
+          name: status
+          schema: { type: string }
+      responses:
+        "200":
+          description: School internships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Internship"
+
+  # ─── Candidate Portal ─────────────────────────────────────────────────────────
+  /candidate/stats:
+    get:
+      operationId: getCandidateStats
+      tags: [candidate-portal]
+      summary: Candidate personal dashboard stats
+      parameters:
+        - in: query
+          name: candidateId
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Candidate stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CandidateStats"
+
+  /candidate/applications:
+    get:
+      operationId: listCandidateApplications
+      tags: [candidate-portal]
+      summary: Applications submitted by this candidate
+      parameters:
+        - in: query
+          name: candidateId
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Candidate applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Application"
+
+components:
+  schemas:
+    WebsiteMenu:
+      type: object
+      required: [id, parentId, label, href, visible, feature]
+      properties:
+        id: { type: string }
+        parentId: { type: [string, "null"] }
+        label: { type: string, minLength: 1, maxLength: 80 }
+        href: { type: [string, "null"] }
+        visible: { type: boolean }
+        feature: { type: [string, "null"], enum: [companyTourVisible, careerFairVisible, developmentVisible, null] }
+    WebsitePage:
+      type: object
+      required: [id, slug, title, summary, body, status]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        title: { type: string, minLength: 1, maxLength: 160 }
+        summary: { type: string, maxLength: 500 }
+        body: { type: string, maxLength: 100000 }
+        status: { type: string, enum: [draft, published, archived] }
+    WebsiteTestimonial:
+      type: object
+      required: [id, quote, name, role, status]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 100 }
+        quote: { type: string, maxLength: 1200 }
+        name: { type: string, maxLength: 120 }
+        role: { type: string, maxLength: 160 }
+        source: { type: string, maxLength: 500 }
+        consentConfirmed: { type: boolean }
+        status: { type: string, enum: [draft, approved, hidden] }
+    WebsiteDocument:
+      type: object
+      required: [menus, pages, home, footer, testimonials]
+      properties:
+        menus:
+          type: array
+          maxItems: 200
+          items: { $ref: "#/components/schemas/WebsiteMenu" }
+        pages:
+          type: array
+          maxItems: 200
+          items: { $ref: "#/components/schemas/WebsitePage" }
+        home:
+          type: object
+          required: [title, accent, subtitle, ctaText, ctaHref, searchSuggestions]
+          properties:
+            title: { type: string, maxLength: 200 }
+            accent: { type: string, maxLength: 200 }
+            subtitle: { type: string, maxLength: 1000 }
+            ctaText: { type: string, maxLength: 80 }
+            ctaHref: { type: string }
+            searchSuggestions:
+              type: array
+              maxItems: 5
+              items: { type: string, minLength: 1, maxLength: 40 }
+        footer:
+          type: object
+          required: [intro, copyright]
+          properties:
+            intro: { type: string, maxLength: 1000 }
+            copyright: { type: string, maxLength: 200 }
+        testimonials:
+          type: array
+          maxItems: 50
+          items: { $ref: "#/components/schemas/WebsiteTestimonial" }
+    WebsiteSave:
+      type: object
+      required: [revision, document]
+      properties:
+        revision: { type: integer, minimum: 0 }
+        document: { $ref: "#/components/schemas/WebsiteDocument" }
+    WebsitePublicState:
+      type: object
+      required: [revision, document, publishedAt]
+      properties:
+        revision: { type: integer }
+        document: { $ref: "#/components/schemas/WebsiteDocument" }
+        publishedAt: { type: [string, "null"] }
+    WebsiteAdminState:
+      type: object
+      required: [revision, publishedRevision, draft, updatedAt, publishedAt]
+      properties:
+        revision: { type: integer }
+        publishedRevision: { type: integer }
+        draft: { $ref: "#/components/schemas/WebsiteDocument" }
+        updatedAt: { type: string }
+        publishedAt: { type: [string, "null"] }
+    AdmissionScoreType:
+      type: string
+      enum: [FLOOR, CUTOFF]
+
+    AdmissionScoreStatus:
+      type: string
+      enum: [UNVERIFIED, NOT_PUBLISHED, PUBLISHED, RETRACTED]
+
+    AdmissionScore:
+      type: object
+      required: [id, revision, schoolId, schoolName, programId, programCode, programName, admissionCycleId, admissionYear, publicationScope, scoreType, methodCode, methodLabel, combinationCode, scaleMaximum, scoringBasis, score, status, sourceUrl, sourceTitle, sourceDate, sourceExcerpt, verifiedAt, updatedAt, permissionToPublish, notes]
+      properties:
+        id: { type: string, format: uuid }
+        revision: { type: string, format: uuid }
+        schoolId: { type: integer }
+        schoolName: { type: string }
+        programId: { type: string, format: uuid }
+        programCode: { type: string }
+        programName: { type: string }
+        admissionCycleId: { type: ["string", "null"], format: uuid }
+        admissionYear: { type: integer }
+        publicationScope: { type: ["string", "null"], maxLength: 300 }
+        scoreType: { $ref: "#/components/schemas/AdmissionScoreType" }
+        methodCode: { type: string }
+        methodLabel: { type: string }
+        combinationCode: { type: ["string", "null"] }
+        scaleMaximum: { type: number, maximum: 99999.999, multipleOf: 0.001 }
+        scoringBasis: { type: string }
+        score: { type: ["number", "null"], minimum: 0, maximum: 99999.999, multipleOf: 0.001 }
+        status: { $ref: "#/components/schemas/AdmissionScoreStatus" }
+        sourceUrl: { type: ["string", "null"], format: uri }
+        sourceTitle: { type: ["string", "null"] }
+        sourceDate: { type: ["string", "null"], format: date }
+        sourceExcerpt: { type: ["string", "null"], maxLength: 3000 }
+        verifiedAt: { type: ["string", "null"], format: date-time }
+        updatedAt: { type: string, format: date-time }
+        permissionToPublish: { type: boolean }
+        notes: { type: ["string", "null"] }
+
+    AdmissionScorePage:
+      type: object
+      required: [data, page, limit, total]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdmissionScore" }
+        page: { type: integer }
+        limit: { type: integer, maximum: 100 }
+        total: { type: integer, minimum: 0 }
+
+    AdmissionScoreInput:
+      type: object
+      additionalProperties: false
+      required: [programId, admissionYear, scoreType, methodCode, methodLabel, scaleMaximum, scoringBasis]
+      properties:
+        programId: { type: string, format: uuid }
+        admissionCycleId: { type: ["string", "null"], format: uuid }
+        admissionYear: { type: integer, minimum: 1900, maximum: 2200 }
+        publicationScope: { type: ["string", "null"], maxLength: 300 }
+        scoreType: { $ref: "#/components/schemas/AdmissionScoreType" }
+        methodCode: { type: string, minLength: 1, maxLength: 80, pattern: "^[A-Z0-9][A-Z0-9._-]*$" }
+        methodLabel: { type: string, minLength: 1, maxLength: 160 }
+        combinationCode: { type: ["string", "null"], maxLength: 40 }
+        scaleMaximum: { type: number, exclusiveMinimum: 0, maximum: 99999.999, multipleOf: 0.001 }
+        scoringBasis: { type: string, minLength: 1, maxLength: 200 }
+        score: { type: ["number", "null"], minimum: 0, maximum: 99999.999, multipleOf: 0.001 }
+        sourceUrl: { type: ["string", "null"], format: uri, maxLength: 2048 }
+        sourceTitle: { type: ["string", "null"], maxLength: 250 }
+        sourceDate: { type: ["string", "null"], format: date }
+        sourceExcerpt: { type: ["string", "null"], maxLength: 3000 }
+        notes: { type: ["string", "null"], maxLength: 2000 }
+
+    AdmissionSourceHostStatus:
+      type: string
+      enum: [pending, active, disabled]
+
+    AdmissionSourceHostAudit:
+      type: object
+      required: [id, actorUserId, action, beforeJson, afterJson, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorUserId: { type: ["string", "null"] }
+        action: { type: string }
+        beforeJson: { type: ["object", "null"], additionalProperties: true }
+        afterJson: { type: ["object", "null"], additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+
+    AdmissionSourceHost:
+      type: object
+      required: [id, schoolId, hostname, status, evidenceUrl, evidenceTitle, evidenceExcerpt, verifiedAt, verifiedBy, createdAt, audit]
+      properties:
+        id: { type: string, format: uuid }
+        schoolId: { type: integer, minimum: 1 }
+        hostname: { type: string, minLength: 4, maxLength: 253 }
+        status: { $ref: "#/components/schemas/AdmissionSourceHostStatus" }
+        evidenceUrl: { type: ["string", "null"], format: uri }
+        evidenceTitle: { type: ["string", "null"], maxLength: 250 }
+        evidenceExcerpt: { type: ["string", "null"], maxLength: 3000 }
+        verifiedAt: { type: ["string", "null"], format: date-time }
+        verifiedBy: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        audit:
+          type: array
+          items: { $ref: "#/components/schemas/AdmissionSourceHostAudit" }
+
+    AdmissionSourceHostPage:
+      type: object
+      required: [data, total]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdmissionSourceHost" }
+        total: { type: integer, minimum: 0 }
+
+    AdmissionSourceHostInput:
+      type: object
+      additionalProperties: false
+      required: [hostname, evidenceUrl, evidenceTitle, evidenceExcerpt]
+      properties:
+        hostname: { type: string, minLength: 4, maxLength: 253 }
+        evidenceUrl: { type: string, format: uri, maxLength: 2048 }
+        evidenceTitle: { type: string, minLength: 1, maxLength: 250 }
+        evidenceExcerpt: { type: string, minLength: 1, maxLength: 3000 }
+
+    AdmissionSourceHostReviewInput:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action: { type: string, enum: [approve, disable] }
+
+    AdmissionScoreReviewInput:
+      type: object
+      additionalProperties: false
+      required: [status, permissionToPublish, verifiedOfficialSource, expectedRevision]
+      properties:
+        status: { $ref: "#/components/schemas/AdmissionScoreStatus" }
+        permissionToPublish: { type: boolean }
+        verifiedOfficialSource: { type: boolean }
+        expectedRevision: { type: string, format: uuid }
+
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    # ─── Job ──────────────────────────────────────────────────────────────────
+    Job:
+      type: object
+      required: [id, title, location, jobType, salaryMin, salaryMax, description, requirements, status, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        companyId: { type: ["integer", "null"] }
+        companyName: { type: ["string", "null"] }
+        companyLogo: { type: ["string", "null"] }
+        schoolId: { type: ["integer", "null"] }
+        schoolName: { type: ["string", "null"] }
+        schoolLogo: { type: ["string", "null"] }
+        location: { type: string }
+        province: { type: string }
+        industry: { type: string }
+        jobType: { type: string }
+        salaryMin: { type: ["integer", "null"] }
+        salaryMax: { type: ["integer", "null"] }
+        description: { type: string }
+        requirements: { type: string }
+        status: { type: string }
+        applicationCount: { type: integer }
+        createdAt: { type: string }
+
+    JobInput:
+      type: object
+      required: [title, location, jobType, description, requirements]
+      properties:
+        title: { type: string }
+        companyId: { type: ["integer", "null"] }
+        schoolId: { type: ["integer", "null"] }
+        location: { type: string }
+        province: { type: string }
+        industry: { type: string }
+        jobType: { type: string }
+        salaryMin: { type: ["integer", "null"] }
+        salaryMax: { type: ["integer", "null"] }
+        description: { type: string }
+        requirements: { type: string }
+        status: { type: string }
+
+    JobUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        location: { type: string }
+        province: { type: string }
+        industry: { type: string }
+        jobType: { type: string }
+        salaryMin: { type: ["integer", "null"] }
+        salaryMax: { type: ["integer", "null"] }
+        description: { type: string }
+        requirements: { type: string }
+        status: { type: string }
+
+    # ─── Internship ──────────────────────────────────────────────────────────
+    Internship:
+      type: object
+      required: [id, title, companyId, companyName, location, duration, description, requirements, status, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        companyId: { type: integer }
+        companyName: { type: string }
+        companyLogo: { type: ["string", "null"] }
+        schoolId: { type: ["integer", "null"] }
+        location: { type: string }
+        province: { type: string }
+        industry: { type: string }
+        duration: { type: string }
+        stipend: { type: ["integer", "null"] }
+        description: { type: string }
+        requirements: { type: string }
+        status: { type: string }
+        applicationCount: { type: integer }
+        createdAt: { type: string }
+
+    InternshipInput:
+      type: object
+      required: [title, companyId, location, duration, description, requirements]
+      properties:
+        title: { type: string }
+        companyId: { type: integer }
+        schoolId: { type: ["integer", "null"] }
+        location: { type: string }
+        province: { type: string }
+        industry: { type: string }
+        duration: { type: string }
+        stipend: { type: ["integer", "null"] }
+        description: { type: string }
+        requirements: { type: string }
+        status: { type: string }
+
+    # ─── Company ─────────────────────────────────────────────────────────────
+    Company:
+      type: object
+      required: [id, name, industry, province, description, size, status, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        taxCode: { type: ["string", "null"] }
+        industry: { type: string }
+        subIndustry: { type: ["string", "null"] }
+        province: { type: string }
+        address: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        logo: { type: ["string", "null"] }
+        coverImage: { type: ["string", "null"] }
+        description: { type: string }
+        size: { type: string }
+        establishedYear: { type: ["string", "null"] }
+        contactName: { type: ["string", "null"] }
+        contactPhone: { type: ["string", "null"] }
+        contactEmail: { type: ["string", "null"] }
+        status: { type: string }
+        openJobCount: { type: integer }
+        createdAt: { type: string }
+
+    CompanyInput:
+      type: object
+      required: [name, industry, province, description, size]
+      properties:
+        name: { type: string }
+        taxCode: { type: ["string", "null"] }
+        industry: { type: string }
+        subIndustry: { type: ["string", "null"] }
+        province: { type: string }
+        address: { type: ["string", "null"] }
+        website: { type: string }
+        logo: { type: string }
+        description: { type: string }
+        size: { type: string }
+        establishedYear: { type: ["string", "null"] }
+        contactName: { type: ["string", "null"] }
+        contactPhone: { type: ["string", "null"] }
+        contactEmail: { type: ["string", "null"] }
+        status: { type: string }
+
+    CompanyReviewInput:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approved, changes_requested, rejected]
+        reason:
+          type: string
+          maxLength: 1000
+
+    CompanyReviewResult:
+      type: object
+      required: [id, status, reviewDecision, reviewNote, reviewedAt, emailDelivery, message]
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        reviewDecision: { type: string, enum: [approved, changes_requested, rejected] }
+        reviewNote: { type: ["string", "null"] }
+        reviewedAt: { type: string, format: date-time }
+        emailDelivery: { type: string, enum: [sent, not_configured, failed, skipped] }
+        message: { type: string }
+
+    # ─── School ──────────────────────────────────────────────────────────────
+    School:
+      type: object
+      required: [id, name, province, description, type, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        code: { type: ["string", "null"] }
+        region: { type: ["string", "null"] }
+        taxCode: { type: ["string", "null"] }
+        province: { type: string }
+        address: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        logo: { type: ["string", "null"] }
+        description: { type: string }
+        type: { type: string }
+        ownership: { type: ["string", "null"] }
+        establishedYear: { type: ["string", "null"] }
+        studentCount: { type: ["integer", "null"] }
+        studentCountNote: { type: ["string", "null"] }
+        contactName: { type: ["string", "null"] }
+        contactPhone: { type: ["string", "null"] }
+        faculties: { type: ["string", "null"] }
+        businessPartnerships: { type: ["string", "null"] }
+        verificationSource: { type: ["string", "null"] }
+        verificationDate: { type: ["string", "null"] }
+        verificationLevel: { type: ["string", "null"] }
+        partnerCompanyCount: { type: integer }
+        createdAt: { type: string }
+
+    SchoolEvidence:
+      type: object
+      additionalProperties: false
+      required: [id, schoolId, entityType, entityId, fileName, contentType, sizeBytes, uploadedByUserId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        schoolId: { type: integer, minimum: 1 }
+        entityType: { $ref: "#/components/schemas/SchoolEvidenceEntityType" }
+        entityId: { type: ["string", "null"], format: uuid }
+        fileName: { type: string, maxLength: 200 }
+        contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        sizeBytes: { type: integer, minimum: 1, maximum: 20971520 }
+        uploadedByUserId: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    SchoolEvidenceEntityType:
+      type: string
+      enum: [school_profile, school_campus, school_unit, school_contact]
+
+    SchoolEvidenceUploadRequest:
+      type: object
+      additionalProperties: false
+      required: [entityType, entityId, fileName, contentType, sizeBytes]
+      properties:
+        entityType: { $ref: "#/components/schemas/SchoolEvidenceEntityType" }
+        entityId: { type: ["string", "null"], format: uuid }
+        fileName: { type: string, minLength: 1, maxLength: 200 }
+        contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        sizeBytes: { type: integer, minimum: 1, maximum: 20971520 }
+
+    SchoolEvidenceInput:
+      type: object
+      additionalProperties: false
+      required: [entityType, entityId, fileName, contentType, sizeBytes, objectPath]
+      properties:
+        entityType: { $ref: "#/components/schemas/SchoolEvidenceEntityType" }
+        entityId: { type: ["string", "null"], format: uuid }
+        fileName: { type: string, minLength: 1, maxLength: 200 }
+        contentType: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        sizeBytes: { type: integer, minimum: 1, maximum: 20971520 }
+        objectPath: { type: string, minLength: 1, maxLength: 512 }
+
+    SchoolEvidenceUploadCleanupInput:
+      type: object
+      additionalProperties: false
+      required: [objectPath]
+      properties:
+        objectPath: { type: string, minLength: 1, maxLength: 512 }
+
+    SchoolEvidenceUploadUrl:
+      type: object
+      additionalProperties: false
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string, minLength: 1, maxLength: 512 }
+
+    SchoolStaffRole:
+      type: string
+      enum: [SCHOOL_ADMIN, ADMISSION_OFFICER, ACADEMIC_OFFICER, FINANCE_OFFICER, VIEWER]
+
+    SchoolStaffMember:
+      type: object
+      additionalProperties: false
+      required: [userId, email, fullName, roles, createdAt]
+      properties:
+        userId: { type: string, minLength: 1, maxLength: 255 }
+        email: { type: ["string", "null"], format: email, maxLength: 254 }
+        fullName: { type: ["string", "null"], maxLength: 256 }
+        roles:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/SchoolStaffRole" }
+        createdAt: { type: string, format: date-time }
+
+    SchoolStaffList:
+      type: object
+      additionalProperties: false
+      required: [members]
+      properties:
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolStaffMember" }
+
+    SchoolStaffGrantInput:
+      type: object
+      additionalProperties: false
+      required: [email, role]
+      properties:
+        email: { type: string, format: email, minLength: 3, maxLength: 254 }
+        role: { $ref: "#/components/schemas/SchoolStaffRole" }
+
+    SchoolStaffRoleUpdate:
+      type: object
+      additionalProperties: false
+      required: [role]
+      properties:
+        role: { $ref: "#/components/schemas/SchoolStaffRole" }
+
+    SchoolProfile:
+      type: object
+      required: [id, name, code, region, taxCode, province, address, website, logo, description, type, ownership, establishedYear, studentCount, studentCountNote, contactName, contactPhone, faculties, businessPartnerships, verificationSource, verificationDate, verificationLevel, profileVerificationStatus, updatedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        code: { type: ["string", "null"] }
+        region: { type: ["string", "null"] }
+        taxCode: { type: ["string", "null"] }
+        province: { type: string }
+        address: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        logo: { type: ["string", "null"] }
+        description: { type: string }
+        type: { type: string }
+        ownership: { type: ["string", "null"] }
+        establishedYear: { type: ["string", "null"] }
+        studentCount: { type: ["integer", "null"] }
+        studentCountNote: { type: ["string", "null"] }
+        contactName: { type: ["string", "null"] }
+        contactPhone: { type: ["string", "null"] }
+        faculties: { type: ["string", "null"] }
+        businessPartnerships: { type: ["string", "null"] }
+        verificationSource: { type: ["string", "null"] }
+        verificationDate: { type: ["string", "null"] }
+        verificationLevel: { type: ["string", "null"] }
+        profileVerificationStatus: { type: string, enum: [unverified, verified, needs_review] }
+        updatedAt: { type: string, format: date-time }
+
+    SchoolProfileInput:
+      type: object
+      additionalProperties: false
+      required: [name, code, region, taxCode, province, address, website, logo, description, type, ownership, establishedYear, studentCount, studentCountNote, contactName, contactPhone, faculties, businessPartnerships, verificationSource, verificationDate, verificationLevel, profileVerificationStatus]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        code: { type: ["string", "null"], maxLength: 32 }
+        region: { type: ["string", "null"], maxLength: 100 }
+        taxCode: { type: ["string", "null"], maxLength: 32 }
+        province: { type: string, minLength: 1, maxLength: 160 }
+        address: { type: ["string", "null"], maxLength: 500 }
+        website: { type: ["string", "null"], maxLength: 300 }
+        logo: { type: ["string", "null"], maxLength: 1000 }
+        description: { type: string, maxLength: 4000 }
+        type: { type: string, minLength: 1, maxLength: 100 }
+        ownership: { type: ["string", "null"], maxLength: 100 }
+        establishedYear: { type: ["string", "null"], maxLength: 20 }
+        studentCount: { type: ["integer", "null"], minimum: 0 }
+        studentCountNote: { type: ["string", "null"], maxLength: 500 }
+        contactName: { type: ["string", "null"], maxLength: 160 }
+        contactPhone: { type: ["string", "null"], maxLength: 32 }
+        faculties: { type: ["string", "null"], maxLength: 4000 }
+        businessPartnerships: { type: ["string", "null"], maxLength: 4000 }
+        verificationSource: { type: ["string", "null"], maxLength: 1000 }
+        verificationDate: { type: ["string", "null"], maxLength: 40 }
+        verificationLevel: { type: ["string", "null"], maxLength: 100 }
+        profileVerificationStatus: { type: string, enum: [unverified, verified, needs_review] }
+
+    SchoolProfileAuditEntry:
+      type: object
+      required: [id, entityType, entityId, action, beforeJson, afterJson, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        entityType: { type: string }
+        entityId: { type: string }
+        action: { type: string }
+        beforeJson: { type: ["object", "null"], additionalProperties: true }
+        afterJson: { type: ["object", "null"], additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+
+    SchoolCampus:
+      type: object
+      required: [id, schoolId, name, code, address, province, phone, website, sourceReference, verificationStatus, verifiedAt, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        schoolId: { type: integer }
+        name: { type: string }
+        code: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        province: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        sourceReference: { type: ["string", "null"] }
+        verificationStatus: { type: string, enum: [unverified, verified, needs_review] }
+        verifiedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    SchoolCampusInput:
+      type: object
+      additionalProperties: false
+      required: [name, code, address, province, phone, website, sourceReference, verificationStatus]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        code: { type: ["string", "null"], maxLength: 50 }
+        address: { type: ["string", "null"], maxLength: 500 }
+        province: { type: ["string", "null"], maxLength: 160 }
+        phone: { type: ["string", "null"], maxLength: 32 }
+        website: { type: ["string", "null"], maxLength: 300 }
+        sourceReference: { type: ["string", "null"], maxLength: 1000 }
+        verificationStatus: { type: string, enum: [unverified, verified, needs_review] }
+
+    SchoolContact:
+      type: object
+      required: [id, schoolId, contactType, name, title, email, phone, sourceReference, verificationStatus, verifiedAt, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        schoolId: { type: integer }
+        contactType: { type: string }
+        name: { type: string }
+        title: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        sourceReference: { type: ["string", "null"] }
+        verificationStatus: { type: string, enum: [unverified, verified, needs_review] }
+        verifiedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    SchoolContactInput:
+      type: object
+      additionalProperties: false
+      required: [contactType, name, title, email, phone, sourceReference, verificationStatus]
+      properties:
+        contactType: { type: string, minLength: 1, maxLength: 80 }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        title: { type: ["string", "null"], maxLength: 160 }
+        email: { type: ["string", "null"], maxLength: 254 }
+        phone: { type: ["string", "null"], maxLength: 32 }
+        sourceReference: { type: ["string", "null"], maxLength: 1000 }
+        verificationStatus: { type: string, enum: [unverified, verified, needs_review] }
+
+    SchoolUnit:
+      type: object
+      required: [id, schoolId, unitCode, unitName, unitType, status, sourceReference, verificationStatus, verifiedAt, effectiveFrom, effectiveTo]
+      properties:
+        id: { type: string, format: uuid }
+        schoolId: { type: integer }
+        unitCode: { type: string }
+        unitName: { type: string }
+        unitType: { type: string }
+        status: { type: string }
+        sourceReference: { type: ["string", "null"] }
+        verificationStatus: { type: string, enum: [unverified, verified, needs_review] }
+        verifiedAt: { type: ["string", "null"], format: date-time }
+        effectiveFrom: { type: ["string", "null"], format: date }
+        effectiveTo: { type: ["string", "null"], format: date }
+
+    SchoolUnitInput:
+      type: object
+      additionalProperties: false
+      required: [unitCode, unitName, unitType, status, sourceReference, verificationStatus, effectiveFrom, effectiveTo]
+      properties:
+        unitCode: { type: string, minLength: 1, maxLength: 50 }
+        unitName: { type: string, minLength: 1, maxLength: 200 }
+        unitType: { type: string, minLength: 1, maxLength: 80 }
+        status: { type: string, minLength: 1, maxLength: 40 }
+        sourceReference: { type: ["string", "null"], maxLength: 1000 }
+        verificationStatus: { type: string, enum: [unverified, verified, needs_review] }
+        effectiveFrom: { type: ["string", "null"], format: date }
+        effectiveTo: { type: ["string", "null"], format: date }
+
+    SchoolOrganizationImportRequest:
+      type: object
+      additionalProperties: false
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items: { $ref: "#/components/schemas/SchoolOrganizationImportRow" }
+
+    SchoolOrganizationImportRow:
+      type: object
+      additionalProperties: false
+      required: [kind, rowNumber, data]
+      properties:
+        kind: { type: string, enum: [campus, unit] }
+        rowNumber: { type: integer, minimum: 2 }
+        data:
+          type: object
+          additionalProperties: true
+
+    SchoolOrganizationImportRowError:
+      type: object
+      required: [kind, rowNumber, errors, valid]
+      properties:
+        kind: { type: string, enum: [campus, unit] }
+        rowNumber: { type: integer, minimum: 2 }
+        errors:
+          type: array
+          items: { type: string }
+        valid: { type: boolean }
+
+    SchoolOrganizationImportPreview:
+      type: object
+      required: [rows, validCount, errorCount]
+      properties:
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolOrganizationImportRowError" }
+        validCount: { type: integer, minimum: 0 }
+        errorCount: { type: integer, minimum: 0 }
+
+    SchoolOrganizationImportValidationError:
+      type: object
+      required: [error, rows]
+      properties:
+        error: { type: string }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolOrganizationImportRowError" }
+
+    SchoolOrganizationImportResult:
+      type: object
+      required: [campusCount, unitCount]
+      properties:
+        campusCount: { type: integer, minimum: 0 }
+        unitCount: { type: integer, minimum: 0 }
+
+    SchoolInput:
+      type: object
+      required: [name, province, description, type]
+      properties:
+        name: { type: string }
+        code: { type: ["string", "null"] }
+        region: { type: ["string", "null"] }
+        taxCode: { type: ["string", "null"] }
+        province: { type: string }
+        address: { type: ["string", "null"] }
+        website: { type: string }
+        logo: { type: string }
+        description: { type: string }
+        type: { type: string }
+        ownership: { type: ["string", "null"] }
+        establishedYear: { type: ["string", "null"] }
+        studentCount: { type: ["integer", "null"] }
+        studentCountNote: { type: ["string", "null"] }
+        contactName: { type: ["string", "null"] }
+        contactPhone: { type: ["string", "null"] }
+        faculties: { type: ["string", "null"] }
+        businessPartnerships: { type: ["string", "null"] }
+        verificationSource: { type: ["string", "null"] }
+        verificationDate: { type: ["string", "null"] }
+        verificationLevel: { type: ["string", "null"] }
+
+    # ─── Candidate ───────────────────────────────────────────────────────────
+    Candidate:
+      type: object
+      required: [id, fullName, email, major, experienceYears, status, createdAt]
+      properties:
+        id: { type: integer }
+        fullName: { type: string }
+        email: { type: string }
+        avatar: { type: ["string", "null"] }
+        major: { type: string }
+        schoolId: { type: ["integer", "null"] }
+        schoolName: { type: ["string", "null"] }
+        gpa: { type: ["string", "null"] }
+        experienceYears: { type: integer }
+        currentTitle: { type: ["string", "null"] }
+        salaryExpectation: { type: ["integer", "null"] }
+        skills: { type: string }
+        bio: { type: ["string", "null"] }
+        status: { type: string }
+        createdAt: { type: string }
+
+    CandidateInput:
+      type: object
+      required: [fullName, email, major, experienceYears]
+      properties:
+        fullName: { type: string }
+        email: { type: string }
+        avatar: { type: string }
+        major: { type: string }
+        schoolId: { type: ["integer", "null"] }
+        gpa: { type: string }
+        experienceYears: { type: integer }
+        currentTitle: { type: string }
+        salaryExpectation: { type: ["integer", "null"] }
+        skills: { type: string }
+        bio: { type: string }
+
+    CandidateUpdate:
+      type: object
+      properties:
+        fullName: { type: string }
+        avatar: { type: string }
+        major: { type: string }
+        gpa: { type: string }
+        currentTitle: { type: string }
+        salaryExpectation: { type: ["integer", "null"] }
+        skills: { type: string }
+        bio: { type: string }
+
+    # ─── Application ─────────────────────────────────────────────────────────
+    Application:
+      type: object
+      required: [id, candidateId, candidateName, jobId, jobTitle, companyName, type, status, appliedAt]
+      properties:
+        id: { type: integer }
+        candidateId: { type: integer }
+        candidateName: { type: string }
+        candidateAvatar: { type: ["string", "null"] }
+        jobId: { type: integer }
+        jobTitle: { type: string }
+        companyName: { type: string }
+        type: { type: string }
+        status: { type: string }
+        note: { type: ["string", "null"] }
+        appliedAt: { type: string }
+        updatedAt: { type: string }
+
+    ApplicationInput:
+      type: object
+      required: [candidateId, jobId, type]
+      properties:
+        candidateId: { type: integer }
+        jobId: { type: integer }
+        type: { type: string }
+        note: { type: string }
+
+    ApplicationUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+        note: { type: string }
+
+    # ─── Career Fair ─────────────────────────────────────────────────────────
+    CareerFair:
+      type: object
+      required: [id, name, description, startDate, endDate, location, status, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        startDate: { type: string }
+        endDate: { type: string }
+        location: { type: string }
+        coverImage: { type: ["string", "null"] }
+        companyCount: { type: integer }
+        attendeeCount: { type: integer }
+        status: { type: string }
+        createdAt: { type: string }
+
+    CareerFairInput:
+      type: object
+      required: [name, description, startDate, endDate, location]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        startDate: { type: string }
+        endDate: { type: string }
+        location: { type: string }
+        coverImage: { type: string }
+
+    # ─── Dashboard ───────────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required: [totalJobs, totalInternships, totalCompanies, totalSchools, totalCandidates, totalApplications, activeCareerFairs]
+      properties:
+        totalJobs: { type: integer }
+        totalInternships: { type: integer }
+        totalCompanies: { type: integer }
+        totalSchools: { type: integer }
+        totalCandidates: { type: integer }
+        totalApplications: { type: integer }
+        activeCareerFairs: { type: integer }
+
+    ApplicationPipeline:
+      type: object
+      required: [applied, screening, interview, offer, hired]
+      properties:
+        applied: { type: integer }
+        screening: { type: integer }
+        interview: { type: integer }
+        offer: { type: integer }
+        hired: { type: integer }
+
+    # ─── Portal-specific schemas ──────────────────────────────────────────────
+    EmployerStats:
+      type: object
+      required: [openJobs, totalApplications, screeningCount, interviewCount, offerCount, hiredCount]
+      properties:
+        openJobs: { type: integer }
+        totalApplications: { type: integer }
+        screeningCount: { type: integer }
+        interviewCount: { type: integer }
+        offerCount: { type: integer }
+        hiredCount: { type: integer }
+
+    SchoolStats:
+      type: object
+      required: [totalStudents, activeInternships, partnerCompanies, upcomingCareerFairs]
+      properties:
+        totalStudents: { type: integer }
+        activeInternships: { type: integer }
+        partnerCompanies: { type: integer }
+        upcomingCareerFairs: { type: integer }
+
+    CandidateStats:
+      type: object
+      required: [totalApplications, appliedCount, screeningCount, interviewCount, offerCount, hiredCount]
+      properties:
+        totalApplications: { type: integer }
+        appliedCount: { type: integer }
+        screeningCount: { type: integer }
+        interviewCount: { type: integer }
+        offerCount: { type: integer }
+        hiredCount: { type: integer }
+
+    DiscoveryContentKind:
+      type: string
+      enum: [major, program, method, combination, quota, calendar, scholarship, conversion, news, self-discovery, industry-guide, major-guide, career-path, explore-guide]
+
+    DiscoveryContentReviewStatus:
+      type: string
+      enum: [pending, approved, rejected]
+
+    DiscoveryContentVerificationStatus:
+      type: string
+      enum: [unverified, verified]
+
+    DiscoveryContentSourceLevel:
+      type: string
+      enum: [school, ministry, official_document]
+
+    DiscoveryContentRecord:
+      type: object
+      additionalProperties: false
+      required: [id, kind, title, summary, body, status, schoolId, schoolName, year, sourceUrl, tags, metadata, createdAt, updatedAt, version, reviewStatus, verificationStatus, sourceDate, sourceLevel, evidence, reviewedAt]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/DiscoveryContentKind" }
+        title: { type: string, maxLength: 200 }
+        summary: { type: string, maxLength: 1000 }
+        body: { type: string, maxLength: 20000 }
+        status: { type: string, enum: [draft, published] }
+        schoolId: { type: ["integer", "null"], minimum: 1 }
+        schoolName: { type: ["string", "null"] }
+        year: { type: ["integer", "null"], minimum: 2000, maximum: 2100 }
+        sourceUrl: { type: string, maxLength: 2048 }
+        tags:
+          type: array
+          maxItems: 30
+          items: { type: string, maxLength: 80 }
+        metadata:
+          type: object
+          maxProperties: 40
+          additionalProperties: { type: string, maxLength: 1000 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        version: { type: integer, minimum: 1 }
+        reviewStatus: { $ref: "#/components/schemas/DiscoveryContentReviewStatus" }
+        verificationStatus: { $ref: "#/components/schemas/DiscoveryContentVerificationStatus" }
+        sourceDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        sourceLevel: { type: ["string", "null"], enum: [school, ministry, official_document, null] }
+        evidence: { type: ["string", "null"], maxLength: 5000 }
+        reviewedAt: { type: ["string", "null"], format: date-time }
+
+    DiscoveryContentList:
+      type: object
+      additionalProperties: false
+      required: [records]
+      properties:
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/DiscoveryContentRecord" }
+
+    AutoReviewReport:
+      type: object
+      additionalProperties: false
+      required: [outcome, reasonCodes, message, checkedAt]
+      properties:
+        outcome: { type: string, enum: [approved, manual_required] }
+        reasonCodes:
+          type: array
+          items: { type: string }
+        message: { type: string }
+        checkedAt: { type: string, format: date-time }
+
+    DiscoveryContentAdminRecord:
+      type: object
+      additionalProperties: false
+      required: [id, kind, title, summary, body, status, schoolId, schoolName, year, sourceUrl, tags, metadata, createdAt, updatedAt, version, reviewStatus, verificationStatus, sourceDate, sourceLevel, evidence, reviewedAt, submissionOrigin, submittedSourceDate, submittedAt, reviewMethod, autoReviewReport]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: "#/components/schemas/DiscoveryContentKind" }
+        title: { type: string, maxLength: 200 }
+        summary: { type: string, maxLength: 1000 }
+        body: { type: string, maxLength: 20000 }
+        status: { type: string, enum: [draft, published] }
+        schoolId: { type: ["integer", "null"], minimum: 1 }
+        schoolName: { type: ["string", "null"] }
+        year: { type: ["integer", "null"], minimum: 2000, maximum: 2100 }
+        sourceUrl: { type: string, maxLength: 2048 }
+        tags:
+          type: array
+          maxItems: 30
+          items: { type: string, maxLength: 80 }
+        metadata:
+          type: object
+          maxProperties: 40
+          additionalProperties: { type: string, maxLength: 1000 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        version: { type: integer, minimum: 1 }
+        reviewStatus: { $ref: "#/components/schemas/DiscoveryContentReviewStatus" }
+        verificationStatus: { $ref: "#/components/schemas/DiscoveryContentVerificationStatus" }
+        sourceDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        sourceLevel: { type: ["string", "null"], enum: [school, ministry, official_document, null] }
+        evidence: { type: ["string", "null"], maxLength: 5000 }
+        reviewedAt: { type: ["string", "null"], format: date-time }
+        submissionOrigin: { type: string, enum: [platform, school] }
+        submittedSourceDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        submittedAt: { type: ["string", "null"], format: date-time }
+        reviewMethod: { type: ["string", "null"], enum: [manual, automatic, null] }
+        autoReviewReport:
+          oneOf:
+            - { $ref: "#/components/schemas/AutoReviewReport" }
+            - { type: "null" }
+
+    DiscoveryContentAdminList:
+      type: object
+      additionalProperties: false
+      required: [records]
+      properties:
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/DiscoveryContentAdminRecord" }
+
+    SchoolAdmissionNewsRecord:
+      $ref: "#/components/schemas/DiscoveryContentAdminRecord"
+
+    SchoolAdmissionNewsList:
+      type: object
+      additionalProperties: false
+      required: [records]
+      properties:
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/SchoolAdmissionNewsRecord" }
+
+    DevSchoolApprovalInput:
+      type: object
+      additionalProperties: false
+      required: [schoolId]
+      properties:
+        schoolId: { type: integer, minimum: 1 }
+
+    DevSchoolApproval:
+      type: object
+      additionalProperties: false
+      required: [approved, schoolId, schoolName, role]
+      properties:
+        approved: { type: boolean, const: true }
+        schoolId: { type: integer, minimum: 1 }
+        schoolName: { type: string }
+        role: { type: string, const: SCHOOL_ADMIN }
+
+    SchoolAdmissionNewsInput:
+      type: object
+      additionalProperties: false
+      required: [title, summary, body, year, sourceUrl, sourceDate]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        summary: { type: string, maxLength: 1000 }
+        body: { type: string, maxLength: 20000 }
+        year: { type: ["integer", "null"], minimum: 2000, maximum: 2100 }
+        sourceUrl: { type: string, maxLength: 2048 }
+        sourceDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+
+    SchoolAdmissionNewsUpdate:
+      type: object
+      additionalProperties: false
+      required: [title, summary, body, year, sourceUrl, sourceDate, expectedVersion]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        summary: { type: string, maxLength: 1000 }
+        body: { type: string, maxLength: 20000 }
+        year: { type: ["integer", "null"], minimum: 2000, maximum: 2100 }
+        sourceUrl: { type: string, maxLength: 2048 }
+        sourceDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        expectedVersion: { type: integer, minimum: 1 }
+
+    DiscoveryContentAutoReviewInput:
+      type: object
+      additionalProperties: false
+      required: [expectedVersion]
+      properties:
+        expectedVersion: { type: integer, minimum: 1 }
+
+    DiscoveryContentAutoReviewResponse:
+      type: object
+      additionalProperties: false
+      required: [record, result]
+      properties:
+        record: { $ref: "#/components/schemas/DiscoveryContentAdminRecord" }
+        result: { $ref: "#/components/schemas/AutoReviewReport" }
+
+    DiscoveryContentInput:
+      type: object
+      additionalProperties: false
+      required: [kind, title, summary, body, schoolId, year, sourceUrl, tags, metadata]
+      properties:
+        kind: { $ref: "#/components/schemas/DiscoveryContentKind" }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        summary: { type: string, maxLength: 1000 }
+        body: { type: string, maxLength: 20000 }
+        schoolId: { type: ["integer", "null"], minimum: 1 }
+        year: { type: ["integer", "null"], minimum: 2000, maximum: 2100 }
+        sourceUrl: { type: string, maxLength: 2048 }
+        tags:
+          type: array
+          maxItems: 30
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 80 }
+        metadata:
+          type: object
+          maxProperties: 40
+          additionalProperties: { type: string, maxLength: 1000 }
+
+    DiscoveryContentUpdate:
+      type: object
+      additionalProperties: false
+      required: [kind, title, summary, body, schoolId, year, sourceUrl, tags, metadata, expectedVersion]
+      properties:
+        kind: { $ref: "#/components/schemas/DiscoveryContentKind" }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        summary: { type: string, maxLength: 1000 }
+        body: { type: string, maxLength: 20000 }
+        schoolId: { type: ["integer", "null"], minimum: 1 }
+        year: { type: ["integer", "null"], minimum: 2000, maximum: 2100 }
+        sourceUrl: { type: string, maxLength: 2048 }
+        tags:
+          type: array
+          maxItems: 30
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 80 }
+        metadata:
+          type: object
+          maxProperties: 40
+          additionalProperties: { type: string, maxLength: 1000 }
+        expectedVersion: { type: integer, minimum: 1 }
+
+    DiscoveryContentPublicationInput:
+      type: object
+      additionalProperties: false
+      required: [expectedVersion, status]
+      properties:
+        expectedVersion: { type: integer, minimum: 1 }
+        status: { type: string, enum: [published, draft] }
+
+    DiscoveryContentReviewInput:
+      type: object
+      additionalProperties: false
+      required: [expectedVersion, decision]
+      properties:
+        expectedVersion: { type: integer, minimum: 1 }
+        decision: { type: string, enum: [approved, rejected] }
+        sourceDate: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        sourceLevel: { $ref: "#/components/schemas/DiscoveryContentSourceLevel" }
+        evidence: { type: string, minLength: 1, maxLength: 5000 }
+        notes: { type: string, maxLength: 2000 }
+
+    DiscoveryContentHistoryEntry:
+      type: object
+      additionalProperties: false
+      required: [id, recordId, version, action, changedBy, changedAt, snapshot]
+      properties:
+        id: { type: string, format: uuid }
+        recordId: { type: string, format: uuid }
+        version: { type: integer, minimum: 1 }
+        action: { type: string, enum: [created, edited, published, retracted, reviewed, deleted, school_submitted, school_edited, school_deleted, auto_reviewed] }
+        changedBy: { type: string }
+        changedAt: { type: string, format: date-time }
+        snapshot:
+          type: object
+          additionalProperties: true
+
+    DiscoveryContentHistoryList:
+      type: object
+      additionalProperties: false
+      required: [history]
+      properties:
+        history:
+          type: array
+          items: { $ref: "#/components/schemas/DiscoveryContentHistoryEntry" }

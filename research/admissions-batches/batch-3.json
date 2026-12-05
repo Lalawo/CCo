@@ -1,0 +1,672 @@
+[
+  {
+    "stt": 135,
+    "school_code": "QHS",
+    "school_name": "Trường Đại học Giáo dục - ĐHQG Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://education.vnu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 136,
+    "school_code": "QHT",
+    "school_name": "Trường Đại học Khoa học Tự nhiên - ĐHQG Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://hus.vnu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": "https://masothue.com/0101823426-truong-dai-hoc-khoa-hoc-tu-nhien",
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 137,
+    "school_code": "QHX",
+    "school_name": "Trường Đại học Khoa học Xã hội và Nhân văn - ĐHQG Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://ussh.vnu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": "https://ussh.vnu.edu.vn/vi/gioi-thieu/co-cau-to-chuc/ | https://ussh.vnu.edu.vn/vi/news/dao-tao/truong-dai-hoc-khoa-hoc-xa-hoi-va-nhan-van-tuyen-sinh-2-650-chi-tieu-dai-hoc-chinh-quy-nam-2026-24144.html | https://masothue.com/0105948218-truong-dai-hoc-khoa-hoc-xa-hoi-va-nhan-van",
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 138,
+    "school_code": "QHY",
+    "school_name": "Khoa Y - Dược - ĐHQG Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://smp.vnu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 139,
+    "school_code": "SKD",
+    "school_name": "Trường Đại học Sân khấu Điện ảnh Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://skda.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 140,
+    "school_code": "SPH",
+    "school_name": "Trường Đại học Sư phạm Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://hnue.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 141,
+    "school_code": "TDD",
+    "school_name": "Trường Đại học Thành Đô",
+    "province": "Hà Nội",
+    "website": "https://thanhdo.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 142,
+    "school_code": "TDH",
+    "school_name": "Trường Đại học Sư phạm Thể dục Thể thao Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://hnue.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 143,
+    "school_code": "TLA",
+    "school_name": "Trường Đại học Thuỷ lợi",
+    "province": "Hà Nội",
+    "website": "https://tlu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 144,
+    "school_code": "TMU",
+    "school_name": "Trường Đại học Thương mại",
+    "province": "Hà Nội",
+    "website": "https://tmu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 145,
+    "school_code": "VHD",
+    "school_name": "Trường Đại học Công nghiệp Việt - Hung",
+    "province": "Hà Nội",
+    "website": "https://viu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 146,
+    "school_code": "VHH",
+    "school_name": "Trường Đại học Văn hoá Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://huc.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 147,
+    "school_code": "XDA",
+    "school_name": "Trường Đại học Xây dựng Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://huce.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 148,
+    "school_code": "YHB",
+    "school_name": "Trường Đại học Y Hà Nội",
+    "province": "Hà Nội",
+    "website": "https://hmu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 149,
+    "school_code": "YQH",
+    "school_name": "Học viện Quân y (Hệ quân sự)",
+    "province": "Hà Nội",
+    "website": "https://vmmu.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 150,
+    "school_code": "YTC",
+    "school_name": "Trường Đại học Y tế Công cộng",
+    "province": "Hà Nội",
+    "website": "https://huph.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 151,
+    "school_code": "ZNH",
+    "school_name": "Trường Đại học Văn hoá - Nghệ thuật Quân đội",
+    "province": "Hà Nội",
+    "website": "https://vnq.edu.vn",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 152,
+    "school_code": "DHP",
+    "school_name": "Trường Đại học Quản lý và Công nghệ Hải Phòng",
+    "province": "Hải Phòng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 153,
+    "school_code": "HHA",
+    "school_name": "Trường Đại học Hàng hải Việt Nam",
+    "province": "Hải Phòng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 154,
+    "school_code": "THP",
+    "school_name": "Trường Đại học Hải Phòng",
+    "province": "Hải Phòng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 155,
+    "school_code": "YPB",
+    "school_name": "Trường Đại học Y dược Hải Phòng",
+    "province": "Hải Phòng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 156,
+    "school_code": "C26",
+    "school_name": "Trường Cao đẳng Sư phạm Thái Bình",
+    "province": "Thái Bình",
+    "website": "Chưa xác minh website",
+    "institution_type": "Cao đẳng",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 157,
+    "school_code": "DTB",
+    "school_name": "Trường Đại học Thái Bình",
+    "province": "Thái Bình",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 158,
+    "school_code": "YTB",
+    "school_name": "Trường Đại học Y dược Thái Bình",
+    "province": "Thái Bình",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 159,
+    "school_code": "C12",
+    "school_name": "Trường Cao đẳng Sư phạm Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Cao đẳng",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 160,
+    "school_code": "DTC",
+    "school_name": "Trường Đại học Công nghệ Thông tin và Truyền thông - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 161,
+    "school_code": "DTE",
+    "school_name": "Trường Đại học Kinh tế Quản trị Kinh doanh - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 162,
+    "school_code": "DTF",
+    "school_name": "Khoa Ngoại ngữ - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đơn vị/khoa thuộc đại học",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 163,
+    "school_code": "DTK",
+    "school_name": "Trường Đại học Kỹ thuật Công nghiệp - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 164,
+    "school_code": "DTN",
+    "school_name": "Trường Đại học Nông lâm - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 165,
+    "school_code": "DTQ",
+    "school_name": "Khoa Quốc tế - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đơn vị/khoa thuộc đại học",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 166,
+    "school_code": "DTS",
+    "school_name": "Trường Đại học Sư phạm - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 167,
+    "school_code": "DTY",
+    "school_name": "Trường Đại học Y dược - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 168,
+    "school_code": "DTZ",
+    "school_name": "Trường Đại học Khoa học - Đại học Thái Nguyên",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đơn vị/khoa thuộc đại học",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 169,
+    "school_code": "DVB",
+    "school_name": "Trường Đại học Việt Bắc",
+    "province": "Thái Nguyên",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 170,
+    "school_code": "C19",
+    "school_name": "Trường Cao đẳng Sư phạm Bắc Ninh",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Cao đẳng",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 171,
+    "school_code": "DBH",
+    "school_name": "Trường Đại học Quốc tế Bắc Hà",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 172,
+    "school_code": "DDA",
+    "school_name": "Trường Đại học Công nghệ Đông Á",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 173,
+    "school_code": "HCB",
+    "school_name": "Trường Đại học Kỹ thuật - Hậu cần Công an Nhân dân (Phía Bắc)",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 174,
+    "school_code": "HCN",
+    "school_name": "Trường Đại học Kỹ thuật - Hậu cần Công an Nhân dân (Phía Nam)",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 175,
+    "school_code": "LCH",
+    "school_name": "Trường Sĩ quan Chính trị (hệ quân sự)",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 176,
+    "school_code": "LCS",
+    "school_name": "Trường Sĩ quan Chính trị (hệ dân sự)",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 177,
+    "school_code": "NHB",
+    "school_name": "Học viện Ngân hàng (Cơ sở Bắc Ninh)",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 178,
+    "school_code": "TDB",
+    "school_name": "Trường Đại học Thể dục Thể thao Bắc Ninh",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 179,
+    "school_code": "UKB",
+    "school_name": "Trường Đại học Kinh Bắc",
+    "province": "Bắc Ninh",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 180,
+    "school_code": "C33",
+    "school_name": "Trường Cao đẳng Sư phạm Thừa Thiên Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Cao đẳng",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 181,
+    "school_code": "DHA",
+    "school_name": "Trường Đại học Luật - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 182,
+    "school_code": "DHC",
+    "school_name": "Khoa Giáo dục Thể chất - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đơn vị/khoa thuộc đại học",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 183,
+    "school_code": "DHD",
+    "school_name": "Khoa Du lịch - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đơn vị/khoa thuộc đại học",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 184,
+    "school_code": "DHF",
+    "school_name": "Trường Đại học Ngoại ngữ - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 185,
+    "school_code": "DHK",
+    "school_name": "Trường Đại học Kinh tế - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 186,
+    "school_code": "DHL",
+    "school_name": "Trường Đại học Nông lâm - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 187,
+    "school_code": "DHN",
+    "school_name": "Trường Đại học Nghệ thuật - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 188,
+    "school_code": "DHS",
+    "school_name": "Trường Đại học Sư phạm - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 189,
+    "school_code": "DHT",
+    "school_name": "Trường Đại học Khoa học - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đơn vị/khoa thuộc đại học",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 190,
+    "school_code": "DHY",
+    "school_name": "Trường Đại học Y dược - Đại học Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 191,
+    "school_code": "DPX",
+    "school_name": "Trường Đại học Dân lập Phú Xuân",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 192,
+    "school_code": "HVA",
+    "school_name": "Học viện Âm nhạc Huế",
+    "province": "Huế",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 193,
+    "school_code": "DAD",
+    "school_name": "Trường Đại học Đông Á",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 194,
+    "school_code": "DDC",
+    "school_name": "Khoa Công nghệ - Đại học Đà Nẵng",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đơn vị/khoa thuộc đại học",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 195,
+    "school_code": "DDF",
+    "school_name": "Trường Đại học Ngoại ngữ - Đại học Đà Nẵng",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 196,
+    "school_code": "VKU",
+    "school_name": "Khoa Công nghệ thông tin và truyền thông - Đại học Đà Nẵng",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đơn vị/khoa thuộc đại học",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 197,
+    "school_code": "DDK",
+    "school_name": "Trường Đại học Bách khoa - Đại học Đà Nẵng",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 198,
+    "school_code": "DDQ",
+    "school_name": "Trường Đại học Kinh tế - Đại học Đà Nẵng",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 199,
+    "school_code": "DDS",
+    "school_name": "Trường Đại học Sư phạm - Đại học Đà Nẵng",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 200,
+    "school_code": "DDT",
+    "school_name": "Trường Đại học Duy Tân",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  },
+  {
+    "stt": 201,
+    "school_code": "DDV",
+    "school_name": "Viện Nghiên cứu và Đào tạo Việt Anh",
+    "province": "Đà Nẵng",
+    "website": "Chưa xác minh website",
+    "institution_type": "Đại học/Học viện",
+    "existing_source": null,
+    "existing_verified_date": "2026-09-13"
+  }
+]

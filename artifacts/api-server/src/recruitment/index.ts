@@ -1,0 +1,31 @@
+import { Router } from "express";
+import { adminRecruitmentRoutes } from "./admin-routes";
+import { employerRoutes } from "./employer-routes";
+import { recruitmentErrorHandler } from "./http";
+import { clerkIdentityResolver, createAuth, type IdentityResolver } from "./identity";
+import { meRoutes } from "./me-routes";
+import { publicRoutes } from "./public-routes";
+import { engagementMeRoutes, engagementPublicRoutes } from "./engagement-routes";
+import { schoolRoutes } from "./school-routes";
+
+/**
+ * Recruitment API v2.
+ *   /v2/...                  public catalogue + signed-in candidate features (ownership enforced per handler)
+ *   /v2/employer/...         company-scoped; every handler checks company membership
+ *   /admin/recruitment/...   platform moderation (guarded by the global /admin policy)
+ * `resolveIdentity` is injectable so integration tests do not need a live identity provider.
+ */
+export function createRecruitmentRouter(resolveIdentity: IdentityResolver = clerkIdentityResolver): Router {
+  const auth = createAuth(resolveIdentity);
+  const router = Router();
+  router.use("/v2/employer", employerRoutes(auth));
+  router.use("/v2/school", schoolRoutes(auth));
+  router.use("/v2", publicRoutes(auth));
+  router.use("/v2", engagementPublicRoutes(auth));
+  const me = meRoutes(auth);
+  me.use(engagementMeRoutes()); // shares the sign-in requirement and write limit of the /me router
+  router.use("/v2", me);
+  router.use("/admin/recruitment", adminRecruitmentRoutes());
+  router.use(recruitmentErrorHandler);
+  return router;
+}

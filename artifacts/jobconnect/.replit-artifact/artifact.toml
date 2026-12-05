@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "CareerConnect.vn"
+version = "1.0.0"
+id = "artifacts/jobconnect"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18705
+
+[services.development]
+run = "pnpm --filter @workspace/jobconnect run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/jobconnect", "run", "build" ]
+publicDir = "artifacts/jobconnect/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18705"
+BASE_PATH = "/"

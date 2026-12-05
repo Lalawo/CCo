@@ -1,0 +1,41 @@
+# GAP: Sổ khoảng lệch giữa spec và mã nguồn
+
+Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệu thật, P1 cần trước khi mở rộng người dùng, P2 cải thiện.
+
+## Đã đóng trong đợt này
+
+| Mã | Khoảng lệch | Cách đóng | Bằng chứng |
+| --- | --- | --- | --- |
+| GAP-01 | Hai danh mục tin tách rời: tin đăng qua cổng mới không hiện ở trang chủ, tìm kiếm chung, trang trường; tin từ công cụ thu thập và form quản trị không hiện ở `/viec-lam` | Đồng bộ hai chiều giữa bảng cũ và `job_postings` bằng trigger (migration 0006) | T1 |
+| GAP-15 | Doanh nghiệp không có chỗ tự sửa thông tin; mục "Cài đặt công ty" là màn hình mẫu | API và màn hình Hồ sơ doanh nghiệp thật | T1 |
+| GAP-16 | Tin bị từ chối không có lý do, người đăng không được báo; không có màn hình duyệt tin | Lý do bắt buộc, thông báo, trang `/super-admin/recruitment-moderation` | T1 |
+| GAP-17 | Doanh nghiệp được xác minh nhưng tin đang chờ vẫn kẹt | Duyệt doanh nghiệp tự mở các tin chờ | T1 |
+| GAP-18 | Doanh nghiệp bị từ chối hồ sơ vẫn tạo tin, tin kẹt mãi ở "Chờ duyệt" | Chặn kèm hướng dẫn cập nhật hồ sơ; lưu hồ sơ gửi xét duyệt lại | `employer-routes.ts` |
+| GAP-19 | Tin không có hạn tồn tại vô thời hạn; tin hết hạn vẫn ghi "Đang hiển thị" trong cổng doanh nghiệp | Hạn mặc định 60 ngày, tối đa 180 ngày; tiến trình chuyển "Hết hạn" và báo người đăng | T1 |
+| GAP-20 | Tin của trường ghi vào bảng cũ, không qua duyệt, không nhận được hồ sơ theo quy trình mới | Trường dùng chung form, quy tắc duyệt và hộp hồ sơ với doanh nghiệp | T1 |
+| GAP-21 | Cổng sinh viên toàn dữ liệu mẫu, có điểm "khớp 96%" tự bịa, số thông báo giả | Cổng sinh viên dùng màn hình và dữ liệu thật; các mục còn mẫu gắn nhãn | T3; chưa thử phiên thật |
+| GAP-22 | `/dang-tin` ghi tin vào bảng cũ, cho chọn công ty bất kỳ | Chuyển hướng về form đăng tin của cổng doanh nghiệp | `App.tsx` |
+| GAP-23 | Tìm "node.js" không ra tin có "Node.js" | Chuẩn hóa văn bản tìm kiếm ở cả hai phía | T1 |
+| GAP-24 | 20 màn hình dữ liệu mẫu không có nhãn, trái nguyên tắc sản phẩm | Dải thông báo "Màn hình minh họa" thống nhất trên mọi màn hình mẫu | `DEMO_PATHS` trong `recruitment/shared.tsx` |
+| GAP-25 | Liên kết thông báo đổi bước trỏ sai đường dẫn (`/candidate/applied`) | Sửa thành `/candidate/applied-jobs` | `employer-routes.ts` |
+
+## Còn mở
+
+| Mã | Mức | Khoảng lệch | Yêu cầu liên quan | Hướng xử lý đề xuất |
+| --- | --- | --- | --- | --- |
+| GAP-02 | P0 | Thực tập tốt nghiệp qua nhà trường và theo dõi thực tập (nhật ký, báo cáo, đánh giá) chỉ là màn hình mẫu. Đã gắn nhãn nhưng chưa có chức năng | CAN-13, SCH-11 | Viết spec riêng cho luồng trường làm trung gian; dùng `job_postings` loại `graduation_project` làm nền |
+| GAP-26 | P0 | Chưa chạy thử bất kỳ màn hình sau đăng nhập nào bằng phiên Clerk thật | mọi dòng "Một phần" | Cấu hình khóa Clerk cho môi trường thử, chạy kịch bản bấm tay theo từng spec |
+| GAP-07 | P0 | Thư viện phụ thuộc có lỗ hổng mức critical theo bản audit 01/10/2026 | NFR-14 | Nâng Orval, Vite và các gói được nêu; chạy lại codegen và build |
+| GAP-03 | P1 | Giới hạn tần suất lưu trong bộ nhớ từng máy | NFR-08, NFR-13 | Chuyển sang Redis trước khi chạy nhiều máy chủ |
+| GAP-04 | P1 | Chưa gửi email, Zalo cho thông báo việc làm, lịch phỏng vấn, kết quả duyệt | ENG-10 | Hàng đợi gửi ngoài ứng dụng, mẫu nội dung, nút hủy nhận |
+| GAP-08 | P1 | Chưa tải tệp lên được: CV dạng PDF, logo doanh nghiệp | CAN-04, EMP-06 | Dùng lại dịch vụ lưu tệp đã có của phân hệ minh chứng trường (`objectStorage.ts`) |
+| GAP-12 | P1 | Quản trị nền tảng: người dùng, phân quyền, nhật ký, phân tích, thanh toán, mẫu email, thư viện ảnh là màn hình mẫu | ADM-08 đến ADM-12 | Ưu tiên phân quyền và nhật ký vì liên quan bảo mật |
+| GAP-06 | P1 | API `/api/v2` chưa có trong OpenAPI nên chưa sinh mã tự động | NFR-11 | Bổ sung vào `openapi.yaml` sau khi nâng Orval (GAP-07) |
+| GAP-11 | P1 | Trường chưa tự đăng ký được | SCH-06 | Form đăng ký trường và bước duyệt tương tự doanh nghiệp |
+| GAP-10 | P1 | Chưa có thao tác trường xác nhận học vấn của sinh viên | CAN-14 | Màn hình đối chiếu sinh viên trong cổng trường |
+| GAP-09 | P1 | Chưa có nút báo cáo tin đáng ngờ | CAT-12 | Bảng báo cáo và hàng chờ trong trang duyệt |
+| GAP-05 | P2 | Gói JavaScript một tệp khoảng 950 KB nén | NFR-12 | Tách theo cổng bằng `React.lazy` |
+| GAP-13 | P2 | Chưa cài được như ứng dụng, chưa có thông báo đẩy | ENG-11 | Manifest, service worker, khóa VAPID |
+| GAP-14 | P2 | Chưa có nhắn tin hai chiều trong đơn ứng tuyển | ENG-12 | Mở rộng `application_events` |
+| GAP-27 | P2 | Các trang đọc bảng cũ (trang chủ, tìm kiếm chung, trang trường) vẫn phụ thuộc đồng bộ trigger | CAT-08 | Chuyển dần sang đọc `job_postings`, sau đó bỏ trigger |
+| GAP-28 | P2 | Phân hệ tuyển sinh, hướng nghiệp, nội dung chưa được đối chiếu từng yêu cầu | toàn bộ ADS | Người phụ trách xác nhận từng dòng trong `07-...md` |

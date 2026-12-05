@@ -1,0 +1,329 @@
+/**
+ * End-to-end test of the recruitment API against a real PostgreSQL database.
+ * Requires RECRUITMENT_TEST_DATABASE_URL pointing at a DISPOSABLE database that already has
+ * the legacy schema + drizzle/0003_recruitment_core.sql applied. Run: pnpm run test:recruitment
+ */
+import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
+import test, { after, before } from "node:test";
+import express from "express";
+
+const url = process.env.RECRUITMENT_TEST_DATABASE_URL;
+process.env.DATABASE_URL = url ?? "postgres://unused";
+
+type Json = Record<string, any>;
+let base = "";
+let close: () => Promise<void> = async () => {};
+
+async function call(method: string, path: string, as?: string, body?: unknown): Promise<{ status: number; body: any }> {
+  const response = await fetch(`${base}${path}`, {
+    method,
+    headers: { "content-type": "application/json", ...(as ? { "x-test-user": as } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const textBody = await response.text();
+  return { status: response.status, body: textBody ? JSON.parse(textBody) : null };
+}
+
+before(async () => {
+  if (!url) return;
+  const { createRecruitmentRouter } = await import("./index");
+  const { pool } = await import("@workspace/db");
+  // Test identities: header "x-test-user: <id>" stands in for the identity provider.
+  const router = createRecruitmentRouter(async (req) => {
+    const id = req.header("x-test-user");
+    return id ? { authId: `test_${id}`, loadProfile: async () => ({ email: `${id}@test.local`, emailVerified: true, fullName: `User ${id}`, avatarUrl: null }) } : null;
+  });
+  const app = express();
+  app.use(express.json());
+  app.use("/api", router);
+  const server = app.listen(0);
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
+  close = async () => { server.close(); await pool.end(); };
+
+  await pool.query(`truncate users, job_postings, skills restart identity cascade`);
+  await pool.query(`delete from companies where tax_code like '99%'`);
+  await pool.query(`delete from school_memberships where user_id like 'test_%'`);
+  await pool.query(`delete from schools where name = 'Trường Kiểm Thử'`);
+  await pool.query(`insert into job_industries(label, slug) values ('CNTT (test)', 'cntt-test') on conflict do nothing`);
+});
+after(() => close());
+
+test("recruitment flow: employer posts, candidate applies, ownership is enforced", { skip: !url }, async () => {
+  // Anonymous users can browse but not act.
+  assert.equal((await call("GET", "/v2/meta")).status, 200);
+  assert.equal((await call("GET", "/v2/me")).status, 401);
+  assert.equal((await call("GET", "/v2/employer/companies/1/overview")).status, 401);
+
+  // Employer registers a company (pending verification) and drafts a posting.
+  const company = await call("POST", "/v2/employer/companies", "boss", {
+    name: "Công ty Kiểm Thử", taxCode: "9900000001", industry: "CNTT", province: "Hà Nội", size: "50-199",
+    description: "Doanh nghiệp dùng cho kiểm thử tích hợp.",
+  });
+  assert.equal(company.status, 201, JSON.stringify(company.body));
+  const companyId = company.body.id as number;
+  assert.equal(company.body.status, "pending");
+  assert.equal((await call("POST", "/v2/employer/companies", "other", { ...{ name: "Trùng MST", taxCode: "9900000001", industry: "x", province: "x", size: "1-9", description: "Mô tả đủ dài để hợp lệ nhé." } })).status, 409);
+
+  const draft = {
+    kind: "job", title: "Kỹ sư phần mềm Backend (Node.js)", provinceId: 1, level: "middle", workMode: "hybrid",
+    salaryMin: 20_000_000, salaryMax: 35_000_000, minYearsExperience: 2,
+    description: "Phát triển API cho nền tảng tuyển dụng quy mô lớn, tối ưu truy vấn PostgreSQL.",
+    requirements: "Thành thạo Node.js, PostgreSQL. Ưu tiên có kinh nghiệm Kế toán doanh nghiệp.",
+    skills: ["Node.js", "PostgreSQL"],
+  };
+  assert.equal((await call("POST", `/v2/employer/companies/${companyId}/job-postings`, "stranger", draft)).status, 403);
+  assert.equal((await call("POST", `/v2/employer/companies/${companyId}/job-postings`, "boss", { ...draft, salaryMax: 1 })).status, 400);
+  const posting = await call("POST", `/v2/employer/companies/${companyId}/job-postings`, "boss", draft);
+  assert.equal(posting.status, 201, JSON.stringify(posting.body));
+  const postingId = posting.body.publicId as string;
+
+  // Unverified company: publishing goes to moderation and stays invisible.
+  const pending = await call("POST", `/v2/employer/job-postings/${postingId}/status`, "boss", { status: "published" });
+  assert.equal(pending.body.status, "pending_review");
+  assert.equal((await call("GET", `/v2/job-postings/${postingId}`)).status, 404);
+
+  // Platform approves company + posting (done directly in SQL; admin routes sit behind the global /admin guard).
+  const { pool } = await import("@workspace/db");
+  await pool.query(`update companies set status = 'active' where id = $1`, [companyId]);
+  await pool.query(`update job_postings set status = 'published', published_at = now() where public_id = $1`, [postingId]);
+
+  // Search: accent-insensitive, filters, pagination contract.
+  for (const q of ["ky su phan mem", "Kỹ sư", "node.js", "ke toan"]) {
+    const found = await call("GET", `/v2/job-postings?q=${encodeURIComponent(q)}`);
+    assert.equal(found.status, 200);
+    assert.equal(found.body.total, 1, `query "${q}" should match`);
+  }
+  assert.equal((await call("GET", "/v2/job-postings?q=khong-ton-tai-xyz")).body.total, 0);
+  assert.equal((await call("GET", "/v2/job-postings?provinceIds=1&levels=middle&workModes=hybrid&salaryMin=30000000")).body.total, 1);
+  assert.equal((await call("GET", "/v2/job-postings?provinceIds=26")).body.total, 0);
+  assert.equal((await call("GET", "/v2/job-postings?salaryMin=40000000")).body.total, 0);
+  assert.equal((await call("GET", "/v2/job-postings?page=999&pageSize=50")).status, 400);
+  assert.equal((await call("GET", "/v2/job-postings?pageSize=500")).status, 400);
+  const listed = (await call("GET", "/v2/job-postings")).body.items[0] as Json;
+  assert.deepEqual(listed.skills.map((s: Json) => s.name).sort(), ["Node.js", "PostgreSQL"]);
+  assert.equal("id" in listed, false, "internal numeric ids must not leak");
+  assert.deepEqual((await call("GET", "/v2/job-postings/suggest?q=ky%20su")).body.titles, [draft.title]);
+
+  // Candidate: onboarding, profile, CV, save, apply.
+  assert.equal((await call("POST", `/v2/job-postings/${postingId}/apply`, undefined, {})).status, 401);
+  assert.equal((await call("POST", "/v2/me/onboarding", "an", { accountType: "candidate" })).status, 200);
+  const profile = await call("PUT", "/v2/me/profile", "an", {
+    fullName: "<script>alert(1)</script>An", phone: "0901234567", headline: "Backend Developer", provinceId: 1, yearsExperience: 3, currentLevel: "middle",
+    desiredTitles: ["Backend Developer"], skills: ["Node.js", "Docker"],
+    experiences: [{ companyName: "ACME", title: "Developer", startDate: "2023-01-01" }],
+    educations: [{ schoolName: "ĐH Bách Khoa", major: "CNTT", gpa: 3.4, gpaScale: 4 }],
+  });
+  assert.equal(profile.status, 200, JSON.stringify(profile.body));
+  assert.equal(profile.body.skills.length, 2);
+  assert.ok(profile.body.profile.completeness > 0);
+  assert.equal(profile.body.user.fullName, "alert(1)An", "HTML tags are stripped from user text");
+
+  const resume = await call("POST", "/v2/me/resumes", "an", { title: "CV Backend", data: { summary: "3 năm kinh nghiệm" } });
+  assert.equal(resume.status, 201);
+  assert.equal(resume.body.isDefault, true);
+
+  const recommended = await call("GET", "/v2/me/recommended-jobs", "an");
+  assert.deepEqual(recommended.body.items[0].matchedSkills, ["Node.js"]);
+  assert.deepEqual(recommended.body.items[0].missingSkills, ["PostgreSQL"]);
+
+  assert.equal((await call("PUT", `/v2/me/saved-jobs/${postingId}`, "an")).status, 204);
+  assert.deepEqual((await call("GET", "/v2/me/saved-jobs/ids", "an")).body, [postingId]);
+
+  const applied = await call("POST", `/v2/job-postings/${postingId}/apply`, "an", { coverLetter: "Tôi rất quan tâm vị trí này." });
+  assert.equal(applied.status, 201, JSON.stringify(applied.body));
+  const applicationId = applied.body.publicId as string;
+  assert.equal((await call("POST", `/v2/job-postings/${postingId}/apply`, "an", {})).status, 409, "duplicate apply is rejected");
+  const detail = await call("GET", `/v2/job-postings/${postingId}`, "an");
+  assert.equal(detail.body.viewer.saved, true);
+  assert.equal(detail.body.viewer.application.stage, "new");
+  assert.equal(detail.body.applyCount, 1);
+
+  // Another candidate cannot read or withdraw An's application; another company cannot see it.
+  assert.equal((await call("GET", `/v2/me/applications/${applicationId}`, "binh")).status, 404);
+  assert.equal((await call("POST", `/v2/me/applications/${applicationId}/withdraw`, "binh")).status, 404);
+  assert.equal((await call("GET", `/v2/employer/applications/${applicationId}`, "stranger")).status, 403);
+  assert.equal((await call("GET", `/v2/employer/companies/${companyId}/applications`, "an")).status, 403);
+
+  // Employer works the pipeline.
+  const inbox = await call("GET", `/v2/employer/companies/${companyId}/applications`, "boss");
+  assert.equal(inbox.body.items.length, 1);
+  assert.equal(inbox.body.stageCounts.new, 1);
+  const opened = await call("GET", `/v2/employer/applications/${applicationId}`, "boss");
+  assert.equal(opened.body.candidate.fullName, "alert(1)An");
+  assert.equal(opened.body.resumeSnapshot.title, "CV Backend");
+  assert.equal((await call("POST", `/v2/employer/applications/${applicationId}/notes`, "boss", { note: "Ứng viên tiềm năng, ghi chú nội bộ." })).status, 201);
+  const start = new Date(Date.now() + 3 * 86_400_000);
+  const interview = await call("POST", `/v2/employer/applications/${applicationId}/interviews`, "boss", {
+    mode: "video", scheduledStart: start.toISOString(), scheduledEnd: new Date(start.getTime() + 3_600_000).toISOString(), locationOrLink: "https://meet.example/abc",
+  });
+  assert.equal(interview.status, 201, JSON.stringify(interview.body));
+  assert.equal((await call("PATCH", `/v2/employer/applications/${applicationId}`, "boss", { stage: "offer", rating: 5, messageToCandidate: "Chúc mừng bạn!" })).body.stage, "offer");
+
+  // Candidate sees progress, never the private note; gets notifications and the interview.
+  const mine = await call("GET", `/v2/me/applications/${applicationId}`, "an");
+  assert.equal(mine.body.stage, "offer");
+  assert.ok(mine.body.employerViewedAt);
+  assert.equal(JSON.stringify(mine.body).includes("ghi chú nội bộ"), false);
+  assert.equal(mine.body.interviews.length, 1);
+  const me = await call("GET", "/v2/me", "an");
+  assert.equal(me.body.unreadNotifications, 2);
+  assert.equal((await call("GET", "/v2/me/profile-views", "an")).body[0].views, 1);
+  assert.equal((await call("POST", "/v2/me/notifications/read", "an", {})).status, 204);
+  assert.equal((await call("GET", "/v2/me", "an")).body.unreadNotifications, 0);
+  assert.equal((await call("GET", "/v2/me", "boss")).body.unreadNotifications, 1);
+
+  // Team: invite by e-mail; the invitee gets access on first sign-in; viewers cannot change the pipeline.
+  assert.equal((await call("POST", `/v2/employer/companies/${companyId}/members`, "boss", { email: "hr@test.local", fullName: "HR", role: "VIEWER" })).status, 201);
+  assert.equal((await call("GET", `/v2/employer/companies/${companyId}/overview`, "hr")).status, 200);
+  assert.equal((await call("PATCH", `/v2/employer/applications/${applicationId}`, "hr", { stage: "hired" })).status, 403);
+
+  // Talent search hides people who opted out.
+  assert.equal((await call("GET", `/v2/employer/companies/${companyId}/candidates?level=middle`, "boss")).body.items.length, 1);
+  await call("PUT", "/v2/me/profile", "an", { fullName: "Nguyễn Văn An", visibility: "hidden" });
+  assert.equal((await call("GET", `/v2/employer/companies/${companyId}/candidates`, "boss")).body.items.length, 0);
+
+  // Community content is moderated; salary aggregates need a minimum sample.
+  assert.equal((await call("POST", `/v2/companies/${companyId}/reviews`, "an", { employmentStatus: "interviewed", ratingOverall: 4, pros: "Quy trình phỏng vấn rõ ràng, phản hồi nhanh.", cons: "Văn phòng hơi xa trung tâm thành phố." })).status, 201);
+  assert.equal((await call("GET", `/v2/companies/${companyId}/reviews`)).body.items.length, 0, "pending reviews are not public");
+  for (const who of ["s1", "s2"]) await call("POST", "/v2/salary-reports", who, { jobTitle: "Backend Developer", level: "middle", monthlyGross: 30_000_000 });
+  await pool.query(`update salary_reports set moderation_status = 'approved'`);
+  assert.equal((await call("GET", "/v2/salaries?title=backend")).body.levels.length, 0, "2 reports < minimum sample of 3");
+
+  // Job alerts: a due alert turns new matching postings into one in-app notification, and only once.
+  const { runJobAlerts } = await import("./alert-worker");
+  assert.equal((await call("POST", "/v2/me/job-alerts", "an", { name: "Việc Node.js", frequency: "daily", criteria: { q: "node.js" } })).status, 201);
+  assert.equal((await call("POST", "/v2/me/job-alerts", "an", { name: "Việc bếp", frequency: "daily", criteria: { q: "dau bep" } })).status, 201);
+  await pool.query(`update job_alerts set created_at = now() - interval '2 days'`);
+  assert.equal(await runJobAlerts(), 2);
+  const alertNotes = (await call("GET", "/v2/me/notifications", "an")).body.filter((n: Json) => n.type === "job_alert");
+  assert.equal(alertNotes.length, 1, "only the alert with matches notifies");
+  assert.match(alertNotes[0].link, /^\/viec-lam\?q=node\.js/);
+  assert.equal(await runJobAlerts(), 0, "not due again until the next day");
+
+  // Closing the posting removes it from public search; soft delete keeps the application readable.
+  assert.equal((await call("DELETE", `/v2/employer/job-postings/${postingId}`, "boss")).status, 204);
+  assert.equal((await call("GET", "/v2/job-postings")).body.total, 0);
+  assert.equal((await call("GET", "/v2/me/applications", "an")).body.length, 1);
+});
+
+test("self-service flows: company profile, moderation feedback, school postings, engagement", { skip: !url }, async () => {
+  const { pool } = await import("@workspace/db");
+  const { onCompanyReviewed } = await import("./access");
+  const { expireDuePostings } = await import("./alert-worker");
+  const notes = async (who: string, type: string) => (await call("GET", "/v2/me/notifications", who)).body.filter((n: Json) => n.type === type);
+
+  // Company registers, then completes its own profile. Tax code stays what was registered.
+  const company = await call("POST", "/v2/employer/companies", "ceo", {
+    name: "Công ty Tự Phục Vụ", taxCode: "9900000002", industry: "CNTT", province: "Đà Nẵng", size: "10-49", description: "Doanh nghiệp kiểm thử quy trình tự phục vụ.",
+  });
+  const companyId = company.body.id as number;
+  const profile = { name: "Công ty Tự Phục Vụ", industry: "CNTT", province: "Đà Nẵng", size: "50-199", description: "Giới thiệu đầy đủ hơn về doanh nghiệp kiểm thử.", website: "https://example.vn", contactPhone: "0900000000", establishedYear: "2015" };
+  assert.equal((await call("PUT", `/v2/employer/companies/${companyId}`, "stranger", profile)).status, 403);
+  assert.equal((await call("PUT", `/v2/employer/companies/${companyId}`, "ceo", { ...profile, website: "javascript:alert(1)" })).status, 400);
+  const saved = await call("PUT", `/v2/employer/companies/${companyId}`, "ceo", { ...profile, taxCode: "0000000000" });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  assert.equal(saved.body.size, "50-199");
+  assert.equal(saved.body.taxCode, "9900000002");
+
+  // Posting: publish gets a default deadline and waits for moderation; rejection needs a reason the poster can read.
+  const draft = { kind: "job", title: "Nhân viên kinh doanh phần mềm", provinceId: 1, salaryNegotiable: true, description: "Tư vấn và bán giải pháp phần mềm cho doanh nghiệp vừa và nhỏ.", requirements: "Giao tiếp tốt, chủ động.", skills: ["Bán hàng"] };
+  const first = (await call("POST", `/v2/employer/companies/${companyId}/job-postings`, "ceo", draft)).body.publicId as string;
+  const second = (await call("POST", `/v2/employer/companies/${companyId}/job-postings`, "ceo", { ...draft, title: "Chuyên viên chăm sóc khách hàng" })).body.publicId as string;
+  const submitted = await call("POST", `/v2/employer/job-postings/${first}/status`, "ceo", { status: "published" });
+  assert.equal(submitted.body.status, "pending_review");
+  assert.ok(new Date(submitted.body.expiresAt).getTime() > Date.now() + 50 * 86_400_000, "default deadline applied");
+  await call("POST", `/v2/employer/job-postings/${second}/status`, "ceo", { status: "published" });
+  assert.equal((await call("POST", `/admin/recruitment/job-postings/${first}/decision`, undefined, { decision: "rejected" })).status, 400);
+  assert.equal((await call("POST", `/admin/recruitment/job-postings/${first}/decision`, undefined, { decision: "rejected", note: "Thiếu mức lương và địa chỉ làm việc." })).body.status, "rejected");
+  assert.equal((await notes("ceo", "posting_rejected")).length, 1);
+  assert.equal((await call("GET", `/v2/employer/job-postings/${first}`, "ceo")).body.moderationNote, "Thiếu mức lương và địa chỉ làm việc.");
+
+  // A follower hears about postings released when the company is verified; the rejected one is not released.
+  assert.equal((await call("PUT", `/v2/me/followed-companies/${companyId}`, "fan")).status, 204);
+  await pool.query(`update companies set status = 'active', review_decision = 'approved' where id = $1`, [companyId]);
+  await onCompanyReviewed(companyId, "approved", null);
+  assert.equal((await call("GET", `/v2/job-postings/${second}`)).status, 200);
+  assert.equal((await call("GET", `/v2/job-postings/${first}`)).status, 404);
+  assert.equal((await notes("fan", "followed_company_posting")).length, 1);
+  assert.equal((await notes("ceo", "company_reviewed")).length, 1);
+  // Resubmitting a rejected posting is always re-checked, even for a verified company.
+  assert.equal((await call("POST", `/v2/employer/job-postings/${first}/status`, "ceo", { status: "published" })).body.status, "pending_review");
+  assert.equal((await call("POST", `/admin/recruitment/job-postings/${first}/decision`, undefined, { decision: "approved" })).body.status, "published");
+  assert.equal((await notes("ceo", "posting_approved")).length, 1);
+  assert.equal((await notes("fan", "followed_company_posting")).length, 2);
+
+  const page = await call("GET", `/v2/companies/${companyId}/profile`, "fan");
+  assert.equal(page.body.verified, true);
+  assert.equal(page.body.followers, 1);
+  assert.equal(page.body.openPostings, 2);
+  assert.equal(page.body.viewer.following, true);
+  assert.equal(page.body.responseRate, null, "no rate without enough applications");
+  assert.equal("taxCode" in page.body, false);
+
+  // Deadline passes: posting leaves the feed and the poster is told.
+  // One catalogue: the posting had a mirror row for legacy readers (home page, public search), now closed with it.
+  const mirror = await pool.query(`select j.status from jobs j join job_postings p on p.legacy_job_id = j.id where p.public_id = $1`, [second]);
+  assert.equal(mirror.rows[0]?.status, "active");
+  await pool.query(`update job_postings set expires_at = now() - interval '1 hour' where public_id = $1`, [second]);
+  assert.equal(await expireDuePostings(), 1);
+  assert.equal((await call("GET", `/v2/employer/job-postings/${second}`, "ceo")).body.status, "expired");
+  assert.equal((await pool.query(`select j.status from jobs j join job_postings p on p.legacy_job_id = j.id where p.public_id = $1`, [second])).rows[0].status, "closed");
+  // ...and a posting created through a legacy path (crawler, admin form) shows up in v2 search.
+  await pool.query(`insert into jobs(title, company_id, location, province, industry, description, requirements) values ('Thủ kho xưởng gỗ', $1, 'KCN', 'Hà Nội', 'x', 'Quản lý xuất nhập kho.', 'Cẩn thận.')`, [companyId]);
+  assert.equal((await call("GET", "/v2/job-postings?q=thu%20kho")).body.total, 1);
+  await pool.query(`delete from jobs where title = 'Thủ kho xưởng gỗ'`);
+  assert.equal((await call("GET", "/v2/job-postings?q=thu%20kho")).body.total, 0);
+  assert.equal((await notes("ceo", "posting_expired")).length, 1);
+
+  // School: only its administrators post for it; applications are handled through the same pipeline.
+  const school = await pool.query(`insert into schools(name, province, description, type) values ('Trường Kiểm Thử', 'Hà Nội', 'Trường dùng cho kiểm thử', 'university') returning id`);
+  const schoolId = school.rows[0].id as number;
+  await call("GET", "/v2/me", "dean");
+  await pool.query(`insert into school_memberships(school_id, user_id, role) values ($1, 'test_dean', 'SCHOOL_ADMIN')`, [schoolId]);
+  assert.equal((await call("GET", "/v2/school/mine", "dean")).body[0].schoolId, schoolId);
+  const schoolDraft = { ...draft, kind: "internship", internshipTrack: "graduation_project", title: "Thực tập tốt nghiệp phòng Công nghệ thông tin", durationWeeks: 12 };
+  assert.equal((await call("POST", `/v2/school/${schoolId}/job-postings`, "ceo", schoolDraft)).status, 403);
+  const schoolPosting = await call("POST", `/v2/school/${schoolId}/job-postings`, "dean", schoolDraft);
+  assert.equal(schoolPosting.status, 201, JSON.stringify(schoolPosting.body));
+  const schoolPostingId = schoolPosting.body.publicId as string;
+  assert.equal((await call("PUT", `/v2/employer/job-postings/${schoolPostingId}`, "ceo", schoolDraft)).status, 403);
+  assert.equal((await call("POST", `/v2/employer/job-postings/${schoolPostingId}/status`, "dean", { status: "published" })).body.status, "pending_review", "unverified school is moderated");
+  await call("POST", `/admin/recruitment/job-postings/${schoolPostingId}/decision`, undefined, { decision: "approved" });
+  const listed = await call("GET", "/v2/job-postings?kind=internship&internshipTrack=graduation_project");
+  assert.equal(listed.body.items[0].schoolName, "Trường Kiểm Thử");
+
+  await call("PUT", "/v2/me/profile", "sv", { fullName: "Sinh Viên A", phone: "0911111111", headline: "Sinh viên CNTT năm cuối", skills: ["Java", "SQL", "Git"] });
+  const applied = await call("POST", `/v2/job-postings/${schoolPostingId}/apply`, "sv", {});
+  assert.equal(applied.status, 201, JSON.stringify(applied.body));
+  const inbox = await call("GET", `/v2/school/${schoolId}/applications`, "dean");
+  assert.equal(inbox.body.items.length, 1);
+  const applicationId = inbox.body.items[0].publicId as string;
+  assert.equal((await call("GET", `/v2/employer/applications/${applicationId}`, "ceo")).status, 403);
+  assert.equal((await call("PATCH", `/v2/employer/applications/${applicationId}`, "dean", { stage: "screening" })).body.stage, "screening");
+
+  // The student confirms the interview, then withdraws; after that the school cannot move the application.
+  const when = new Date(Date.now() + 3 * 86_400_000);
+  const slot = await call("POST", `/v2/employer/applications/${applicationId}/interviews`, "dean", { mode: "onsite", scheduledStart: when.toISOString(), scheduledEnd: new Date(when.getTime() + 3_600_000).toISOString(), locationOrLink: "Phòng A1" });
+  assert.equal(slot.status, 201, JSON.stringify(slot.body));
+  assert.equal((await call("POST", `/v2/me/interviews/${slot.body.id}/confirm`, "ceo")).status, 404, "only the candidate confirms");
+  assert.equal((await call("POST", `/v2/me/interviews/${slot.body.id}/confirm`, "sv")).status, 204);
+  assert.ok((await call("GET", "/v2/me/interviews", "sv")).body[0].candidateConfirmedAt);
+  assert.equal((await call("POST", `/v2/me/applications/${applicationId}/withdraw`, "sv")).status, 200);
+  assert.equal((await call("PATCH", `/v2/employer/applications/${applicationId}`, "dean", { stage: "offer" })).status, 409);
+
+  // Engagement: badges come from real activity, streak starts at 1, referral is one-time and never self.
+  const achievements = await call("GET", "/v2/me/achievements", "sv");
+  assert.equal(achievements.body.streakDays, 1);
+  assert.equal(achievements.body.badges.find((b: Json) => b.key === "first_application").earned, true);
+  assert.equal(achievements.body.badges.find((b: Json) => b.key === "offer").earned, false);
+  assert.equal(achievements.body.steps.find((s: Json) => s.key === "skills").done, true);
+  assert.equal(achievements.body.steps.find((s: Json) => s.key === "education").done, false);
+  const code = (await call("GET", "/v2/me/referral", "sv")).body.code as string;
+  assert.match(code, /^[A-Z2-9]{8}$/);
+  assert.equal((await call("GET", "/v2/me/referral", "sv")).body.code, code, "code is stable");
+  assert.equal((await call("POST", "/v2/me/referral/claim", "sv", { code })).status, 404);
+  assert.equal((await call("POST", "/v2/me/referral/claim", "friend", { code: code.toLowerCase() })).status, 200);
+  assert.equal((await call("POST", "/v2/me/referral/claim", "friend", { code })).status, 409);
+  assert.equal((await call("GET", "/v2/me/referral", "sv")).body.invited, 1);
+});
