@@ -94,8 +94,8 @@ export default function Home() {
           </svg>
         </div>
       </section>
-      <section className="bg-white py-12 sm:py-14 lg:min-h-[767px] lg:py-20" aria-labelledby="home-career-heading">
-        <div className="mx-auto max-w-[1184px] px-5 text-center sm:px-8">
+      <section className="bg-white py-12 sm:py-14" aria-labelledby="home-career-heading">
+        <div className="mx-auto w-full max-w-[1184px] px-5 sm:px-8 text-center">
           <div className="mx-auto flex w-fit max-w-full items-center gap-1 rounded-xl bg-[#f2f4f7] p-1" role="tablist" aria-label="Chọn nhóm người dùng">
             {(Object.keys(HOME_AUDIENCES) as HomeAudienceId[]).map((id) => {
               const item = HOME_AUDIENCES[id];
@@ -121,7 +121,7 @@ export default function Home() {
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#788295]">{audience.description}</p>
 
-          <div id="home-audience-panel" role="tabpanel" aria-labelledby={`home-audience-tab-${activeAudienceId}`} className="mx-auto mt-7 grid max-w-[1120px] items-center gap-3 text-left md:grid-cols-5 md:gap-4">
+          <div id="home-audience-panel" role="tabpanel" aria-labelledby={`home-audience-tab-${activeAudienceId}`} className="mx-auto mt-7 grid items-center gap-3 text-left md:grid-cols-5 md:gap-4">
             <div className="grid gap-3 md:grid-cols-2 md:col-span-3">
               {audienceFeatures.map(({ icon: Icon, title, description, href }) => (
                 <Link
@@ -181,7 +181,7 @@ export default function Home() {
       />
 
       <TrustedCompaniesStrip companies={companies.data ?? []} />
-      <section className="relative isolate flex items-center overflow-hidden bg-gradient-to-br from-[#c51e4b] via-[#df2450] to-[#fa741d] py-14 text-white sm:py-16 lg:min-h-[352px]" aria-labelledby="home-cta-title" data-testid="section-home-cta">
+      <section className="relative isolate flex items-center overflow-hidden bg-gradient-to-br from-[#c51e4b] via-[#df2450] to-[#fa741d] py-14 text-white sm:py-16" aria-labelledby="home-cta-title" data-testid="section-home-cta">
         <div aria-hidden="true" className="absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
         <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
           <h2 id="home-cta-title" className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl">Bắt đầu ngay hôm nay</h2>
@@ -213,8 +213,8 @@ function FeaturedJobsSection() {
   const rows = jobs.data ?? [];
 
   return (
-    <section className="flex items-center bg-[#f7f8fa] py-12 sm:py-14 lg:min-h-[685px]" aria-labelledby="home-jobs-title" data-testid="section-home-jobs">
-          <div className="mx-auto max-w-7xl px-4">
+    <section className="flex items-center bg-[#f7f8fa] py-12 sm:py-14" aria-labelledby="home-jobs-title" data-testid="section-home-jobs">
+          <div className="mx-auto w-full max-w-[1184px] px-5 sm:px-8">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#bd1e49]">Cơ hội mới nhất</p>
@@ -267,8 +267,8 @@ function FeaturedInternshipsSection() {
   const rows = internships.data ?? [];
 
   return (
-    <section className="flex items-center bg-white py-12 sm:py-14 lg:min-h-[715px]" aria-labelledby="home-internships-title" data-testid="section-home-internships">
-      <div className="mx-auto max-w-7xl px-4">
+    <section className="flex items-center bg-white py-12 sm:py-14" aria-labelledby="home-internships-title" data-testid="section-home-internships">
+      <div className="mx-auto w-full max-w-[1184px] px-5 sm:px-8">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#3959a8]">Dành cho sinh viên</p>
@@ -292,7 +292,7 @@ function FeaturedInternshipsSection() {
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {rows.slice(0, 7).map((item: Internship) => (
               <Link key={item.id} href={`/thuc-tap/${item.id}`} className="group flex min-h-36 flex-col rounded-xl border border-[#e6e8ed] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#b9c8ed] hover:shadow-md" data-testid={`card-home-internship-${item.id}`}>
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#edf2ff] text-sm font-bold text-[#3959a8]">{item.companyName?.[0] ?? "T"}</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#edf2ff] text-sm font-bold text-[#3959a8]">{(item.companyName ?? "T").replace(/^\[Mẫu\]\s*/, "")[0] ?? "T"}</span>
                 <span className="mt-3 line-clamp-2 text-sm font-bold text-[#202b40] group-hover:text-[#3959a8]">{item.title}</span>
                 <span className="mt-1 truncate text-xs text-[#778195]">{item.companyName || "Đơn vị đăng tuyển chưa cập nhật"}</span>
                 <span className="mt-auto flex flex-wrap gap-2 pt-3 text-[10px]">
@@ -317,8 +317,8 @@ function SuccessStoriesSection({ testimonials, loading }: {
 }) {
   const stories = getApprovedHomeTestimonials(testimonials);
   return (
-    <section className="flex items-center bg-[#f7f8fa] py-12 sm:py-14 lg:min-h-[519px]" aria-labelledby="home-stories-title" data-testid="section-home-stories">
-      <div className="mx-auto w-full max-w-7xl px-4">
+    <section className="flex items-center bg-[#f7f8fa] py-12 sm:py-14" aria-labelledby="home-stories-title" data-testid="section-home-stories">
+      <div className="mx-auto w-full max-w-[1184px] px-5 sm:px-8">
         <div className="mb-8 text-center">
           <h2 id="home-stories-title" className="font-display text-2xl font-bold tracking-tight text-[#182338] sm:text-3xl">Chia sẻ từ cộng đồng</h2>
           <p className="mt-2 text-sm text-[#778195]">
@@ -359,8 +359,8 @@ function SuccessStoriesSection({ testimonials, loading }: {
 function TrustedCompaniesStrip({ companies }: { companies: CompanyPreview[] }) {
   const displayCompanies = companies.slice(0, 8);
   return (
-    <section className="flex items-center border-y border-[#eceef2] bg-[#fbfbfc] py-10 lg:min-h-[208px]" aria-labelledby="home-trusted-title" data-testid="section-home-trusted">
-      <div className="mx-auto w-full max-w-7xl px-4 text-center">
+    <section className="flex items-center border-y border-[#eceef2] bg-[#fbfbfc] py-10" aria-labelledby="home-trusted-title" data-testid="section-home-trusted">
+      <div className="mx-auto w-full max-w-[1184px] px-5 sm:px-8 text-center">
         <h2 id="home-trusted-title" className="text-xs font-semibold tracking-wide text-[#7b8494] sm:text-sm">Tin tưởng bởi các doanh nghiệp hàng đầu</h2>
         {displayCompanies.length > 0 ? (
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-12">
@@ -384,8 +384,8 @@ function FeaturedCompaniesSection({ companies, loading, error, retry }: {
   retry: () => void;
 }) {
   return (
-    <section className="flex items-center bg-white py-12 sm:py-14 lg:min-h-[591px]" aria-labelledby="home-companies-title" data-testid="section-home-companies">
-      <div className="mx-auto max-w-7xl px-4">
+    <section className="flex items-center bg-white py-12 sm:py-14" aria-labelledby="home-companies-title" data-testid="section-home-companies">
+      <div className="mx-auto w-full max-w-[1184px] px-5 sm:px-8">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#778195]">Danh bạ nền tảng</p>
@@ -456,10 +456,10 @@ function CompanyTourSection({ enabled, companies, loading, error }: {
   ];
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#030817] py-12 text-white sm:py-14 lg:min-h-[923px] lg:pb-14 lg:pt-20" aria-labelledby="tour-heading" data-testid="section-home-company-tour">
+    <section className="relative isolate overflow-hidden bg-[#030817] py-12 text-white sm:py-14" aria-labelledby="tour-heading" data-testid="section-home-company-tour">
       <div aria-hidden="true" className="absolute right-[-8rem] top-[-5rem] -z-10 h-[24rem] w-[24rem] rounded-full bg-cyan-500/[.06] blur-3xl" />
       <div aria-hidden="true" className="absolute bottom-[-7rem] left-[-5rem] -z-10 h-[20rem] w-[20rem] rounded-full bg-violet-500/[.08] blur-3xl" />
-      <div className="mx-auto max-w-7xl px-4">
+      <div className="mx-auto w-full max-w-[1184px] px-5 sm:px-8">
         <div className="text-center">
           <span className="inline-flex items-center gap-1.5 rounded-md border border-teal-500/20 bg-teal-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-teal-300">
             <Camera className="h-3 w-3" /> Campus Engagement Marketplace
