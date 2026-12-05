@@ -23,7 +23,7 @@ Giao diện gọi API qua đường dẫn `/api` trên cùng tên miền. Cách 
 
 `Dockerfile` ở thư mục gốc dựng một image phục vụ cả giao diện và API trên cổng 8080, tự cập nhật cơ sở dữ liệu khi khởi động.
 
-- Máy có Docker: tạo `.env` (thêm `POSTGRES_PASSWORD`), rồi `docker compose up -d --build`.
+- Cloud Server hoặc VPS (ví dụ Viettel IDC Cloud Server): xem `docs/trien-khai-cloud-server.md`. Tóm tắt: tạo `.env` (thêm `POSTGRES_PASSWORD`, `SITE_ADDRESS`), rồi `docker compose up -d --build`. HTTPS được cấp tự động.
 - Nhân Hòa Vibe Host: xem `docs/trien-khai-vibe-host.md`.
 
 ## Kiểm tra

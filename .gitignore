@@ -58,3 +58,5 @@ Thumbs.db
 .config/
 .agents/
 attached_assets/
+
+backups/
