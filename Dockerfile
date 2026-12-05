@@ -26,7 +26,7 @@ RUN printf '{"name":"cco-runtime","private":true,"type":"module","dependencies":
 COPY --from=build /src/artifacts/api-server/dist ./dist
 COPY --from=build /src/artifacts/jobconnect/dist/public ./public
 COPY lib/db/drizzle ./migrations
-COPY deploy/migrate.sh deploy/start.sh ./deploy/
+COPY deploy ./deploy
 RUN chmod +x deploy/*.sh && chown -R node:node /app
 USER node
 ENV NODE_ENV=production PORT=8080 STATIC_DIR=/app/public MIGRATIONS_DIR=/app/migrations \

@@ -55,6 +55,13 @@ Bước build giao diện cần khoảng 1,1 GB RAM và vài trăm MB đĩa tạ
 - **Sao lưu**: cần bật sao lưu PostgreSQL trong bảng điều khiển hoặc tự chạy `pg_dump` định kỳ.
 - Cơ sở dữ liệu mới chưa có dữ liệu trường học, doanh nghiệp hay tin đăng. Dữ liệu trên Replit (nếu có) cần được xuất bằng `pg_dump` và nhập sang.
 
-## 6. Cập nhật phiên bản
+## 6. Trang web trống sau khi triển khai
+
+Cơ sở dữ liệu mới chưa có doanh nghiệp, trường hay tin đăng nên trang chủ hiện các con số 0. Có hai cách để có nội dung:
+
+- **Xem thử nhanh bằng dữ liệu mẫu.** Thêm biến môi trường `SEED_SAMPLE_DATA=on` rồi triển khai lại (hoặc khởi động lại). Hệ thống nạp 8 doanh nghiệp, 3 trường, 16 việc làm, 8 tin thực tập và 1 sự kiện, tất cả là hư cấu và có tiền tố `[Mẫu]` trong tên. Dữ liệu mẫu chỉ được nạp một lần và chỉ khi chưa có doanh nghiệp nào. Trước khi mở cho người dùng thật, xóa bằng `psql "$DATABASE_URL" -f deploy/remove-sample-data.sql` và bỏ biến môi trường này.
+- **Nhập dữ liệu thật.** Đăng ký tài khoản, tạo hồ sơ doanh nghiệp tại `/employer`, rồi đăng tin tại `/employer/jobs/create`. Tin của doanh nghiệp chưa được xác minh sẽ chờ quản trị viên duyệt.
+
+## 7. Cập nhật phiên bản
 
 Đẩy mã lên nhánh `main` thì Vibe Host tự build và triển khai lại. Tệp SQL mới trong `lib/db/drizzle/` sẽ tự được áp dụng khi container khởi động. Muốn tắt việc tự chạy, đặt `RUN_MIGRATIONS=off`.

@@ -46,14 +46,21 @@ app.use("/api/admin/website", express.json({ limit: "12mb" }));
 app.use("/api/education/schools", express.json({ limit: "2mb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(
-  clerkMiddleware((req) => ({
-    publishableKey: publishableKeyFromHost(
-      getClerkProxyHost(req) ?? "",
-      process.env.CLERK_PUBLISHABLE_KEY,
-    ),
-  })),
-);
+const clerk = clerkMiddleware((req) => ({
+  publishableKey: publishableKeyFromHost(
+    getClerkProxyHost(req) ?? "",
+    process.env.CLERK_PUBLISHABLE_KEY,
+  ),
+}));
+// Only API calls need a session. Running Clerk on page requests would answer every first visit with a
+// handshake redirect (307) before the page shell, which the browser-side Clerk already handles itself.
+app.use((req, res, next) => {
+  if (req.path === "/api" || req.path.startsWith("/api/")) {
+    clerk(req, res, next);
+    return;
+  }
+  next();
+});
 
 app.use(
   ["/api/discovery-content", "/api/admin/discovery-content"],

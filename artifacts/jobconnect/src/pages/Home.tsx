@@ -83,7 +83,7 @@ export default function Home() {
             ].map(({ label, key, icon: Icon }, index) => (
               <div key={key} className={`flex items-center gap-3 px-3 py-2 sm:px-5 ${index > 0 ? "sm:border-l sm:border-white/10" : ""}`} data-testid={`home-hero-stat-${key}`}>
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[.07] text-[#ff7388]"><Icon className="h-4 w-4" /></span>
-                <span><strong className="block font-display text-lg font-bold leading-5 text-white">{key === "totalCandidates" ? "194+" : stats.isLoading ? "…" : stats.isError ? "—" : stats.data?.[key as keyof typeof stats.data]?.toLocaleString("vi-VN") ?? "—"}</strong><span className="mt-1 block text-[10px] text-[#9ca8bf]">{label}</span></span>
+                <span><strong className="block font-display text-lg font-bold leading-5 text-white">{stats.isLoading ? "…" : stats.isError ? "—" : stats.data?.[key as keyof typeof stats.data]?.toLocaleString("vi-VN") ?? "—"}</strong><span className="mt-1 block text-[10px] text-[#9ca8bf]">{label}</span></span>
               </div>
             ))}
           </div>
@@ -186,7 +186,7 @@ export default function Home() {
         <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
           <h2 id="home-cta-title" className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl">Bắt đầu ngay hôm nay</h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-white/85 sm:text-base">
-            Tham gia cùng 194+ ứng viên đang xây dựng sự nghiệp trên CareerConnect.vn.
+            Tạo hồ sơ miễn phí và bắt đầu xây dựng sự nghiệp trên CareerConnect.vn.
           </p>
           <div className="mt-7 flex flex-col justify-center gap-3 md:flex-row">
             <Link href="/thuc-tap" className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#bd1e46] shadow-md transition hover:bg-white/90" data-testid="link-home-cta-internships">
