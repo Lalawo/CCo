@@ -150,6 +150,10 @@ import SuperAdminSocialMarketing from "./pages/super-admin/SocialMarketing";
 import { HooksCatcher } from "./components/HooksCatcher";
 import RouteMetadata from "./components/seo/RouteMetadata";
 import { BlogHome, BlogCategoryPage, BlogPostPage } from "./pages/blog/BlogPages";
+import SalaryCalculatorPage from "./pages/tools/SalaryCalculator";
+import BhxhCalculatorPage from "./pages/tools/BhxhCalculator";
+import { PersonalityHubPage, QuizPage } from "./pages/tools/QuizPages";
+import { CareerCompassPage, ToolsHubPage } from "./pages/tools/CompassAndHub";
 import { useSiteFeatures, type SiteFeatures } from "./hooks/use-site-features";
 import {
   isSchoolAdminPortalPath,
@@ -280,6 +284,12 @@ function Router() {
         <Route path="/blog/chuyen-muc/:category" component={BlogCategoryPage} />
         <Route path="/blog/chuyen-muc/:category/:sub" component={BlogCategoryPage} />
         <Route path="/blog/:slug" component={BlogPostPage} />
+        <Route path="/cong-cu" component={ToolsHubPage} />
+        <Route path="/cong-cu/tinh-luong-gross-net" component={SalaryCalculatorPage} />
+        <Route path="/cong-cu/tinh-bhxh-mot-lan" component={BhxhCalculatorPage} />
+        <Route path="/cong-cu/la-ban-huong-nghiep" component={CareerCompassPage} />
+        <Route path="/cong-cu/trac-nghiem-tinh-cach" component={PersonalityHubPage} />
+        <Route path="/cong-cu/trac-nghiem/:slug" component={QuizPage} />
         <Route path="/saved" component={SavedItemsPage} />
         {/* Discovery tools precede /tuyen-sinh/:id so static destinations stay reachable. */}
         <Route path="/nganh-hoc" component={FindMajors} />
