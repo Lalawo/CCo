@@ -5,6 +5,7 @@ import { PUBLIC_MENU_GROUPS, type PublicMenuItem } from "@/lib/public-navigation
 import { websiteNavigation, type WebsiteNavigationGroup } from "@/lib/website-navigation";
 import { useWebsite } from "@/hooks/use-website";
 import { BLOG_MENU_ITEMS } from "@/data/blog";
+import { TOOLS_MENU_ITEMS } from "@/data/tools";
 import AdmissionsDataMode from "@/components/AdmissionsDataMode";
 import { isAdmissionsDemoPath } from "@/pages/admissions-demo/paths";
 import {
@@ -20,7 +21,7 @@ const PORTALS = [
 ];
 
 const FOOTER_COLUMNS = [
-  { title: "Ứng viên", links: [{ label: "Việc làm", href: "/viec-lam" }, { label: "Thực tập", href: "/thuc-tap" }, { label: "Tra cứu lương", href: "/luong" }, { label: "Blog", href: "/blog" }] },
+  { title: "Ứng viên", links: [{ label: "Việc làm", href: "/viec-lam" }, { label: "Thực tập", href: "/thuc-tap" }, { label: "Tra cứu lương", href: "/luong" }, { label: "Công cụ", href: "/cong-cu" }, { label: "Blog", href: "/blog" }] },
   { title: "Doanh nghiệp", links: [{ label: "Danh sách doanh nghiệp", href: "/doanh-nghiep" }, { label: "Đăng tin tuyển dụng", href: "/employer/jobs/create" }] },
   { title: "Nhà trường", links: [{ label: "Trường học", href: "/truong-hoc" }, { label: "Tuyển sinh", href: "/nganh-hoc" }] },
 ];
@@ -262,6 +263,7 @@ function compactHeaderGroups(groups: WebsiteNavigationGroup[]): WebsiteNavigatio
     admissions ?? { id: "admissions", label: "Tuyển sinh", items: [] },
     { id: "explore", label: "Khám phá", href: explore?.href, feature: explore?.feature, items: discoverItems },
     { id: "development", label: "Phát triển", href: development?.href, feature: development?.feature, items: developmentItems },
+    { id: "tools", label: "Công cụ", items: [{ id: "tools-all", label: "Tất cả công cụ", href: "/cong-cu" }, ...TOOLS_MENU_ITEMS] },
     { id: "blog", label: "Blog", items: BLOG_MENU_ITEMS },
   ];
 }
