@@ -1,22 +1,18 @@
-import { useEffect, useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { getListCompaniesQueryKey, useListCompanies } from "@workspace/api-client-react";
+import { listCompanies } from "@workspace/api-client-react";
 import type { Company } from "@workspace/api-client-react";
-import { Building2, MapPin, Search, Users, Briefcase, ChevronLeft, ChevronRight } from "lucide-react";
+import { BadgeCheck, Briefcase, Building2, ChevronDown, ChevronRight, MapPin, Search, Sparkles, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import PublicLayout from "@/components/layout/PublicLayout";
 
-type CompanyMeta = { total: number; industries: Array<{ name: string; total: number }> };
+type Facet = { name: string; total: number };
+type FeaturedCompany = { id: number; name: string; industry: string; province: string; logo: string | null; coverImage: string | null; openPostings: number };
+type CompanyMeta = { total: number; industries: Facet[]; provinces?: Facet[]; featured?: FeaturedCompany[] };
 
-const PAGE_SIZE = 30;
-const SIZE_COLOR: Record<string, string> = {
-  "500-1000": "bg-[#edf2eb] text-[#486d60]",
-  "1000-5000": "bg-[#edf2eb] text-[#486d60]",
-  "5000-10000": "bg-[#edf2eb] text-[#486d60]",
-  "10000+": "bg-[#edf2eb] text-[#486d60]",
-};
+const PAGE_SIZE = 24;
+const selectClass = "h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-700 outline-none focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/15";
 
 function buildQuery(values: Record<string, string | number | undefined>) {
   const params = new URLSearchParams();
@@ -26,104 +22,220 @@ function buildQuery(values: Record<string, string | number | undefined>) {
   return params.toString();
 }
 
-function getInitialSearch() {
+function readInitialFilters() {
   const params = new URLSearchParams(window.location.search);
-  return params.get("q")?.trim() || params.get("search")?.trim() || "";
+  return {
+    search: params.get("q")?.trim() || params.get("search")?.trim() || "",
+    province: params.get("province")?.trim() || "",
+    industry: params.get("industry")?.trim() || "",
+  };
+}
+
+function syncUrl(filters: { search: string; province: string; industry: string }) {
+  const query = buildQuery({ q: filters.search, province: filters.province, industry: filters.industry });
+  window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+}
+
+/** Logo tile; falls back to the company initials so empty profiles still read clearly. */
+export function CompanyLogo({ src, name, className = "h-16 w-16" }: { src: string | null | undefined; name: string; className?: string }) {
+  const initials = name.replace(/^(công ty|cty|tập đoàn)\s+(tnhh|cổ phần|cp)?\s*/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]?.toUpperCase()).join("");
+  return <div className={`${className} flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm`}>
+    {src ? <img src={src} alt={`Logo ${name}`} loading="lazy" className="h-full w-full object-contain p-1.5" />
+      : <span className="font-display text-lg font-extrabold text-[#bd1e49]">{initials || <Building2 className="h-6 w-6 text-slate-400" />}</span>}
+  </div>;
+}
+
+/** Cover banner; without an uploaded image we draw a neutral brand pattern instead of a stock photo. */
+export function CompanyCover({ src, className = "" }: { src: string | null | undefined; className?: string }) {
+  return <div className={`relative overflow-hidden bg-[#1f2a44] ${className}`}>
+    {src ? <img src={src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      : <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(189,30,73,.55),transparent_45%),radial-gradient(circle_at_85%_70%,rgba(56,189,248,.35),transparent_40%),linear-gradient(135deg,#1f2a44,#2b3a5c)]" />}
+  </div>;
+}
+
+function FeaturedCard({ company }: { company: FeaturedCompany }) {
+  return <Link href={`/doanh-nghiep/${company.id}`} className="group block w-64 shrink-0 snap-start sm:w-72">
+    <article className="h-full overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:shadow-lg">
+      <CompanyCover src={company.coverImage} className="h-28" />
+      <div className="relative px-4 pb-4 pt-9">
+        <CompanyLogo src={company.logo} name={company.name} className="absolute -top-8 left-4 h-14 w-14" />
+        <h3 className="line-clamp-1 font-bold text-slate-900 group-hover:text-[#bd1e49]">{company.name}</h3>
+        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{company.industry} · {company.province}</p>
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#fdecef] px-2.5 py-1 text-xs font-semibold text-[#bd1e49]"><Briefcase className="h-3.5 w-3.5" />{company.openPostings.toLocaleString("vi-VN")} việc đang tuyển</p>
+      </div>
+    </article>
+  </Link>;
+}
+
+function CompanyCard({ company }: { company: Company }) {
+  return <Link href={`/doanh-nghiep/${company.id}`} className="group block">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:border-[#f3b8c6] hover:shadow-lg">
+      <CompanyCover src={company.coverImage} className="h-32" />
+      <div className="relative flex flex-1 flex-col px-5 pb-5 pt-11">
+        <CompanyLogo src={company.logo} name={company.name} className="absolute -top-9 left-5 h-[72px] w-[72px]" />
+        {company.status === "active" && <span className="absolute right-4 top-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><BadgeCheck className="h-4 w-4" />Đã xác minh</span>}
+        <h3 className="line-clamp-2 min-h-[3rem] font-bold leading-6 text-slate-900 group-hover:text-[#bd1e49]">{company.name}</h3>
+        <p className="mt-1 line-clamp-1 text-sm text-slate-500">{company.industry || "Chưa cập nhật ngành nghề"}</p>
+        {company.description && <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{company.description}</p>}
+        <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1.5 border-t border-slate-100 pt-4 text-xs text-slate-600">
+          <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-slate-400" />{company.province || "Chưa cập nhật"}</span>
+          <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5 text-slate-400" />{company.size ? `${company.size} nhân sự` : "Chưa cập nhật quy mô"}</span>
+        </div>
+        <div className="mt-4 flex items-center justify-between">
+          <span className="text-sm">{company.openJobCount ? <><strong className="text-[#bd1e49]">{company.openJobCount.toLocaleString("vi-VN")}</strong> <span className="text-slate-600">việc làm</span></> : <span className="text-slate-400">Chưa có việc làm</span>}</span>
+          <span className="inline-flex items-center text-sm font-semibold text-[#bd1e49] opacity-80 group-hover:opacity-100">Xem công ty<ChevronRight className="h-4 w-4" /></span>
+        </div>
+      </div>
+    </article>
+  </Link>;
 }
 
 export default function Companies() {
-  const initialSearch = getInitialSearch();
-  const [input, setInput] = useState(initialSearch);
-  const [search, setSearch] = useState(initialSearch);
-  const [industry, setIndustry] = useState("");
-  const [page, setPage] = useState(1);
+  const initial = useMemo(readInitialFilters, []);
+  const [input, setInput] = useState(initial.search);
+  const [draftProvince, setDraftProvince] = useState(initial.province);
+  const [draftIndustry, setDraftIndustry] = useState(initial.industry);
+  const [filters, setFilters] = useState(initial);
 
-  const filters = { search: search || undefined, industry: industry || undefined };
-  const { data: meta, isLoading: isLoadingMeta, isError: isErrorMeta, error: metaError } = useQuery<CompanyMeta>({
-    queryKey: ["public-companies-meta", filters],
+  const apiFilters = { search: filters.search || undefined, industry: filters.industry || undefined, province: filters.province || undefined };
+  const meta = useQuery<CompanyMeta>({
+    queryKey: ["public-companies-meta", apiFilters],
     queryFn: async () => {
-      const response = await fetch(`/api/companies/meta?${buildQuery(filters)}`);
-        if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}: Không thể tải thống kê doanh nghiệp.`);
+      const response = await fetch(`/api/companies/meta?${buildQuery(apiFilters)}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}: Không thể tải thống kê doanh nghiệp.`);
       return response.json();
     },
+    placeholderData: keepPreviousData,
   });
-  const listParams = { ...filters, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE };
-  const { data: companies = [], isLoading, isError, error } = useListCompanies(listParams, {
-    query: {
-      queryKey: getListCompaniesQueryKey(listParams),
-      placeholderData: keepPreviousData,
-    },
+  const list = useInfiniteQuery({
+    queryKey: ["public-companies", apiFilters],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => listCompanies({ ...apiFilters, limit: PAGE_SIZE, offset: pageParam }),
+    getNextPageParam: (lastPage, pages) => lastPage.length < PAGE_SIZE ? undefined : pages.length * PAGE_SIZE,
+    placeholderData: keepPreviousData,
   });
+  const companies = list.data?.pages.flat() ?? [];
+  const total = meta.data?.total ?? 0;
+  const hasFilters = !!(filters.search || filters.province || filters.industry);
+  // Facet lists keep the current choice visible even when the API only returns the top entries.
+  const provinces = withSelected(meta.data?.provinces ?? [], draftProvince);
+  const industries = withSelected(meta.data?.industries ?? [], draftIndustry);
 
-  const totalPages = Math.max(1, Math.ceil((meta?.total ?? 0) / PAGE_SIZE));
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
-
-  const applySearch = () => { setSearch(input.trim()); setPage(1); };
-  const applyIndustry = (value: string) => { setIndustry(value); setPage(1); };
+  function apply(next = { search: input.trim(), province: draftProvince, industry: draftIndustry }) {
+    setFilters(next);
+    syncUrl(next);
+  }
+  function clearAll() {
+    setInput(""); setDraftProvince(""); setDraftIndustry("");
+    apply({ search: "", province: "", industry: "" });
+  }
+  function pickIndustry(name: string) {
+    setDraftIndustry(name);
+    apply({ ...filters, industry: name });
+    document.getElementById("tat-ca-doanh-nghiep")?.scrollIntoView({ behavior: "smooth" });
+  }
 
   return <PublicLayout>
-    <section className="bg-[#e9ede3] py-12 text-[#243d36]">
-      <div className="container mx-auto px-4 text-center">
-        <Badge className="mb-4 border-[#c9d5c7] bg-[#f5f6ef] text-[#486d60]">Danh mục công khai</Badge>
-        <h1 className="mb-2 font-display text-4xl font-bold tracking-tight">Doanh nghiệp</h1>
-        <p className="mx-auto mb-8 max-w-2xl text-[#617168]">
-          {isLoadingMeta ? "Đang tải danh mục doanh nghiệp..." : isErrorMeta ? `Chưa tải được số liệu danh mục. ${metaError instanceof Error ? metaError.message : "Vui lòng thử lại sau."}` : `Có ${(meta?.total ?? 0).toLocaleString("vi-VN")} hồ sơ trong danh mục theo dữ liệu hiện có.`}
-        </p>
-        <form onSubmit={event => { event.preventDefault(); applySearch(); }} className="mx-auto flex max-w-2xl items-center rounded-2xl border border-[#d9d6ca] bg-[#fbfaf6] p-2 shadow-[0_18px_45px_-30px_rgba(22,57,52,.42)]">
-          <Search className="w-4 h-4 text-slate-400 ml-4 shrink-0" />
-          <input value={input} onChange={event => setInput(event.target.value)} placeholder="Tìm tên doanh nghiệp..." className="w-full bg-transparent px-4 py-2.5 text-sm text-[#263e37] outline-none placeholder:text-[#92958c]" />
-          <Button type="submit" className="shrink-0 rounded-xl bg-[#176b60] text-white hover:bg-[#12584f]">Tìm kiếm</Button>
-        </form>
-        <p className="mx-auto mt-4 max-w-2xl text-xs leading-5 text-[#758178]">Hồ sơ trong danh mục có thể chưa được CareerConnect xác minh.</p>
+    <section className="relative overflow-hidden bg-[#1f2a44] text-white">
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_12%_10%,rgba(189,30,73,.5),transparent_38%),radial-gradient(circle_at_90%_85%,rgba(56,189,248,.25),transparent_40%)]" />
+      <div className="container relative mx-auto px-4 pb-24 pt-14 text-center md:pb-28 md:pt-16">
+        <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/80"><Building2 className="h-3.5 w-3.5" />Danh bạ doanh nghiệp</p>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-5xl">Tìm hiểu nơi bạn muốn làm việc</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-base text-white/75">Xem giới thiệu, quy mô, địa điểm và việc đang tuyển của doanh nghiệp trên CareerConnect trước khi ứng tuyển.</p>
       </div>
     </section>
 
-    <main className="container mx-auto px-4 py-10">
-      <div className="flex gap-2 overflow-x-auto pb-3 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button onClick={() => applyIndustry("")} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium ${!industry ? "border-[#176b60] bg-[#176b60] text-white" : "border-[#deddd3] bg-[#fbfaf6] text-[#617168] hover:border-[#8fb5a7]"}`}>Tất cả</button>
-        {meta?.industries.map(item => <button key={item.name} onClick={() => applyIndustry(item.name)} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium ${industry === item.name ? "border-[#176b60] bg-[#176b60] text-white" : "border-[#deddd3] bg-[#fbfaf6] text-[#617168] hover:border-[#8fb5a7]"}`}>{item.name} <span className="opacity-70">({item.total.toLocaleString("vi-VN")})</span></button>)}
-      </div>
+    <div className="container relative z-10 mx-auto -mt-14 px-4">
+      <form onSubmit={event => { event.preventDefault(); apply(); }} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_24px_60px_-30px_rgba(15,23,42,.45)] md:grid-cols-[1.6fr_1fr_1fr_auto]" role="search" aria-label="Tìm doanh nghiệp">
+        <label className="relative block">
+          <span className="sr-only">Tên doanh nghiệp</span>
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input value={input} onChange={event => setInput(event.target.value)} placeholder="Nhập tên doanh nghiệp" className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/15" />
+          {input && <button type="button" onClick={() => setInput("")} aria-label="Xóa từ khóa" className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700"><X className="h-4 w-4" /></button>}
+        </label>
+        <label className="relative block">
+          <span className="sr-only">Địa điểm</span>
+          <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <select value={draftProvince} onChange={event => setDraftProvince(event.target.value)} className={selectClass}>
+            <option value="">Tất cả địa điểm</option>
+            {provinces.map(item => <option key={item.name} value={item.name}>{item.name}{item.total ? ` (${item.total})` : ""}</option>)}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        </label>
+        <label className="relative block">
+          <span className="sr-only">Ngành nghề</span>
+          <Briefcase className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <select value={draftIndustry} onChange={event => setDraftIndustry(event.target.value)} className={selectClass}>
+            <option value="">Tất cả ngành nghề</option>
+            {industries.map(item => <option key={item.name} value={item.name}>{item.name}{item.total ? ` (${item.total})` : ""}</option>)}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        </label>
+        <Button type="submit" className="h-12 rounded-xl bg-[#bd1e49] px-7 text-base font-semibold text-white hover:bg-[#a3183e]"><Search className="mr-2 h-4 w-4" />Tìm kiếm</Button>
+      </form>
+      {hasFilters && <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-slate-500">Đang lọc:</span>
+        {filters.search && <FilterChip label={`“${filters.search}”`} onRemove={() => { setInput(""); apply({ ...filters, search: "" }); }} />}
+        {filters.province && <FilterChip label={filters.province} onRemove={() => { setDraftProvince(""); apply({ ...filters, province: "" }); }} />}
+        {filters.industry && <FilterChip label={filters.industry} onRemove={() => { setDraftIndustry(""); apply({ ...filters, industry: "" }); }} />}
+        <button type="button" onClick={clearAll} className="font-semibold text-[#bd1e49] hover:underline">Xóa bộ lọc</button>
+      </div>}
+    </div>
 
-        <div className="mb-5 flex items-end justify-between">
-          <div><h2 className="text-xl font-bold text-[#293f38]">{isLoadingMeta ? "Đang tải danh mục..." : isErrorMeta ? "Không thể tải số liệu" : `${(meta?.total ?? 0).toLocaleString("vi-VN")} hồ sơ doanh nghiệp`}</h2><p className="mt-1 text-sm text-[#788078]">Trang {page} trên {totalPages} · số liệu theo API</p></div>
-        {(search || industry) && <Button variant="ghost" onClick={() => { setInput(""); setSearch(""); setIndustry(""); setPage(1); }}>Xóa bộ lọc</Button>}
-      </div>
+    <main className="bg-slate-50 pb-16 pt-10">
+      {!hasFilters && !!meta.data?.featured?.length && <section className="container mx-auto mb-12 px-4" aria-labelledby="doanh-nghiep-noi-bat">
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <div>
+            <h2 id="doanh-nghiep-noi-bat" className="flex items-center gap-2 text-xl font-extrabold text-slate-900 md:text-2xl"><Sparkles className="h-5 w-5 text-[#bd1e49]" />Doanh nghiệp đang tuyển nhiều</h2>
+            <p className="mt-1 text-sm text-slate-500">Xếp theo số tin tuyển dụng còn hạn trên CareerConnect.</p>
+          </div>
+        </div>
+        <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:thin]">
+          {meta.data.featured.map(company => <FeaturedCard key={company.id} company={company} />)}
+        </div>
+      </section>}
 
-      {isLoading ? <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">{Array.from({ length: 9 }).map((_, index) => <div key={index} className="h-72 bg-slate-100 animate-pulse rounded-2xl" />)}</div>
-        : isError ? <div role="alert" className="py-24 text-center text-red-700"><p>Không thể tải danh sách doanh nghiệp.</p><p className="text-sm mt-2">{error instanceof Error ? error.message : "Vui lòng thử lại sau."}</p></div>
-        : companies.length === 0 ? <div className="text-center py-24 bg-white rounded-2xl border"><Building2 className="w-12 h-12 text-slate-300 mx-auto mb-4" /><h3 className="font-semibold text-slate-700 mb-2">Không tìm thấy doanh nghiệp phù hợp</h3><p className="text-slate-400 text-sm">Thử thay đổi từ khóa hoặc ngành nghề.</p></div>
-        : <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {companies.map(company => <Link key={company.id} href={`/doanh-nghiep/${company.id}`} className="group block">
-            <article className="border rounded-2xl overflow-hidden hover:shadow-xl transition-all bg-white flex flex-col h-full">
-              <div className="relative h-28 overflow-hidden bg-gradient-to-br from-[#638775] to-[#294e43]">
-                {company.coverImage && <img src={company.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />}
-                <div className="absolute -bottom-0 translate-y-1/2 left-5 w-14 h-14 rounded-xl bg-white border-2 border-white shadow-md flex items-center justify-center overflow-hidden">
-                  {company.logo ? <img src={company.logo} alt={`Logo ${company.name}`} className="w-full h-full object-contain" /> : <Building2 className="w-7 h-7 text-slate-400" />}
-                </div>
-                {company.status === "active" && <Badge className="absolute right-3 top-3 border-0 bg-[#edf2eb] text-[#486d60]">Hồ sơ: đang hoạt động</Badge>}
-              </div>
-              <div className="p-5 pt-10 flex-1 flex flex-col">
-                <h3 className="mb-1 line-clamp-1 font-bold text-[#293f38] group-hover:text-[#176b60]">{company.name}</h3>
-                <p className="text-sm text-slate-500 mb-3 line-clamp-1">{company.industry || "Chưa cập nhật ngành nghề"}</p>
-                {company.description && <p className="text-sm text-slate-600 line-clamp-2 mb-4">{company.description}</p>}
-                <div className="mt-auto space-y-2 mb-4">
-                  <p className="flex items-center text-sm text-slate-600 gap-2"><MapPin className="w-4 h-4 text-slate-400" />{company.province || "Chưa cập nhật địa điểm"}</p>
-                  <p className="flex items-center text-sm text-slate-600 gap-2"><Users className="w-4 h-4 text-slate-400" /><span className={`text-xs px-2 py-0.5 rounded-full ${SIZE_COLOR[company.size ?? ""] ?? "bg-slate-100"}`}>{company.size || "Chưa cập nhật quy mô"}</span></p>
-                  {company.openJobCount != null && <p className="flex items-center gap-2 text-sm"><Briefcase className="h-4 w-4 text-slate-400" /><strong className="text-[#397468]">{company.openJobCount}</strong><span className="text-slate-500">việc làm theo hồ sơ</span></p>}
-                </div>
-                <Button variant="outline" className="w-full border-[#d8ddd3] text-[#3b7568] group-hover:border-[#176b60] group-hover:bg-[#edf2eb]">Xem hồ sơ <ChevronRight className="w-4 h-4 ml-1" /></Button>
-              </div>
-            </article>
-          </Link>)}
+      <section id="tat-ca-doanh-nghiep" className="container mx-auto scroll-mt-24 px-4" aria-labelledby="tat-ca-tieu-de">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="tat-ca-tieu-de" className="text-xl font-extrabold text-slate-900 md:text-2xl">{hasFilters ? "Kết quả tìm kiếm" : "Tất cả doanh nghiệp"} <span className="text-slate-400">({meta.isLoading ? "…" : total.toLocaleString("vi-VN")})</span></h2>
+            {meta.isError && <p className="mt-1 text-sm text-red-700">Chưa tải được số liệu danh mục. {meta.error instanceof Error ? meta.error.message : ""}</p>}
+          </div>
+          {!!meta.data?.industries.length && <div className="flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {meta.data.industries.slice(0, 6).map(item => <button key={item.name} type="button" onClick={() => pickIndustry(filters.industry === item.name ? "" : item.name)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${filters.industry === item.name ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-200 bg-white text-slate-600 hover:border-[#bd1e49] hover:text-[#bd1e49]"}`}>{item.name}</button>)}
+          </div>}
+        </div>
+
+        {list.isLoading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, index) => <div key={index} className="h-80 animate-pulse rounded-2xl bg-slate-200/70" />)}</div>
+          : list.isError ? <div role="alert" className="rounded-2xl border border-red-200 bg-white py-20 text-center text-red-700"><p className="font-semibold">Không thể tải danh sách doanh nghiệp.</p><p className="mt-2 text-sm">{list.error instanceof Error ? list.error.message : "Vui lòng thử lại sau."}</p><Button variant="outline" className="mt-4" onClick={() => list.refetch()}>Thử lại</Button></div>
+          : companies.length === 0 ? <div className="rounded-2xl border border-slate-200 bg-white py-20 text-center"><Building2 className="mx-auto mb-4 h-12 w-12 text-slate-300" /><h3 className="mb-2 font-semibold text-slate-700">Không tìm thấy doanh nghiệp phù hợp</h3><p className="text-sm text-slate-500">Thử đổi từ khóa, địa điểm hoặc ngành nghề.</p>{hasFilters && <Button variant="outline" className="mt-4" onClick={clearAll}>Xóa bộ lọc</Button>}</div>
+          : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{companies.map(company => <CompanyCard key={company.id} company={company} />)}</div>}
+
+        {list.hasNextPage && <div className="mt-10 text-center">
+          <Button variant="outline" size="lg" disabled={list.isFetchingNextPage} onClick={() => list.fetchNextPage()} className="min-w-48 rounded-xl border-[#bd1e49] text-[#bd1e49] hover:bg-[#fdecef] hover:text-[#bd1e49]">
+            {list.isFetchingNextPage ? "Đang tải…" : <>Xem thêm<ChevronDown className="ml-1.5 h-4 w-4" /></>}
+          </Button>
+          <p className="mt-2 text-xs text-slate-500">Đang hiển thị {companies.length.toLocaleString("vi-VN")} / {total.toLocaleString("vi-VN")} doanh nghiệp</p>
         </div>}
+      </section>
 
-      {totalPages > 1 && <nav className="flex justify-center items-center gap-3 mt-10">
-        <Button variant="outline" disabled={page === 1} onClick={() => { setPage(value => value - 1); window.scrollTo({ top: 430, behavior: "smooth" }); }}><ChevronLeft className="w-4 h-4 mr-1" />Trang trước</Button>
-        <span className="text-sm text-slate-600 min-w-28 text-center">{page.toLocaleString("vi-VN")} / {totalPages.toLocaleString("vi-VN")}</span>
-        <Button variant="outline" disabled={page === totalPages} onClick={() => { setPage(value => value + 1); window.scrollTo({ top: 430, behavior: "smooth" }); }}>Trang sau<ChevronRight className="w-4 h-4 ml-1" /></Button>
-      </nav>}
+      {!!meta.data?.industries.length && <section className="container mx-auto mt-14 px-4" aria-labelledby="doanh-nghiep-theo-nganh">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 id="doanh-nghiep-theo-nganh" className="mb-4 font-bold text-slate-900">Doanh nghiệp theo ngành nghề</h2>
+          <div className="flex flex-wrap gap-2">
+            {meta.data.industries.map(item => <button key={item.name} type="button" onClick={() => pickIndustry(item.name)} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-700 hover:bg-[#fdecef] hover:text-[#bd1e49]">{item.name} <span className="text-slate-400">({item.total.toLocaleString("vi-VN")})</span></button>)}
+          </div>
+          <p className="mt-4 text-xs text-slate-500">Thông tin do doanh nghiệp tự khai báo. Huy hiệu “Đã xác minh” chỉ hiển thị khi hồ sơ đã được CareerConnect duyệt.</p>
+        </div>
+      </section>}
     </main>
   </PublicLayout>;
+}
+
+function withSelected(items: Facet[], selected: string): Facet[] {
+  return selected && !items.some(item => item.name === selected) ? [{ name: selected, total: 0 }, ...items] : items;
+}
+
+function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white py-1 pl-3 pr-1.5 text-slate-700">{label}<button type="button" onClick={onRemove} aria-label={`Bỏ lọc ${label}`} className="rounded-full p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-3.5 w-3.5" /></button></span>;
 }

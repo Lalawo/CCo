@@ -86,12 +86,42 @@ router.get("/companies/meta", async (req, res): Promise<void> => {
     .groupBy(companiesTable.industry)
     .orderBy(sql`count(*) desc`)
     .limit(8);
+  const provinces = await db
+    .select({ name: companiesTable.province, total: count() })
+    .from(companiesTable)
+    .where(search ? ilike(companiesTable.name, `%${search}%`) : undefined)
+    .groupBy(companiesTable.province)
+    .orderBy(sql`count(*) desc`)
+    .limit(30);
+  // Featured = active profiles that have the most published, unexpired postings right now (counted from stored rows).
+  const featured = await db.execute<{ id: number; name: string; industry: string; province: string; logo: string | null; cover_image: string | null; open_postings: number }>(sql`
+    select c.id, c.name, c.industry, c.province, c.logo, c.cover_image, count(jp.id)::int as open_postings
+    from companies c
+    join job_postings jp on jp.company_id = c.id and jp.status = 'published' and jp.deleted_at is null
+      and (jp.expires_at is null or jp.expires_at > now())
+    where c.status = 'active'
+    group by c.id
+    order by open_postings desc, c.name
+    limit 8`).then(r => r.rows);
 
   res.json({
     total: Number(summary?.total ?? 0),
     industries: industries.filter(item => item.name).map(item => ({
       name: item.name,
       total: Number(item.total),
+    })),
+    provinces: provinces.filter(item => item.name).map(item => ({
+      name: item.name,
+      total: Number(item.total),
+    })),
+    featured: featured.map(item => ({
+      id: item.id,
+      name: item.name,
+      industry: item.industry,
+      province: item.province,
+      logo: item.logo,
+      coverImage: item.cover_image,
+      openPostings: Number(item.open_postings),
     })),
   });
 });
