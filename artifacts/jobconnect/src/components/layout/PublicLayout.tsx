@@ -1,17 +1,26 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { PUBLIC_MENU_GROUPS, type PublicMenuItem } from "@/lib/public-navigation";
 import { websiteNavigation, type WebsiteNavigationGroup } from "@/lib/website-navigation";
+import { buildHeaderMenus, isHeaderMenuActive, type HeaderColumn, type HeaderIcon, type HeaderLink, type HeaderMenu } from "@/lib/header-navigation";
 import { useWebsite } from "@/hooks/use-website";
 import { BLOG_MENU_ITEMS } from "@/data/blog";
 import { TOOLS_MENU_ITEMS } from "@/data/tools";
 import AdmissionsDataMode from "@/components/AdmissionsDataMode";
 import { isAdmissionsDemoPath } from "@/pages/admissions-demo/paths";
 import {
-  ArrowRight, BriefcaseBusiness, ChevronDown, CircleHelp, GraduationCap, Heart,
-  LogIn, Mail, MapPin, Menu, Phone, Search, School, Sparkles, UserRound, X,
+  ArrowRight, BookOpen, Brain, BriefcaseBusiness, Building2, Bus, Calculator, CalendarDays, ChevronDown, ChevronRight,
+  Compass, FileText, GraduationCap, Heart, LayoutDashboard, Library, Link2, LogIn, Mail, Map, MapPin, Megaphone, Menu,
+  Newspaper, Phone, Route, School, Search, ShieldCheck, Sparkles, Target, UserRound, Wallet, X, type LucideIcon,
 } from "lucide-react";
+
+const ICONS: Record<HeaderIcon, LucideIcon> = {
+  briefcase: BriefcaseBusiness, search: Search, heart: Heart, graduation: GraduationCap, scroll: FileText, building: Building2,
+  bus: Bus, calendar: CalendarDays, megaphone: Megaphone, layout: LayoutDashboard, school: School, book: BookOpen, map: Map,
+  compass: Compass, user: UserRound, route: Route, target: Target, library: Library, wallet: Wallet, calculator: Calculator,
+  shield: ShieldCheck, brain: Brain, newspaper: Newspaper, sparkles: Sparkles, link: Link2,
+};
 
 const PORTALS = [
   { href: "/student", label: "Sinh viên", desc: "Học tập và cơ hội dành cho sinh viên", icon: GraduationCap },
@@ -22,36 +31,43 @@ const PORTALS = [
 
 const FOOTER_COLUMNS = [
   { title: "Ứng viên", links: [{ label: "Việc làm", href: "/viec-lam" }, { label: "Thực tập", href: "/thuc-tap" }, { label: "Tra cứu lương", href: "/luong" }, { label: "Công cụ", href: "/cong-cu" }, { label: "Blog", href: "/blog" }] },
-  { title: "Doanh nghiệp", links: [{ label: "Danh sách doanh nghiệp", href: "/doanh-nghiep" }, { label: "Đăng tin tuyển dụng", href: "/employer/jobs/create" }] },
-  { title: "Nhà trường", links: [{ label: "Trường học", href: "/truong-hoc" }, { label: "Tuyển sinh", href: "/nganh-hoc" }] },
+  { title: "Doanh nghiệp", links: [{ label: "Danh sách doanh nghiệp", href: "/doanh-nghiep" }, { label: "Đăng tin tuyển dụng", href: "/dang-tin" }] },
+  { title: "Tuyển sinh & hướng nghiệp", links: [{ label: "Trường học", href: "/truong-hoc" }, { label: "Ngành học", href: "/nganh-hoc" }, { label: "Điểm chuẩn", href: "/diem-chuan" }, { label: "Khám phá bản thân", href: "/dinh-huong/ban-than" }] },
 ];
+
+const COLUMN_WIDTH = 248;
+const PROMO_WIDTH = 272;
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   const { data: features } = useSiteFeatures();
   const website = useWebsite();
-  const configuredGroups: WebsiteNavigationGroup[] = website.data
-    ? websiteNavigation(website.data.document.menus)
-    : [{ id: "home", label: "Trang chủ", href: "/", items: [] }, { id: "jobs", label: "Việc làm", href: "/viec-lam", items: [] }, ...PUBLIC_MENU_GROUPS];
-  const groups = compactHeaderGroups(configuredGroups);
   const [location] = useLocation();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [menuTop, setMenuTop] = useState(0);
-  const [menuLeft, setMenuLeft] = useState(0);
+  const [panelLeft, setPanelLeft] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const [myCareerOpen, setMyCareerOpen] = useState(false);
-  const [noticeItem, setNoticeItem] = useState<PublicMenuItem | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+
+  const menus = useMemo(() => {
+    const configured: WebsiteNavigationGroup[] = website.data
+      ? websiteNavigation(website.data.document.menus)
+      : [{ id: "home", label: "Trang chủ", href: "/", items: [] }, { id: "jobs", label: "Việc làm", href: "/viec-lam", items: [] }, ...PUBLIC_MENU_GROUPS];
+    const available = (item: PublicMenuItem) => !item.feature || features?.[item.feature] === true;
+    return buildHeaderMenus(configured, { tools: TOOLS_MENU_ITEMS, blog: BLOG_MENU_ITEMS }, available);
+  }, [website.data, features]);
+
+  const closeAll = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    setOpenMenu(null);
+    setMyCareerOpen(false);
+    setMobileOpen(false);
+    setMobileGroup(null);
+  }, []);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpenMenu(null);
-        setMyCareerOpen(false);
-        setMobileOpen(false);
-        setNoticeItem(null);
-      }
-    };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") closeAll(); };
     const onPointerDown = (event: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setOpenMenu(null);
@@ -64,65 +80,70 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onPointerDown);
     };
-  }, []);
+  }, [closeAll]);
 
-  const closeAll = () => {
-    setOpenMenu(null);
-    setMyCareerOpen(false);
-    setMobileOpen(false);
-    setMobileGroup(null);
-  };
-  const active = (href: string) => location === href || location.startsWith(`${href}/`);
-  const featureAvailable = (item: PublicMenuItem) => !item.feature || features?.[item.feature] === true;
+  useEffect(() => { closeAll(); }, [location, closeAll]);
 
-  function activateItem(item: PublicMenuItem) {
-    if (item.children) return;
-    if (!item.href || !featureAvailable(item)) {
-      setNoticeItem(item);
-      setOpenMenu(null);
-      return;
-    }
-    closeAll();
-  }
-  function openGroupMenu(id: string, anchor: HTMLElement) {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [mobileOpen]);
+
+  const active = (href: string) => href === "/" ? location === "/" : location === href || location.startsWith(`${href}/`);
+
+  function openGroupMenu(menu: HeaderMenu, anchor: HTMLElement) {
+    window.clearTimeout(closeTimer.current);
     const rect = anchor.getBoundingClientRect();
-    const width = Math.min(680, window.innerWidth * 0.9);
-    setMenuTop(rect.bottom);
-    setMenuLeft(Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)));
-    setOpenMenu(id);
+    const width = Math.min(panelWidth(menu), window.innerWidth - 24);
+    setPanelLeft(Math.max(12, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 12)));
+    setOpenMenu(menu.id);
+    setMyCareerOpen(false);
   }
+  const scheduleClose = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpenMenu(null), 140);
+  };
+  const cancelClose = () => window.clearTimeout(closeTimer.current);
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-white text-[#172235]">
-      <header ref={headerRef} className="sticky top-0 z-50 border-b border-[#e7e9ee] bg-white shadow-[0_2px_10px_rgba(20,31,52,.035)]">
-        <div className="mx-auto flex h-[65px] max-w-[1500px] items-center gap-3 px-4 sm:px-7">
+      <header ref={headerRef} className="sticky top-0 z-50 border-b border-[#e7e9ee] bg-white shadow-[0_2px_12px_rgba(20,31,52,.04)]">
+        <div className="mx-auto flex h-16 max-w-[1500px] items-center gap-4 px-4 sm:px-7">
           <Link href="/" onClick={closeAll} className="group flex shrink-0 items-center gap-2" data-testid="link-public-home">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#bd1e46] text-white">
-              <BriefcaseBusiness className="h-[17px] w-[17px]" strokeWidth={2.3} />
+            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#d22a55] to-[#a3173b] text-white shadow-[0_4px_12px_-4px_rgba(189,30,70,.6)]">
+              <BriefcaseBusiness className="h-[18px] w-[18px]" strokeWidth={2.3} />
             </span>
-            <span className="font-display text-[1.02rem] font-extrabold tracking-[-.055em] text-[#172235]">
+            <span className="font-display text-[1.08rem] font-extrabold tracking-[-.05em] text-[#172235]">
               Career<span className="text-[#bd1e46]">Connect</span><span className="font-semibold text-[#858d9a]">.vn</span>
             </span>
           </Link>
 
-          <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex" aria-label="Điều hướng chính">
-            {groups.map((group) => {
-              if (!group.items.length) return <RootMenuLink key={group.id} item={group} available={featureAvailable(group)} active={!!group.href && active(group.href)} onActivate={activateItem} />;
-              const expanded = openMenu === group.id;
-              const groupActive = group.items.some((item) => isMenuItemActive(item, active));
+          <nav className="ml-2 hidden h-full min-w-0 flex-1 items-stretch xl:flex 2xl:ml-6" aria-label="Điều hướng chính">
+            {menus.map((menu) => {
+              const isActive = isHeaderMenuActive(menu, active);
+              if (!menu.columns.length) {
+                return <Link key={menu.id} href={menu.href!} onClick={closeAll} className={navItemClass(false, isActive)} data-testid={`link-nav-${menu.id}`}>{menu.label}{isActive && <ActiveBar />}</Link>;
+              }
+              const expanded = openMenu === menu.id;
               return (
-                <div key={group.id} className="relative" onMouseEnter={(event) => openGroupMenu(group.id, event.currentTarget)} onMouseLeave={() => setOpenMenu((value) => value === group.id ? null : value)}>
-                  <button type="button" onClick={(event) => openGroupMenu(group.id, event.currentTarget)} aria-expanded={expanded} className={`inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-semibold transition ${expanded || groupActive ? "bg-[#f8f0f2] text-[#b21e45]" : "text-[#39445a] hover:bg-[#f5f6f8]"}`} data-testid={`button-menu-${group.id}`}>
-                    {group.label}<ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} />
+                <div key={menu.id} className="relative flex" onMouseEnter={(event) => openGroupMenu(menu, event.currentTarget)} onMouseLeave={scheduleClose}>
+                  <button
+                    type="button"
+                    onClick={(event) => expanded ? setOpenMenu(null) : openGroupMenu(menu, event.currentTarget.parentElement!)}
+                    aria-expanded={expanded}
+                    aria-controls={`mega-${menu.id}`}
+                    className={navItemClass(expanded, isActive)}
+                    data-testid={`button-menu-${menu.id}`}
+                  >
+                    {menu.label}
+                    <ChevronDown className={`h-3.5 w-3.5 opacity-60 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
+                    {(isActive || expanded) && <ActiveBar />}
                   </button>
                   {expanded && (
-                    <div className="fixed z-50 w-[min(680px,90vw)] pt-2 text-left" style={{ top: menuTop, left: menuLeft }}>
-                      <div className="overflow-y-auto rounded-xl border border-[#e4e7ed] bg-white p-3 shadow-[0_18px_50px_-24px_rgba(20,31,52,.32)]" style={{ maxHeight: `calc(100dvh - ${menuTop + 16}px)` }}>
-                        {group.href && <DesktopMenuItem item={group} available={featureAvailable(group)} onActivate={activateItem} />}
-                        <div className="grid gap-1 sm:grid-cols-2">
-                          {group.items.map((item) => <DesktopMenuItem key={item.id} item={item} available={featureAvailable(item)} featureAvailable={featureAvailable} onActivate={activateItem} />)}
-                        </div>
-                      </div>
+                    <div id={`mega-${menu.id}`} className="fixed top-16 z-50 pt-0" style={{ left: panelLeft, width: Math.min(panelWidth(menu), window.innerWidth - 24) }} onMouseEnter={cancelClose} onMouseLeave={scheduleClose}>
+                      <MegaPanel menu={menu} active={active} onNavigate={closeAll} />
                     </div>
                   )}
                 </div>
@@ -130,57 +151,42 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          <div className="ml-auto hidden shrink-0 items-center gap-3 xl:flex">
+          <div className="ml-auto hidden shrink-0 items-center gap-1.5 xl:flex">
             {import.meta.env.DEV && (
-              <Link href="/portal-preview" onClick={closeAll} className="whitespace-nowrap px-1 py-2 text-[12px] font-medium text-[#39445a] hover:text-[#bd1e46]" data-testid="link-header-portal-preview">
+              <Link href="/portal-preview" onClick={closeAll} className="whitespace-nowrap rounded-md px-2 py-2 text-[12px] font-medium text-[#6b7586] hover:text-[#bd1e46]" data-testid="link-header-portal-preview">
                 Xem portal
               </Link>
             )}
+            <Link href="/search" onClick={closeAll} aria-label="Tìm kiếm" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#39445a] transition hover:bg-[#f4f5f8] hover:text-[#bd1e46]" data-testid="link-header-search">
+              <Search className="h-[18px] w-[18px]" />
+            </Link>
+            <Link href="/dang-tin" onClick={closeAll} className="hidden items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold text-[#39445a] transition hover:text-[#bd1e46] 2xl:inline-flex" data-testid="link-header-employer">
+              <Building2 className="h-4 w-4" /> Nhà tuyển dụng
+            </Link>
+            <span className="mx-1 hidden h-5 w-px bg-[#e3e6ec] 2xl:block" aria-hidden />
             <div className="relative">
-              <button type="button" onClick={() => { setMyCareerOpen((value) => !value); setOpenMenu(null); }} aria-expanded={myCareerOpen} className="inline-flex items-center gap-1 rounded-md px-1.5 py-2 text-[13px] font-medium text-[#172235] transition hover:text-[#bd1e46] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c51e4b]" data-testid="button-my-careerconnect">
-                <LogIn className="h-4 w-4" /> Đăng nhập <ChevronDown className={`h-3 w-3 transition-transform ${myCareerOpen ? "rotate-180" : ""}`} />
+              <button type="button" onClick={() => { setMyCareerOpen((value) => !value); setOpenMenu(null); }} aria-expanded={myCareerOpen} className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-[13px] font-semibold text-[#172235] transition hover:text-[#bd1e46] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c51e4b]" data-testid="button-my-careerconnect">
+                <LogIn className="h-4 w-4" /> Đăng nhập <ChevronDown className={`h-3 w-3 opacity-60 transition-transform ${myCareerOpen ? "rotate-180" : ""}`} />
               </button>
               {myCareerOpen && <PortalDropdown onNavigate={closeAll} />}
             </div>
-            <Link href="/sign-up" onClick={closeAll} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#d5003d] px-3 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#b90035]" data-testid="link-header-sign-up">
-              <Sparkles className="h-3.5 w-3.5" /> Bắt đầu miễn phí
+            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#d5003d] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(213,0,61,.8)] transition hover:bg-[#b90035]" data-testid="link-header-sign-up">
+              <Sparkles className="h-3.5 w-3.5" /> <span className="hidden 2xl:inline">Bắt đầu miễn phí</span><span className="2xl:hidden">Đăng ký</span>
             </Link>
           </div>
-          <button type="button" className="ml-auto inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#e2e5eb] text-[#333f55] xl:hidden" onClick={() => setMobileOpen((value) => !value)} aria-label={mobileOpen ? "Đóng menu" : "Mở menu"} aria-expanded={mobileOpen} data-testid="button-mobile-menu">
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
+
+          <div className="ml-auto flex items-center gap-1 xl:hidden">
+            <Link href="/search" onClick={closeAll} aria-label="Tìm kiếm" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#333f55] hover:bg-[#f4f5f8]" data-testid="link-mobile-search">
+              <Search className="h-5 w-5" />
+            </Link>
+            <button type="button" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#333f55] hover:bg-[#f4f5f8]" onClick={() => setMobileOpen((value) => !value)} aria-label={mobileOpen ? "Đóng menu" : "Mở menu"} aria-expanded={mobileOpen} data-testid="button-mobile-menu">
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
-          <div className="max-h-[calc(100dvh-65px)] overflow-y-auto border-t border-[#e8eaf0] bg-white px-4 pb-6 pt-3 xl:hidden">
-            <div className="grid grid-cols-2 gap-2">
-              {import.meta.env.DEV && (
-                <Link href="/portal-preview" onClick={closeAll} className="col-span-2 rounded-md border border-[#e2e5eb] bg-[#f9edf0] px-3 py-2.5 text-sm font-semibold text-[#ba1c36]" data-testid="link-mobile-portal-preview">
-                  Xem các portal · Không cần đăng nhập
-                </Link>
-              )}
-              <Link href="/search" onClick={closeAll} className="flex items-center gap-2 rounded-md border border-[#e6e8ed] px-3 py-2.5 text-sm font-semibold text-[#26334b]"><Search className="h-4 w-4" />Tìm kiếm</Link>
-              <Link href="/saved" onClick={closeAll} className="flex items-center gap-2 rounded-md border border-[#e6e8ed] px-3 py-2.5 text-sm font-semibold text-[#26334b]"><Heart className="h-4 w-4" />Đã lưu</Link>
-            </div>
-            <div className="mt-4 divide-y divide-[#eceef2] border-y border-[#eceef2]">
-              {groups.map((group) => group.items.length ? (
-                <div key={group.id}>
-                  <button type="button" onClick={() => setMobileGroup((value) => value === group.id ? null : group.id)} aria-expanded={mobileGroup === group.id} className="flex w-full items-center justify-between py-3 text-left text-sm font-semibold text-[#29364e]" data-testid={`mobile-menu-${group.id}`}>
-                    {group.label}<ChevronDown className={`h-4 w-4 text-[#828b9a] transition-transform ${mobileGroup === group.id ? "rotate-180" : ""}`} />
-                  </button>
-                  {mobileGroup === group.id && <div className="grid gap-1 pb-3 pl-2">{group.href && <MobileItems items={[group]} available={featureAvailable} onActivate={activateItem} />}<MobileItems items={group.items} available={featureAvailable} onActivate={activateItem} /></div>}
-                </div>
-              ) : <RootMenuLink key={group.id} item={group} available={featureAvailable(group)} active={!!group.href && active(group.href)} onActivate={activateItem} />)}
-            </div>
-            <div className="mt-4 rounded-lg bg-[#f7f8fa] p-3">
-              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#7a8495]">My CareerConnect</p>
-              <PortalLinks onNavigate={closeAll} />
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Link href="/sign-in" onClick={closeAll} className="rounded-md border border-[#dfe2e9] py-2.5 text-center text-sm font-semibold text-[#3c475b]">Đăng nhập</Link>
-                <Link href="/sign-up" onClick={closeAll} className="rounded-md bg-[#c51e4b] py-2.5 text-center text-sm font-semibold text-white">Đăng ký</Link>
-              </div>
-            </div>
-          </div>
+          <MobileMenu menus={menus} active={active} openGroup={mobileGroup} onToggleGroup={(id) => setMobileGroup((value) => value === id ? null : id)} onNavigate={closeAll} />
         )}
       </header>
 
@@ -220,61 +226,195 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
 
-      {noticeItem && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#111a2c]/45 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setNoticeItem(null); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="menu-notice-title" className="w-full max-w-md rounded-xl border border-[#e3e6ec] bg-white p-6 shadow-2xl">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f9edf0] text-[#bd2049]"><CircleHelp className="h-5 w-5" /></div>
-            <h2 id="menu-notice-title" className="mt-4 text-lg font-bold text-[#182338]">{noticeItem.label}</h2>
-            <p className="mt-2 text-sm leading-6 text-[#647084]">{noticeItem.feature ? "Tạm chưa mở. Tính năng này sẽ xuất hiện khi được bật trên hệ thống." : "Mục này hiện chưa được triển khai. Bạn vẫn có thể khám phá các danh mục đang hoạt động trên CareerConnect.vn."}</p>
-            <button type="button" onClick={() => setNoticeItem(null)} className="mt-5 w-full rounded-md bg-[#c51e4b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#a91840]" data-testid="button-close-menu-notice">Đã hiểu</button>
-          </section>
+function panelWidth(menu: HeaderMenu) {
+  return menu.columns.length * COLUMN_WIDTH + (menu.promo ? PROMO_WIDTH : 0) + 40;
+}
+
+function navItemClass(expanded: boolean, active: boolean) {
+  return `relative inline-flex items-center gap-1 whitespace-nowrap px-2.5 text-[14px] font-semibold 2xl:px-3.5 transition-colors ${expanded || active ? "text-[#bd1e46]" : "text-[#2b364b] hover:text-[#bd1e46]"}`;
+}
+
+function ActiveBar() {
+  return <span className="pointer-events-none absolute inset-x-2 -bottom-px h-[3px] rounded-t-full bg-[#bd1e46]" aria-hidden />;
+}
+
+function MegaPanel({ menu, active, onNavigate }: { menu: HeaderMenu; active: (href: string) => boolean; onNavigate: () => void }) {
+  return (
+    <div className="overflow-hidden rounded-b-2xl border border-t-0 border-[#e4e7ed] bg-white shadow-[0_28px_60px_-28px_rgba(20,31,52,.38)]" style={{ maxHeight: "calc(100dvh - 80px)" }} data-testid={`mega-panel-${menu.id}`}>
+      <div className="flex max-h-[calc(100dvh-140px)] overflow-y-auto">
+        <div className="grid flex-1 gap-x-2 gap-y-5 p-5" style={{ gridTemplateColumns: `repeat(${menu.columns.length}, minmax(0, 1fr))` }}>
+          {menu.columns.map((column) => <MegaColumn key={column.id} column={column} active={active} onNavigate={onNavigate} />)}
+        </div>
+        {menu.promo && (
+          <div className="m-3 ml-0 flex shrink-0 flex-col justify-between rounded-xl bg-gradient-to-br from-[#2a0c1a] via-[#5d1230] to-[#bd1e46] p-5 text-white" style={{ width: PROMO_WIDTH - 12 }}>
+            <div>
+              <span className="inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-white/90">{menu.promo.eyebrow}</span>
+              <p className="mt-3 font-display text-[19px] font-extrabold leading-tight tracking-[-.02em]">{menu.promo.title}</p>
+              <p className="mt-2 text-[12.5px] leading-5 text-white/75">{menu.promo.text}</p>
+            </div>
+            <Link href={menu.promo.href} onClick={onNavigate} className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-bold text-[#a3173b] transition hover:bg-[#fff1f4]" data-testid={`link-mega-promo-${menu.id}`}>
+              {menu.promo.cta} <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        )}
+      </div>
+      {menu.all && (
+        <div className="flex items-center justify-between border-t border-[#eef0f4] bg-[#f8f9fb] px-5 py-3">
+          <span className="text-[12px] text-[#7d8797]">CareerConnect.vn · {menu.label}</span>
+          <Link href={menu.all.href} onClick={onNavigate} className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#bd1e46] hover:underline" data-testid={`link-mega-all-${menu.id}`}>
+            {menu.all.label} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       )}
     </div>
   );
 }
 
-function compactHeaderGroups(groups: WebsiteNavigationGroup[]): WebsiteNavigationGroup[] {
-  const home = groups.find(group => group.id === "home" || group.href === "/");
-  const jobs = groups.find(group => group.id === "jobs" || group.href === "/viec-lam");
-  const internships = groups.find(group => group.id === "internships" || group.label === "Thực tập");
-  const admissions = groups.find(group => group.id === "admissions" || group.label === "Tuyển sinh");
-  const explore = groups.find(group => group.id === "explore" || group.label === "Khám phá");
-  const development = groups.find(group => group.id === "development" || group.label === "Phát triển");
-  const career = groups.find(group => group.id === "career" || group.label === "Định hướng nghề nghiệp");
-  const reserved = new Set([home, jobs, internships, admissions, explore, development, career].filter(Boolean));
-  const remaining = groups.filter(group => !reserved.has(group));
-  const asMenuItem = (group: WebsiteNavigationGroup): PublicMenuItem => ({
-    id: group.id,
-    label: group.label,
-    href: group.href,
-    feature: group.feature,
-    ...(group.items.length ? { children: group.items } : {}),
-  });
-  const discoverItems = [...(explore?.items ?? []), ...remaining.map(asMenuItem)];
-  const developmentItems = development
-    ? [...development.items, ...(career ? [asMenuItem(career)] : [])]
-    : career?.items ?? [];
-
-  return [
-    jobs ?? { id: "jobs", label: "Việc làm", href: "/viec-lam", items: [] },
-    internships ?? { id: "internships", label: "Thực tập", href: "/thuc-tap", items: [] },
-    admissions ?? { id: "admissions", label: "Tuyển sinh", items: [] },
-    { id: "explore", label: "Khám phá", href: explore?.href, feature: explore?.feature, items: discoverItems },
-    { id: "development", label: "Phát triển", href: development?.href, feature: development?.feature, items: developmentItems },
-    { id: "tools", label: "Công cụ", items: [{ id: "tools-all", label: "Tất cả công cụ", href: "/cong-cu" }, ...TOOLS_MENU_ITEMS] },
-    { id: "blog", label: "Blog", items: BLOG_MENU_ITEMS },
-  ];
+function MegaColumn({ column, active, onNavigate }: { column: HeaderColumn; active: (href: string) => boolean; onNavigate: () => void }) {
+  return (
+    <div className="min-w-0">
+      {column.href
+        ? <Link href={column.href} onClick={onNavigate} className="group mb-2 flex items-center gap-1 px-2.5 text-[11px] font-bold uppercase tracking-[.12em] text-[#8a93a3] hover:text-[#bd1e46]">{column.title}<ChevronRight className="h-3 w-3 opacity-0 transition group-hover:opacity-100" /></Link>
+        : <p className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-[.12em] text-[#8a93a3]">{column.title}</p>}
+      <ul className={column.rich ? "grid gap-0.5" : "grid"}>
+        {column.links.map((item) => <li key={item.id}>{column.rich ? <RichLink item={item} active={active(item.href)} onNavigate={onNavigate} /> : <PlainLink item={item} active={active(item.href)} onNavigate={onNavigate} />}</li>)}
+      </ul>
+    </div>
+  );
 }
 
-function isMenuItemActive(item: PublicMenuItem, active: (href: string) => boolean): boolean {
-  return (!!item.href && active(item.href)) || !!item.children?.some(child => isMenuItemActive(child, active));
+function RichLink({ item, active, onNavigate }: { item: HeaderLink; active: boolean; onNavigate: () => void }) {
+  const Icon = ICONS[item.icon ?? "link"];
+  return (
+    <WebsiteLink href={item.href} onClick={onNavigate} className={`group flex ${item.desc ? "items-start py-2.5" : "items-center py-1.5"} gap-3 rounded-xl px-2.5 transition ${active ? "bg-[#fbf0f3]" : "hover:bg-[#f7f8fa]"}`} testId={`link-menu-item-${item.id}`}>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition ${active ? "bg-[#bd1e46] text-white" : "bg-[#fbeef1] text-[#bd1e46] group-hover:bg-[#bd1e46] group-hover:text-white"}`}><Icon className="h-[18px] w-[18px]" /></span>
+      <span className="min-w-0">
+        <span className={`block text-[13.5px] font-semibold leading-5 ${active ? "text-[#bd1e46]" : "text-[#1f2a3f] group-hover:text-[#bd1e46]"}`}>{item.label}</span>
+        {item.desc && <span className="mt-0.5 block text-[12px] leading-[1.35] text-[#7d8797]">{item.desc}</span>}
+      </span>
+    </WebsiteLink>
+  );
+}
+
+function PlainLink({ item, active, onNavigate }: { item: HeaderLink; active: boolean; onNavigate: () => void }) {
+  return (
+    <WebsiteLink href={item.href} onClick={onNavigate} className={`group flex items-center justify-between rounded-lg px-2.5 py-[7px] text-[13.5px] transition ${active ? "bg-[#fbf0f3] font-semibold text-[#bd1e46]" : "text-[#3a465b] hover:bg-[#f7f8fa] hover:text-[#bd1e46]"}`} testId={`link-menu-item-${item.id}`}>
+      <span className="truncate">{item.label}</span>
+      <ChevronRight className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+    </WebsiteLink>
+  );
+}
+
+function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
+  menus: HeaderMenu[]; active: (href: string) => boolean; openGroup: string | null; onToggleGroup: (id: string) => void; onNavigate: () => void;
+}) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col border-t border-[#e8eaf0] bg-white xl:hidden" data-testid="mobile-menu-panel">
+      <div className="flex-1 overflow-y-auto px-4 pb-6 pt-4">
+        <Link href="/search" onClick={onNavigate} className="flex items-center gap-2.5 rounded-full border border-[#e3e6ec] bg-[#f7f8fa] px-4 py-3 text-sm text-[#7d8797]" data-testid="link-mobile-search-bar">
+          <Search className="h-4 w-4 text-[#bd1e46]" /> Tìm việc làm, công ty, trường học…
+        </Link>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {[
+            { href: "/viec-lam", label: "Việc làm", icon: BriefcaseBusiness },
+            { href: "/thuc-tap", label: "Thực tập", icon: GraduationCap },
+            { href: "/saved", label: "Đã lưu", icon: Heart },
+          ].map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} onClick={onNavigate} className="flex flex-col items-center gap-1.5 rounded-xl border border-[#eceef2] py-3 text-[12px] font-semibold text-[#2b364b]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#fbeef1] text-[#bd1e46]"><Icon className="h-4 w-4" /></span>{label}
+            </Link>
+          ))}
+        </div>
+        {import.meta.env.DEV && (
+          <Link href="/portal-preview" onClick={onNavigate} className="mt-3 block rounded-lg border border-[#f0d6dd] bg-[#fdf3f5] px-3 py-2.5 text-[13px] font-semibold text-[#ba1c36]" data-testid="link-mobile-portal-preview">
+            Xem các portal · Không cần đăng nhập
+          </Link>
+        )}
+
+        <div className="mt-4 divide-y divide-[#eef0f4] rounded-2xl border border-[#eceef2]">
+          {menus.map((menu) => {
+            const Icon = ICONS[menu.icon];
+            const expanded = openGroup === menu.id;
+            const isActive = isHeaderMenuActive(menu, active);
+            const head = (
+              <>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${isActive ? "bg-[#bd1e46] text-white" : "bg-[#fbeef1] text-[#bd1e46]"}`}><Icon className="h-[18px] w-[18px]" /></span>
+                <span className={`flex-1 text-[15px] font-semibold ${isActive ? "text-[#bd1e46]" : "text-[#1f2a3f]"}`}>{menu.label}</span>
+              </>
+            );
+            if (!menu.columns.length) {
+              return <Link key={menu.id} href={menu.href!} onClick={onNavigate} className="flex items-center gap-3 px-3 py-3" data-testid={`mobile-link-${menu.id}`}>{head}<ChevronRight className="h-4 w-4 text-[#a1a8b5]" /></Link>;
+            }
+            return (
+              <div key={menu.id}>
+                <button type="button" onClick={() => onToggleGroup(menu.id)} aria-expanded={expanded} className="flex w-full items-center gap-3 px-3 py-3 text-left" data-testid={`mobile-menu-${menu.id}`}>
+                  {head}<ChevronDown className={`h-4 w-4 text-[#a1a8b5] transition-transform ${expanded ? "rotate-180" : ""}`} />
+                </button>
+                {expanded && (
+                  <div className="space-y-4 px-3 pb-4 pt-1">
+                    {menu.columns.map((column) => (
+                      <div key={column.id}>
+                        <p className="mb-1.5 pl-1 text-[10.5px] font-bold uppercase tracking-[.12em] text-[#8a93a3]">{column.title}</p>
+                        <div className={column.rich ? "grid gap-0.5" : "grid grid-cols-2 gap-1"}>
+                          {column.href && !column.rich && <MobileLink item={{ id: `${column.id}-all`, label: "Tất cả bài viết", href: column.href }} active={active(column.href)} onNavigate={onNavigate} />}
+                          {column.links.map((item) => column.rich
+                            ? <RichLink key={item.id} item={{ ...item, desc: undefined }} active={active(item.href)} onNavigate={onNavigate} />
+                            : <MobileLink key={item.id} item={item} active={active(item.href)} onNavigate={onNavigate} />)}
+                        </div>
+                      </div>
+                    ))}
+                    {menu.all && (
+                      <Link href={menu.all.href} onClick={onNavigate} className="flex items-center justify-center gap-1 rounded-lg bg-[#f7f8fa] py-2.5 text-[13px] font-semibold text-[#bd1e46]">
+                        {menu.all.label} <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <Link href="/dang-tin" onClick={onNavigate} className="mt-4 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#2a0c1a] via-[#5d1230] to-[#bd1e46] p-4 text-white" data-testid="link-mobile-employer">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15"><Building2 className="h-5 w-5" /></span>
+          <span className="flex-1"><span className="block text-sm font-bold">Bạn là nhà tuyển dụng?</span><span className="block text-xs text-white/75">Đăng tin và tiếp cận ứng viên phù hợp</span></span>
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+
+        <div className="mt-4">
+          <p className="mb-2 pl-1 text-[10.5px] font-bold uppercase tracking-[.12em] text-[#8a93a3]">Không gian theo vai trò</p>
+          <div className="grid grid-cols-2 gap-2">
+            {PORTALS.map(({ href, label, icon: Icon }) => (
+              <Link key={href} href={href} onClick={onNavigate} className="flex items-center gap-2 rounded-xl border border-[#eceef2] px-3 py-2.5 text-[13px] font-semibold text-[#2b364b]" data-testid={`link-mobile-portal-${href.slice(1)}`}>
+                <Icon className="h-4 w-4 text-[#bd1e46]" />{label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 border-t border-[#eceef2] bg-white px-4 py-3 shadow-[0_-8px_20px_-16px_rgba(20,31,52,.4)]">
+        <Link href="/sign-in" onClick={onNavigate} className="rounded-full border border-[#dfe2e9] py-2.5 text-center text-sm font-semibold text-[#3c475b]" data-testid="link-mobile-sign-in">Đăng nhập</Link>
+        <Link href="/sign-up" onClick={onNavigate} className="rounded-full bg-[#d5003d] py-2.5 text-center text-sm font-semibold text-white" data-testid="link-mobile-sign-up">Đăng ký</Link>
+      </div>
+    </div>
+  );
+}
+
+function MobileLink({ item, active, onNavigate }: { item: HeaderLink; active: boolean; onNavigate: () => void }) {
+  return (
+    <WebsiteLink href={item.href} onClick={onNavigate} className={`rounded-lg px-2.5 py-2 text-[13.5px] leading-snug ${active ? "bg-[#fbf0f3] font-semibold text-[#bd1e46]" : "text-[#3a465b] active:bg-[#f7f8fa]"}`} testId={`mobile-link-item-${item.id}`}>
+      {item.label}
+    </WebsiteLink>
+  );
 }
 
 function PortalDropdown({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <div className="absolute right-0 top-full z-50 mt-2 w-[330px] rounded-xl border border-[#e3e6ec] bg-white p-2 shadow-[0_18px_50px_-24px_rgba(20,31,52,.35)]">
+    <div className="absolute right-0 top-full z-50 mt-3 w-[330px] rounded-2xl border border-[#e3e6ec] bg-white p-2 shadow-[0_24px_56px_-24px_rgba(20,31,52,.38)]">
       <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[.15em] text-[#929aaa]">Không gian theo vai trò</p>
       <PortalLinks onNavigate={onNavigate} />
       <Link href="/saved" onClick={onNavigate} className="mt-1 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#3a465b] transition hover:bg-[#f6f7f9] hover:text-[#bd1e49]" data-testid="link-header-saved">
@@ -282,8 +422,8 @@ function PortalDropdown({ onNavigate }: { onNavigate: () => void }) {
       </Link>
       <div className="my-2 border-t border-[#eceef2]" />
       <div className="grid grid-cols-2 gap-2 px-1 pb-1">
-        <Link href="/sign-in" onClick={onNavigate} className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dfe2e9] py-2.5 text-xs font-semibold text-[#3c475b]" data-testid="link-sign-in"><LogIn className="h-3.5 w-3.5" />Đăng nhập</Link>
-        <Link href="/sign-up" onClick={onNavigate} className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#c51e4b] py-2.5 text-xs font-semibold text-white" data-testid="link-sign-up">Đăng ký <ArrowRight className="h-3.5 w-3.5" /></Link>
+        <Link href="/sign-in" onClick={onNavigate} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#dfe2e9] py-2.5 text-xs font-semibold text-[#3c475b]" data-testid="link-sign-in"><LogIn className="h-3.5 w-3.5" />Đăng nhập</Link>
+        <Link href="/sign-up" onClick={onNavigate} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#c51e4b] py-2.5 text-xs font-semibold text-white" data-testid="link-sign-up">Đăng ký <ArrowRight className="h-3.5 w-3.5" /></Link>
       </div>
     </div>
   );
@@ -300,50 +440,10 @@ function PortalLinks({ onNavigate }: { onNavigate?: () => void }) {
   </div>;
 }
 
-function DesktopMenuItem({ item, available, featureAvailable, onActivate }: { item: PublicMenuItem; available: boolean; featureAvailable?: (item: PublicMenuItem) => boolean; onActivate: (item: PublicMenuItem) => void }) {
-  if (item.children) {
-    return <div className="rounded-lg bg-[#f7f8fa] px-3 py-2.5 sm:col-span-2" data-testid={`menu-item-${item.id}`}>
-      <span className="block pb-1 text-xs font-bold text-[#29364e]">{item.label}</span>
-      {item.href && <MenuLeaf item={{ ...item, children: undefined }} available={available} onActivate={onActivate} compact />}
-      <div className="flex flex-wrap gap-1.5">{item.children.map((child) => <MenuLeaf key={child.id} item={child} available={available && (featureAvailable?.(child) ?? true)} onActivate={onActivate} compact />)}</div>
-    </div>;
-  }
-  return <MenuLeaf item={item} available={available} onActivate={onActivate} />;
-}
-
-function MenuLeaf({ item, available, onActivate, compact = false }: { item: PublicMenuItem; available: boolean; onActivate: (item: PublicMenuItem) => void; compact?: boolean }) {
-  const inactive = !item.href || !available;
-  const className = `group flex items-center justify-between gap-2 rounded-lg ${compact ? "px-2.5 py-1.5 text-[11px]" : "px-3 py-2.5 text-xs"} ${inactive ? "text-[#858d9b] hover:bg-[#f7f8fa]" : "text-[#3a465b] hover:bg-[#f8f0f2] hover:text-[#b21e45]"}`;
-  const contents = <><span>{item.label}</span><span className="shrink-0 text-[9px] text-[#a1a7b1]">{!available ? "Tạm chưa mở" : !item.href ? "Chưa triển khai" : ""}</span></>;
-  return inactive
-    ? <button type="button" onClick={() => onActivate(item)} className={`${className} w-full text-left`} data-testid={`button-menu-item-${item.id}`}>{contents}</button>
-    : <WebsiteLink href={item.href!} onClick={() => onActivate(item)} className={className} testId={`link-menu-item-${item.id}`}>{contents}</WebsiteLink>;
-}
-
-function MobileItems({ items, available, onActivate }: { items: PublicMenuItem[]; available: (item: PublicMenuItem) => boolean; onActivate: (item: PublicMenuItem) => void }) {
-  return <>{items.map((item) => item.children ? (
-    <div key={item.id} className="rounded-md bg-[#f7f8fa] p-2.5">
-      <p className="mb-1 text-xs font-bold text-[#37435a]">{item.label}</p>
-      {item.href && <MenuLeaf item={{ ...item, children: undefined }} available={available(item)} onActivate={onActivate} />}
-      <div className="grid gap-1 pl-2"><MobileItems items={item.children} available={child => available(item) && available(child)} onActivate={onActivate} /></div>
-    </div>
-  ) : (
-    <MenuLeaf key={item.id} item={item} available={available(item)} onActivate={onActivate} />
-  ))}</>;
-}
-
 export function WebsiteLink({ href, children, className, onClick, testId }: {
   href: string; children: ReactNode; className?: string; onClick?: () => void; testId?: string;
 }) {
   return href.startsWith("https://")
     ? <a href={href} rel="noopener noreferrer" onClick={onClick} className={className} data-testid={testId}>{children}</a>
     : <Link href={href} onClick={onClick} className={className} data-testid={testId}>{children}</Link>;
-}
-function RootMenuLink({ item, available, active, onActivate }: {
-  item: PublicMenuItem; available: boolean; active: boolean; onActivate: (item: PublicMenuItem) => void;
-}) {
-  const className = `inline-flex whitespace-nowrap rounded-md px-2.5 py-2 text-[12px] font-semibold transition ${active ? "text-[#c51e4b]" : "text-[#39445a] hover:bg-[#f5f6f8]"}`;
-  return item.href && available
-    ? <WebsiteLink href={item.href} onClick={() => onActivate(item)} className={className} testId={`link-nav-${item.id}`}>{item.label}</WebsiteLink>
-    : <button type="button" onClick={() => onActivate(item)} className={className} data-testid={`button-nav-${item.id}`}>{item.label}</button>;
 }
