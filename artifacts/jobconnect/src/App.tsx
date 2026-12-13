@@ -149,6 +149,7 @@ import SuperAdminSocialMarketing from "./pages/super-admin/SocialMarketing";
 
 import { HooksCatcher } from "./components/HooksCatcher";
 import RouteMetadata from "./components/seo/RouteMetadata";
+import { BlogHome, BlogCategoryPage, BlogPostPage } from "./pages/blog/BlogPages";
 import { useSiteFeatures, type SiteFeatures } from "./hooks/use-site-features";
 import {
   isSchoolAdminPortalPath,
@@ -275,6 +276,10 @@ function Router() {
         {import.meta.env.DEV && <Route path="/portal-preview" component={PortalPreview} />}
         <Route path="/" component={Home} />
         <Route path="/search" component={PublicSearchPage} />
+        <Route path="/blog" component={BlogHome} />
+        <Route path="/blog/chuyen-muc/:category" component={BlogCategoryPage} />
+        <Route path="/blog/chuyen-muc/:category/:sub" component={BlogCategoryPage} />
+        <Route path="/blog/:slug" component={BlogPostPage} />
         <Route path="/saved" component={SavedItemsPage} />
         {/* Discovery tools precede /tuyen-sinh/:id so static destinations stay reachable. */}
         <Route path="/nganh-hoc" component={FindMajors} />
