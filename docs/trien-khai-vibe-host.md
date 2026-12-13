@@ -1,15 +1,15 @@
 # Triển khai C-Co lên Nhân Hòa Vibe Host
 
-Tài liệu này dùng cho gói Vibe Host (đã soạn theo gói Starter: 1 vCPU, 2 GB RAM, 3 GB NVMe, 3 project). Tên nút trong bảng điều khiển của Nhân Hòa có thể khác đôi chút so với mô tả dưới đây, vì tài liệu được soạn từ trang giới thiệu dịch vụ chứ chưa được thử trên tài khoản thật.
+Tài liệu này dùng cho gói Vibe Host Builder (2 vCPU, 4 GB RAM, 5 GB NVMe, 5 tên miền, 5 project). Gói Starter (1 vCPU, 2 GB RAM, 3 GB) cũng chạy được, xem ghi chú ở mục 5. Tên nút trong bảng điều khiển của Nhân Hòa có thể khác đôi chút so với mô tả dưới đây, vì tài liệu được soạn từ trang giới thiệu dịch vụ chứ chưa được thử trên tài khoản thật.
 
 ## 1. Hệ thống chạy như thế nào
 
-Kho mã có sẵn `Dockerfile` ở thư mục gốc. Một container duy nhất phục vụ cả giao diện và API trên một cổng (mặc định 8080), nên chỉ cần 2 trong 3 project của gói:
+Kho mã có sẵn `Dockerfile` ở thư mục gốc. Một container duy nhất phục vụ cả giao diện và API trên một cổng (mặc định 8080), nên chỉ cần 2 trong 5 project của gói:
 
 | Project | Nội dung |
 | --- | --- |
 | 1 | Cơ sở dữ liệu PostgreSQL 16 |
-| 2 | Ứng dụng C-Co (build từ GitHub bằng `Dockerfile`) |
+| 2 | Ứng dụng C-Co (chạy từ image dựng sẵn `ghcr.io/lalawo/cco:latest`, hoặc build từ GitHub) |
 
 Mỗi lần khởi động, container tự đưa cơ sở dữ liệu lên phiên bản mới nhất (`deploy/migrate.sh`): cơ sở dữ liệu trống thì tạo toàn bộ bảng, cơ sở dữ liệu đã có thì chỉ chạy những tệp SQL chưa chạy. Script không xóa bảng hay dữ liệu.
 
@@ -21,7 +21,9 @@ Mỗi lần khởi động, container tự đưa cơ sở dữ liệu lên phiê
 ## 3. Các bước
 
 1. **Tạo PostgreSQL.** Trong Vibe Host, tạo một dịch vụ PostgreSQL (phiên bản 16 nếu được chọn). Ghi lại chuỗi kết nối nội bộ dạng `postgres://USER:PASSWORD@HOST:5432/DBNAME`. Tài khoản cơ sở dữ liệu cần quyền tạo extension `pg_trgm` và `unaccent`.
-2. **Tạo ứng dụng từ GitHub.** Chọn kết nối GitHub, kho `Lalawo/CCo`, nhánh `main`. Kiểu build chọn Dockerfile (đường dẫn `./Dockerfile`). Cổng ứng dụng: `8080`.
+2. **Tạo ứng dụng.** Có hai cách, nên dùng cách a:
+   - **a. Từ Docker image (khuyên dùng).** Chọn tạo ứng dụng từ Docker image, nhập `ghcr.io/lalawo/cco:latest`, cổng `8080`. Image do GitHub Actions dựng sẵn mỗi lần đẩy mã lên `main` (workflow `docker-image`), ở chế độ công khai nên không cần tài khoản registry. Host không phải build nên không tốn RAM và đĩa tạm. Image nặng khoảng 80 MB nén, khoảng 250 MB khi giải nén.
+   - **b. Build từ GitHub.** Kết nối GitHub, chọn kho `Lalawo/CCo`, nhánh `main`. Kiểu build chọn Dockerfile (đường dẫn `./Dockerfile`), không chọn tự nhận diện. Cổng ứng dụng: `8080`. Kho đang để riêng tư, nên phải cấp quyền cho Vibe Host (xem mục 4).
 3. **Khai báo biến môi trường** cho ứng dụng:
 
    | Biến | Giá trị |
@@ -38,30 +40,36 @@ Mỗi lần khởi động, container tự đưa cơ sở dữ liệu lên phiê
 5. **Kiểm tra.** Mở `https://ten-mien/api/healthz` phải trả về `{"status":"ok"}`. Mở trang chủ, đăng ký thử một tài khoản.
 6. **Gắn tên miền và SSL** trong bảng điều khiển (SSL được cấp tự động).
 
-## 4. Nếu build bị lỗi hết bộ nhớ hoặc hết dung lượng
+## 4. Vibe Host không kết nối được GitHub hoặc không tải được kho
 
-Bước build giao diện cần khoảng 1,1 GB RAM và vài trăm MB đĩa tạm. Trên gói Starter việc này sát giới hạn. Nếu build thất bại, dùng image dựng sẵn:
+Kho `Lalawo/CCo` để ở chế độ riêng tư (private). Vibe Host chỉ tải được kho công khai hoặc kho riêng tư đã được cấp quyền. Cách xử lý, theo thứ tự nên thử:
 
-1. Trên GitHub, mở tab Actions của kho, chạy workflow `docker-image` (workflow cũng tự chạy mỗi lần đẩy mã lên `main`).
-2. Vào Packages của kho, đặt gói `cco` ở chế độ Public (hoặc khai báo tài khoản registry trong Vibe Host).
-3. Trong Vibe Host, tạo ứng dụng từ Docker image `ghcr.io/lalawo/cco:latest` thay cho build từ mã nguồn, các biến môi trường giữ nguyên.
+1. **Bỏ qua GitHub, dùng Docker image** `ghcr.io/lalawo/cco:latest` như bước 2a. Đây là cách ít lỗi nhất.
+2. **Cấp quyền cho Vibe Host.** Khi GitHub hỏi quyền, chọn "All repositories" hoặc tích chọn `CCo`. Nếu đã kết nối rồi mà không thấy kho: vào GitHub, mục Settings, rồi Applications (tab "Installed GitHub Apps" hoặc "Authorized OAuth Apps"), mở ứng dụng của nhà cung cấp và thêm `CCo` vào danh sách kho được phép. Sau đó quay lại Vibe Host, ngắt kết nối GitHub rồi kết nối lại.
+3. **Chỉ có ô "Git URL" hoặc "repo công khai".** Ô này không dùng được với kho riêng tư. Dùng cách 1, hoặc tải mã nguồn dạng zip (trên GitHub: nút Code, rồi Download ZIP; tệp nhỏ hơn 50 MB). Không nên chuyển kho sang công khai chỉ để triển khai.
+4. **Build xong nhưng không chạy.** Thư mục gốc có cả `package.json` lẫn `main.py`, nên nếu để Vibe Host tự nhận diện, nó có thể chọn sai kiểu ứng dụng. Hãy chọn rõ kiểu build Dockerfile.
 
-## 5. Giới hạn của gói Starter
+## 5. Nếu build bị lỗi hết bộ nhớ hoặc hết dung lượng
 
-- **Dung lượng 3 GB** là giới hạn chặt nhất: image ứng dụng, PostgreSQL và dữ liệu dùng chung. Phù hợp cho chạy thử và giai đoạn đầu, khoảng vài chục nghìn tin tuyển dụng. Mục tiêu 500.000 doanh nghiệp và hàng triệu hồ sơ cần cơ sở dữ liệu vài chục GB, RAM từ 8 đến 16 GB trở lên và nên tách máy chủ cơ sở dữ liệu riêng. Các con số này là ước lượng, cần đo lại bằng dữ liệu thật.
-- **RAM 2 GB**: ứng dụng dùng khoảng 160 đến 500 MB, phần còn lại cho PostgreSQL. Nên đặt `shared_buffers` khoảng 256 MB nếu bảng điều khiển cho chỉnh.
-- **1 vCPU**: tìm kiếm theo từ khóa rộng sẽ chậm dần khi dữ liệu lớn.
+Build từ mã nguồn cần khoảng 1,1 GB RAM và 1 đến 2 GB đĩa tạm (thư viện Node và bộ nhớ đệm build). Gói Builder đủ RAM, nhưng 5 GB đĩa dùng chung với cơ sở dữ liệu nên vẫn có thể đầy. Nếu build thất bại, chuyển sang dùng Docker image như bước 2a, các biến môi trường giữ nguyên. Image được cập nhật mỗi lần đẩy mã lên `main`; theo dõi ở tab Actions của kho.
+
+## 6. Giới hạn của gói
+
+- **Dung lượng 5 GB** là giới hạn chặt nhất: image ứng dụng (khoảng 250 MB), PostgreSQL và dữ liệu dùng chung. Đủ cho chạy thử và giai đoạn đầu, khoảng vài chục nghìn đến một trăm nghìn tin tuyển dụng. Mục tiêu 500.000 doanh nghiệp và hàng triệu hồ sơ cần cơ sở dữ liệu vài chục GB, RAM từ 8 đến 16 GB trở lên và nên tách máy chủ cơ sở dữ liệu riêng. Các con số này là ước lượng, cần đo lại bằng dữ liệu thật.
+- **RAM 4 GB**: ứng dụng dùng khoảng 160 đến 500 MB, phần còn lại cho PostgreSQL. Nếu bảng điều khiển cho chỉnh, đặt `shared_buffers` khoảng 512 MB đến 1 GB. Trên gói Starter (2 GB) đặt khoảng 256 MB.
+- **2 vCPU**: tìm kiếm theo từ khóa rộng sẽ chậm dần khi dữ liệu lớn.
+- **Tên miền**: gói có 5 tên miền; một tên miền là đủ cho cả giao diện và API (API nằm ở `/api`).
 - **Tải tệp minh chứng của trường** đang dùng kho lưu trữ của Replit nên chưa hoạt động trên Vibe Host. Các phần còn lại không phụ thuộc Replit.
 - **Sao lưu**: cần bật sao lưu PostgreSQL trong bảng điều khiển hoặc tự chạy `pg_dump` định kỳ.
 - Cơ sở dữ liệu mới chưa có dữ liệu trường học, doanh nghiệp hay tin đăng. Dữ liệu trên Replit (nếu có) cần được xuất bằng `pg_dump` và nhập sang.
 
-## 6. Trang web trống sau khi triển khai
+## 7. Trang web trống sau khi triển khai
 
 Cơ sở dữ liệu mới chưa có doanh nghiệp, trường hay tin đăng nên trang chủ hiện các con số 0. Có hai cách để có nội dung:
 
 - **Xem thử nhanh bằng dữ liệu mẫu.** Thêm biến môi trường `SEED_SAMPLE_DATA=on` rồi triển khai lại (hoặc khởi động lại). Hệ thống nạp 8 doanh nghiệp, 3 trường, 16 việc làm, 8 tin thực tập và 1 sự kiện, tất cả là hư cấu và có tiền tố `[Mẫu]` trong tên. Dữ liệu mẫu chỉ được nạp một lần và chỉ khi chưa có doanh nghiệp nào. Trước khi mở cho người dùng thật, xóa bằng `psql "$DATABASE_URL" -f deploy/remove-sample-data.sql` và bỏ biến môi trường này.
 - **Nhập dữ liệu thật.** Đăng ký tài khoản, tạo hồ sơ doanh nghiệp tại `/employer`, rồi đăng tin tại `/employer/jobs/create`. Tin của doanh nghiệp chưa được xác minh sẽ chờ quản trị viên duyệt.
 
-## 7. Cập nhật phiên bản
+## 8. Cập nhật phiên bản
 
-Đẩy mã lên nhánh `main` thì Vibe Host tự build và triển khai lại. Tệp SQL mới trong `lib/db/drizzle/` sẽ tự được áp dụng khi container khởi động. Muốn tắt việc tự chạy, đặt `RUN_MIGRATIONS=off`.
+Nếu build từ GitHub: đẩy mã lên nhánh `main` thì Vibe Host tự build và triển khai lại. Nếu dùng Docker image: đẩy mã lên `main`, chờ workflow `docker-image` chạy xong (khoảng vài phút), rồi bấm triển khai lại (redeploy) trong Vibe Host để tải image mới. Tệp SQL mới trong `lib/db/drizzle/` sẽ tự được áp dụng khi container khởi động. Muốn tắt việc tự chạy, đặt `RUN_MIGRATIONS=off`.
