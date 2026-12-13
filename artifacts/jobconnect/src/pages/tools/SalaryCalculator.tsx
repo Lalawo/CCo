@@ -4,6 +4,7 @@ import {
   calculateSalary, DEPENDENT_DEDUCTION, EMPLOYEE_RATES, EMPLOYER_RATES, findPeriod, formatVnd, PERSONAL_DEDUCTION,
   POLICY_PERIODS, REGIONAL_MINIMUM_WAGE, TAX_BRACKETS, type Region, type TaxMethod,
 } from "@/lib/tools/salary";
+import { Link } from "wouter";
 import { Article, Card, Notice, ToolPage } from "./ToolLayout";
 
 const parseMoney = (value: string) => Number(value.replace(/[^\d]/g, "")) || 0;
@@ -22,11 +23,20 @@ export default function SalaryCalculatorPage() {
   const [periodId, setPeriodId] = useState(POLICY_PERIODS[0].id);
   const [taxMethod, setTaxMethod] = useState<TaxMethod>("progressive");
   const [exempt, setExempt] = useState(0);
+  const [currency, setCurrency] = useState<"VND" | "USD">("VND");
+  const [rate, setRate] = useState(25_000);
+
+  // Mọi khoản tiền được lưu bằng VNĐ; khi chọn USD, ô nhập hiển thị và nhận giá trị USD theo tỷ giá người dùng nhập.
+  const factor = currency === "USD" ? Math.max(1, rate) : 1;
+  const unit = currency === "USD" ? "USD" : "VNĐ";
+  const toInput = (vnd: number) => showMoney(Math.round(vnd / factor));
+  const fromInput = (text: string) => parseMoney(text) * factor;
 
   const result = useMemo(() => calculateSalary({
     amount, direction, insuranceSalary: insuranceMode === "full" ? null : insuranceSalary,
     dependents, region, periodId, taxMethod, taxExemptIncome: exempt,
   }), [amount, direction, insuranceMode, insuranceSalary, dependents, region, periodId, taxMethod, exempt]);
+  const usd = (vnd: number) => currency === "USD" ? ` ≈ ${new Intl.NumberFormat("vi-VN").format(Math.round(vnd / factor))} USD` : "";
   const period = findPeriod(periodId);
   const flat = taxMethod === "flat10";
 
@@ -46,9 +56,23 @@ export default function SalaryCalculatorPage() {
             ))}
           </div>
 
+          <div className="mt-4 grid grid-cols-[1fr_auto] items-end gap-3">
+            <fieldset>
+              <legend className="text-xs font-semibold text-[#39445a]">Đơn vị tiền</legend>
+              <div className="mt-1 flex gap-4 text-xs text-[#39445a]">
+                <Radio checked={currency === "VND"} onChange={() => setCurrency("VND")}>VNĐ</Radio>
+                <Radio checked={currency === "USD"} onChange={() => setCurrency("USD")}>USD</Radio>
+              </div>
+            </fieldset>
+            {currency === "USD" && <label className="block text-[11px] font-semibold text-[#39445a]">Tỷ giá (VNĐ/USD)
+              <input inputMode="numeric" className={`${inputClass} w-32`} value={showMoney(rate)} onChange={e => setRate(parseMoney(e.target.value))} data-testid="input-rate" />
+            </label>}
+          </div>
+          {currency === "USD" && <p className="mt-1 text-[11px] text-[#7a8495]">Nhập tỷ giá doanh nghiệp dùng để quy đổi lương. Thuế và bảo hiểm luôn được tính bằng VNĐ.</p>}
+
           <label className="mt-4 block text-xs font-semibold text-[#39445a]">
-            {direction === "grossToNet" ? "Thu nhập Gross (VNĐ/tháng)" : "Thu nhập Net mong muốn (VNĐ/tháng)"}
-            <input inputMode="numeric" className={inputClass} value={showMoney(amount)} onChange={e => setAmount(parseMoney(e.target.value))} data-testid="input-amount" />
+            {direction === "grossToNet" ? `Thu nhập Gross (${unit}/tháng)` : `Thu nhập Net mong muốn (${unit}/tháng)`}
+            <input inputMode="numeric" className={inputClass} value={toInput(amount)} onChange={e => setAmount(fromInput(e.target.value))} data-testid="input-amount" />
           </label>
 
           <fieldset className="mt-4">
@@ -66,7 +90,7 @@ export default function SalaryCalculatorPage() {
                 <Radio checked={insuranceMode === "full"} onChange={() => setInsuranceMode("full")}>Trên lương chính thức (bằng lương Gross)</Radio>
                 <Radio checked={insuranceMode === "custom"} onChange={() => setInsuranceMode("custom")}>Mức khác</Radio>
               </div>
-              {insuranceMode === "custom" && <input inputMode="numeric" aria-label="Lương đóng bảo hiểm" className={inputClass} value={showMoney(insuranceSalary)} onChange={e => setInsuranceSalary(parseMoney(e.target.value))} data-testid="input-insurance-salary" />}
+              {insuranceMode === "custom" && <input inputMode="numeric" aria-label="Lương đóng bảo hiểm" className={inputClass} value={toInput(insuranceSalary)} onChange={e => setInsuranceSalary(fromInput(e.target.value))} data-testid="input-insurance-salary" />}
             </fieldset>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
@@ -81,7 +105,7 @@ export default function SalaryCalculatorPage() {
             </div>
 
             <label className="mt-4 block text-xs font-semibold text-[#39445a]">Thu nhập không chịu thuế trong Gross (nếu có)
-              <input inputMode="numeric" className={inputClass} value={showMoney(exempt)} placeholder="Ví dụ: tiền ăn ca, phụ cấp điện thoại theo quy chế" onChange={e => setExempt(parseMoney(e.target.value))} data-testid="input-exempt" />
+              <input inputMode="numeric" className={inputClass} value={toInput(exempt)} placeholder="Ví dụ: tiền ăn ca, phụ cấp điện thoại theo quy chế" onChange={e => setExempt(fromInput(e.target.value))} data-testid="input-exempt" />
             </label>
           </>}
 
@@ -96,9 +120,9 @@ export default function SalaryCalculatorPage() {
         <div className="space-y-6">
           <Card>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Stat label="Lương Gross" value={formatVnd(result.gross)} />
+              <Stat label="Lương Gross" value={formatVnd(result.gross)} note={usd(result.gross)} />
               <div className="hidden items-center justify-center text-[#bd1e46] sm:flex"><ArrowLeftRight className="h-6 w-6" /></div>
-              <Stat label="Lương Net" value={formatVnd(result.net)} highlight testId="result-net" />
+              <Stat label="Lương Net" value={formatVnd(result.net)} note={usd(result.net)} highlight testId="result-net" />
             </div>
             <div className="mt-4 grid gap-3 border-t border-[#eef0f4] pt-4 sm:grid-cols-3">
               <Mini label="Bảo hiểm người lao động đóng" value={formatVnd(result.employee.total)} />
@@ -200,6 +224,7 @@ export default function SalaryCalculatorPage() {
           </Card>
         </div>
       </div>
+      <SalaryGuide />
     </ToolPage>
   );
 }
@@ -215,8 +240,8 @@ function Radio({ checked, onChange, children }: { checked: boolean; onChange: ()
   return <label className="flex cursor-pointer items-start gap-2"><input type="radio" className="mt-0.5 accent-[#bd1e46]" checked={checked} onChange={onChange} />{children}</label>;
 }
 
-function Stat({ label, value, highlight = false, testId }: { label: string; value: string; highlight?: boolean; testId?: string }) {
-  return <div><p className="text-xs font-semibold text-[#7a8495]">{label}</p><p className={`mt-1 font-display text-2xl font-extrabold ${highlight ? "text-[#bd1e46]" : "text-[#172235]"}`} data-testid={testId}>{value}</p></div>;
+function Stat({ label, value, note, highlight = false, testId }: { label: string; value: string; note?: string; highlight?: boolean; testId?: string }) {
+  return <div><p className="text-xs font-semibold text-[#7a8495]">{label}</p><p className={`mt-1 font-display text-2xl font-extrabold ${highlight ? "text-[#bd1e46]" : "text-[#172235]"}`} data-testid={testId}>{value}</p>{note && <p className="text-xs text-[#7a8495]">{note.replace(" ≈ ", "≈ ")}</p>}</div>;
 }
 
 function Mini({ label, value }: { label: string; value: string }) {
@@ -231,3 +256,136 @@ function Row({ label, value, strong = false, accent = false }: { label: string; 
     </tr>
   );
 }
+
+const EXAMPLE_BASE = { dependents: 0, region: 1 as Region, periodId: POLICY_PERIODS[0].id, taxMethod: "progressive" as TaxMethod, taxExemptIncome: 0 };
+
+function SalaryGuide() {
+  const ex1 = calculateSalary({ ...EXAMPLE_BASE, amount: 15_000_000, direction: "grossToNet", insuranceSalary: null });
+  const ex2 = calculateSalary({ ...EXAMPLE_BASE, amount: 40_000_000, direction: "grossToNet", insuranceSalary: null, dependents: 1 });
+  const ex3a = calculateSalary({ ...EXAMPLE_BASE, amount: 20_000_000, direction: "netToGross", insuranceSalary: null });
+  const ex3b = calculateSalary({ ...EXAMPLE_BASE, amount: 20_000_000, direction: "netToGross", insuranceSalary: REGIONAL_MINIMUM_WAGE[1] });
+  const v = (n: number) => formatVnd(n);
+  return (
+    <div className="mt-6 space-y-6" data-testid="salary-guide">
+      <Card>
+        <h2 className="font-display text-lg font-extrabold text-[#172235]">Lương Gross và lương Net: hiểu đúng trước khi deal lương</h2>
+        <div className="mt-3 grid gap-5 md:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-bold text-[#bd1e46]">Lương Gross là gì?</h3>
+            <p className="mt-1.5 text-[13px] leading-6 text-[#4a556b]">Gross là tổng số tiền doanh nghiệp cam kết trả cho bạn mỗi tháng theo hợp đồng, gồm lương cơ bản, phụ cấp và các khoản bổ sung. Con số này chưa trừ phần bảo hiểm bắt buộc bạn phải đóng và thuế thu nhập cá nhân. Đây là căn cứ để ghi trong hợp đồng lao động và để tính các khoản đóng góp theo luật.</p>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[#bd1e46]">Lương Net là gì?</h3>
+            <p className="mt-1.5 text-[13px] leading-6 text-[#4a556b]">Net là số tiền thật sự về tài khoản của bạn sau khi doanh nghiệp đã khấu trừ BHXH, BHYT, BHTN và thuế TNCN. Khi bạn thỏa thuận lương Net, doanh nghiệp chịu trách nhiệm tính ngược ra Gross và lo phần đóng góp, nên bạn biết chắc mình nhận bao nhiêu nhưng khó thấy toàn bộ chi phí phía sau.</p>
+          </div>
+        </div>
+        <h3 className="mt-6 text-sm font-bold text-[#172235]">So sánh nhanh</h3>
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full min-w-[560px] text-[13px]">
+            <thead><tr className="bg-[#f7f8fa] text-left text-[11px] uppercase tracking-wide text-[#7a8495]"><th className="px-3 py-2">Tiêu chí</th><th className="px-3">Lương Gross</th><th className="px-3">Lương Net</th></tr></thead>
+            <tbody className="divide-y divide-[#eef0f4] text-[#4a556b]">
+              {[
+                ["Bản chất", "Tổng thu nhập trước khấu trừ", "Thu nhập thực nhận sau khấu trừ"],
+                ["Quan hệ", "Luôn lớn hơn hoặc bằng Net", "Luôn nhỏ hơn hoặc bằng Gross"],
+                ["Khi chính sách thay đổi", "Bạn chịu tác động: thuế, bảo hiểm tăng thì Net giảm", "Doanh nghiệp chịu tác động: phải tăng Gross để giữ Net"],
+                ["Tính minh bạch", "Dễ kiểm tra từng khoản đóng góp trên phiếu lương", "Cần hỏi thêm Gross để biết mức đóng bảo hiểm"],
+                ["Quyền lợi bảo hiểm", "Rõ mức lương đóng BHXH làm căn cứ hưởng thai sản, ốm đau, hưu trí", "Có thể bị đóng trên mức thấp nếu không thỏa thuận rõ"],
+                ["Phổ biến ở", "Hầu hết doanh nghiệp, hợp đồng lao động", "Một số doanh nghiệp FDI, vị trí cấp cao, chuyên gia"],
+              ].map(([a, b, c]) => <tr key={a}><td className="px-3 py-2 font-semibold text-[#29364e]">{a}</td><td className="px-3">{b}</td><td className="px-3">{c}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      <Card>
+        <h2 className="font-display text-lg font-extrabold text-[#172235]">Ví dụ tính lương theo quy định năm 2026</h2>
+        <p className="mt-1 text-xs text-[#7a8495]">Các con số dưới đây được chính công cụ tính tự động, áp dụng Vùng I, lương cơ sở {v(POLICY_PERIODS[0].baseSalary)}, đóng bảo hiểm trên toàn bộ lương trừ khi ghi khác.</p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <Example title="Ví dụ 1: Gross 15 triệu, chưa có người phụ thuộc" lines={[
+            `Bảo hiểm (10,5%): ${v(ex1.gross)} × 10,5% = ${v(ex1.employee.total)}`,
+            `Thu nhập trước thuế: ${v(ex1.incomeBeforeTax)}`,
+            `Sau giảm trừ bản thân ${v(PERSONAL_DEDUCTION)}, thu nhập tính thuế còn ${v(ex1.taxableIncome)}`,
+            `Thuế TNCN: ${v(ex1.tax)}`,
+          ]} result={`Lương Net: ${v(ex1.net)}`} />
+          <Example title="Ví dụ 2: Gross 40 triệu, nuôi 1 con nhỏ" lines={[
+            `Bảo hiểm (10,5%): ${v(ex2.employee.total)}`,
+            `Thu nhập trước thuế: ${v(ex2.incomeBeforeTax)}`,
+            `Giảm trừ: ${v(PERSONAL_DEDUCTION)} + ${v(DEPENDENT_DEDUCTION)} = ${v(PERSONAL_DEDUCTION + DEPENDENT_DEDUCTION)}`,
+            `Thu nhập tính thuế: ${v(ex2.taxableIncome)}`,
+            `Thuế: ${ex2.brackets.map(b => `${v(b.tax)}`).join(" + ")} = ${v(ex2.tax)}`,
+          ]} result={`Lương Net: ${v(ex2.net)}`} />
+          <Example title="Ví dụ 3: Muốn nhận Net 20 triệu thì Gross bao nhiêu?" lines={[
+            `Cách 1, đóng bảo hiểm trên toàn bộ lương: Gross cần ${v(ex3a.gross)} (bảo hiểm ${v(ex3a.employee.total)}, thuế ${v(ex3a.tax)}).`,
+            `Cách 2, đóng bảo hiểm trên mức lương tối thiểu vùng I ${v(REGIONAL_MINIMUM_WAGE[1])}: Gross cần ${v(ex3b.gross)} (bảo hiểm ${v(ex3b.employee.total)}, thuế ${v(ex3b.tax)}).`,
+            "Cách 2 có Gross thấp hơn nhưng quyền lợi BHXH (thai sản, ốm đau, lương hưu, trợ cấp thất nghiệp) cũng thấp hơn tương ứng.",
+          ]} result={`Chênh lệch Gross: ${v(ex3a.gross - ex3b.gross)}`} />
+        </div>
+      </Card>
+
+      <Card>
+        <h2 className="font-display text-lg font-extrabold text-[#172235]">Nên thỏa thuận lương Gross hay lương Net?</h2>
+        <div className="mt-3 grid gap-5 md:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-bold text-[#172235]">Chọn Gross khi</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-6 text-[#4a556b]">
+              <li>Bạn muốn hợp đồng ghi đúng toàn bộ thu nhập, làm căn cứ cho bảo hiểm, vay vốn, chứng minh thu nhập.</li>
+              <li>Bạn có hoặc sắp có người phụ thuộc: giảm trừ gia cảnh giúp Net tăng và phần lợi này thuộc về bạn.</li>
+              <li>Bạn muốn tự kiểm tra từng khoản trên phiếu lương.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[#172235]">Chọn Net khi</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-6 text-[#4a556b]">
+              <li>Bạn cần biết chắc số tiền thực nhận để lên kế hoạch chi tiêu.</li>
+              <li>Bạn là chuyên gia, người nước ngoài hoặc ứng tuyển vị trí mà doanh nghiệp thường cam kết Net.</li>
+              <li>Khi đó, hãy đề nghị ghi rõ mức lương đóng bảo hiểm trong hợp đồng để bảo vệ quyền lợi.</li>
+            </ul>
+          </div>
+        </div>
+        <p className="mt-4 text-[13px] leading-6 text-[#4a556b]">Dù chọn cách nào, hãy dùng công cụ phía trên để quy đổi sang cả hai con số trước buổi phỏng vấn. Bạn sẽ biết mức đề xuất của nhà tuyển dụng thực chất là bao nhiêu và đàm phán tự tin hơn.</p>
+      </Card>
+
+      <Card>
+        <h2 className="font-display text-lg font-extrabold text-[#172235]">Câu hỏi thường gặp</h2>
+        <div className="mt-3 divide-y divide-[#eef0f4]" data-testid="salary-faq">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="group py-3">
+              <summary className="cursor-pointer list-none text-[13px] font-semibold text-[#172235] marker:hidden group-open:text-[#bd1e46]">{q}</summary>
+              <p className="mt-2 text-[13px] leading-6 text-[#4a556b]">{a}</p>
+            </details>
+          ))}
+        </div>
+      </Card>
+
+      <Card>
+        <h2 className="text-sm font-bold text-[#172235]">Công cụ liên quan</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {[["Tra cứu lương theo vị trí", "/luong"], ["Tính BHXH một lần", "/cong-cu/tinh-bhxh-mot-lan"], ["La bàn hướng nghiệp", "/cong-cu/la-ban-huong-nghiep"], ["Trắc nghiệm tính cách", "/cong-cu/trac-nghiem-tinh-cach"], ["Cẩm nang việc làm", "/blog"], ["Tìm việc làm", "/viec-lam"]].map(([label, href]) => (
+            <Link key={href} href={href} className="rounded-full border border-[#e2e5eb] bg-white px-3 py-1.5 text-xs font-semibold text-[#39445a] hover:border-[#bd1e46] hover:text-[#bd1e46]">{label}</Link>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function Example({ title, lines, result }: { title: string; lines: string[]; result: string }) {
+  return (
+    <div className="flex flex-col rounded-lg border border-[#eef0f4] p-4">
+      <h3 className="text-[13px] font-bold text-[#172235]">{title}</h3>
+      <ul className="mt-2 flex-1 space-y-1.5 text-xs leading-5 text-[#4a556b]">{lines.map(l => <li key={l}>• {l}</li>)}</ul>
+      <p className="mt-3 rounded-md bg-[#f8f0f2] px-3 py-2 text-[13px] font-bold text-[#bd1e46]">{result}</p>
+    </div>
+  );
+}
+
+const FAQ: [string, string][] = [
+  ["Công thức chung để tính lương Net từ lương Gross là gì?", "Lương Net = Lương Gross − Bảo hiểm bắt buộc người lao động đóng (BHXH 8%, BHYT 1,5%, BHTN 1%) − Thuế TNCN. Thuế TNCN tính trên thu nhập tính thuế, tức Gross trừ bảo hiểm, các khoản miễn thuế và giảm trừ gia cảnh, rồi áp biểu thuế lũy tiến 5 bậc."],
+  ["Làm sao tính ngược từ lương Net ra lương Gross?", "Vì thuế lũy tiến theo bậc và bảo hiểm có mức trần, không có một phép chia cố định cho mọi trường hợp. Cách làm chính xác là thử dần các mức Gross cho đến khi Net khớp mục tiêu; công cụ phía trên làm việc này tự động. Với thu nhập chưa phải nộp thuế và đóng bảo hiểm trên toàn bộ lương, có thể ước nhanh Gross = Net ÷ 0,895."],
+  ["Năm 2026 có gì mới khi tính lương Gross – Net?", "Từ kỳ tính thuế 2026: biểu thuế còn 5 bậc (5%, 10%, 20%, 30%, 35%) thay cho 7 bậc; giảm trừ bản thân tăng lên 15,5 triệu đồng/tháng và người phụ thuộc 6,2 triệu đồng/tháng. Lương tối thiểu vùng tăng từ 01/01/2026 và lương cơ sở tăng lên 2.530.000 đồng từ 01/07/2026, kéo mức trần đóng BHXH, BHYT lên 50,6 triệu đồng/tháng."],
+  ["Thu nhập bao nhiêu thì phải nộp thuế TNCN?", "Với người độc thân đóng bảo hiểm trên toàn bộ lương, thuế phát sinh khi lương Gross vượt khoảng 17,3 triệu đồng/tháng (15,5 triệu ÷ 0,895). Mỗi người phụ thuộc nâng ngưỡng này thêm khoảng 6,9 triệu đồng."],
+  ["Lương đóng bảo hiểm có được thấp hơn lương thực nhận không?", "Lương đóng BHXH gồm mức lương, phụ cấp lương và các khoản bổ sung được thỏa thuận cố định. Mức đóng không được thấp hơn lương tối thiểu vùng. Thỏa thuận đóng trên mức thấp hơn thực tế giúp tăng Net trước mắt nhưng làm giảm quyền lợi thai sản, ốm đau, thất nghiệp và lương hưu."],
+  ["Người phụ thuộc gồm những ai?", "Con dưới 18 tuổi; con từ 18 tuổi trở lên bị khuyết tật, không có khả năng lao động hoặc đang học đại học, cao đẳng, trung cấp mà không có thu nhập hoặc thu nhập bình quân không quá 3 triệu đồng/tháng; vợ hoặc chồng, cha mẹ, người khác ngoài độ tuổi lao động hoặc không có khả năng lao động và có thu nhập không quá mức này. Bạn cần đăng ký người phụ thuộc với doanh nghiệp hoặc cơ quan thuế để được giảm trừ."],
+  ["Phụ cấp nào không phải chịu thuế?", "Một số khoản như tiền ăn giữa ca trong mức quy định, phụ cấp độc hại, tiền làm thêm giờ, làm đêm (từ năm 2026 miễn toàn bộ trong giới hạn luật cho phép), trang phục trong mức khoán… được loại khỏi thu nhập chịu thuế. Hãy nhập tổng các khoản này vào ô “Thu nhập không chịu thuế” để kết quả sát thực tế hơn."],
+  ["Khi nào áp dụng khấu trừ 10% thay vì biểu lũy tiến?", "Khi bạn không ký hợp đồng lao động hoặc ký hợp đồng dưới 3 tháng, tổ chức chi trả khấu trừ 10% trên mỗi lần trả từ 5 triệu đồng trở lên (áp dụng từ 01/07/2026). Cuối năm, nếu tổng thu nhập chưa đến mức phải nộp thuế, bạn có thể quyết toán để được hoàn lại."],
+];
