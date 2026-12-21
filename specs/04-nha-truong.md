@@ -23,4 +23,4 @@ Quyền: bản ghi `school_memberships` với vai trò `SCHOOL_ADMIN` của đú
 | SCH-08 | Quản lý tuyển sinh và tin tuyển sinh | Tạo đợt, nhận câu hỏi tư vấn, đăng tin có kiểm chứng nguồn | Một phần | Có API và kiểm thử xác minh nguồn; theo quét mã |
 | SCH-09 | Quản lý điểm chuẩn có nguồn | Nhập điểm kèm nguồn, duyệt, lưu lịch sử sửa | Một phần | Có kiểm thử chính sách và lịch sử; theo quét mã |
 | SCH-10 | Danh sách sinh viên của trường được bảo vệ | Chỉ quản trị trường đọc được email, điểm | Một phần | T2 xác nhận chính sách; chưa thử phiên thật |
-| SCH-11 | Theo dõi thực tập của sinh viên | Trường xem sinh viên đang thực tập ở đâu, nhật ký, đánh giá | Demo | `/school-admin/internships` và trao đổi thực tập dùng dữ liệu mẫu. GAP-02 |
+| SCH-11 | Theo dõi thực tập của sinh viên | Trường xem sinh viên đang thực tập ở đâu, nhật ký, đánh giá | Một phần | Đợt, duyệt và xác nhận ba bên chạy dữ liệu thật (INT-01..07, T1); nhật ký và đánh giá ở đợt 2. Xem `08-thuc-tap-ba-ben.md` |

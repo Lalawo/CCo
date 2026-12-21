@@ -282,12 +282,21 @@ test("self-service flows: company profile, moderation feedback, school postings,
   await call("GET", "/v2/me", "dean");
   await pool.query(`insert into school_memberships(school_id, user_id, role) values ($1, 'test_dean', 'SCHOOL_ADMIN')`, [schoolId]);
   assert.equal((await call("GET", "/v2/school/mine", "dean")).body[0].schoolId, schoolId);
-  const schoolDraft = { ...draft, kind: "internship", internshipTrack: "graduation_project", title: "Thực tập tốt nghiệp phòng Công nghệ thông tin", durationWeeks: 12 };
+  const schoolDraft = {
+    ...draft, kind: "internship", internshipTrack: "graduation_project", title: "Thực tập tốt nghiệp phòng Công nghệ thông tin", durationWeeks: 12,
+    // INT-11: what a school and a student need before an internship can be published.
+    internshipStartDate: "2027-03-01", minWeeks: 10, workSchedule: "full_time", acceptedMajors: ["Công nghệ thông tin"],
+    acceptedInternshipTypes: ["graduation"], signsSchoolForms: true, mentor: { name: "Trần Hướng Dẫn", title: "Trưởng phòng CNTT", email: "mentor@truong.test" },
+  };
   assert.equal((await call("POST", `/v2/school/${schoolId}/job-postings`, "ceo", schoolDraft)).status, 403);
   const schoolPosting = await call("POST", `/v2/school/${schoolId}/job-postings`, "dean", schoolDraft);
   assert.equal(schoolPosting.status, 201, JSON.stringify(schoolPosting.body));
   const schoolPostingId = schoolPosting.body.publicId as string;
   assert.equal((await call("PUT", `/v2/employer/job-postings/${schoolPostingId}`, "ceo", schoolDraft)).status, 403);
+  const incomplete = await call("POST", `/v2/school/${schoolId}/job-postings`, "dean", { ...schoolDraft, mentor: null, acceptedMajors: [] });
+  const incompletePublish = await call("POST", `/v2/employer/job-postings/${incomplete.body.publicId}/status`, "dean", { status: "published" });
+  assert.equal(incompletePublish.status, 400, "INT-11: internship without mentor and majors cannot be published");
+  assert.match(incompletePublish.body.error, /người hướng dẫn/);
   assert.equal((await call("POST", `/v2/employer/job-postings/${schoolPostingId}/status`, "dean", { status: "published" })).body.status, "pending_review", "unverified school is moderated");
   await call("POST", `/admin/recruitment/job-postings/${schoolPostingId}/decision`, undefined, { decision: "approved" });
   const listed = await call("GET", "/v2/job-postings?kind=internship&internshipTrack=graduation_project");

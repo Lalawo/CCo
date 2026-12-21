@@ -55,7 +55,7 @@ export default function CandidateInternships() {
             <h1 className="text-2xl font-extrabold text-slate-800">Thực tập của tôi</h1>
             <p className="text-slate-500 text-sm mt-0.5">Quản lý quá trình thực tập, nhật ký và báo cáo</p>
           </div>
-          <Link href="/sinh-vien/thuc-tap-tot-nghiep">
+          <Link href="/student/internships">
             <a><Button className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5"><Plus className="w-4 h-4" />Xin thực tập mới</Button></a>
           </Link>
         </div>

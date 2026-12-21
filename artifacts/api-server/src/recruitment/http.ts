@@ -35,6 +35,7 @@ export const recruitmentErrorHandler: ErrorRequestHandler = (err, req, res, next
     return;
   }
   req.log?.error({ err }, "recruitment api error");
+  if (process.env.RECRUITMENT_DEBUG) console.error(err);
   res.status(500).json({ error: "Hệ thống đang gặp sự cố, vui lòng thử lại sau." });
 };
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearch } from "wouter";
-import { CalendarPlus, KanbanSquare, List, Mail, Phone, Star } from "lucide-react";
+import { CalendarPlus, GraduationCap, KanbanSquare, List, Mail, Phone, Star } from "lucide-react";
+import { formatDay } from "../internships";
 import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -235,6 +236,16 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
               ) : <p className="text-slate-500">Ứng viên nộp bằng hồ sơ cá nhân (xem bên dưới).</p>}
             </section>
 
+            {d.internship && (
+              <section className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                <h3 className="mb-1 flex items-center gap-1.5 font-bold text-slate-900"><GraduationCap className="h-4 w-4 text-emerald-700" />Đăng ký thực tập của trường</h3>
+                <p className="text-slate-700">{d.internship.schoolName} · {d.internship.termName} ({d.internship.termKind === "graduation" ? "tốt nghiệp" : "học phần"}, tối thiểu {d.internship.minWeeks} tuần)</p>
+                <p className="text-slate-700">Có thể thực tập {formatDay(d.internship.availableFrom)} – {formatDay(d.internship.availableTo)} · {d.internship.workSchedule === "part_time" ? `bán thời gian${d.internship.daysPerWeek ? `, ${d.internship.daysPerWeek} buổi/tuần` : ""}` : "toàn thời gian"}{d.internship.remoteOk ? " · nhận làm từ xa" : ""}</p>
+                <p className="text-slate-700">{[d.internship.studentMajor && `Ngành ${d.internship.studentMajor}`, d.internship.academicYearNo && `năm ${d.internship.academicYearNo}`, d.internship.shareGpa && d.internship.gpa ? `điểm TB ${d.internship.gpa}` : "không chia sẻ điểm TB"].filter(Boolean).join(" · ")}</p>
+                {(d.internship.contactName || d.internship.contactEmail) && <p className="mt-1 text-xs text-slate-500">Đầu mối trường: {[d.internship.contactName, d.internship.contactEmail, d.internship.contactPhone].filter(Boolean).join(" · ")}</p>}
+                <p className="mt-1 text-xs text-slate-500">Khi chuyển hồ sơ sang Trúng tuyển, thỏa thuận thực tập được gửi về trường duyệt và hiện ở mục Thực tập sinh.</p>
+              </section>
+            )}
             {d.candidate.summary && <section><h3 className="mb-1 font-bold text-slate-900">Giới thiệu</h3><p className="whitespace-pre-line text-slate-700">{d.candidate.summary}</p></section>}
             {d.skills.length > 0 && <section><h3 className="mb-1 font-bold text-slate-900">Kỹ năng</h3><div className="flex flex-wrap gap-1.5">{d.skills.map((s) => <Badge key={s.id} variant="secondary" className="font-normal">{s.name}</Badge>)}</div></section>}
             {d.experiences.length > 0 && <section><h3 className="mb-1 font-bold text-slate-900">Kinh nghiệm</h3><ul className="space-y-2">{d.experiences.map((x, i) => <li key={i}><p className="font-medium text-slate-800">{x.title} · {x.companyName}</p><p className="text-xs text-slate-500">{x.startDate.slice(0, 7)} – {x.endDate ? x.endDate.slice(0, 7) : "nay"}</p>{x.description && <p className="whitespace-pre-line text-slate-600">{x.description}</p>}</li>)}</ul></section>}

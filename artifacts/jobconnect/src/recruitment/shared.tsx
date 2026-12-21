@@ -167,8 +167,8 @@ export const DEMO_PATHS = [
   "/super-admin/analytics", "/super-admin/internship-exchange", "/super-admin/recruitment-settings", "/super-admin/email-templates",
   "/super-admin/media", "/super-admin/payments", "/super-admin/permissions", "/super-admin/logs", "/super-admin/system",
   "/super-admin/campus-engagement", "/super-admin/social-marketing",
-  "/school-admin/internships", "/employer/billing", "/employer/campus-tours", "/employer/social-connections",
-  "/student/company-tour", "/student/career-fair", "/student/learning", "/student/ai-coach", "/sinh-vien/thuc-tap-tot-nghiep",
+  "/employer/billing", "/employer/campus-tours", "/employer/social-connections",
+  "/student/company-tour", "/student/career-fair", "/student/learning", "/student/ai-coach",
 ];
 
 export function DemoNotice({ path }: { path?: string }) {

@@ -77,3 +77,11 @@ test("admissions consolidation pages are registered: inquiry queue and student a
   assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.admissionInquiries), "admissionInquiries");
   assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.studentAccounts), "studentAccounts");
 });
+
+test("internship pages are registered: terms, approval queue and the placements list", () => {
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internshipTerms), "internshipTerms");
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internshipQueue), "internshipQueue");
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internships), "internships");
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internshipGrades), "internshipGrades");
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internshipAllocation), "internshipAllocation");
+});

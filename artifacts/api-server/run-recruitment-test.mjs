@@ -2,7 +2,7 @@
 // (they share one disposable database).
 import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
-const tests = ["recruitment", "admissions"];
+const tests = ["recruitment", "internship", "admissions"];
 for (const name of tests) {
   await build({
     entryPoints: [`src/recruitment/${name}.integration.test.ts`], bundle: true, platform: "node", format: "cjs",

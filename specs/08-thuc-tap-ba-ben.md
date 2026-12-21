@@ -1,0 +1,53 @@
+# INT: Thực tập ba bên (sinh viên, nhà trường, doanh nghiệp)
+
+Màn hình:
+- Sinh viên: `/student/internships` (liên kết mã sinh viên, đăng ký đợt, khai nơi thực tập, theo dõi xác nhận).
+- Nhà trường: `/school-admin/internship-terms` (đợt thực tập), `/school-admin/internship-queue` (hàng chờ duyệt), `/school-admin/internship-allocation` (phân bổ theo chỉ tiêu), `/school-admin/internships` (sinh viên thực tập), `/school-admin/internship-grades` (theo dõi và chấm điểm).
+- Doanh nghiệp: `/employer/interns` (đề nghị tiếp nhận, thực tập sinh); thông tin thực tập trong form tin thực tập.
+- Người hướng dẫn không có tài khoản: `/xac-nhan-thuc-tap/:token` (xác nhận), `/danh-gia-thuc-tap/:token` (đánh giá).
+- Giấy tờ in: `/thuc-tap/giay-to/:publicId?loai=gioi-thieu|tiep-nhan|danh-gia`.
+
+API: `/api/v2/me/internships*`, `/api/v2/me/student-link`, `/api/v2/school/:schoolId/internship-*`, `/api/v2/employer/.../internship-placements`, `/api/v2/internship-confirmations/:token`.
+Bảng: `internship_terms`, `internship_term_targets`, `internship_registrations`, `internship_placements`, `internship_confirmation_tokens` (migration `0009_internship_core.sql`); `company_internship_offers`, `internship_logs`, `internship_evaluations`, `internship_grades` (migration `0010_internship_operations.sql`).
+Thiết kế đầy đủ: tài liệu "Thiết kế tuyển sinh và thực tập" trong thư mục dự án.
+
+## Ba đường tìm nơi thực tập
+
+| Đường | Ai khởi tạo | Thỏa thuận sinh ra khi |
+| --- | --- | --- |
+| A. Ứng tuyển tin trên sàn | Sinh viên ứng tuyển, doanh nghiệp chọn "Trúng tuyển" | Doanh nghiệp chuyển hồ sơ sang Trúng tuyển; doanh nghiệp coi như đã xác nhận, chờ trường duyệt |
+| B. Tự liên hệ | Sinh viên khai doanh nghiệp và người hướng dẫn | Sinh viên gửi đăng ký; trường duyệt rồi gửi link xác nhận cho người hướng dẫn |
+| C. Trường phân bổ | Doanh nghiệp khai chỉ tiêu, nhà trường ghép | Trường ghép sinh viên vào chỉ tiêu; người hướng dẫn xác nhận qua link |
+
+Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt và doanh nghiệp đã xác nhận. Một bên từ chối thì thỏa thuận thành `rejected` và đăng ký trở lại "Đủ điều kiện".
+
+## Yêu cầu
+
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- | --- |
+| INT-01 | Trường mở đợt thực tập cho đúng đối tượng | Đợt có đối tượng là ngành, khóa hoặc lớp; sinh viên ngoài đối tượng không thấy đợt và không đăng ký được | Một phần | T1 (`internship.integration.test.ts`) kiểm tra người ngoài trường và đợt nháp không thấy; lọc theo ngành, khóa, lớp có mã nhưng chưa có kiểm thử riêng |
+| INT-02 | Kiểm tra điều kiện khi đăng ký | Thiếu tín chỉ hoặc điểm TB thì bị chặn kèm lý do; thiếu dữ liệu thì vào hàng chờ cán bộ kiểm tra | Đạt | T1 |
+| INT-03 | Một thỏa thuận còn hiệu lực mỗi đăng ký | Khai thỏa thuận thứ hai khi cái đầu còn chờ hoặc đã xác nhận trả 409; chỉ mục duy nhất `internship_placements_live_idx` | Đạt | T1 |
+| INT-04 | Doanh nghiệp xác nhận không cần đăng nhập | Link hiệu lực 14 ngày, dùng một lần, lưu dạng băm; ghi họ tên, chức vụ, email nhận link, IP và thời điểm; tạo link mới làm link cũ hết hiệu lực | Đạt | T1 |
+| INT-05 | Đường A nối với đợt của trường | Doanh nghiệp chuyển sang Trúng tuyển hồ sơ của sinh viên có đăng ký đợt thì sinh ra thỏa thuận chờ trường duyệt | Đạt | T1 |
+| INT-06 | Chỉ "Đang thực tập" khi đủ hai xác nhận | Thiếu trường duyệt hoặc doanh nghiệp xác nhận thì không thành `confirmed` | Đạt | T1 |
+| INT-07 | Điểm TB chỉ hiện cho doanh nghiệp khi sinh viên cho phép | Hồ sơ ứng tuyển và danh sách thực tập sinh phía doanh nghiệp không trả điểm khi `share_gpa = false` | Đạt | T1 |
+| INT-08 | Nhật ký tuần và nhắc trễ | Tuần chưa nộp nhật ký sau 2 tuần là trễ; sinh viên nhận thông báo, giảng viên hướng dẫn nhận email; mỗi người tối đa một lần mỗi tuần; tuần chưa tới không nộp được; người hướng dẫn đã xác nhận thì khóa | Đạt | T1 (`internship.integration.test.ts`, test 2); tiến trình nền chạy mỗi giờ |
+| INT-09 | Đánh giá theo mẫu của đợt | Phiếu hiện đúng tiêu chí của đợt; thiếu tiêu chí hoặc vượt điểm tối đa bị từ chối; người hướng dẫn đánh giá qua link 21 ngày dùng một lần hoặc trong cổng doanh nghiệp; sinh viên chỉ thấy điểm sau khi công bố, không thấy đề xuất tuyển dụng | Đạt | T1 |
+| INT-10 | Điểm tổng theo trọng số của đợt | Điểm cuối bằng tổng có trọng số, thiếu thành phần có trọng số thì không lưu; chỉ công bố khi đợt ở trạng thái Đang chấm điểm; sau khi công bố điểm, nhật ký và đánh giá bị khóa | Đạt | T1 |
+| INT-12 | Chỉ tiêu và phân bổ (đường C) | Doanh nghiệp khai chỉ tiêu theo đợt của trường; trường ghép sinh viên "nhờ trường phân bổ" đủ điều kiện; không vượt số chỉ tiêu; người hướng dẫn nhận link xác nhận | Đạt | T1. Gợi ý ghép dùng bộ xếp hạng tạm trong `internship-matching.ts` |
+| INT-13 | Báo cáo cuối kỳ | Sinh viên nộp link https và tóm tắt; khóa sau khi công bố điểm | Đạt | T1 |
+| INT-14 | Giấy tờ in được | Giấy giới thiệu, phiếu tiếp nhận, phiếu đánh giá lấy dữ liệu từ thỏa thuận; chỉ ba bên của thỏa thuận xem được | Một phần | T1 kiểm tra quyền; mẫu in chưa chạy thử trên trình duyệt |
+| INT-11 | Tin thực tập đủ thông tin nhận sinh viên | Tin thực tập thiếu ngày bắt đầu, thời lượng, lịch làm, ngành nhận, loại thực tập hoặc người hướng dẫn không đăng được; nhận thực tập học phần hoặc tốt nghiệp thì phải đồng ý ký giấy của trường | Đạt | T1 (`recruitment.integration.test.ts`) |
+
+## Quyền và dữ liệu nhạy cảm
+
+- Sinh viên chỉ thấy đăng ký của mình. Liên kết hồ sơ với dữ liệu trường cần mã sinh viên và ngày sinh, giới hạn 5 lần mỗi 10 phút; tự liên kết khi email tài khoản trùng email trường đã khai.
+- Cán bộ trường chỉ thấy đăng ký và thỏa thuận của trường mình (`requireSchoolAccess`).
+- Doanh nghiệp chỉ thấy thỏa thuận có `company_id` của mình; trả lời cần vai trò Chuyên viên tuyển dụng trở lên.
+- Email người hướng dẫn trên tin thực tập không công khai; trang tin chỉ hiện tên và chức vụ.
+- Người liên hệ khẩn cấp của sinh viên chỉ cán bộ trường xem được. Hiện lưu dạng văn bản thường trong cơ sở dữ liệu (xem GAP-02).
+
+## Màn hình đã chạy thử
+
+Các màn hình sau đăng nhập chưa chạy thử trên trình duyệt vì môi trường phát triển không có khóa Clerk thật; API phía sau nằm trong T1. Kiểm tra kiểu (T3) và điều hướng cổng trường (T4) đạt.

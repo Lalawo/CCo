@@ -26,5 +26,5 @@ API: `/api/v2/me/*`, `POST /api/v2/job-postings/:id/apply`.
 | CAN-10 | Lưu tin | Lưu, bỏ lưu, xem danh sách | Đạt | T1 |
 | CAN-11 | Gợi ý việc theo kỹ năng có giải thích | Mỗi gợi ý nêu kỹ năng khớp và kỹ năng còn thiếu; không có điểm phần trăm tự bịa | Đạt | T1 |
 | CAN-12 | Cổng sinh viên dùng dữ liệu thật | `/student`, hồ sơ, CV, đơn, lịch, thông báo đọc từ API; không còn tin và điểm khớp mẫu | Một phần | Đã nối; chưa chạy thử phiên thật. Company Tour, Career Fair, Learning Hub, AI Coach vẫn là Demo có nhãn |
-| CAN-13 | Thực tập tốt nghiệp qua nhà trường | Sinh viên nộp nguyện vọng, trường chuyển tới doanh nghiệp, theo dõi kết quả | Demo | `/sinh-vien/thuc-tap-tot-nghiep` dùng dữ liệu mẫu có điểm khớp. GAP-02 |
+| CAN-13 | Thực tập tốt nghiệp qua nhà trường | Sinh viên nộp nguyện vọng, trường chuyển tới doanh nghiệp, theo dõi kết quả | Một phần | `/student/internships` chạy dữ liệu thật (INT-01..07, T1); nhật ký và đánh giá ở đợt 2. GAP-02 |
 | CAN-14 | Học vấn được nhà trường xác nhận | Trường xác nhận thì hồ sơ có dấu "đã xác thực" | Một phần | Có cột dữ liệu và huy hiệu; chưa có thao tác xác nhận phía trường. GAP-10 |
