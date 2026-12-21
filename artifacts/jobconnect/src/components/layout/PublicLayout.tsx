@@ -125,11 +125,11 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <header ref={headerRef} className="sticky top-0 z-50 border-b border-[#e7e9ee] bg-white shadow-[0_2px_12px_rgba(20,31,52,.04)]">
         <div className="mx-auto flex h-16 max-w-[1500px] items-center gap-4 px-4 sm:px-7">
           <Link href="/" onClick={closeAll} className="group flex shrink-0 items-center gap-2" data-testid="link-public-home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#d22a55] to-[#0047d1] text-white shadow-[0_4px_12px_-4px_rgba(0,90,255,.6)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#d22a55] to-[#a91840] text-white shadow-[0_4px_12px_-4px_rgba(197,30,75,.6)]">
               <BriefcaseBusiness className="h-[18px] w-[18px]" strokeWidth={2.3} />
             </span>
             <span className="font-display text-[1.08rem] font-extrabold tracking-[-.05em] text-[#172235]">
-              Career<span className="text-[#005aff]">Connect</span><span className="font-semibold text-[#858d9a]">.vn</span>
+              Career<span className="text-[#bd1e46]">Connect</span><span className="font-semibold text-[#858d9a]">.vn</span>
             </span>
           </Link>
 
@@ -166,24 +166,24 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
           <div className="ml-auto hidden shrink-0 items-center gap-1.5 xl:flex">
             {import.meta.env.DEV && (
-              <Link href="/portal-preview" onClick={closeAll} className="whitespace-nowrap rounded-md px-2 py-2 text-[12px] font-medium text-[#6b7586] hover:text-[#005aff]" data-testid="link-header-portal-preview">
+              <Link href="/portal-preview" onClick={closeAll} className="whitespace-nowrap rounded-md px-2 py-2 text-[12px] font-medium text-[#6b7586] hover:text-[#bd1e46]" data-testid="link-header-portal-preview">
                 Xem portal
               </Link>
             )}
-            <Link href="/search" onClick={closeAll} aria-label="Tìm kiếm" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#39445a] transition hover:bg-[#f4f5f8] hover:text-[#005aff]" data-testid="link-header-search">
+            <Link href="/search" onClick={closeAll} aria-label="Tìm kiếm" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#39445a] transition hover:bg-[#f4f5f8] hover:text-[#bd1e46]" data-testid="link-header-search">
               <Search className="h-[18px] w-[18px]" />
             </Link>
-            <Link href="/nha-tuyen-dung" onClick={closeAll} className="hidden items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold text-[#39445a] transition hover:text-[#005aff] 2xl:inline-flex" data-testid="link-header-employer">
+            <Link href="/nha-tuyen-dung" onClick={closeAll} className="hidden items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold text-[#39445a] transition hover:text-[#bd1e46] 2xl:inline-flex" data-testid="link-header-employer">
               <Building2 className="h-4 w-4" /> Nhà tuyển dụng
             </Link>
             <span className="mx-1 hidden h-5 w-px bg-[#e3e6ec] 2xl:block" aria-hidden />
             <div className="relative">
-              <button type="button" onClick={() => { setMyCareerOpen((value) => !value); setOpenMenu(null); }} aria-expanded={myCareerOpen} className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-[13px] font-semibold text-[#172235] transition hover:text-[#005aff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005aff]" data-testid="button-my-careerconnect">
+              <button type="button" onClick={() => { setMyCareerOpen((value) => !value); setOpenMenu(null); }} aria-expanded={myCareerOpen} className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-[13px] font-semibold text-[#172235] transition hover:text-[#bd1e46] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bd1e46]" data-testid="button-my-careerconnect">
                 <LogIn className="h-4 w-4" /> Đăng nhập <ChevronDown className={`h-3 w-3 opacity-60 transition-transform ${myCareerOpen ? "rotate-180" : ""}`} />
               </button>
               {myCareerOpen && <PortalDropdown onNavigate={closeAll} />}
             </div>
-            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#005aff] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(213,0,61,.8)] transition hover:bg-[#0047d1]" data-testid="link-header-sign-up">
+            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#bd1e46] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(213,0,61,.8)] transition hover:bg-[#a91840]" data-testid="link-header-sign-up">
               <Sparkles className="h-3.5 w-3.5" /> <span className="hidden 2xl:inline">Bắt đầu miễn phí</span><span className="2xl:hidden">Đăng ký</span>
             </Link>
           </div>
@@ -209,20 +209,20 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="cc-grain relative isolate overflow-hidden bg-[#06122b] text-[#c4ccda]">
+      <footer className="cc-grain relative isolate overflow-hidden bg-[#0b1220] text-[#c4ccda]">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#005aff]/25 blur-3xl" />
-          <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[#ffc83d]/10 blur-3xl" />
+          <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#bd1e46]/25 blur-3xl" />
+          <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[#ff8aa2]/10 blur-3xl" />
           <p className="cc-accent absolute -bottom-10 right-4 select-none text-[160px] leading-none text-white/[.03] sm:text-[220px]">CareerConnect</p>
         </div>
         <div className="mx-auto max-w-[1200px] px-5 pt-10 sm:px-8 lg:pt-14">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-[28px] border border-white/10 bg-gradient-to-r from-[#005aff]/25 via-white/[.04] to-[#ffc83d]/10 p-6 backdrop-blur sm:flex-row sm:items-center sm:p-8">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-[28px] border border-white/10 bg-gradient-to-r from-[#bd1e46]/25 via-white/[.04] to-[#ffa93e]/10 p-6 backdrop-blur sm:flex-row sm:items-center sm:p-8">
             <div>
-              <p className="font-display text-xl font-bold tracking-[-.02em] text-white sm:text-2xl">Bước tiếp theo của bạn <span className="cc-accent text-[#ffd76a]">bắt đầu từ đây</span></p>
+              <p className="font-display text-xl font-bold tracking-[-.02em] text-white sm:text-2xl">Bước tiếp theo của bạn <span className="cc-accent text-[#ff8aa2]">bắt đầu từ đây</span></p>
               <p className="mt-1 text-sm text-[#aab6cc]">Tạo hồ sơ một lần, dùng cho cả thực tập, việc làm và cơ hội từ trường của bạn.</p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-3">
-              <Link href="/viec-lam" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#06122b] transition hover:-translate-y-0.5">Tìm việc ngay</Link>
+              <Link href="/viec-lam" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0b1220] transition hover:-translate-y-0.5">Tìm việc ngay</Link>
               <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">Tạo hồ sơ miễn phí</Link>
             </div>
           </div>
@@ -231,13 +231,13 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           <div className="grid grid-cols-2 gap-x-6 gap-y-9 border-b border-white/10 pb-9 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
             <div className="col-span-2 lg:col-span-1">
               <Link href="/" className="inline-flex items-center gap-2 font-display text-sm font-bold text-white" data-testid="link-footer-home">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#2b74ff] to-[#003699] text-white shadow-lg shadow-blue-900/50"><BriefcaseBusiness className="h-4 w-4" /></span>
-                <span>Career<span className="text-[#578ef5]">Connect</span><span className="font-medium text-white/50">.vn</span></span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#d22a55] to-[#8e1a3b] text-white shadow-lg shadow-blue-900/50"><BriefcaseBusiness className="h-4 w-4" /></span>
+                <span>Career<span className="text-[#f15b78]">Connect</span><span className="font-medium text-white/50">.vn</span></span>
               </Link>
               <p className="mt-4 max-w-sm text-xs leading-6">{website.data?.document.footer.intro ?? "CareerConnect.vn — nền tảng kết nối việc làm, thực tập và tuyển sinh."}</p>
               <div className="mt-4 space-y-2 text-xs">
-                <a href="tel:19000000" className="flex items-center gap-2 hover:text-[#005aff]"><Phone className="h-3.5 w-3.5" />1900 0000</a>
-                <a href="mailto:lienhe@careerconnect.vn" className="flex items-center gap-2 hover:text-[#005aff]"><Mail className="h-3.5 w-3.5" />lienhe@careerconnect.vn</a>
+                <a href="tel:19000000" className="flex items-center gap-2 hover:text-[#bd1e46]"><Phone className="h-3.5 w-3.5" />1900 0000</a>
+                <a href="mailto:lienhe@careerconnect.vn" className="flex items-center gap-2 hover:text-[#bd1e46]"><Mail className="h-3.5 w-3.5" />lienhe@careerconnect.vn</a>
                 <span className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5" />Hà Nội, Việt Nam</span>
               </div>
             </div>
@@ -265,11 +265,11 @@ function panelWidth(menu: HeaderMenu) {
 }
 
 function navItemClass(expanded: boolean, active: boolean) {
-  return `relative inline-flex items-center gap-1 whitespace-nowrap px-2.5 text-[14px] font-semibold 2xl:px-3.5 transition-colors ${expanded || active ? "text-[#005aff]" : "text-[#2b364b] hover:text-[#005aff]"}`;
+  return `relative inline-flex items-center gap-1 whitespace-nowrap px-2.5 text-[14px] font-semibold 2xl:px-3.5 transition-colors ${expanded || active ? "text-[#bd1e46]" : "text-[#2b364b] hover:text-[#bd1e46]"}`;
 }
 
 function ActiveBar() {
-  return <span className="pointer-events-none absolute inset-x-2 -bottom-px h-[3px] rounded-t-full bg-[#005aff]" aria-hidden />;
+  return <span className="pointer-events-none absolute inset-x-2 -bottom-px h-[3px] rounded-t-full bg-[#bd1e46]" aria-hidden />;
 }
 
 function MegaPanel({ menu, active, onNavigate }: { menu: HeaderMenu; active: (href: string) => boolean; onNavigate: () => void }) {
@@ -280,13 +280,13 @@ function MegaPanel({ menu, active, onNavigate }: { menu: HeaderMenu; active: (hr
           {menu.columns.map((column) => <MegaColumn key={column.id} column={column} active={active} onNavigate={onNavigate} />)}
         </div>
         {menu.promo && (
-          <div className="m-3 ml-0 flex shrink-0 flex-col justify-between rounded-xl bg-gradient-to-br from-[#2a0c1a] via-[#5d1230] to-[#005aff] p-5 text-white" style={{ width: PROMO_WIDTH - 12 }}>
+          <div className="m-3 ml-0 flex shrink-0 flex-col justify-between rounded-xl bg-gradient-to-br from-[#2a0c1a] via-[#5d1230] to-[#bd1e46] p-5 text-white" style={{ width: PROMO_WIDTH - 12 }}>
             <div>
               <span className="inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-white/90">{menu.promo.eyebrow}</span>
               <p className="mt-3 font-display text-[19px] font-extrabold leading-tight tracking-[-.02em]">{menu.promo.title}</p>
               <p className="mt-2 text-[12.5px] leading-5 text-white/75">{menu.promo.text}</p>
             </div>
-            <Link href={menu.promo.href} onClick={onNavigate} className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-bold text-[#0047d1] transition hover:bg-[#fff1f4]" data-testid={`link-mega-promo-${menu.id}`}>
+            <Link href={menu.promo.href} onClick={onNavigate} className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-bold text-[#a91840] transition hover:bg-[#fff1f4]" data-testid={`link-mega-promo-${menu.id}`}>
               {menu.promo.cta} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -295,7 +295,7 @@ function MegaPanel({ menu, active, onNavigate }: { menu: HeaderMenu; active: (hr
       {menu.all && (
         <div className="flex items-center justify-between border-t border-[#eef0f4] bg-[#f8f9fb] px-5 py-3">
           <span className="text-[12px] text-[#7d8797]">CareerConnect.vn · {menu.label}</span>
-          <Link href={menu.all.href} onClick={onNavigate} className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#005aff] hover:underline" data-testid={`link-mega-all-${menu.id}`}>
+          <Link href={menu.all.href} onClick={onNavigate} className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#bd1e46] hover:underline" data-testid={`link-mega-all-${menu.id}`}>
             {menu.all.label} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -308,7 +308,7 @@ function MegaColumn({ column, active, onNavigate }: { column: HeaderColumn; acti
   return (
     <div className="min-w-0">
       {column.href
-        ? <Link href={column.href} onClick={onNavigate} className="group mb-2 flex items-center gap-1 px-2.5 text-[11px] font-bold uppercase tracking-[.12em] text-[#8a93a3] hover:text-[#005aff]">{column.title}<ChevronRight className="h-3 w-3 opacity-0 transition group-hover:opacity-100" /></Link>
+        ? <Link href={column.href} onClick={onNavigate} className="group mb-2 flex items-center gap-1 px-2.5 text-[11px] font-bold uppercase tracking-[.12em] text-[#8a93a3] hover:text-[#bd1e46]">{column.title}<ChevronRight className="h-3 w-3 opacity-0 transition group-hover:opacity-100" /></Link>
         : <p className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-[.12em] text-[#8a93a3]">{column.title}</p>}
       <ul className={column.rich ? "grid gap-0.5" : "grid"}>
         {column.links.map((item) => <li key={item.id}>{column.rich ? <RichLink item={item} active={active(item.href)} onNavigate={onNavigate} /> : <PlainLink item={item} active={active(item.href)} onNavigate={onNavigate} />}</li>)}
@@ -321,9 +321,9 @@ function RichLink({ item, active, onNavigate }: { item: HeaderLink; active: bool
   const Icon = ICONS[item.icon ?? "link"];
   return (
     <WebsiteLink href={item.href} onClick={onNavigate} className={`group flex ${item.desc ? "items-start py-2.5" : "items-center py-1.5"} gap-3 rounded-xl px-2.5 transition ${active ? "bg-[#fbf0f3]" : "hover:bg-[#f7f8fa]"}`} testId={`link-menu-item-${item.id}`}>
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition ${active ? "bg-[#005aff] text-white" : "bg-[#fbeef1] text-[#005aff] group-hover:bg-[#005aff] group-hover:text-white"}`}><Icon className="h-[18px] w-[18px]" /></span>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition ${active ? "bg-[#bd1e46] text-white" : "bg-[#fbeef1] text-[#bd1e46] group-hover:bg-[#bd1e46] group-hover:text-white"}`}><Icon className="h-[18px] w-[18px]" /></span>
       <span className="min-w-0">
-        <span className={`block text-[13.5px] font-semibold leading-5 ${active ? "text-[#005aff]" : "text-[#1f2a3f] group-hover:text-[#005aff]"}`}>{item.label}</span>
+        <span className={`block text-[13.5px] font-semibold leading-5 ${active ? "text-[#bd1e46]" : "text-[#1f2a3f] group-hover:text-[#bd1e46]"}`}>{item.label}</span>
         {item.desc && <span className="mt-0.5 line-clamp-2 text-[12px] leading-[1.35] text-[#7d8797]">{item.desc}</span>}
       </span>
     </WebsiteLink>
@@ -332,7 +332,7 @@ function RichLink({ item, active, onNavigate }: { item: HeaderLink; active: bool
 
 function PlainLink({ item, active, onNavigate }: { item: HeaderLink; active: boolean; onNavigate: () => void }) {
   return (
-    <WebsiteLink href={item.href} onClick={onNavigate} className={`group flex items-center justify-between rounded-lg px-2.5 py-[7px] text-[13.5px] transition ${active ? "bg-[#fbf0f3] font-semibold text-[#005aff]" : "text-[#3a465b] hover:bg-[#f7f8fa] hover:text-[#005aff]"}`} testId={`link-menu-item-${item.id}`}>
+    <WebsiteLink href={item.href} onClick={onNavigate} className={`group flex items-center justify-between rounded-lg px-2.5 py-[7px] text-[13.5px] transition ${active ? "bg-[#fbf0f3] font-semibold text-[#bd1e46]" : "text-[#3a465b] hover:bg-[#f7f8fa] hover:text-[#bd1e46]"}`} testId={`link-menu-item-${item.id}`}>
       <span className="line-clamp-2">{item.label}</span>
       <ChevronRight className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
     </WebsiteLink>
@@ -346,7 +346,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
     <div className="fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col border-t border-[#e8eaf0] bg-white xl:hidden" data-testid="mobile-menu-panel">
       <div className="flex-1 overflow-y-auto px-4 pb-6 pt-4">
         <Link href="/search" onClick={onNavigate} className="flex items-center gap-2.5 rounded-full border border-[#e3e6ec] bg-[#f7f8fa] px-4 py-3 text-sm text-[#7d8797]" data-testid="link-mobile-search-bar">
-          <Search className="h-4 w-4 text-[#005aff]" /> Tìm việc làm, công ty, trường học…
+          <Search className="h-4 w-4 text-[#bd1e46]" /> Tìm việc làm, công ty, trường học…
         </Link>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {[
@@ -355,12 +355,12 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
             { href: "/saved", label: "Đã lưu", icon: Heart },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} onClick={onNavigate} className="flex flex-col items-center gap-1.5 rounded-xl border border-[#eceef2] py-3 text-[12px] font-semibold text-[#2b364b]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#fbeef1] text-[#005aff]"><Icon className="h-4 w-4" /></span>{label}
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#fbeef1] text-[#bd1e46]"><Icon className="h-4 w-4" /></span>{label}
             </Link>
           ))}
         </div>
         {import.meta.env.DEV && (
-          <Link href="/portal-preview" onClick={onNavigate} className="mt-3 block rounded-lg border border-[#f0d6dd] bg-[#fdf3f5] px-3 py-2.5 text-[13px] font-semibold text-[#005aff]" data-testid="link-mobile-portal-preview">
+          <Link href="/portal-preview" onClick={onNavigate} className="mt-3 block rounded-lg border border-[#f0d6dd] bg-[#fdf3f5] px-3 py-2.5 text-[13px] font-semibold text-[#bd1e46]" data-testid="link-mobile-portal-preview">
             Xem các portal · Không cần đăng nhập
           </Link>
         )}
@@ -372,8 +372,8 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
             const isActive = isHeaderMenuActive(menu, active);
             const head = (
               <>
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${isActive ? "bg-[#005aff] text-white" : "bg-[#fbeef1] text-[#005aff]"}`}><Icon className="h-[18px] w-[18px]" /></span>
-                <span className={`flex-1 text-[15px] font-semibold ${isActive ? "text-[#005aff]" : "text-[#1f2a3f]"}`}>{menu.label}</span>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${isActive ? "bg-[#bd1e46] text-white" : "bg-[#fbeef1] text-[#bd1e46]"}`}><Icon className="h-[18px] w-[18px]" /></span>
+                <span className={`flex-1 text-[15px] font-semibold ${isActive ? "text-[#bd1e46]" : "text-[#1f2a3f]"}`}>{menu.label}</span>
               </>
             );
             if (!menu.columns.length) {
@@ -398,7 +398,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
                       </div>
                     ))}
                     {menu.all && (
-                      <Link href={menu.all.href} onClick={onNavigate} className="flex items-center justify-center gap-1 rounded-lg bg-[#f7f8fa] py-2.5 text-[13px] font-semibold text-[#005aff]">
+                      <Link href={menu.all.href} onClick={onNavigate} className="flex items-center justify-center gap-1 rounded-lg bg-[#f7f8fa] py-2.5 text-[13px] font-semibold text-[#bd1e46]">
                         {menu.all.label} <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     )}
@@ -409,7 +409,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
           })}
         </div>
 
-        <Link href="/dang-tin" onClick={onNavigate} className="mt-4 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#2a0c1a] via-[#5d1230] to-[#005aff] p-4 text-white" data-testid="link-mobile-employer">
+        <Link href="/dang-tin" onClick={onNavigate} className="mt-4 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#2a0c1a] via-[#5d1230] to-[#bd1e46] p-4 text-white" data-testid="link-mobile-employer">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15"><Building2 className="h-5 w-5" /></span>
           <span className="flex-1"><span className="block text-sm font-bold">Bạn là nhà tuyển dụng?</span><span className="block text-xs text-white/75">Đăng tin và tiếp cận ứng viên phù hợp</span></span>
           <ArrowRight className="h-4 w-4" />
@@ -420,7 +420,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
           <div className="grid grid-cols-2 gap-2">
             {PORTALS.map(({ href, label, icon: Icon }) => (
               <Link key={href} href={href} onClick={onNavigate} className="flex items-center gap-2 rounded-xl border border-[#eceef2] px-3 py-2.5 text-[13px] font-semibold text-[#2b364b]" data-testid={`link-mobile-portal-${href.slice(1)}`}>
-                <Icon className="h-4 w-4 text-[#005aff]" />{label}
+                <Icon className="h-4 w-4 text-[#bd1e46]" />{label}
               </Link>
             ))}
           </div>
@@ -428,7 +428,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
       </div>
       <div className="grid grid-cols-2 gap-2 border-t border-[#eceef2] bg-white px-4 py-3 shadow-[0_-8px_20px_-16px_rgba(20,31,52,.4)]">
         <Link href="/sign-in" onClick={onNavigate} className="rounded-full border border-[#dfe2e9] py-2.5 text-center text-sm font-semibold text-[#3c475b]" data-testid="link-mobile-sign-in">Đăng nhập</Link>
-        <Link href="/sign-up" onClick={onNavigate} className="rounded-full bg-[#005aff] py-2.5 text-center text-sm font-semibold text-white" data-testid="link-mobile-sign-up">Đăng ký</Link>
+        <Link href="/sign-up" onClick={onNavigate} className="rounded-full bg-[#bd1e46] py-2.5 text-center text-sm font-semibold text-white" data-testid="link-mobile-sign-up">Đăng ký</Link>
       </div>
     </div>
   );
@@ -436,7 +436,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
 
 function MobileLink({ item, active, onNavigate }: { item: HeaderLink; active: boolean; onNavigate: () => void }) {
   return (
-    <WebsiteLink href={item.href} onClick={onNavigate} className={`rounded-lg px-2.5 py-2 text-[13.5px] leading-snug ${active ? "bg-[#fbf0f3] font-semibold text-[#005aff]" : "text-[#3a465b] active:bg-[#f7f8fa]"}`} testId={`mobile-link-item-${item.id}`}>
+    <WebsiteLink href={item.href} onClick={onNavigate} className={`rounded-lg px-2.5 py-2 text-[13.5px] leading-snug ${active ? "bg-[#fbf0f3] font-semibold text-[#bd1e46]" : "text-[#3a465b] active:bg-[#f7f8fa]"}`} testId={`mobile-link-item-${item.id}`}>
       {item.label}
     </WebsiteLink>
   );
@@ -447,13 +447,13 @@ function PortalDropdown({ onNavigate }: { onNavigate: () => void }) {
     <div className="absolute right-0 top-full z-50 mt-3 w-[330px] rounded-2xl border border-[#e3e6ec] bg-white p-2 shadow-[0_24px_56px_-24px_rgba(20,31,52,.38)]">
       <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[.15em] text-[#929aaa]">Không gian theo vai trò</p>
       <PortalLinks onNavigate={onNavigate} />
-      <Link href="/saved" onClick={onNavigate} className="mt-1 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#3a465b] transition hover:bg-[#f6f7f9] hover:text-[#005aff]" data-testid="link-header-saved">
+      <Link href="/saved" onClick={onNavigate} className="mt-1 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#3a465b] transition hover:bg-[#f6f7f9] hover:text-[#bd1e46]" data-testid="link-header-saved">
         <Heart className="h-4 w-4" /> Tin đã lưu
       </Link>
       <div className="my-2 border-t border-[#eceef2]" />
       <div className="grid grid-cols-2 gap-2 px-1 pb-1">
         <Link href="/sign-in" onClick={onNavigate} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#dfe2e9] py-2.5 text-xs font-semibold text-[#3c475b]" data-testid="link-sign-in"><LogIn className="h-3.5 w-3.5" />Đăng nhập</Link>
-        <Link href="/sign-up" onClick={onNavigate} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#005aff] py-2.5 text-xs font-semibold text-white" data-testid="link-sign-up">Đăng ký <ArrowRight className="h-3.5 w-3.5" /></Link>
+        <Link href="/sign-up" onClick={onNavigate} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#bd1e46] py-2.5 text-xs font-semibold text-white" data-testid="link-sign-up">Đăng ký <ArrowRight className="h-3.5 w-3.5" /></Link>
       </div>
     </div>
   );

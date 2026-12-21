@@ -178,7 +178,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
         {posting.skills.length > 0 && (
           <DetailSection title="Kỹ năng liên quan">
             <div className="flex flex-wrap gap-2">
-              {posting.skills.map((s) => <Link key={s.id} href={`${listHref}?q=${encodeURIComponent(s.name)}`} className="rounded-full border border-[#e6e8ed] bg-[#f6f7f9] px-3 py-1.5 text-[13px] text-[#344054] hover:border-[#005aff] hover:text-[#005aff]">{s.name}</Link>)}
+              {posting.skills.map((s) => <Link key={s.id} href={`${listHref}?q=${encodeURIComponent(s.name)}`} className="rounded-full border border-[#e6e8ed] bg-[#f6f7f9] px-3 py-1.5 text-[13px] text-[#344054] hover:border-[#c51e4b] hover:text-[#bd1e46]">{s.name}</Link>)}
             </div>
           </DetailSection>
         )}
@@ -191,7 +191,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
           <div className="mt-4 flex flex-wrap gap-2">
             {application
               ? <Button asChild variant="outline"><Link href={ph("/candidate/applied-jobs")}><CheckCircle2 className="mr-1.5 h-4 w-4 text-emerald-600" />Đã ứng tuyển · xem trạng thái</Link></Button>
-              : <Button onClick={openApply} className="bg-[#005aff] px-6 font-bold hover:bg-[#0047d1]"><Send className="mr-1.5 h-4 w-4" />Ứng tuyển ngay</Button>}
+              : <Button onClick={openApply} className="bg-[#c51e4b] px-6 font-bold hover:bg-[#a91840]"><Send className="mr-1.5 h-4 w-4" />Ứng tuyển ngay</Button>}
             <Button variant="outline" aria-pressed={saved} onClick={toggleSave}><Bookmark className="mr-1.5 h-4 w-4" fill={saved ? "currentColor" : "none"} />{saved ? "Đã lưu" : "Lưu tin"}</Button>
           </div>
         </DetailSection>
@@ -221,7 +221,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
               {resumes.isLoading ? <Spinner /> : resumes.data && resumes.data.length > 0 ? (
                 <div className="space-y-1.5">
                   {resumes.data.map((r) => (
-                    <label key={r.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${resumeId === r.id ? "border-[#005aff] bg-[#edf1f9]/40" : "border-slate-200"}`}>
+                    <label key={r.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${resumeId === r.id ? "border-[#bd1e49] bg-[#f9edf0]/40" : "border-slate-200"}`}>
                       <input type="radio" name="resume" checked={resumeId === r.id} onChange={() => setResumeId(r.id)} />
                       <span className="flex-1 font-medium">{r.title}</span>{r.isDefault && <Badge variant="secondary">Mặc định</Badge>}
                     </label>
@@ -241,7 +241,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setApplyOpen(false)}>Hủy</Button>
-            <Button onClick={submit} disabled={actions.apply.isPending} className="bg-[#005aff] hover:bg-[#0047d1]">{actions.apply.isPending ? "Đang gửi…" : "Gửi hồ sơ"}</Button>
+            <Button onClick={submit} disabled={actions.apply.isPending} className="bg-[#bd1e49] hover:bg-[#a91840]">{actions.apply.isPending ? "Đang gửi…" : "Gửi hồ sơ"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

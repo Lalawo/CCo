@@ -81,7 +81,7 @@
   --card-foreground: 222 47% 11%;
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;
-  --primary: 219 100% 50%;
+  --primary: 350 74% 42%;
   --primary-foreground: 210 40% 98%;
   --secondary: 210 40% 96.1%;
   --secondary-foreground: 222.2 47.4% 11.2%;
@@ -93,20 +93,20 @@
   --destructive-foreground: 210 40% 98%;
   --border: 214.3 31.8% 91.4%;
   --input: 214.3 31.8% 91.4%;
-  --ring: 219 100% 50%;
-  --chart-1: 219 100% 50%;
+  --ring: 350 74% 42%;
+  --chart-1: 350 74% 42%;
   --chart-2: 173 58% 39%;
   --chart-3: 197 37% 24%;
   --chart-4: 43 74% 66%;
   --chart-5: 27 87% 67%;
   --sidebar: 222 47% 11%;
   --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 219 100% 50%;
+  --sidebar-primary: 350 74% 42%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 217.2 32.6% 17.5%;
   --sidebar-accent-foreground: 210 40% 98%;
   --sidebar-border: 217.2 32.6% 17.5%;
-  --sidebar-ring: 219 100% 50%;
+  --sidebar-ring: 350 74% 42%;
 
   --app-font-sans: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
   --app-font-display: 'Be Vietnam Pro', system-ui, sans-serif;
@@ -130,7 +130,7 @@
   --card-foreground: 210 40% 98%;
   --popover: 222.2 84% 4.9%;
   --popover-foreground: 210 40% 98%;
-  --primary: 219 100% 60%;
+  --primary: 350 74% 52%;
   --primary-foreground: 222.2 47.4% 11.2%;
   --secondary: 217.2 32.6% 17.5%;
   --secondary-foreground: 210 40% 98%;
@@ -142,8 +142,8 @@
   --destructive-foreground: 210 40% 98%;
   --border: 217.2 32.6% 17.5%;
   --input: 217.2 32.6% 17.5%;
-  --ring: 219 100% 60%;
-  --chart-1: 219 100% 60%;
+  --ring: 350 74% 52%;
+  --chart-1: 350 74% 52%;
   --chart-2: 160 60% 45%;
   --chart-3: 30 80% 55%;
   --chart-4: 280 65% 60%;
@@ -193,17 +193,17 @@
     bottom: -.12em;
     height: .42em;
     z-index: -1;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M4 16c40-9 92-12 146-10s96 6 146 1' fill='none' stroke='%23ffc83d' stroke-width='9' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M4 16c40-9 92-12 146-10s96 6 146 1' fill='none' stroke='%23f29bb0' stroke-width='9' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
   }
   .cc-mesh {
     background:
-      radial-gradient(40rem 22rem at 8% 0%, rgba(0, 90, 255, .08), transparent 70%),
-      radial-gradient(30rem 20rem at 95% 30%, rgba(255, 200, 61, .12), transparent 70%),
-      radial-gradient(36rem 24rem at 50% 110%, rgba(0, 163, 255, .08), transparent 70%),
+      radial-gradient(40rem 22rem at 8% 0%, rgba(197, 30, 75, .08), transparent 70%),
+      radial-gradient(30rem 20rem at 95% 30%, rgba(255, 138, 162, .12), transparent 70%),
+      radial-gradient(36rem 24rem at 50% 110%, rgba(255, 106, 94, .08), transparent 70%),
       #f7f9fd;
   }
   .cc-dots {
-    background-image: radial-gradient(rgba(0, 54, 153, .13) 1px, transparent 1.4px);
+    background-image: radial-gradient(rgba(120, 20, 50, .13) 1px, transparent 1.4px);
     background-size: 22px 22px;
   }
   .cc-grain::before {
@@ -224,8 +224,8 @@
   }
   .cc-card-hover:hover {
     transform: translateY(-3px);
-    border-color: rgba(0, 90, 255, .28);
-    box-shadow: 0 2px 4px rgba(16, 32, 72, .04), 0 26px 50px -28px rgba(0, 71, 209, .45);
+    border-color: rgba(197, 30, 75, .28);
+    box-shadow: 0 2px 4px rgba(16, 32, 72, .04), 0 26px 50px -28px rgba(169, 24, 64, .45);
   }
   .cc-glass {
     background: rgba(255, 255, 255, .72);

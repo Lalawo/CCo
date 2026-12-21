@@ -205,7 +205,7 @@ export const HOME_ROLE_PATHS: HomeRolePath[] = [
     label: "Người đi làm",
     title: "Việc tốt hơn, lương xứng đáng",
     description: "Tìm việc theo ngành và địa điểm, tra cứu lương thị trường, nhận thông báo việc phù hợp.",
-    tone: { bg: "bg-rose-50", ring: "hover:border-rose-300", icon: "bg-[#005aff]", text: "text-[#005aff]" },
+    tone: { bg: "bg-rose-50", ring: "hover:border-rose-300", icon: "bg-[#c51e4b]", text: "text-[#bd1e49]" },
     links: [
       { label: "Tìm việc làm", href: "/viec-lam" },
       { label: "Tra cứu lương", href: "/luong" },

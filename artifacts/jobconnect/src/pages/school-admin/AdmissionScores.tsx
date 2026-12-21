@@ -13,7 +13,7 @@ import {
 const blank = { notes: "", programId: "", cycleId: "", publicationScope: "", year: String(new Date().getFullYear()), type: "CUTOFF", methodCode: "", methodLabel: "", combinationCode: "", scaleMax: "30", scoringBasis: "", score: "", sourceUrl: "", sourceTitle: "", sourceDate: "", sourceExcerpt: "" };
 const emptyHost: AdmissionSourceHostInput = { hostname: "", evidenceUrl: "", evidenceTitle: "", evidenceExcerpt: "" };
 type Form = typeof blank;
-const inp = "mt-1 w-full rounded-md border border-[#dfe2e9] bg-white px-3 py-2 text-sm focus:border-[#005aff] focus:outline-none";
+const inp = "mt-1 w-full rounded-md border border-[#dfe2e9] bg-white px-3 py-2 text-sm focus:border-[#c51e4b] focus:outline-none";
 
 export default function SchoolAdminAdmissionScores() {
   const me = useSchoolAdminSchool();
@@ -138,16 +138,16 @@ export default function SchoolAdminAdmissionScores() {
               </select>
             </label>
           ) : (
-            <button disabled={denied || schoolId <= 0} onClick={() => open()} className="rounded-md bg-[#005aff] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">Thêm bản ghi</button>
+            <button disabled={denied || schoolId <= 0} onClick={() => open()} className="rounded-md bg-[#c51e4b] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">Thêm bản ghi</button>
           )}
         </div>
-        {isPlatform && schools.isError && <p role="alert" className="mt-3 text-sm text-[#003699]">Không tải được danh sách trường: {(schools.error as Error).message} <button className="underline" onClick={() => schools.refetch()}>Thử lại</button></p>}
+        {isPlatform && schools.isError && <p role="alert" className="mt-3 text-sm text-[#8e1a3b]">Không tải được danh sách trường: {(schools.error as Error).message} <button className="underline" onClick={() => schools.refetch()}>Thử lại</button></p>}
         {isPlatform && schoolId <= 0 && <p role="status" className="mt-4 rounded-md border border-dashed border-[#d9dde5] p-5 text-sm text-[#6f7889]">Chọn một trường hiện có để xem hoặc quản lý nguồn và dữ liệu tuyển sinh.</p>}
-        {isPlatform && schoolId > 0 && <div className="mt-3 flex justify-end"><button disabled={denied} onClick={() => open()} className="rounded-md bg-[#005aff] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">Thêm bản ghi</button></div>}
-        {denied && <p role="alert" className="mt-4 rounded-md bg-[#fdf3f5] p-3 text-sm text-[#003699]">Tài khoản không có quyền chỉnh sửa điểm tuyển sinh của trường này.</p>}
-        {me.isAuthLoaded && !me.isSignedIn && <p className="mt-3 text-sm"><Link href="/login" className="font-semibold text-[#005aff] underline">Đăng nhập bằng tài khoản được cấp quyền cho trường</Link></p>}
+        {isPlatform && schoolId > 0 && <div className="mt-3 flex justify-end"><button disabled={denied} onClick={() => open()} className="rounded-md bg-[#c51e4b] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">Thêm bản ghi</button></div>}
+        {denied && <p role="alert" className="mt-4 rounded-md bg-[#fdf3f5] p-3 text-sm text-[#8e1a3b]">Tài khoản không có quyền chỉnh sửa điểm tuyển sinh của trường này.</p>}
+        {me.isAuthLoaded && !me.isSignedIn && <p className="mt-3 text-sm"><Link href="/login" className="font-semibold text-[#b21e45] underline">Đăng nhập bằng tài khoản được cấp quyền cho trường</Link></p>}
         {msg && <p role="status" className="mt-4 rounded-md bg-[#f7f8fa] p-3 text-sm">{msg}</p>}
-        {me.isError && !isPlatform && !denied && <p role="alert" className="mt-4 text-sm text-[#003699]">Không xác định được trường. <button className="underline" onClick={() => me.refetch()}>Thử lại</button></p>}
+        {me.isError && !isPlatform && !denied && <p role="alert" className="mt-4 text-sm text-[#8e1a3b]">Không xác định được trường. <button className="underline" onClick={() => me.refetch()}>Thử lại</button></p>}
 
         {form && (
           <form onSubmit={submit} className="mt-5 grid gap-3 rounded-lg border border-[#e6e8ed] bg-white p-4 sm:grid-cols-3">
@@ -171,7 +171,7 @@ export default function SchoolAdminAdmissionScores() {
             <label className="text-xs font-semibold sm:col-span-3">Tiêu đề nguồn<input className={inp} value={form.sourceTitle} onChange={(e) => set("sourceTitle", e.target.value)} /></label>
             <label className="text-xs font-semibold sm:col-span-3">Trích đoạn đối chiếu từ nguồn<textarea rows={3} className={inp} value={form.sourceExcerpt} onChange={(e) => set("sourceExcerpt", e.target.value)} placeholder="Trích nguyên văn phần thể hiện điểm tuyển sinh và điều kiện áp dụng" /></label>
             <div className="flex gap-2 sm:col-span-3">
-              <button disabled={busy || denied || schoolId <= 0} className="rounded-md bg-[#005aff] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? "Đang lưu" : editing ? "Cập nhật" : "Tạo bản nháp"}</button>
+              <button disabled={busy || denied || schoolId <= 0} className="rounded-md bg-[#c51e4b] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? "Đang lưu" : editing ? "Cập nhật" : "Tạo bản nháp"}</button>
               <button type="button" onClick={() => setForm(null)} className="rounded-md border border-[#dfe2e9] px-4 py-2 text-sm">Hủy</button>
             </div>
           </form>
@@ -193,13 +193,13 @@ export default function SchoolAdminAdmissionScores() {
                 <label className="text-xs font-semibold sm:col-span-2">Tiêu đề bằng chứng<input required maxLength={250} className={inp} value={hostForm.evidenceTitle} onChange={(e) => setHostForm({ ...hostForm, evidenceTitle: e.target.value })} /></label>
                 <label className="text-xs font-semibold sm:col-span-2">Trích đoạn bằng chứng<textarea required maxLength={3000} rows={3} className={inp} value={hostForm.evidenceExcerpt} onChange={(e) => setHostForm({ ...hostForm, evidenceExcerpt: e.target.value })} /></label>
                 <div className="flex gap-2 sm:col-span-2">
-                  <button disabled={hostMutations.create.isPending} className="rounded-md bg-[#005aff] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{hostMutations.create.isPending ? "Đang đăng ký" : "Tạo yêu cầu chờ duyệt"}</button>
+                  <button disabled={hostMutations.create.isPending} className="rounded-md bg-[#c51e4b] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{hostMutations.create.isPending ? "Đang đăng ký" : "Tạo yêu cầu chờ duyệt"}</button>
                   <button type="button" onClick={() => setHostForm(null)} className="rounded-md border border-[#dfe2e9] px-3 py-2 text-xs">Hủy</button>
                 </div>
               </form>
             )}
             {hosts.isLoading && <div className="mt-3 h-16 animate-pulse rounded-md bg-[#f1f2f5]" />}
-            {hosts.isError && <p role="alert" className="mt-3 text-sm text-[#003699]">{(hosts.error as Error).message} <button className="underline" onClick={() => hosts.refetch()}>Thử lại</button></p>}
+            {hosts.isError && <p role="alert" className="mt-3 text-sm text-[#8e1a3b]">{(hosts.error as Error).message} <button className="underline" onClick={() => hosts.refetch()}>Thử lại</button></p>}
             {hosts.data?.data.length === 0 && <p className="mt-3 rounded-md border border-dashed border-[#d9dde5] p-5 text-center text-sm text-[#6f7889]">Chưa đăng ký host chính thức cho trường.</p>}
             <div className="mt-3 space-y-3">
               {hosts.data?.data.map((host) => (
@@ -208,12 +208,12 @@ export default function SchoolAdminAdmissionScores() {
                     <div><h3 className="text-sm font-bold">{host.hostname}</h3><p className="text-xs text-[#6f7889]">Trạng thái: {host.status === "active" ? "Đã duyệt" : host.status === "pending" ? "Chờ duyệt" : "Đã vô hiệu hóa"}{host.verifiedAt ? ` · Duyệt ${new Date(host.verifiedAt).toLocaleString("vi-VN")}` : ""}</p></div>
                     {isPlatform && <div className="flex gap-2 text-xs">
                       {host.status !== "active" && <button disabled={hostMutations.review.isPending} onClick={() => reviewHost(host.id, "approve")} className="rounded-md bg-[#eaf3ee] px-3 py-1.5 font-semibold text-[#1f6b47] disabled:opacity-40">Duyệt / kích hoạt</button>}
-                      {host.status !== "disabled" && <button disabled={hostMutations.review.isPending} onClick={() => reviewHost(host.id, "disable")} className="rounded-md border border-[#c3d3f1] px-3 py-1.5 font-semibold text-[#003699] disabled:opacity-40">Vô hiệu hóa</button>}
+                      {host.status !== "disabled" && <button disabled={hostMutations.review.isPending} onClick={() => reviewHost(host.id, "disable")} className="rounded-md border border-[#f0c4cf] px-3 py-1.5 font-semibold text-[#8e1a3b] disabled:opacity-40">Vô hiệu hóa</button>}
                     </div>}
                   </div>
                   <details className="mt-2 text-xs">
-                    <summary className="cursor-pointer font-semibold text-[#005aff]">Bằng chứng và nhật ký kiểm toán ({host.audit.length})</summary>
-                    {host.evidenceUrl && <div className="mt-2"><a href={host.evidenceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#005aff] underline">{host.evidenceTitle || host.evidenceUrl}</a><p className="mt-1 whitespace-pre-line text-[#586477]">{host.evidenceExcerpt}</p></div>}
+                    <summary className="cursor-pointer font-semibold text-[#b21e45]">Bằng chứng và nhật ký kiểm toán ({host.audit.length})</summary>
+                    {host.evidenceUrl && <div className="mt-2"><a href={host.evidenceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#b21e45] underline">{host.evidenceTitle || host.evidenceUrl}</a><p className="mt-1 whitespace-pre-line text-[#586477]">{host.evidenceExcerpt}</p></div>}
                     <ol className="mt-3 space-y-2 border-l border-[#dfe2e9] pl-3">
                       {host.audit.map((entry) => <li key={entry.id}><span className="font-semibold">{entry.action}</span> · {new Date(entry.createdAt).toLocaleString("vi-VN")} · {entry.actorUserId || "Hệ thống"}<pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded bg-[#f7f8fa] p-2 text-[10px]">{JSON.stringify({ before: entry.beforeJson, after: entry.afterJson }, null, 2)}</pre></li>)}
                       {host.audit.length === 0 && <li className="text-[#6f7889]">Chưa có sự kiện kiểm toán.</li>}
@@ -227,18 +227,18 @@ export default function SchoolAdminAdmissionScores() {
 
         <div className="mt-5 space-y-3">
           {list.isLoading && <div className="h-24 animate-pulse rounded-lg bg-[#f1f2f5]" />}
-          {list.isError && !denied && <p role="alert" className="text-sm text-[#003699]">{(list.error as Error).message} <button className="underline" onClick={() => list.refetch()}>Thử lại</button></p>}
+          {list.isError && !denied && <p role="alert" className="text-sm text-[#8e1a3b]">{(list.error as Error).message} <button className="underline" onClick={() => list.refetch()}>Thử lại</button></p>}
           {list.data?.data.length === 0 && <p className="rounded-lg border border-dashed border-[#d9dde5] p-8 text-center text-sm text-[#6f7889]">Trường chưa có bản ghi điểm nào.</p>}
           {list.data?.data.map((r) => (
             <article key={r.id} className="rounded-lg border border-[#e6e8ed] bg-white p-4">
               <div className="flex flex-wrap justify-between gap-2">
                 <div><h2 className="text-sm font-bold">{r.programName || "Chưa gắn chương trình"} · {r.admissionYear} · {r.scoreType === "FLOOR" ? "Điểm sàn" : "Điểm chuẩn"}</h2><p className="text-xs text-[#6f7889]">{r.admissionCycleId ? cycles.data?.find(cycle => cycle.id === r.admissionCycleId)?.cycleName || "Đợt không khả dụng" : "Chưa gắn đợt"} · {r.methodLabel || r.methodCode} · {r.combinationCode || "Không ghi tổ hợp"} · {r.scoringBasis} · Phạm vi: {r.publicationScope || "Chưa ghi"}</p></div>
-                <div className="text-right"><p className="font-bold text-[#005aff]">{fmtScore(r)}</p><StatusPill s={r.status} /></div>
+                <div className="text-right"><p className="font-bold text-[#b21e45]">{fmtScore(r)}</p><StatusPill s={r.status} /></div>
               </div>
               <Provenance r={r} />
               <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
                 <button disabled={denied} onClick={() => open(r)} className="rounded-md border border-[#dfe2e9] px-3 py-1.5 disabled:opacity-40">Sửa</button>
-                <button disabled={denied || remove.isPending} onClick={() => del(r)} className="rounded-md border border-[#c3d3f1] px-3 py-1.5 text-[#003699] disabled:opacity-40">Xóa</button>
+                <button disabled={denied || remove.isPending} onClick={() => del(r)} className="rounded-md border border-[#f0c4cf] px-3 py-1.5 text-[#8e1a3b] disabled:opacity-40">Xóa</button>
                 <button disabled={denied || !isPlatform} title={isPlatform ? undefined : "Chỉ SYSTEM_ADMIN / SUPER_ADMIN"} onClick={() => setRv(rv?.id === r.id ? null : { id: r.id, expectedRevision: r.revision, status: r.status, permissionToPublish: r.permissionToPublish, verifiedOfficialSource: !!r.verifiedAt })} className="rounded-md border border-[#dfe2e9] px-3 py-1.5 disabled:opacity-40">Rà soát / công bố (quản trị nền tảng)</button>
               </div>
               {isPlatform && rv?.id === r.id && (
@@ -256,7 +256,7 @@ export default function SchoolAdminAdmissionScores() {
                         else setMsg(er.message);
                       },
                     });
-                  }} className="rounded-md bg-[#005aff] px-3 py-2 font-semibold text-white disabled:opacity-40">{review.isPending ? "Đang lưu" : "Lưu rà soát"}</button>
+                  }} className="rounded-md bg-[#c51e4b] px-3 py-2 font-semibold text-white disabled:opacity-40">{review.isPending ? "Đang lưu" : "Lưu rà soát"}</button>
                   <p className="basis-full text-[11px] text-[#6f7889]">Chỉ SYSTEM_ADMIN / SUPER_ADMIN được chấp nhận; máy chủ sẽ từ chối vai trò khác.</p>
                 </div>
               )}

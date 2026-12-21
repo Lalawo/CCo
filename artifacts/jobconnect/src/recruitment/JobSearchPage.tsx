@@ -102,7 +102,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
     });
   }
 
-  const chip = (active: boolean) => `rounded-full border px-3 py-1 text-xs transition-colors ${active ? "border-[#005aff] bg-[#005aff] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`;
+  const chip = (active: boolean) => `rounded-full border px-3 py-1 text-xs transition-colors ${active ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`;
   const filters = (
     <div className="space-y-5 text-sm">
       <fieldset>

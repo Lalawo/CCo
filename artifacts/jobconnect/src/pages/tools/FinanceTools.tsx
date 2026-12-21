@@ -4,7 +4,7 @@ import { formatVnd, REGIONAL_MINIMUM_WAGE, type Region } from "@/lib/tools/salar
 import { savingsPlan, taxSettlement, unemploymentBenefit } from "@/lib/tools/finance";
 import { Article, Card, Notice, ToolPage } from "./ToolLayout";
 
-const inputClass = "w-full rounded-md border border-[#dfe2e9] bg-white px-3 py-2 text-sm text-[#172235] outline-none focus:border-[#005aff]";
+const inputClass = "w-full rounded-md border border-[#dfe2e9] bg-white px-3 py-2 text-sm text-[#172235] outline-none focus:border-[#bd1e46]";
 const parseMoney = (value: string) => Number(value.replace(/[^\d]/g, "")) || 0;
 const showMoney = (value: number) => (value ? new Intl.NumberFormat("vi-VN").format(value) : "");
 const pct = (r: number) => `${Math.round(r * 100)}%`;
@@ -29,7 +29,7 @@ function ResultCard({ label, value, children, testId }: { label: string; value: 
   return (
     <Card className="bg-[#10182c] text-white lg:sticky lg:top-24">
       <p className="text-xs font-semibold text-white/70">{label}</p>
-      <p className="mt-1 font-display text-3xl font-extrabold text-[#7aa9ff]" data-testid={testId}>{value}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold text-[#ff7a96]" data-testid={testId}>{value}</p>
       {children}
     </Card>
   );
@@ -38,7 +38,7 @@ export function Related({ links }: { links: [string, string][] }) {
   return (
     <Card>
       <h2 className="text-sm font-bold text-[#172235]">Công cụ liên quan</h2>
-      <ul className="mt-2 space-y-1.5 text-[13px]">{links.map(([label, href]) => <li key={href}><Link href={href} className="font-medium text-[#005aff] hover:underline">{label}</Link></li>)}</ul>
+      <ul className="mt-2 space-y-1.5 text-[13px]">{links.map(([label, href]) => <li key={href}><Link href={href} className="font-medium text-[#bd1e46] hover:underline">{label}</Link></li>)}</ul>
     </Card>
   );
 }
@@ -217,13 +217,13 @@ export function SavingsPlanPage() {
                 <div key={row.year} className="flex flex-1 flex-col items-center gap-1" title={`Năm ${row.year}: ${formatVnd(row.balance)}`}>
                   <div className="flex w-full flex-col justify-end" style={{ height: `${(row.balance / peak) * 100}%` }}>
                     <div className="w-full rounded-t bg-[#f5b700]" style={{ height: `${(row.interest / Math.max(1, row.balance)) * 100}%` }} />
-                    <div className="w-full flex-1 bg-[#005aff]" />
+                    <div className="w-full flex-1 bg-[#bd1e46]" />
                   </div>
                   <span className="text-[10px] text-[#7a8495]">{row.year}</span>
                 </div>
               ))}
             </div>
-            <p className="mt-2 flex gap-4 text-[11px] text-[#7a8495]"><span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-[#005aff]" />Tiền gốc</span><span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-[#f5b700]" />Tiền lãi</span></p>
+            <p className="mt-2 flex gap-4 text-[11px] text-[#7a8495]"><span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-[#bd1e46]" />Tiền gốc</span><span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-[#f5b700]" />Tiền lãi</span></p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[420px] text-[13px]">
                 <thead><tr className="text-left text-[11px] uppercase tracking-wide text-[#7a8495]"><th className="py-2">Năm</th><th className="text-right">Tổng đã gửi</th><th className="text-right">Tiền lãi</th><th className="text-right">Số dư</th></tr></thead>

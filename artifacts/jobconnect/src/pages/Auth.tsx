@@ -52,7 +52,7 @@ const accountOptions: Array<{
     title: "Nhà trường",
     description: "Đồng hành cùng sinh viên trên hành trình nghề nghiệp.",
     icon: School,
-    accent: "from-[#dee8fa] to-[#c1d1f0] text-[#4566a4]",
+    accent: "from-[#f9dfe2] to-[#efc2c9] text-[#a24757]",
   },
 ];
 
@@ -107,7 +107,7 @@ function AuthShell({
                   <span
                     key={initial}
                     className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#143f4a] text-[11px] font-bold ${
-                      index === 0 ? "bg-[#f0c980] text-[#654617]" : index === 1 ? "bg-[#8bd2c8] text-[#174b4d]" : "bg-[#9db4df] text-[#6e3540]"
+                      index === 0 ? "bg-[#f0c980] text-[#654617]" : index === 1 ? "bg-[#8bd2c8] text-[#174b4d]" : "bg-[#dd9fa8] text-[#6e3540]"
                     }`}
                   >
                     {initial}
@@ -193,7 +193,7 @@ function ClerkAppearance() {
       colorBackground: "#fbfbf8",
       colorInput: "#ffffff",
       colorInputForeground: "#163b45",
-      colorDanger: "#4566a4",
+      colorDanger: "#a24757",
       colorNeutral: "#d9e4e1",
       borderRadius: "14px",
       fontFamily: "Inter, sans-serif",
@@ -216,8 +216,8 @@ function ClerkAppearance() {
       dividerLine: "bg-[#d9e4e1]",
       dividerText: "text-[#91a3a3]",
       identityPreviewEditButton: "text-[#126c68]",
-      alert: "rounded-xl border border-[#c1d1f0] bg-[#fff5f5] text-[#4566a4]",
-      alertText: "text-[#4566a4]",
+      alert: "rounded-xl border border-[#efc2c9] bg-[#fff5f5] text-[#a24757]",
+      alertText: "text-[#a24757]",
     },
   };
 }
@@ -340,8 +340,8 @@ export function SignUpPage() {
                 <option value="">{schoolsLoading ? "Đang tải danh sách trường..." : "Chọn trường"}</option>
                 {schools.map(school => <option key={school.id} value={school.id}>{school.name} · {school.province}</option>)}
               </select>
-              {schoolsError && <p className="mt-2 text-sm text-[#4566a4]" role="alert">{schoolsError}</p>}
-              {!schoolsLoading && !schoolsError && schools.length === 0 && <p className="mt-2 text-sm text-[#4566a4]">Chưa có trường trong danh sách để duyệt.</p>}
+              {schoolsError && <p className="mt-2 text-sm text-[#a24757]" role="alert">{schoolsError}</p>}
+              {!schoolsLoading && !schoolsError && schools.length === 0 && <p className="mt-2 text-sm text-[#a24757]">Chưa có trường trong danh sách để duyệt.</p>}
             </div>
           )}
           {(!import.meta.env.DEV || accountType !== "school" || schoolId) ? (
@@ -523,7 +523,7 @@ export function AuthCompletePage() {
               <option value="">{schoolsLoading ? "Đang tải danh sách trường..." : "Chọn trường"}</option>
               {availableSchools.map(school => <option key={school.id} value={school.id}>{school.name} · {school.province}</option>)}
             </select>
-            {availableSchools.length === 0 && !schoolsLoading && <p className="mt-2 text-sm text-[#4566a4]">Chưa có trường trong danh sách để duyệt.</p>}
+            {availableSchools.length === 0 && !schoolsLoading && <p className="mt-2 text-sm text-[#a24757]">Chưa có trường trong danh sách để duyệt.</p>}
             <button
               type="button"
               disabled={!schoolChoice || schoolsLoading}
@@ -535,7 +535,7 @@ export function AuthCompletePage() {
           </>
         ) : completionError ? (
           <>
-            <AlertCircle className="mx-auto h-9 w-9 text-[#4566a4]" />
+            <AlertCircle className="mx-auto h-9 w-9 text-[#a24757]" />
             <h1 className="mt-4 font-display text-2xl font-semibold text-[#163b45]">Chưa thể hoàn tất tài khoản</h1>
             <p className="mt-2 text-sm leading-6 text-[#668087]" role="alert">{completionError}</p>
             <button type="button" onClick={() => { setCompletionError(""); completionAttemptedFor.current = ""; setRetryAttempt(value => value + 1); }} className="mt-5 rounded-xl bg-[#126c68] px-4 py-2.5 text-sm font-semibold text-white">
@@ -550,7 +550,7 @@ export function AuthCompletePage() {
           </>
         ) : (
           <>
-            <AlertCircle className="mx-auto h-9 w-9 text-[#4566a4]" />
+            <AlertCircle className="mx-auto h-9 w-9 text-[#a24757]" />
             <h1 className="mt-4 font-display text-2xl font-semibold text-[#163b45]">Chưa xác định được loại tài khoản</h1>
             <p className="mt-2 text-sm leading-6 text-[#668087]">Vui lòng đăng ký lại và chọn một trong bốn nhóm người dùng.</p>
             <Link href={signUpPath} className="mt-5 inline-flex rounded-xl bg-[#126c68] px-4 py-2.5 text-sm font-semibold text-white">

@@ -42,7 +42,7 @@ function Content() {
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         {TABS.map(([key, label]) => (
           <button key={key} type="button" onClick={() => setStatus(key)} aria-pressed={status === key}
-            className={`rounded-2xl border p-4 text-left transition-colors ${status === key ? "border-[#005aff] bg-white shadow-sm ring-2 ring-[#005aff]/15" : "border-[#e6e8ed] bg-white hover:border-slate-300"}`}>
+            className={`rounded-2xl border p-4 text-left transition-colors ${status === key ? "border-[#bd1e46] bg-white shadow-sm ring-2 ring-[#bd1e46]/15" : "border-[#e6e8ed] bg-white hover:border-slate-300"}`}>
             <p className="text-xs font-medium text-[#667085]">{label}</p>
             <p className="mt-1 font-display text-2xl font-bold text-[#141d2f]">{counts ? counts[key] : "–"}</p>
           </button>
@@ -115,7 +115,7 @@ function Row({ row, schoolId }: { row: EducationVerification; schoolId: number }
       {declining && (
         <div className="mt-3 rounded-xl border border-red-200 bg-red-50/40 p-3">
           <p className="mb-2 text-sm font-semibold text-[#141d2f]">Lý do không xác nhận (sinh viên sẽ thấy)</p>
-          <div className="mb-2 flex flex-wrap gap-1.5">{REASONS.map((r) => <button key={r} type="button" onClick={() => setNote(r)} className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs hover:border-[#005aff]">{r}</button>)}</div>
+          <div className="mb-2 flex flex-wrap gap-1.5">{REASONS.map((r) => <button key={r} type="button" onClick={() => setNote(r)} className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs hover:border-[#bd1e46]">{r}</button>)}</div>
           <textarea rows={2} maxLength={500} className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Lý do" />
           <div className="mt-2 flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => setDeclining(false)}>Hủy</Button>

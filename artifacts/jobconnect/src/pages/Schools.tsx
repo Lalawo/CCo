@@ -55,7 +55,7 @@ export default function Schools() {
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 activeRegion === region
                   ? "bg-[#141d2f] text-white shadow-sm"
-                  : "border border-[#dfe3ea] bg-white text-[#475467] hover:border-[#005aff] hover:text-[#005aff]"
+                  : "border border-[#dfe3ea] bg-white text-[#475467] hover:border-[#c51e4b] hover:text-[#bd1e46]"
               }`}
             >
               {region}
@@ -88,11 +88,11 @@ export default function Schools() {
                     <div className={`h-2 ${i % 2 === 0 ? "bg-[#6e9a86]" : "bg-[#c47c5b]"}`} />
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="flex items-start gap-4 mb-4">
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#f0f4fd]">
-                          <GraduationCap className="h-7 w-7 text-[#005aff]" />
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#fdf0f3]">
+                          <GraduationCap className="h-7 w-7 text-[#bd1e46]" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h3 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[#141d2f] transition-colors group-hover:text-[#005aff]">{school.name}</h3>
+                          <h3 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[#141d2f] transition-colors group-hover:text-[#c51e4b]">{school.name}</h3>
                           <div className="flex items-center gap-1 text-xs text-[#667085]">
                             <MapPin className="w-3 h-3" />{school.province}
                           </div>
@@ -109,12 +109,12 @@ export default function Schools() {
                           <p className="text-xs text-[#667085]">{school.studentCount == null ? "Chưa công khai" : "Sinh viên · theo dữ liệu"}</p>
                         </div>
                         <div className="rounded-xl border border-[#e6e8ed] bg-[#f6f7f9] p-3 text-center">
-                          <p className="line-clamp-2 text-sm font-bold text-[#005aff]">{school.type || "—"}</p>
+                          <p className="line-clamp-2 text-sm font-bold text-[#bd1e46]">{school.type || "—"}</p>
                           <p className="text-xs text-[#667085]">Loại trường</p>
                         </div>
                       </div>
 
-                      <Button variant="outline" className="w-full border-[#e6e8ed] text-[#005aff] transition-colors group-hover:border-[#005aff] group-hover:bg-[#f0f4fd] text-sm">
+                      <Button variant="outline" className="w-full border-[#e6e8ed] text-[#bd1e46] transition-colors group-hover:border-[#c51e4b] group-hover:bg-[#fdf0f3] text-sm">
                         Xem chi tiết <ChevronRight className="w-4 h-4 ml-1" />
                       </Button>
                     </div>

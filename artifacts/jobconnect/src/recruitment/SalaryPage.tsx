@@ -45,7 +45,7 @@ export default function SalaryPage() {
       >
           <form onSubmit={submit} className="flex flex-wrap gap-2">
             <label className="relative min-w-[220px] flex-1"><span className="sr-only">Chức danh</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className={`${heroField} pl-9`} value={text} onChange={(e) => setText(e.target.value)} placeholder="VD: kế toán, backend, marketing" maxLength={80} /></label>
-            <select aria-label="Tỉnh thành" className="h-12 min-w-[160px] rounded-xl border-0 bg-white px-3 text-[15px] text-slate-900 outline-none focus:ring-2 focus:ring-[#8ab3ff]" value={province} onChange={(e) => setProvince(e.target.value)}><option value="">Toàn quốc</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+            <select aria-label="Tỉnh thành" className="h-12 min-w-[160px] rounded-xl border-0 bg-white px-3 text-[15px] text-slate-900 outline-none focus:ring-2 focus:ring-[#ff8aa2]" value={province} onChange={(e) => setProvince(e.target.value)}><option value="">Toàn quốc</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
             <button type="submit" className={heroButton}>Tra cứu</button>
           </form>
       </PageHero>
@@ -65,13 +65,13 @@ export default function SalaryPage() {
                   <li key={l.level}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm"><span className="font-semibold text-slate-900">{LEVEL_LABEL[l.level]}</span><span className="text-slate-600">Trung vị <strong className="text-slate-900">{million(l.median)}</strong> · {million(l.p25)} đến {million(l.p75)} · {l.sample} chia sẻ</span></div>
                     <div className="relative mt-1.5 h-3 rounded-full bg-slate-100" aria-hidden="true">
-                      <div className="absolute h-3 rounded-full bg-[#005aff]/35" style={{ left: `${(l.p25 / top) * 100}%`, width: `${Math.max(1, ((l.p75 - l.p25) / top) * 100)}%` }} />
-                      <div className="absolute top-[-2px] h-4 w-1 rounded bg-[#005aff]" style={{ left: `calc(${(l.median / top) * 100}% - 2px)` }} />
+                      <div className="absolute h-3 rounded-full bg-[#bd1e49]/35" style={{ left: `${(l.p25 / top) * 100}%`, width: `${Math.max(1, ((l.p75 - l.p25) / top) * 100)}%` }} />
+                      <div className="absolute top-[-2px] h-4 w-1 rounded bg-[#bd1e49]" style={{ left: `calc(${(l.median / top) * 100}% - 2px)` }} />
                     </div>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4"><Link href={`/viec-lam?q=${encodeURIComponent(title)}`} className="text-sm font-semibold text-[#005aff] hover:underline">Xem việc làm “{title}” đang tuyển</Link></p>
+              <p className="mt-4"><Link href={`/viec-lam?q=${encodeURIComponent(title)}`} className="text-sm font-semibold text-[#bd1e49] hover:underline">Xem việc làm “{title}” đang tuyển</Link></p>
             </section>
           )}
 

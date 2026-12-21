@@ -28,7 +28,7 @@ export function DetailHero({ crumbs, logo, title, subtitle, chips = [], actions,
       {chips.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {chips.map(({ icon: ChipIcon, label, tone }, index) => (
-            <li key={index} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold ${tone === "brand" ? "bg-[#005aff] text-white" : "bg-white/10 text-white/90"}`}>
+            <li key={index} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold ${tone === "brand" ? "bg-[#c51e4b] text-white" : "bg-white/10 text-white/90"}`}>
               <ChipIcon className="h-4 w-4" />{label}
             </li>
           ))}
@@ -60,7 +60,7 @@ export function DetailSection({ title, icon: SectionIcon, children, id, action }
     <section id={id} className="scroll-mt-24 rounded-2xl border border-[#e6e8ed] bg-white p-5 sm:p-6">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[#141d2f]">
-          {SectionIcon && <span className="h-5 w-1 rounded-full bg-[#005aff]" aria-hidden />}
+          {SectionIcon && <span className="h-5 w-1 rounded-full bg-[#c51e4b]" aria-hidden />}
           {title}
         </h2>
         {action}
@@ -80,7 +80,7 @@ export function FactList({ items }: { items: { icon: Icon; label: string; value:
     <dl className="space-y-3.5">
       {items.map(({ icon: FactIcon, label, value }) => (
         <div key={label} className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f0f4fd] text-[#005aff]"><FactIcon className="h-4 w-4" /></span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46]"><FactIcon className="h-4 w-4" /></span>
           <div className="min-w-0">
             <dt className="text-xs text-[#667085]">{label}</dt>
             <dd className="text-sm font-semibold text-[#1d2939]">{value}</dd>
@@ -109,5 +109,5 @@ export function MobileActionBar({ children }: { children: ReactNode }) {
   );
 }
 
-export const heroPrimary = "inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#005aff] px-6 text-sm font-bold text-white transition hover:bg-[#0047d1] disabled:opacity-60";
+export const heroPrimary = "inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#c51e4b] px-6 text-sm font-bold text-white transition hover:bg-[#a91840] disabled:opacity-60";
 export const heroSecondary = "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/25 px-4 text-sm font-semibold text-white transition hover:bg-white/10";

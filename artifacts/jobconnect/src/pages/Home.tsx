@@ -30,7 +30,7 @@ import {
   HOME_TOOLS,
 } from "./home-content";
 
-const BRAND = "#005aff";
+const BRAND = "#bd1e46";
 const CONTAINER = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 const sampleless = (name: string | null | undefined) => (name ?? "").replace(/^\[Mẫu\]\s*/, "");
 
@@ -70,13 +70,13 @@ export default function Home() {
 /* ------------------------------------------------------------------ */
 
 /** Renders `*words*` as an italic serif accent, so headings read with a little rhythm. */
-export function Accent({ text, tone = "text-[#005aff]" }: { text: string; tone?: string }) {
+export function Accent({ text, tone = "text-[#bd1e46]" }: { text: string; tone?: string }) {
   return <>{text.split(/(\*[^*]+\*)/).map((part, index) => part.startsWith("*") && part.endsWith("*")
     ? <span key={index} className={`cc-accent cc-brush ${tone}`}>{part.slice(1, -1)}</span>
     : <span key={index}>{part}</span>)}</>;
 }
 
-function Eyebrow({ children, tone = "text-[#005aff]", center }: { children: ReactNode; tone?: string; center?: boolean }) {
+function Eyebrow({ children, tone = "text-[#bd1e46]", center }: { children: ReactNode; tone?: string; center?: boolean }) {
   return (
     <p className={`inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.2em] ${tone}`}>
       <span aria-hidden className="h-px w-7 bg-current opacity-60" />{children}{center && <span aria-hidden className="h-px w-7 bg-current opacity-60" />}
@@ -95,7 +95,7 @@ function SectionHeading({ eyebrow, title, description, action, id, center }: {
         {description && <p className="mt-3 text-[15px] leading-7 text-[#5f6b80]">{description}</p>}
       </div>
       {action && (
-        <Link href={action.href} className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-[#d6e2fb] bg-white/80 px-4 py-2 text-sm font-semibold text-[#003699] shadow-sm transition hover:border-[#005aff] hover:bg-[#005aff] hover:text-white" data-testid={action.testId}>
+        <Link href={action.href} className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-[#f3d3dc] bg-white/80 px-4 py-2 text-sm font-semibold text-[#8e1a3b] shadow-sm transition hover:border-[#bd1e46] hover:bg-[#bd1e46] hover:text-white" data-testid={action.testId}>
           {action.label} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </Link>
       )}
@@ -107,9 +107,9 @@ function SectionHeading({ eyebrow, title, description, action, id, center }: {
 function Decor({ variant = "light" }: { variant?: "light" | "warm" }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <div className={`cc-float absolute -left-24 top-10 h-72 w-72 rounded-full blur-3xl ${variant === "warm" ? "bg-[#ffd76a]/30" : "bg-[#5a94ff]/15"}`} />
-      <div className="cc-float absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[#ffc83d]/15 blur-3xl [animation-delay:-4s]" />
-      <svg className="absolute right-[6%] top-12 hidden h-40 w-40 text-[#005aff]/10 lg:block" viewBox="0 0 160 160" fill="none"><circle cx="80" cy="80" r="78" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 8" /><circle cx="80" cy="80" r="52" stroke="currentColor" strokeWidth="1.5" /></svg>
+      <div className={`cc-float absolute -left-24 top-10 h-72 w-72 rounded-full blur-3xl ${variant === "warm" ? "bg-[#ff8aa2]/30" : "bg-[#e0264f]/15"}`} />
+      <div className="cc-float absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[#ff8aa2]/15 blur-3xl [animation-delay:-4s]" />
+      <svg className="absolute right-[6%] top-12 hidden h-40 w-40 text-[#bd1e46]/10 lg:block" viewBox="0 0 160 160" fill="none"><circle cx="80" cy="80" r="78" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 8" /><circle cx="80" cy="80" r="52" stroke="currentColor" strokeWidth="1.5" /></svg>
     </div>
   );
 }
@@ -119,7 +119,7 @@ function CatalogNotice({ message, retry }: { message: string; retry?: () => void
     <div className="rounded-2xl border border-dashed border-[#d9dde5] bg-white p-6 text-center text-sm text-[#596477]" role="status">
       <p>{message}</p>
       {retry && (
-        <button type="button" onClick={retry} className="mt-3 inline-flex items-center gap-2 font-semibold text-[#005aff] hover:underline" data-testid="button-home-retry-catalog">
+        <button type="button" onClick={retry} className="mt-3 inline-flex items-center gap-2 font-semibold text-[#bd1e46] hover:underline" data-testid="button-home-retry-catalog">
           <RefreshCw className="h-3.5 w-3.5" /> Thử tải lại
         </button>
       )}
@@ -130,7 +130,7 @@ function CatalogNotice({ message, retry }: { message: string; retry?: () => void
 function Monogram({ name, logo, className = "h-12 w-12 text-base" }: { name: string; logo?: string | null; className?: string }) {
   if (logo) return <img src={logo} alt="" loading="lazy" className={`${className} shrink-0 rounded-xl border border-[#edf0f4] bg-white object-contain p-1`} />;
   const letter = sampleless(name).trim().split(/\s+/).filter((word) => !/^(công|ty|tnhh|cổ|phần|cp|jsc)$/i.test(word))[0]?.[0]?.toLocaleUpperCase("vi") ?? "C";
-  const palette = ["bg-gradient-to-br from-[#e8f0ff] to-[#cfe0ff] text-[#003699]", "bg-gradient-to-br from-[#e6f8ff] to-[#c7ecfb] text-sky-800", "bg-gradient-to-br from-[#fff6dc] to-[#ffe7a6] text-amber-800", "bg-gradient-to-br from-[#f1ecff] to-[#dcd2ff] text-violet-800", "bg-gradient-to-br from-[#e5f8ef] to-[#c6eedb] text-emerald-800", "bg-gradient-to-br from-[#f2f4f8] to-[#e0e5ee] text-slate-700"];
+  const palette = ["bg-gradient-to-br from-[#fdeef2] to-[#f9d3dd] text-[#8e1a3b]", "bg-gradient-to-br from-[#e6f8ff] to-[#c7ecfb] text-sky-800", "bg-gradient-to-br from-[#fff6dc] to-[#ffe7a6] text-amber-800", "bg-gradient-to-br from-[#f1ecff] to-[#dcd2ff] text-violet-800", "bg-gradient-to-br from-[#e5f8ef] to-[#c6eedb] text-emerald-800", "bg-gradient-to-br from-[#f2f4f8] to-[#e0e5ee] text-slate-700"];
   const tone = palette[[...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) % palette.length];
   return <span aria-hidden className={`${className} flex shrink-0 items-center justify-center rounded-2xl font-display font-bold ring-1 ring-white/60 ${tone}`}>{letter}</span>;
 }
@@ -157,16 +157,16 @@ function HeroSection({ heroContent, statValue }: {
   return (
     <section className="relative isolate flex flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 px-5 text-white" aria-labelledby="home-hero-title" data-testid="section-home-hero">
       <div aria-hidden className="absolute -left-40 bottom-[-12rem] -z-10 h-[30rem] w-[30rem] rounded-full bg-indigo-900/30" />
-      <div aria-hidden className="absolute -right-32 top-0 -z-10 h-[38rem] w-[38rem] rounded-full bg-[#005aff]/20" />
+      <div aria-hidden className="absolute -right-32 top-0 -z-10 h-[38rem] w-[38rem] rounded-full bg-[#bd1e46]/20" />
       <div className="relative z-10 mx-auto w-full max-w-6xl pb-24 pt-14 sm:pb-28 sm:pt-20">
         <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#5a94ff]/30 bg-[#005aff]/[.12] px-4 py-1.5 text-xs font-semibold text-[#8ab3ff] sm:text-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#e0264f]/30 bg-[#bd1e46]/[.12] px-4 py-1.5 text-xs font-semibold text-[#ff8aa2] sm:text-sm">
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Nền tảng hướng nghiệp toàn diện tại Việt Nam
           </span>
           <h1 id="home-hero-title" className="mx-auto mt-7 max-w-4xl font-display text-[42px] font-extrabold leading-[1.05] tracking-[-.055em] sm:text-6xl lg:text-7xl">
             {heroContent.title}
             <br />
-            <span className="bg-gradient-to-r from-[#5a94ff] via-[#2b9bff] to-[#5fd4ff] bg-clip-text text-transparent">{heroContent.accent}</span>
+            <span className="bg-gradient-to-r from-[#e0264f] via-[#ff6a5e] to-[#ffa93e] bg-clip-text text-transparent">{heroContent.accent}</span>
           </h1>
           {heroContent.subtitle && <p className="mx-auto mt-7 max-w-2xl whitespace-pre-line text-[15px] leading-7 text-[#b8c0d2] sm:text-lg sm:leading-8">{heroContent.subtitle}</p>}
 
@@ -196,7 +196,7 @@ function HeroSection({ heroContent, statValue }: {
                   {provinces.rest.length > 0 && <optgroup label="Tỉnh thành khác">{provinces.rest.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>}
                 </select>
               </label>
-              <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-8 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(0,90,255,.9)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ backgroundColor: BRAND }} data-testid="button-home-search">
+              <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-8 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(197,30,75,.9)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ backgroundColor: BRAND }} data-testid="button-home-search">
                 Tìm kiếm
               </button>
             </div>
@@ -204,7 +204,7 @@ function HeroSection({ heroContent, statValue }: {
               <div className="mt-2 flex flex-wrap items-center gap-2 px-2 pb-1 pt-1 text-xs text-[#778195] sm:text-[13px]">
                 <span className="font-medium">Phổ biến:</span>
                 {heroContent.searchSuggestions.map((term, index) => (
-                  <Link key={`${term}-${index}`} href={`/viec-lam?q=${encodeURIComponent(term)}`} className="rounded-full bg-[#f1f4f8] px-3 py-1 text-[#4a5568] transition hover:bg-[#f0f4fd] hover:text-[#005aff]" data-testid={`link-home-search-suggestion-${index}`}>
+                  <Link key={`${term}-${index}`} href={`/viec-lam?q=${encodeURIComponent(term)}`} className="rounded-full bg-[#f1f4f8] px-3 py-1 text-[#4a5568] transition hover:bg-[#fdf0f3] hover:text-[#bd1e46]" data-testid={`link-home-search-suggestion-${index}`}>
                     {term}
                   </Link>
                 ))}
@@ -269,13 +269,13 @@ function RolePathsSection() {
                 <ul className="mt-4 space-y-1.5 border-t border-black/5 pt-3">
                   {role.links.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#2b364b] hover:text-[#005aff]">
+                      <Link href={link.href} className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#2b364b] hover:text-[#bd1e46]">
                         {link.label} <ChevronRight className="h-3.5 w-3.5 opacity-50" />
                       </Link>
                     </li>
                   ))}
                 </ul>
-                <Link href={role.cta.href} className="inline-flex items-center gap-1.5 pt-4 text-[13px] font-bold text-[#141d2f] hover:text-[#005aff]" data-testid={`link-home-role-cta-${role.id}`}>
+                <Link href={role.cta.href} className="inline-flex items-center gap-1.5 pt-4 text-[13px] font-bold text-[#141d2f] hover:text-[#bd1e46]" data-testid={`link-home-role-cta-${role.id}`}>
                   {role.cta.label} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </Link>
               </article>
@@ -312,7 +312,7 @@ function FeaturedPostingsSection() {
         <div className="-mx-5 mb-6 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Lọc việc làm nổi bật">
           <div className="flex w-max gap-2">
             {POSTING_TABS.map((item) => (
-              <button key={item.id} type="button" role="tab" aria-selected={item.id === tabId} onClick={() => setTabId(item.id)} className={`whitespace-nowrap rounded-full border px-4 py-2 text-[13px] font-semibold transition ${item.id === tabId ? "border-[#005aff] bg-[#005aff] text-white shadow-[0_8px_20px_-8px_rgba(0,90,255,.7)]" : "border-[#dde5f3] bg-white/80 text-[#475467] hover:border-[#005aff] hover:text-[#005aff]"}`} data-testid={`tab-home-jobs-${item.id}`}>
+              <button key={item.id} type="button" role="tab" aria-selected={item.id === tabId} onClick={() => setTabId(item.id)} className={`whitespace-nowrap rounded-full border px-4 py-2 text-[13px] font-semibold transition ${item.id === tabId ? "border-[#bd1e46] bg-[#bd1e46] text-white shadow-[0_8px_20px_-8px_rgba(197,30,75,.7)]" : "border-[#ecdfe4] bg-white/80 text-[#475467] hover:border-[#bd1e46] hover:text-[#bd1e46]"}`} data-testid={`tab-home-jobs-${item.id}`}>
                 {item.label}
               </button>
             ))}
@@ -341,17 +341,17 @@ function PostingTile({ posting }: { posting: PostingSummary }) {
   const owner = posting.companyName || posting.schoolName || "Đơn vị đăng tuyển";
   return (
     <Link href={postingHref(posting)} className="cc-card cc-card-hover group relative flex min-w-0 flex-col overflow-hidden p-5" data-testid={`card-home-job-${posting.publicId}`}>
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#005aff] via-[#00a3ff] to-[#ffc83d] transition-transform duration-500 group-hover:scale-x-100" />
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#bd1e46] via-[#ff7a59] to-[#ffa93e] transition-transform duration-500 group-hover:scale-x-100" />
       <div className="flex items-start gap-3">
         <Monogram name={owner} logo={posting.companyLogo ?? posting.schoolLogo} />
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[15px] font-bold leading-5 text-[#141d2f] group-hover:text-[#005aff]">{posting.title}</p>
+          <p className="line-clamp-2 text-[15px] font-bold leading-5 text-[#141d2f] group-hover:text-[#bd1e46]">{posting.title}</p>
           <p className="mt-1 truncate text-[13px] text-[#667085]">{owner}</p>
         </div>
         {posting.featured && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-bold text-orange-600"><Flame className="h-3 w-3" />Nổi bật</span>}
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#f0f4fd] px-2.5 py-1 font-semibold text-[#005aff]"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf0f3] px-2.5 py-1 font-semibold text-[#bd1e46]"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
         {posting.provinceName && <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f4f7] px-2.5 py-1 text-[#475467]"><MapPin className="h-3.5 w-3.5" />{posting.provinceName}</span>}
         {posting.workMode !== "onsite" && <span className="rounded-full bg-sky-50 px-2.5 py-1 text-sky-700">{WORK_MODE_LABEL[posting.workMode]}</span>}
         {posting.kind === "internship" && <span className="rounded-full bg-violet-50 px-2.5 py-1 text-violet-700">Thực tập</span>}
@@ -408,9 +408,9 @@ function IndustriesSection() {
               const Icon = industryIcon(industry.label);
               return (
                 <Link key={industry.id} href={`/viec-lam?nganh=${industry.id}`} className="cc-card cc-card-hover group flex items-center gap-3 p-3 sm:p-4" data-testid={`link-home-industry-${industry.slug}`}>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#eef4ff] to-[#dce8ff] text-[#005aff] transition duration-300 sm:h-12 sm:w-12 group-hover:rotate-[-8deg] group-hover:from-[#005aff] group-hover:to-[#00a3ff] group-hover:text-white"><Icon className="h-5 w-5" /></span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#fdf0f3] to-[#fbdbe3] text-[#bd1e46] transition duration-300 sm:h-12 sm:w-12 group-hover:rotate-[-8deg] group-hover:from-[#bd1e46] group-hover:to-[#ff7a59] group-hover:text-white"><Icon className="h-5 w-5" /></span>
                   <span className="min-w-0">
-                    <span className="block text-[14px] font-semibold leading-5 text-[#1d2939] group-hover:text-[#005aff]">{industry.label}</span>
+                    <span className="block text-[14px] font-semibold leading-5 text-[#1d2939] group-hover:text-[#bd1e46]">{industry.label}</span>
                     <span className="mt-0.5 block text-xs text-[#98a2b3]">{!count ? "Xem việc làm" : count.total > 0 ? `${count.total.toLocaleString("vi-VN")}${count.totalIsCapped ? "+" : ""} việc làm` : "Đang cập nhật tin"}</span>
                   </span>
                 </Link>
@@ -420,15 +420,15 @@ function IndustriesSection() {
         )}
 
         {provinces.length > 0 && (
-          <div className="cc-dots relative mt-12 overflow-hidden rounded-[28px] border border-[#e3eaf7] bg-[#f7f9fd] p-5 sm:p-7">
+          <div className="cc-dots relative mt-12 overflow-hidden rounded-[28px] border border-[#efe4e8] bg-[#f7f9fd] p-5 sm:p-7">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
               <div className="lg:w-64 lg:shrink-0">
-                <p className="flex items-center gap-2 whitespace-nowrap font-display text-lg font-bold text-[#141d2f]"><MapPin className="h-5 w-5 text-[#005aff]" />Việc làm theo tỉnh thành</p>
+                <p className="flex items-center gap-2 whitespace-nowrap font-display text-lg font-bold text-[#141d2f]"><MapPin className="h-5 w-5 text-[#bd1e46]" />Việc làm theo tỉnh thành</p>
                 <p className="mt-1 text-xs text-[#667085]">Theo danh mục 34 tỉnh, thành phố mới.</p>
               </div>
               <div className="flex flex-1 flex-wrap gap-2">
                 {provinces.map((province) => (
-                  <Link key={province.id} href={`/viec-lam?tinh=${province.id}`} className="rounded-full border border-[#dfe3ea] bg-white px-4 py-2 text-[13px] font-medium text-[#344054] shadow-sm transition hover:-translate-y-0.5 hover:border-[#005aff] hover:bg-[#005aff] hover:text-white" data-testid={`link-home-province-${province.slug}`}>
+                  <Link key={province.id} href={`/viec-lam?tinh=${province.id}`} className="rounded-full border border-[#dfe3ea] bg-white px-4 py-2 text-[13px] font-medium text-[#344054] shadow-sm transition hover:-translate-y-0.5 hover:border-[#bd1e46] hover:bg-[#bd1e46] hover:text-white" data-testid={`link-home-province-${province.slug}`}>
                     Việc làm {province.name}
                   </Link>
                 ))}
@@ -447,26 +447,26 @@ function IndustriesSection() {
 
 function CareerJourneySection() {
   return (
-    <section className="cc-grain relative isolate overflow-hidden bg-[#06122b] py-16 text-white sm:py-24" aria-labelledby="home-journey-title" data-testid="section-home-journey">
-      <div aria-hidden className="cc-float absolute -right-24 -top-10 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#005aff]/35 blur-3xl" />
-      <div aria-hidden className="cc-float absolute -left-24 bottom-0 -z-10 h-80 w-80 rounded-full bg-[#00a3ff]/20 blur-3xl [animation-delay:-3s]" />
-      <div aria-hidden className="absolute left-1/2 top-1/2 -z-10 h-64 w-[40rem] -translate-x-1/2 rounded-full bg-[#ffc83d]/10 blur-3xl" />
+    <section className="cc-grain relative isolate overflow-hidden bg-[#0b1220] py-16 text-white sm:py-24" aria-labelledby="home-journey-title" data-testid="section-home-journey">
+      <div aria-hidden className="cc-float absolute -right-24 -top-10 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#bd1e46]/35 blur-3xl" />
+      <div aria-hidden className="cc-float absolute -left-24 bottom-0 -z-10 h-80 w-80 rounded-full bg-[#ff7a59]/20 blur-3xl [animation-delay:-3s]" />
+      <div aria-hidden className="absolute left-1/2 top-1/2 -z-10 h-64 w-[40rem] -translate-x-1/2 rounded-full bg-[#ff8aa2]/10 blur-3xl" />
       <div aria-hidden className="absolute inset-0 -z-10 opacity-[.07] [background-image:radial-gradient(white_1px,transparent_1.4px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
       <div className={CONTAINER}>
         <div className="max-w-2xl">
-          <Eyebrow tone="text-[#8ab3ff]">Điểm khác biệt của CareerConnect</Eyebrow>
-          <h2 id="home-journey-title" className="mt-3 font-display text-[30px] font-bold leading-[1.15] tracking-[-.035em] sm:text-[44px]">Đồng hành từ lúc chọn ngành đến khi <span className="cc-accent cc-brush text-[#ffd76a]">thăng tiến</span></h2>
+          <Eyebrow tone="text-[#ff8aa2]">Điểm khác biệt của CareerConnect</Eyebrow>
+          <h2 id="home-journey-title" className="mt-3 font-display text-[30px] font-bold leading-[1.15] tracking-[-.035em] sm:text-[44px]">Đồng hành từ lúc chọn ngành đến khi <span className="cc-accent cc-brush text-[#ff8aa2]">thăng tiến</span></h2>
           <p className="mt-3 text-[15px] leading-7 text-[#b9c2d3]">Không chỉ là trang tuyển dụng. Học sinh, sinh viên và người đi làm dùng chung một hồ sơ, đi qua năm chặng của hành trình nghề nghiệp.</p>
         </div>
         <ol className="relative mt-12 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-3 lg:grid-cols-5">
           {HOME_CAREER_JOURNEY.map((item, index) => (
             <li key={item.step} className="relative w-[78%] shrink-0 snap-start sm:w-auto">
               {index < HOME_CAREER_JOURNEY.length - 1 && <span aria-hidden className="absolute left-[calc(50%+32px)] top-[44px] hidden h-px w-[calc(100%-64px+16px)] border-t border-dashed border-white/25 lg:block" />}
-              <Link href={item.href} className="group relative flex h-full flex-col rounded-[22px] border border-white/10 bg-white/[.04] p-5 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[#8ab3ff]/50 hover:bg-white/[.08] md:items-center md:text-center" data-testid={`link-home-journey-${item.step}`}>
-                <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#5a94ff] via-[#005aff] to-[#003699] font-display text-base font-bold shadow-[0_10px_30px_-6px_rgba(0,90,255,.8)] ring-4 ring-white/5 transition group-hover:ring-[#ffd76a]/30">{item.step}</span>
+              <Link href={item.href} className="group relative flex h-full flex-col rounded-[22px] border border-white/10 bg-white/[.04] p-5 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[#ff8aa2]/50 hover:bg-white/[.08] md:items-center md:text-center" data-testid={`link-home-journey-${item.step}`}>
+                <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#e0264f] via-[#bd1e46] to-[#8e1a3b] font-display text-base font-bold shadow-[0_10px_30px_-6px_rgba(197,30,75,.8)] ring-4 ring-white/5 transition group-hover:ring-[#ff8aa2]/30">{item.step}</span>
                 <h3 className="mt-4 font-display text-base font-bold">{item.title}</h3>
                 <p className="mt-2 text-[13px] leading-5 text-white/65">{item.description}</p>
-                <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13px] font-semibold text-[#8ab3ff] group-hover:text-white">{item.cta}<ArrowRight className="h-3.5 w-3.5" /></span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13px] font-semibold text-[#ff8aa2] group-hover:text-white">{item.cta}<ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
             </li>
           ))}
@@ -495,10 +495,10 @@ function ToolsSection() {
             const Icon = TOOL_ICONS[tool.id] ?? Sparkles;
             return (
               <Link key={tool.id} href={tool.href} className="cc-card cc-card-hover group flex w-[82%] shrink-0 snap-start gap-4 p-5 sm:w-auto" data-testid={`link-home-tool-${tool.id}`}>
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-gradient-to-br from-[#005aff] to-[#00a3ff] text-white shadow-[0_10px_24px_-10px_rgba(0,90,255,.8)] transition duration-300 group-hover:-rotate-6 group-hover:scale-105"><Icon className="h-6 w-6" /></span>
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-gradient-to-br from-[#bd1e46] to-[#ff7a59] text-white shadow-[0_10px_24px_-10px_rgba(197,30,75,.8)] transition duration-300 group-hover:-rotate-6 group-hover:scale-105"><Icon className="h-6 w-6" /></span>
                 <span className="min-w-0">
                   <span className="inline-flex rounded-full bg-[#f2f4f7] px-2 py-0.5 text-[11px] font-semibold text-[#667085]">{tool.badge}</span>
-                  <span className="mt-1.5 block text-[15px] font-bold text-[#141d2f] group-hover:text-[#005aff]">{tool.title}</span>
+                  <span className="mt-1.5 block text-[15px] font-bold text-[#141d2f] group-hover:text-[#bd1e46]">{tool.title}</span>
                   <span className="mt-1 block text-[13px] leading-5 text-[#667085]">{tool.description}</span>
                 </span>
               </Link>
@@ -525,7 +525,7 @@ const ADMISSION_LINKS: Array<{ label: string; hint: string; href: string; icon: 
 
 function AdmissionsSection({ schoolCount }: { schoolCount: string }) {
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#fff8e6] via-[#fffdf7] to-[#eef4ff] py-16 sm:py-20" aria-labelledby="home-admissions-title" data-testid="section-home-admissions">
+    <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#fff8e6] via-[#fffdf7] to-[#fdf0f3] py-16 sm:py-20" aria-labelledby="home-admissions-title" data-testid="section-home-admissions">
       <Decor variant="warm" />
       <div className={`${CONTAINER} grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center`}>
         <div>
@@ -618,9 +618,9 @@ function CompaniesSection({ companies, loading, error, retry }: { companies: Com
             {companies.slice(0, 8).map((company, index) => (
               <Link key={company.id} href={`/doanh-nghiep/${company.id}`} className={`group ${index >= 6 ? "hidden md:flex" : "flex"} flex-col cc-card cc-card-hover items-center p-5 text-center`} data-testid={`card-home-company-${company.id}`}>
                 <Monogram name={company.name} logo={company.logo} className="h-14 w-14 text-lg" />
-                <span className="mt-3 mb-3 line-clamp-2 text-[14px] font-bold leading-5 text-[#141d2f] group-hover:text-[#005aff]">{company.name}</span>
+                <span className="mt-3 mb-3 line-clamp-2 text-[14px] font-bold leading-5 text-[#141d2f] group-hover:text-[#bd1e46]">{company.name}</span>
                 <span className="mt-1 truncate text-xs text-[#98a2b3]">{[company.industry, company.province].filter(Boolean).join(" · ") || "Hồ sơ doanh nghiệp"}</span>
-                <span className="mt-auto inline-flex items-center gap-1 rounded-full bg-[#f0f4fd] px-3 py-1 text-xs font-semibold text-[#005aff] transition group-hover:bg-[#005aff] group-hover:text-white">Xem việc làm <ArrowRight className="h-3 w-3" /></span>
+                <span className="mt-auto inline-flex items-center gap-1 rounded-full bg-[#fdf0f3] px-3 py-1 text-xs font-semibold text-[#bd1e46] transition group-hover:bg-[#bd1e46] group-hover:text-white">Xem việc làm <ArrowRight className="h-3 w-3" /></span>
               </Link>
             ))}
           </div>
@@ -659,7 +659,7 @@ function BlogCard({ post, large }: { post: ReturnType<typeof sortedPosts>[number
     <Link href={`/blog/${post.slug}`} className={`cc-card cc-card-hover group flex flex-col overflow-hidden ${large ? "" : "sm:flex-row"}`} data-testid={`link-home-blog-${post.slug}`}>
       <BlogCover title={post.title} accent={category?.accent} label={category?.name ?? "Cẩm nang"} large={large} />
       <div className="flex flex-1 flex-col p-5">
-        <h3 className={`font-display font-bold leading-snug text-[#141d2f] group-hover:text-[#005aff] ${large ? "text-xl" : "line-clamp-2 text-[15px]"}`}>{post.title}</h3>
+        <h3 className={`font-display font-bold leading-snug text-[#141d2f] group-hover:text-[#bd1e46] ${large ? "text-xl" : "line-clamp-2 text-[15px]"}`}>{post.title}</h3>
         {large && <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#667085]">{post.excerpt}</p>}
         <p className="mt-auto pt-3 text-xs text-[#98a2b3]">{formatBlogDate(post.publishedAt)} · {post.readMinutes} phút đọc</p>
       </div>
@@ -668,13 +668,13 @@ function BlogCard({ post, large }: { post: ReturnType<typeof sortedPosts>[number
 }
 
 /** Generative cover art: no stock photos needed, each category keeps its own hue. */
-function BlogCover({ title, accent = "#005aff", label, large }: { title: string; accent?: string; label: string; large?: boolean }) {
+function BlogCover({ title, accent = "#bd1e46", label, large }: { title: string; accent?: string; label: string; large?: boolean }) {
   const seed = [...title].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const x = 20 + (seed % 60);
   const y = 10 + ((seed >> 3) % 50);
   return (
     <div className={`relative flex items-end overflow-hidden p-5 text-white ${large ? "min-h-[240px]" : "min-h-[130px] sm:w-48 sm:shrink-0"}`}
-      style={{ background: `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,.35), transparent 42%), radial-gradient(circle at 100% 100%, #ffc83d55, transparent 45%), linear-gradient(135deg, ${accent} 0%, #0f1a33 100%)` }}>
+      style={{ background: `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,.35), transparent 42%), radial-gradient(circle at 100% 100%, #ff6a5e44, transparent 45%), linear-gradient(135deg, ${accent} 0%, #0f1a33 100%)` }}>
       <svg aria-hidden className="absolute -right-6 -top-6 h-40 w-40 text-white/15 transition duration-700 group-hover:rotate-45" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1" /><circle cx="50" cy="50" r="30" stroke="currentColor" strokeWidth="1" strokeDasharray="3 5" /><path d="M50 4v92M4 50h92" stroke="currentColor" strokeWidth=".6" /></svg>
       {large && <span aria-hidden className="cc-accent absolute left-5 top-3 text-[96px] leading-none text-white/20">“</span>}
       <span className="relative rounded-full bg-white/20 px-3 py-1 text-[11px] font-semibold backdrop-blur">{label}</span>
@@ -696,7 +696,7 @@ function SuccessStoriesSection({ testimonials }: { testimonials: WebsiteTestimon
         <div className="grid gap-4 md:grid-cols-3">
           {stories.map((story) => (
             <figure key={story.id} className="cc-card flex flex-col p-7">
-              <span aria-hidden className="cc-accent text-6xl leading-8 text-[#005aff]">“</span>
+              <span aria-hidden className="cc-accent text-6xl leading-8 text-[#bd1e46]">“</span>
               <blockquote className="mt-3 flex-1 text-sm leading-6 text-[#4e596d]">{story.quote}</blockquote>
               <figcaption className="mt-5 border-t border-[#edf0f4] pt-4">
                 <span className="block text-sm font-bold text-[#141d2f]">{story.name}</span>
@@ -719,7 +719,7 @@ function PartnerCtaSection() {
     <section className="bg-white pb-16 pt-4" aria-label="Dành cho đối tác" data-testid="section-home-cta">
       <div className={`${CONTAINER} grid gap-5 lg:grid-cols-2`}>
         <PartnerCard
-          tone="from-[#005aff] via-[#2b74ff] to-[#00a3ff]"
+          tone="from-[#bd1e46] via-[#d22a55] to-[#ff7a59]"
           eyebrow="Nhà tuyển dụng"
           title="Đăng tin và nhận hồ sơ *ngay hôm nay*"
           points={["Đăng tin miễn phí, duyệt nhanh", "Quản lý ứng viên theo từng vòng", "Tiếp cận sinh viên từ trường đối tác"]}
@@ -728,7 +728,7 @@ function PartnerCtaSection() {
           icon={<BriefcaseBusiness className="h-6 w-6" />}
         />
         <PartnerCard
-          tone="from-[#0f1a33] via-[#13285a] to-[#1d4fb8]"
+          tone="from-[#0f1a33] via-[#3b1328] to-[#8e1a3b]"
           eyebrow="Nhà trường"
           title="Đưa chương trình đào tạo đến *đúng người học*"
           points={["Hồ sơ trường, ngành và điểm chuẩn chính thức", "Đăng tin tuyển sinh và cơ hội thực tập", "Kết nối doanh nghiệp tuyển sinh viên"]}
@@ -746,12 +746,12 @@ function PartnerCard({ tone, eyebrow, title, points, primary, secondary, icon }:
   primary: { label: string; href: string; testId: string }; secondary: { label: string; href: string }; icon: ReactNode;
 }) {
   return (
-    <div className={`cc-grain relative isolate overflow-hidden rounded-[32px] bg-gradient-to-br ${tone} p-7 text-white shadow-[0_30px_60px_-30px_rgba(0,54,153,.6)] sm:p-10`}>
+    <div className={`cc-grain relative isolate overflow-hidden rounded-[32px] bg-gradient-to-br ${tone} p-7 text-white shadow-[0_30px_60px_-30px_rgba(120,20,50,.6)] sm:p-10`}>
       <div aria-hidden className="absolute -right-16 -top-16 -z-10 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
       <svg aria-hidden className="absolute -bottom-16 -right-10 -z-10 h-72 w-72 text-white/10" viewBox="0 0 200 200" fill="none">{[90, 70, 50, 30].map(r => <circle key={r} cx="100" cy="100" r={r} stroke="currentColor" strokeWidth="1" />)}</svg>
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20 backdrop-blur">{icon}</span>
       <p className="mt-5 text-[11px] font-bold uppercase tracking-[.18em] text-white/75">{eyebrow}</p>
-      <h2 className="mt-1 font-display text-2xl font-bold leading-tight tracking-[-.03em] sm:text-[30px]"><Accent text={title} tone="text-[#ffd76a]" /></h2>
+      <h2 className="mt-1 font-display text-2xl font-bold leading-tight tracking-[-.03em] sm:text-[30px]"><Accent text={title} tone="text-[#ff8aa2]" /></h2>
       <ul className="mt-4 space-y-2 text-sm text-white/85">
         {points.map((point) => <li key={point} className="flex items-center gap-2"><BadgeCheck className="h-4 w-4 shrink-0" />{point}</li>)}
       </ul>

@@ -204,12 +204,12 @@ export default function CareerContentManagement() {
             return <button key={section.id} type="button" role="tab" aria-selected={activeSection === section.id}
               onClick={() => { setActiveSection(section.id); setSelectedArticleId(careerLibraryArticles.find(article => article.section === section.id)?.id ?? ""); setSelectedIds(new Set()); }}
               data-testid={`tab-career-library-${section.id}`}
-              className={`rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${activeSection === section.id ? "bg-[#005aff] text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+              className={`rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${activeSection === section.id ? "bg-[#ba1c36] text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
               {section.label}<span className="ml-2 rounded-full bg-black/10 px-2 py-0.5 text-xs">{count}</span>
             </button>;
           })}
         </div>
-        <label className="relative block lg:w-80"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={event => setSearch(event.target.value)} data-testid="input-career-library-search" placeholder="Tìm bài viết, nội dung, thẻ…" className="w-full rounded-xl border border-slate-200 bg-[#fffdfa] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#005aff] focus:ring-2 focus:ring-rose-100" /></label>
+        <label className="relative block lg:w-80"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={event => setSearch(event.target.value)} data-testid="input-career-library-search" placeholder="Tìm bài viết, nội dung, thẻ…" className="w-full rounded-xl border border-slate-200 bg-[#fffdfa] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#ba1c36] focus:ring-2 focus:ring-rose-100" /></label>
       </div>
       <p className="mt-3 text-sm text-slate-500">{CAREER_SECTIONS.find(section => section.id === activeSection)?.description}</p>
     </div>
@@ -254,7 +254,7 @@ export default function CareerContentManagement() {
         <div className="space-y-2">
           {sectionArticles.map(article => {
             const duplicate = importedLibraryIds.has(article.id);
-            return <article key={article.id} className={`rounded-2xl border bg-white p-4 transition ${selectedArticleId === article.id ? "border-[#005aff] shadow-sm" : "border-slate-200 hover:border-slate-300"}`}>
+            return <article key={article.id} className={`rounded-2xl border bg-white p-4 transition ${selectedArticleId === article.id ? "border-[#ba1c36] shadow-sm" : "border-slate-200 hover:border-slate-300"}`}>
               <div className="flex items-start gap-3">
                 {canManageShared && <input type="checkbox" aria-label={`Chọn ${article.title} để nhập`} checked={selectedIds.has(article.id)} disabled={duplicate || importing || isLoading || !!adminError}
                   onChange={() => setSelectedIds(current => {
@@ -264,7 +264,7 @@ export default function CareerContentManagement() {
                     return next;
                   })}
                   data-testid={`checkbox-career-article-${article.id}`}
-                  className="mt-1 h-4 w-4 accent-[#005aff] disabled:opacity-40" />}
+                  className="mt-1 h-4 w-4 accent-[#ba1c36] disabled:opacity-40" />}
                 <button type="button" onClick={() => setSelectedArticleId(article.id)} className="min-w-0 flex-1 text-left" aria-pressed={selectedArticleId === article.id}>
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-[#172235]">{article.title}</span>
@@ -283,7 +283,7 @@ export default function CareerContentManagement() {
       <div className="min-w-0 space-y-5">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-label="Xem trước toàn văn">
           {articleForPreview ? <>
-            <div className="flex items-center justify-between gap-3"><span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-[#0047d1]">Bài gốc · {articleForPreview.readingMinutes} phút</span><span className="text-xs text-slate-500">{articleForPreview.audience}</span></div>
+            <div className="flex items-center justify-between gap-3"><span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-[#a31932]">Bài gốc · {articleForPreview.readingMinutes} phút</span><span className="text-xs text-slate-500">{articleForPreview.audience}</span></div>
             <h2 className="mt-4 text-xl font-extrabold leading-7 text-[#172235]">{articleForPreview.title}</h2>
             <p className="mt-2 text-sm font-medium leading-6 text-slate-600">{articleForPreview.summary}</p>
             <div className="mt-4 max-h-[480px] overflow-y-auto whitespace-pre-wrap rounded-xl bg-[#fffdfa] p-4 text-sm leading-7 text-slate-700">{articleForPreview.body}</div>

@@ -12,8 +12,8 @@ Tài liệu này ghi lại các quy ước giao diện để mọi trang công k
 
 | Vai trò | Giá trị |
 | --- | --- |
-| Màu thương hiệu (nút chính, liên kết), theo VietnamWorks | `#005aff`, khi rê chuột `#0047d1`, đậm `#003699` |
-| Chữ thương hiệu trên nền trắng | `#005aff` (nền nhạt `#f0f4fd`) |
+| Màu thương hiệu (nút chính, liên kết) | `#c51e4b`, khi rê chuột `#a91840` |
+| Chữ thương hiệu trên nền trắng | `#bd1e46` |
 | Nền tối (phần đầu trang, chân trang, khối nổi bật) | `#0b1220` |
 | Chữ tiêu đề | `#141d2f` |
 | Chữ phụ | `#667085` |
