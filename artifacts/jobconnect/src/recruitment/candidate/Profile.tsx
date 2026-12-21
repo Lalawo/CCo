@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BadgeCheck, Plus, Trash2, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { BadgeCheck, Clock, Plus, Trash2, X } from "lucide-react";
 import CandidateLayout from "@/components/layout/CandidateLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,11 @@ export default function CandidateProfile() {
 function Content() {
   const profile = useProfile();
   const { data: meta } = useMeta();
+  const schools = useQuery({ queryKey: ["schools", "options"], queryFn: async () => {
+    const response = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/schools`);
+    if (!response.ok) return [] as { id: number; name: string }[];
+    return ((await response.json()) as { id: number; name: string }[]).map(({ id, name }) => ({ id, name }));
+  }, staleTime: 3_600_000 });
   const actions = useCandidateActions();
   const { toast } = useToast();
   const [form, setForm] = useState<Form | null>(null);
@@ -72,7 +78,7 @@ function Content() {
       ...rest, phone: form!.phone || null, headline: form!.headline || null, summary: form!.summary || null, dateOfBirth: form!.dateOfBirth || null,
       yearsExperience: Number(form!.yearsExperience) || 0, expectedSalaryMin: min ? min * 1_000_000 : null, expectedSalaryMax: max ? max * 1_000_000 : null,
       experiences: form!.experiences.map(({ id: _id, ...x }) => ({ ...x, endDate: x.endDate || null, description: x.description || null })),
-      educations: form!.educations.filter((x) => !x.verifiedBySchool).map(({ id: _id, verifiedBySchool: _v, ...x }) => x),
+      educations: form!.educations.filter((x) => !x.verifiedBySchool).map(({ id: _id, verifiedBySchool: _v, verificationStatus: _s, verificationNote: _n, ...x }) => x),
       skills: form!.skills.map((s) => s.id ?? s.name),
     }, {
       onSuccess: (data) => { setForm(toForm(data as FullProfile)); toast({ title: "Đã lưu hồ sơ" }); },
@@ -142,8 +148,13 @@ function Content() {
           {form.educations.map((x, i) => (
             <div key={i} className="rounded-xl border border-slate-200 p-3">
               {x.verifiedBySchool && <p className="mb-2 flex items-center gap-1 text-xs font-semibold text-emerald-700"><BadgeCheck className="h-4 w-4" />Đã được nhà trường xác nhận (không thể tự sửa)</p>}
+              {!x.verifiedBySchool && x.id && x.schoolId && x.verificationStatus !== "rejected" && <p className="mb-2 flex items-center gap-1 text-xs font-semibold text-amber-700"><Clock className="h-4 w-4" />Đang chờ nhà trường xác nhận</p>}
+              {x.verificationStatus === "rejected" && <p className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700"><strong>Nhà trường chưa xác nhận:</strong> {x.verificationNote ?? "Vui lòng kiểm tra lại thông tin."} Sửa thông tin cho đúng rồi lưu để gửi lại.</p>}
               <fieldset disabled={x.verifiedBySchool} className="grid gap-3 sm:grid-cols-2">
-                <Field label="Trường" required error={errors[`edu${i}`]}><input className={inputClass} value={x.schoolName} onChange={(e) => setEducation(i, { schoolName: e.target.value })} maxLength={200} /></Field>
+                <Field label="Trường" required error={errors[`edu${i}`]} hint={x.schoolId ? "Trường có trên CareerConnect: thông tin sẽ được gửi để trường xác nhận." : "Chọn tên trường trong danh sách gợi ý để trường xác nhận học vấn cho bạn."}>
+                  <input className={inputClass} value={x.schoolName} list="cc-school-options" maxLength={200}
+                    onChange={(e) => { const match = schools.data?.find((s) => s.name === e.target.value); setEducation(i, { schoolName: e.target.value, schoolId: match?.id ?? null }); }} />
+                </Field>
                 <Field label="Ngành học"><input className={inputClass} value={x.major ?? ""} onChange={(e) => setEducation(i, { major: e.target.value })} maxLength={160} /></Field>
                 <Field label="Bằng cấp"><select className={inputClass} value={x.degree ?? ""} onChange={(e) => setEducation(i, { degree: e.target.value })}><option value="">Chưa chọn</option>{["Trung cấp", "Cao đẳng", "Cử nhân", "Kỹ sư", "Thạc sĩ", "Tiến sĩ", "Chứng chỉ"].map((d) => <option key={d}>{d}</option>)}</select></Field>
                 <div className="grid grid-cols-2 gap-2">
@@ -184,7 +195,8 @@ function Content() {
         </div>
       </Card>
 
-      <div className="sticky bottom-0 -mx-6 border-t border-slate-200 bg-white/95 px-6 py-3 text-right backdrop-blur">
+      <datalist id="cc-school-options">{schools.data?.map((s) => <option key={s.id} value={s.name} />)}</datalist>
+      <div className="sticky bottom-16 -mx-4 border-t border-slate-200 bg-white/95 px-4 py-3 text-right backdrop-blur md:bottom-0 md:-mx-6 md:px-6">
         <Button type="submit" disabled={actions.saveProfile.isPending}>{actions.saveProfile.isPending ? "Đang lưu…" : "Lưu hồ sơ"}</Button>
       </div>
     </form>

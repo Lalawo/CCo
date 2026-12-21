@@ -133,6 +133,8 @@ import { FloorScores, CutoffScores } from "./pages/AdmissionScores";
 import CompareAdmissionScores from "./pages/CompareAdmissionScores";
 import SchoolAdminSettings from "./pages/school-admin/Settings";
 import SchoolAdminIncomingTours from "./pages/school-admin/IncomingTours";
+import SchoolEducationVerification from "./pages/school-admin/EducationVerification";
+import SchoolCareerOutcomes from "./pages/school-admin/CareerOutcomes";
 
 import EmployerOverview from "./recruitment/employer/Overview";
 import EmployerJobs from "./recruitment/employer/Jobs";
@@ -150,6 +152,7 @@ import SuperAdminSocialMarketing from "./pages/super-admin/SocialMarketing";
 import { HooksCatcher } from "./components/HooksCatcher";
 import RouteMetadata from "./components/seo/RouteMetadata";
 import { BlogHome, BlogCategoryPage, BlogPostPage } from "./pages/blog/BlogPages";
+import { EmployerLanding, SchoolLanding } from "./pages/partners/PartnerLanding";
 import SalaryCalculatorPage from "./pages/tools/SalaryCalculator";
 import BhxhCalculatorPage from "./pages/tools/BhxhCalculator";
 import { PersonalityHubPage, QuizPage } from "./pages/tools/QuizPages";
@@ -253,6 +256,8 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
   settings: SchoolAdminSettings,
   socialConnections: GatedSchoolAdminSocialConnections,
   dataConnections: SchoolAdminDataConnections,
+  educationVerification: SchoolEducationVerification,
+  careerOutcomes: SchoolCareerOutcomes,
 };
 
 function Router() {
@@ -280,6 +285,8 @@ function Router() {
         {import.meta.env.DEV && <Route path="/portal-preview" component={PortalPreview} />}
         <Route path="/" component={Home} />
         <Route path="/search" component={PublicSearchPage} />
+        <Route path="/nha-tuyen-dung" component={EmployerLanding} />
+        <Route path="/nha-truong" component={SchoolLanding} />
         <Route path="/blog" component={BlogHome} />
         <Route path="/blog/chuyen-muc/:category" component={BlogCategoryPage} />
         <Route path="/blog/chuyen-muc/:category/:sub" component={BlogCategoryPage} />

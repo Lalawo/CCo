@@ -19,6 +19,8 @@ Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệ
 | GAP-24 | 20 màn hình dữ liệu mẫu không có nhãn, trái nguyên tắc sản phẩm | Dải thông báo "Màn hình minh họa" thống nhất trên mọi màn hình mẫu | `DEMO_PATHS` trong `recruitment/shared.tsx` |
 | GAP-25 | Liên kết thông báo đổi bước trỏ sai đường dẫn (`/candidate/applied`) | Sửa thành `/candidate/applied-jobs` | `employer-routes.ts` |
 
+| GAP-10 | Chưa có thao tác trường xác nhận học vấn của sinh viên | Migration 0007, API và màn hình `/school-admin/education-verification`; sinh viên chọn trường trong hồ sơ để gửi yêu cầu | T1 (21/12/2026) |
+
 ## Còn mở
 
 | Mã | Mức | Khoảng lệch | Yêu cầu liên quan | Hướng xử lý đề xuất |
@@ -32,7 +34,6 @@ Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệ
 | GAP-12 | P1 | Quản trị nền tảng: người dùng, phân quyền, nhật ký, phân tích, thanh toán, mẫu email, thư viện ảnh là màn hình mẫu | ADM-08 đến ADM-12 | Ưu tiên phân quyền và nhật ký vì liên quan bảo mật |
 | GAP-06 | P1 | API `/api/v2` chưa có trong OpenAPI nên chưa sinh mã tự động | NFR-11 | Bổ sung vào `openapi.yaml` sau khi nâng Orval (GAP-07) |
 | GAP-11 | P1 | Trường chưa tự đăng ký được | SCH-06 | Form đăng ký trường và bước duyệt tương tự doanh nghiệp |
-| GAP-10 | P1 | Chưa có thao tác trường xác nhận học vấn của sinh viên | CAN-14 | Màn hình đối chiếu sinh viên trong cổng trường |
 | GAP-09 | P1 | Chưa có nút báo cáo tin đáng ngờ | CAT-12 | Bảng báo cáo và hàng chờ trong trang duyệt |
 | GAP-05 | P2 | Gói JavaScript một tệp khoảng 950 KB nén | NFR-12 | Tách theo cổng bằng `React.lazy` |
 | GAP-13 | P2 | Chưa cài được như ứng dụng, chưa có thông báo đẩy | ENG-11 | Manifest, service worker, khóa VAPID |

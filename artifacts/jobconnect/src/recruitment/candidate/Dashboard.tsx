@@ -31,12 +31,13 @@ function Content() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <section className="rounded-2xl bg-gradient-to-r from-violet-600 to-blue-600 p-6 text-white">
-        <h1 className="text-xl font-extrabold">Xin chào, {me?.user.fullName}</h1>
-        <p className="mt-1 text-sm text-violet-100">
+      <section className="relative overflow-hidden rounded-2xl bg-[#0b1220] p-6 text-white">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[#c51e4b]/40 blur-3xl" />
+        <h1 className="relative font-display text-2xl font-bold tracking-tight">Xin chào, {me?.user.fullName}</h1>
+        <p className="relative mt-1 max-w-2xl text-sm text-slate-300">
           {completeness < 70 ? `Hồ sơ của bạn mới hoàn thiện ${completeness}%. Hồ sơ đầy đủ giúp nhà tuyển dụng tìm thấy bạn và nhận gợi ý việc làm chính xác hơn.` : "Hồ sơ của bạn đã sẵn sàng. Chúc bạn tìm được công việc phù hợp."}
         </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="relative mt-4 flex flex-wrap gap-2">
           {completeness < 70 && <Button asChild variant="secondary" size="sm"><Link href={ph("/candidate/profile")}>Hoàn thiện hồ sơ</Link></Button>}
           <Button asChild variant="secondary" size="sm"><Link href="/viec-lam">Tìm việc làm</Link></Button>
           <Button asChild size="sm" className="bg-white/15 hover:bg-white/25"><Link href={ph("/candidate/cv")}>Quản lý CV</Link></Button>
@@ -48,7 +49,7 @@ function Content() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(([label, value, Icon, href]) => (
           <Link key={label} href={href} className="rounded-2xl border border-slate-200 bg-white p-4 transition-shadow hover:shadow-md">
-            <Icon className="h-5 w-5 text-violet-600" />
+            <Icon className="h-5 w-5 text-[#c51e4b]" />
             <p className="mt-2 text-2xl font-extrabold text-slate-900">{value ?? "–"}</p>
             <p className="text-xs text-slate-500">{label}</p>
           </Link>
@@ -59,7 +60,7 @@ function Content() {
         <section>
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-bold text-slate-900">Đơn ứng tuyển gần đây</h2>
-            <Link href={ph("/candidate/applied-jobs")} className="flex items-center gap-1 text-xs font-semibold text-violet-700 hover:underline">Xem tất cả<ArrowRight className="h-3 w-3" /></Link>
+            <Link href={ph("/candidate/applied-jobs")} className="flex items-center gap-1 text-xs font-semibold text-[#bd1e46] hover:underline">Xem tất cả<ArrowRight className="h-3 w-3" /></Link>
           </div>
           {applications.isLoading ? <Spinner /> : !applications.data?.length ? (
             <Empty title="Bạn chưa ứng tuyển vị trí nào" action={<Button asChild size="sm"><Link href="/viec-lam">Khám phá việc làm</Link></Button>} />
@@ -81,7 +82,7 @@ function Content() {
         <section>
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-bold text-slate-900">Lịch phỏng vấn sắp tới</h2>
-            <Link href={ph("/candidate/interviews")} className="flex items-center gap-1 text-xs font-semibold text-violet-700 hover:underline">Xem lịch<ArrowRight className="h-3 w-3" /></Link>
+            <Link href={ph("/candidate/interviews")} className="flex items-center gap-1 text-xs font-semibold text-[#bd1e46] hover:underline">Xem lịch<ArrowRight className="h-3 w-3" /></Link>
           </div>
           {interviews.isLoading ? <Spinner /> : upcoming.length === 0 ? <Empty title="Chưa có lịch phỏng vấn" hint="Khi nhà tuyển dụng đặt lịch, bạn sẽ nhận thông báo tại đây." /> : (
             <ul className="space-y-2">
@@ -130,9 +131,9 @@ function NextStep() {
     <section className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4">
       <p className="flex items-center gap-2 text-sm font-semibold text-orange-700"><Flame className="h-4 w-4" />Chuỗi {data.streakDays} ngày</p>
       <p className="flex items-center gap-2 text-sm font-semibold text-slate-700"><Award className="h-4 w-4" />{earned}/{data.badges.length} huy hiệu</p>
-      <p className="min-w-0 flex-1 text-sm text-slate-600">{next ? <>Bước tiếp theo cho hồ sơ: <strong className="text-slate-900">{next.label}</strong></> : "Hồ sơ đã đủ thông tin. Hãy bật thông báo việc làm để không bỏ lỡ tin mới."}</p>
+      <p className="min-w-0 basis-full text-sm text-slate-600 sm:basis-0 sm:flex-1">{next ? <>Bước tiếp theo cho hồ sơ: <strong className="text-slate-900">{next.label}</strong></> : "Hồ sơ đã đủ thông tin. Hãy bật thông báo việc làm để không bỏ lỡ tin mới."}</p>
       <Button asChild size="sm" variant="outline"><Link href={ph(next ? "/candidate/profile" : "/candidate/job-alerts")}>{next ? "Làm ngay" : "Tạo thông báo"}</Link></Button>
-      <Link href={ph("/candidate/achievements")} className="text-sm font-semibold text-violet-700 hover:underline">Xem thành tích</Link>
+      <Link href={ph("/candidate/achievements")} className="text-sm font-semibold text-[#bd1e46] hover:underline">Xem thành tích</Link>
     </section>
   );
 }

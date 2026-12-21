@@ -220,6 +220,7 @@ export const HOME_ROLE_PATHS: HomeRolePath[] = [
     description: "Đăng tin, quản lý hồ sơ theo quy trình và tiếp cận sinh viên từ các trường đối tác.",
     tone: { bg: "bg-violet-50", ring: "hover:border-violet-300", icon: "bg-violet-600", text: "text-violet-700" },
     links: [
+      { label: "Giải pháp cho nhà tuyển dụng", href: "/nha-tuyen-dung" },
       { label: "Đăng tin tuyển dụng", href: "/dang-tin" },
       { label: "Danh bạ doanh nghiệp", href: "/doanh-nghiep" },
       { label: "Tra cứu mặt bằng lương", href: "/luong" },
@@ -233,11 +234,11 @@ export const HOME_ROLE_PATHS: HomeRolePath[] = [
     description: "Giới thiệu chương trình, đăng tin tuyển sinh và mở cơ hội thực tập cho sinh viên.",
     tone: { bg: "bg-emerald-50", ring: "hover:border-emerald-300", icon: "bg-emerald-600", text: "text-emerald-700" },
     links: [
+      { label: "Giải pháp cho nhà trường", href: "/nha-truong" },
       { label: "Danh sách trường", href: "/truong-hoc" },
-      { label: "Chương trình đào tạo", href: "/chuong-trinh" },
       { label: "Tin tuyển sinh", href: "/tin-tuyen-sinh" },
     ],
-    cta: { label: "Đăng ký tài khoản trường", href: "/sign-up" },
+    cta: { label: "Tìm hiểu không gian nhà trường", href: "/nha-truong" },
   },
 ];
 

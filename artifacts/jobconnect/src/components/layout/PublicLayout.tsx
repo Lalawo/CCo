@@ -33,7 +33,7 @@ const PORTALS = [
 const FOOTER_COLUMNS = [
   { title: "Người tìm việc", links: [{ label: "Việc làm", href: "/viec-lam" }, { label: "Việc cho người mới", href: "/viec-lam?cap-bac=fresher" }, { label: "Việc từ xa / hybrid", href: "/viec-lam?hinh-thuc=remote,hybrid" }, { label: "Tra cứu lương", href: "/luong" }, { label: "Tin đã lưu", href: "/saved" }] },
   { title: "Học sinh & sinh viên", links: [{ label: "Thực tập", href: "/thuc-tap" }, { label: "Trường học", href: "/truong-hoc" }, { label: "Ngành học", href: "/nganh-hoc" }, { label: "Điểm chuẩn", href: "/diem-chuan" }, { label: "Khám phá bản thân", href: "/dinh-huong/ban-than" }] },
-  { title: "Nhà tuyển dụng & nhà trường", links: [{ label: "Đăng tin tuyển dụng", href: "/dang-tin" }, { label: "Danh bạ doanh nghiệp", href: "/doanh-nghiep" }, { label: "Không gian nhà tuyển dụng", href: "/employer" }, { label: "Không gian nhà trường", href: "/school-admin" }] },
+  { title: "Nhà tuyển dụng & nhà trường", links: [{ label: "Giải pháp cho nhà tuyển dụng", href: "/nha-tuyen-dung" }, { label: "Giải pháp cho nhà trường", href: "/nha-truong" }, { label: "Đăng tin tuyển dụng", href: "/dang-tin" }, { label: "Danh bạ doanh nghiệp", href: "/doanh-nghiep" }, { label: "Không gian nhà tuyển dụng", href: "/employer" }, { label: "Không gian nhà trường", href: "/school-admin" }] },
   { title: "Công cụ & cẩm nang", links: [{ label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net" }, { label: "Tính BHXH một lần", href: "/cong-cu/tinh-bhxh-mot-lan" }, { label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach" }, { label: "Blog hướng nghiệp", href: "/blog" }] },
 ];
 
@@ -173,7 +173,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             <Link href="/search" onClick={closeAll} aria-label="Tìm kiếm" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#39445a] transition hover:bg-[#f4f5f8] hover:text-[#bd1e46]" data-testid="link-header-search">
               <Search className="h-[18px] w-[18px]" />
             </Link>
-            <Link href="/dang-tin" onClick={closeAll} className="hidden items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold text-[#39445a] transition hover:text-[#bd1e46] 2xl:inline-flex" data-testid="link-header-employer">
+            <Link href="/nha-tuyen-dung" onClick={closeAll} className="hidden items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold text-[#39445a] transition hover:text-[#bd1e46] 2xl:inline-flex" data-testid="link-header-employer">
               <Building2 className="h-4 w-4" /> Nhà tuyển dụng
             </Link>
             <span className="mx-1 hidden h-5 w-px bg-[#e3e6ec] 2xl:block" aria-hidden />

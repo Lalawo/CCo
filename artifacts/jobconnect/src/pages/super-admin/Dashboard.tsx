@@ -1,208 +1,112 @@
-import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { Users, School, Building2, Briefcase, FileText, TrendingUp, TrendingDown, ArrowRight, AlertCircle, DollarSign } from "lucide-react";
 import { Link } from "wouter";
+import { AlertTriangle, ArrowRight, BadgeCheck, Briefcase, Building2, Clock, FileText, School, ShieldCheck, Star, Trophy, Users, Wallet } from "lucide-react";
+import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { useGetDashboardStats } from "@workspace/api-client-react";
+import { useAdminOverview } from "@/recruitment/api";
+import { ErrorNote, Spinner } from "@/recruitment/shared";
 
-const MONTHLY_USERS = [120,145,162,180,190,215,240,228,265,290,318,342];
-const MONTHLY_REVENUE = [220,240,265,280,310,295,340,360,380,420,455,482];
-const MONTHS = ["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12"];
-
-const RECENT_USERS = [
-  { id:1, name:"Nguyễn Văn An", email:"an.nguyen@fpt.com", role:"RECRUITER", tenant:"FPT Software", status:"active", joined:"10/06/2026" },
-  { id:2, name:"PGS.TS Lê Minh Hùng", email:"hung.le@hust.edu.vn", role:"SCHOOL_ADMIN", tenant:"ĐHBK Hà Nội", status:"active", joined:"09/06/2026" },
-  { id:3, name:"Trần Thị Mai", email:"mai.tran@gmail.com", role:"CANDIDATE", tenant:"—", status:"pending", joined:"09/06/2026" },
-  { id:4, name:"Vũ Hoàng Nam", email:"nam.vu@vingroup.vn", role:"EMPLOYER_ADMIN", tenant:"Vingroup", status:"active", joined:"08/06/2026" },
-  { id:5, name:"Đỗ Thị Hương", email:"huong.do@neu.edu.vn", role:"CAREER_CENTER", tenant:"ĐH Kinh tế Quốc dân", status:"active", joined:"08/06/2026" },
-];
-
-const ALERTS = [
-  { type: "warning", msg: "12 tin tuyển dụng chờ duyệt", href: "/super-admin/content" },
-  { type: "info", msg: "3 tài khoản mới chờ xác minh", href: "/super-admin/users" },
-  { type: "error", msg: "2 báo cáo nội dung vi phạm", href: "/super-admin/content" },
-];
-
-const ROLE_BADGE: Record<string, string> = {
-  SUPER_ADMIN: "bg-red-100 text-red-700", SCHOOL_ADMIN: "bg-violet-100 text-violet-700",
-  EMPLOYER_ADMIN: "bg-blue-100 text-blue-700", RECRUITER: "bg-cyan-100 text-cyan-700",
-  CAREER_CENTER: "bg-emerald-100 text-emerald-700", CANDIDATE: "bg-slate-100 text-slate-600",
-};
-
-const maxUsers = Math.max(...MONTHLY_USERS);
-const maxRevenue = Math.max(...MONTHLY_REVENUE);
-
+/**
+ * Trung tâm điều hành: what the platform operator must act on today, then how the marketplace is doing.
+ * Every number comes from the database (GET /api/admin/recruitment/overview and /api/dashboard/stats); nothing is estimated.
+ */
 export default function SuperAdminDashboard() {
-  const { toast } = useToast();
-  const { data: platformStats } = useGetDashboardStats();
+  return <SuperAdminLayout><Content /></SuperAdminLayout>;
+}
 
-  const KPI = [
-    { label: "Trường học",      value: String(platformStats?.totalSchools     ?? "—"), change: "+3",    trend: "up", icon: School,    color: "text-violet-600 bg-violet-50 border-violet-100" },
-    { label: "Doanh nghiệp",   value: String(platformStats?.totalCompanies   ?? "—"), change: "+24",   trend: "up", icon: Building2, color: "text-emerald-600 bg-emerald-50 border-emerald-100" },
-    { label: "Việc làm đang tuyển", value: String(platformStats?.totalJobs ?? "—"), change: "+8.1%", trend: "up", icon: Briefcase, color: "text-orange-600 bg-orange-50 border-orange-100" },
-    { label: "Ứng viên",        value: String(platformStats?.totalCandidates  ?? "—"), change: "+12.4%",trend: "up", icon: Users,     color: "text-blue-600 bg-blue-50 border-blue-100" },
-    { label: "Lượt ứng tuyển",  value: String(platformStats?.totalApplications ?? "—"),change: "+18.3%",trend: "up", icon: FileText,  color: "text-cyan-600 bg-cyan-50 border-cyan-100" },
-    { label: "Doanh thu (tháng)",value: "₫482M",                                       change: "+6.2%", trend: "up", icon: DollarSign,color: "text-rose-600 bg-rose-50 border-rose-100" },
+const nf = new Intl.NumberFormat("vi-VN");
+
+function Content() {
+  const overview = useAdminOverview();
+  const { data: platform } = useGetDashboardStats();
+  if (overview.isLoading) return <Spinner />;
+  if (overview.isError || !overview.data) {
+    return <div className="mx-auto max-w-3xl"><ErrorNote error={overview.error} onRetry={() => overview.refetch()} /><p className="mt-3 text-sm text-[#667085]">Màn hình này cần tài khoản có vai trò quản trị nền tảng (SYSTEM_ADMIN hoặc SUPER_ADMIN).</p></div>;
+  }
+  const t = overview.data.totals;
+  const queues: { label: string; n: number; href: string; icon: typeof ShieldCheck; hint: string }[] = [
+    { label: "Tin chờ duyệt", n: t.pending_postings, href: "/super-admin/recruitment-moderation", icon: Briefcase, hint: "Tin của doanh nghiệp, trường chưa xác minh" },
+    { label: "Doanh nghiệp chờ xác minh", n: t.pending_companies, href: "/super-admin/companies", icon: Building2, hint: "Đối chiếu mã số thuế, giấy phép" },
+    { label: "Đánh giá công ty", n: t.pending_reviews, href: "/super-admin/recruitment-moderation", icon: Star, hint: "Kiểm tra lời lẽ, thông tin cá nhân" },
+    { label: "Báo cáo lương", n: t.pending_salaries, href: "/super-admin/recruitment-moderation", icon: Wallet, hint: "Loại số liệu bất thường" },
   ];
+  const kpis: [string, number, string, typeof Users][] = [
+    ["Tin đang hiển thị", t.live_postings, `+${nf.format(t.new_postings_7d)} trong 7 ngày`, Briefcase],
+    ["Lượt ứng tuyển", t.applications_total, `+${nf.format(t.applications_7d)} trong 7 ngày`, FileText],
+    ["Trúng tuyển", t.hires_total, "Ghi nhận qua cổng nhà tuyển dụng", Trophy],
+    ["Tài khoản", t.users_total, `+${nf.format(t.users_7d)} trong 7 ngày`, Users],
+    ["Doanh nghiệp đã xác minh", t.companies_active, `${nf.format(platform?.totalCompanies ?? 0)} trong danh bạ`, Building2],
+    ["Học vấn được trường xác nhận", t.verified_educations, `${nf.format(platform?.totalSchools ?? 0)} trường trong hệ thống`, School],
+  ];
+  const daily = overview.data.daily;
+  const peak = Math.max(1, ...daily.map((d) => Math.max(d.applications, d.postings)));
+  const queueTotal = queues.reduce((sum, q) => sum + q.n, 0);
 
   return (
-    <SuperAdminLayout>
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">Platform Dashboard</h1>
-            <p className="text-slate-500 text-sm mt-0.5">Tổng quan toàn hệ thống CareerConnect.vn · Cập nhật: 11/06/2026</p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => toast({ title: "Xuất báo cáo platform", description: "Đang tải xuống báo cáo tổng quan hệ thống..." })}>Xuất báo cáo</Button>
-            <Button size="sm" className="bg-red-600 hover:bg-red-500" onClick={() => toast({ title: "Thêm người dùng mới", description: "Mở form tạo tài khoản người dùng mới." })}>+ Thêm người dùng</Button>
-          </div>
-        </div>
-
-        {/* Alerts */}
-        {ALERTS.length > 0 && (
-          <div className="space-y-2 mb-6">
-            {ALERTS.map((alert, i) => (
-              <Link key={i} href={alert.href}>
-                <div className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border text-sm cursor-pointer transition-all hover:shadow-sm ${
-                  alert.type === "error" ? "bg-red-50 border-red-200 text-red-700" :
-                  alert.type === "warning" ? "bg-amber-50 border-amber-200 text-amber-700" :
-                  "bg-blue-50 border-blue-200 text-blue-700"
-                }`}>
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span className="flex-1">{alert.msg}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {/* KPIs */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-          {KPI.map((kpi) => {
-            const Icon = kpi.icon;
-            return (
-              <div key={kpi.label} className={`bg-white rounded-2xl border p-4 ${kpi.color.split(" ").slice(2).join(" ")}`}>
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${kpi.color.split(" ").slice(0,2).join(" ")}`}>
-                  <Icon className="w-4.5 h-4.5" />
-                </div>
-                <div className="text-xl font-bold text-slate-800">{kpi.value}</div>
-                <div className="text-xs text-slate-500 mt-0.5">{kpi.label}</div>
-                <div className={`flex items-center gap-1 text-xs font-medium mt-1.5 ${kpi.trend === "up" ? "text-green-600" : "text-red-600"}`}>
-                  {kpi.trend === "up" ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                  {kpi.change}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
-          {/* User Growth */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-slate-800">Tăng trưởng người dùng</h3>
-              <Badge variant="secondary">2026</Badge>
-            </div>
-            <div className="flex items-end gap-1.5 h-32">
-              {MONTHLY_USERS.map((v, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                  <div className="w-full bg-blue-500 rounded-t-md transition-all hover:bg-blue-600" style={{ height: `${(v / maxUsers) * 100}%` }} title={`${v}K users`} />
-                  <span className="text-xs text-slate-400">{MONTHS[i]}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Revenue */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-slate-800">Doanh thu (triệu ₫)</h3>
-              <Badge variant="secondary">2026</Badge>
-            </div>
-            <div className="flex items-end gap-1.5 h-32">
-              {MONTHLY_REVENUE.map((v, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                  <div className="w-full bg-emerald-500 rounded-t-md hover:bg-emerald-600 transition-all" style={{ height: `${(v / maxRevenue) * 100}%` }} title={`${v}M` } />
-                  <span className="text-xs text-slate-400">{MONTHS[i]}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Recent users + quick actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-slate-800">Người dùng mới nhất</h3>
-              <Link href="/super-admin/users"><Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700 text-xs">Xem tất cả →</Button></Link>
-            </div>
-            <div className="space-y-2">
-              {RECENT_USERS.map((u) => (
-                <div key={u.id} className="flex items-center gap-3 py-2 border-b border-slate-50 last:border-0">
-                  <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-sm shrink-0">{u.name[0]}</div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-800 truncate">{u.name}</p>
-                    <p className="text-xs text-slate-400 truncate">{u.email}</p>
-                  </div>
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ROLE_BADGE[u.role] ?? "bg-slate-100 text-slate-600"}`}>{u.role.replace(/_/g," ")}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${u.status === "active" ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>{u.status === "active" ? "Hoạt động" : "Chờ duyệt"}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {/* Quick actions */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-              <h3 className="font-bold text-slate-800 mb-3">Thao tác nhanh</h3>
-              <div className="space-y-2">
-                {[
-                  { label: "Thêm người dùng mới", href: "/super-admin/users", color: "text-blue-600" },
-                  { label: "Duyệt tin tuyển dụng", href: "/super-admin/content", color: "text-amber-600", badge: "12" },
-                  { label: "Xem báo cáo doanh thu", href: "/super-admin/payments", color: "text-green-600" },
-                  { label: "Cấu hình phân quyền", href: "/super-admin/permissions", color: "text-violet-600" },
-                  { label: "Xem audit logs", href: "/super-admin/logs", color: "text-slate-600" },
-                ].map((a) => (
-                  <Link key={a.label} href={a.href}>
-                    <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors group">
-                      <ArrowRight className={`w-4 h-4 ${a.color}`} />
-                      <span className="text-sm text-slate-700 flex-1">{a.label}</span>
-                      {"badge" in a && a.badge && <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-xs">{a.badge}</Badge>}
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* System status */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-              <h3 className="font-bold text-slate-800 mb-3">Trạng thái hệ thống</h3>
-              <div className="space-y-2">
-                {[
-                  { name: "API Server", status: "ok" },
-                  { name: "Database", status: "ok" },
-                  { name: "AI Engine", status: "ok" },
-                  { name: "Email Service", status: "warning" },
-                  { name: "CDN", status: "ok" },
-                ].map((s) => (
-                  <div key={s.name} className="flex items-center justify-between">
-                    <span className="text-sm text-slate-600">{s.name}</span>
-                    <div className="flex items-center gap-1.5">
-                      <div className={`w-2 h-2 rounded-full ${s.status === "ok" ? "bg-green-500" : "bg-amber-500"}`} />
-                      <span className={`text-xs ${s.status === "ok" ? "text-green-600" : "text-amber-600"}`}>{s.status === "ok" ? "Online" : "Cảnh báo"}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight">Trung tâm điều hành</h1>
+          <p className="text-sm text-[#667085]">Việc cần xử lý hôm nay và sức khỏe của sàn tuyển dụng. Số liệu lấy trực tiếp từ cơ sở dữ liệu.</p>
         </div>
       </div>
-    </SuperAdminLayout>
+
+      <section aria-labelledby="queues">
+        <h2 id="queues" className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#667085]"><ShieldCheck className="h-4 w-4" />Hàng chờ ({queueTotal})</h2>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {queues.map((q) => (
+            <Link key={q.label} href={q.href} className={`group rounded-2xl border bg-white p-4 transition-shadow hover:shadow-md ${q.n > 0 ? "border-[#f3c4d1]" : "border-[#e6e8ed]"}`}>
+              <div className="flex items-center justify-between"><q.icon className={`h-5 w-5 ${q.n > 0 ? "text-[#c51e4b]" : "text-slate-400"}`} /><ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-[#c51e4b]" /></div>
+              <p className="mt-3 font-display text-3xl font-bold">{nf.format(q.n)}</p>
+              <p className="text-sm font-semibold">{q.label}</p>
+              <p className="text-xs text-[#667085]">{q.hint}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="health" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <h2 id="health" className="sr-only">Chỉ số sàn tuyển dụng</h2>
+        {kpis.map(([label, value, sub, Icon]) => (
+          <div key={label} className="flex items-center gap-4 rounded-2xl border border-[#e6e8ed] bg-white p-4">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#c51e4b]"><Icon className="h-5 w-5" /></span>
+            <div><p className="font-display text-2xl font-bold leading-tight">{nf.format(value)}</p><p className="text-sm font-medium">{label}</p><p className="text-xs text-[#667085]">{sub}</p></div>
+          </div>
+        ))}
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className="rounded-2xl border border-[#e6e8ed] bg-white p-5 lg:col-span-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold">14 ngày gần nhất</h2>
+            <p className="flex gap-4 text-xs text-[#667085]"><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#c51e4b]" />Lượt ứng tuyển</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#141d2f]/25" />Tin mới đăng</span></p>
+          </div>
+          <div className="flex h-44 items-end gap-1.5" role="img" aria-label="Biểu đồ lượt ứng tuyển và tin mới theo ngày">
+            {daily.map((d) => (
+              <div key={d.day} className="flex flex-1 flex-col items-center gap-1" title={`${d.day}: ${d.applications} lượt ứng tuyển, ${d.postings} tin mới`}>
+                <div className="flex h-36 w-full items-end justify-center gap-0.5">
+                  <div className="w-1/2 rounded-t bg-[#c51e4b]" style={{ height: `${(d.applications / peak) * 100}%`, minHeight: d.applications ? 3 : 0 }} />
+                  <div className="w-1/2 rounded-t bg-[#141d2f]/25" style={{ height: `${(d.postings / peak) * 100}%`, minHeight: d.postings ? 3 : 0 }} />
+                </div>
+                <span className="text-[10px] text-[#667085]">{d.day.slice(8, 10)}/{d.day.slice(5, 7)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#e6e8ed] bg-white p-5">
+          <h2 className="mb-1 flex items-center gap-2 font-display text-lg font-bold"><AlertTriangle className="h-4 w-4 text-amber-500" />Chất lượng phản hồi</h2>
+          <p className="mb-3 text-xs text-[#667085]">Ứng viên chờ hơn 7 ngày mà nhà tuyển dụng chưa mở hồ sơ. Đây là lý do số một khiến ứng viên rời bỏ sàn.</p>
+          <p className="font-display text-3xl font-bold">{nf.format(t.unanswered_7d)}<span className="ml-1 text-sm font-medium text-[#667085]">hồ sơ</span></p>
+          {overview.data.slowResponders.length > 0 ? (
+            <ul className="mt-3 divide-y divide-[#eef0f3] text-sm">
+              {overview.data.slowResponders.map((c) => (
+                <li key={c.companyId} className="flex items-center justify-between py-2"><Link href={`/doanh-nghiep/${c.companyId}`} className="truncate font-medium hover:text-[#c51e4b]">{c.name}</Link><span className="shrink-0 text-[#667085]">{c.waiting} hồ sơ</span></li>
+              ))}
+            </ul>
+          ) : <p className="mt-3 flex items-center gap-1.5 text-sm text-emerald-700"><BadgeCheck className="h-4 w-4" />Mọi doanh nghiệp đều phản hồi trong 7 ngày.</p>}
+          <p className="mt-4 flex items-center gap-1.5 border-t border-[#eef0f3] pt-3 text-sm"><Clock className="h-4 w-4 text-[#667085]" /><strong>{nf.format(t.expiring_7d)}</strong>&nbsp;tin sẽ hết hạn trong 7 ngày</p>
+        </section>
+      </div>
+    </div>
   );
 }

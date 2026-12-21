@@ -327,3 +327,51 @@ test("self-service flows: company profile, moderation feedback, school postings,
   assert.equal((await call("POST", "/v2/me/referral/claim", "friend", { code })).status, 409);
   assert.equal((await call("GET", "/v2/me/referral", "sv")).body.invited, 1);
 });
+
+test("portal workflows: school verifies education, sees outcomes; admin overview has real counts", { skip: !url }, async () => {
+  const { pool } = await import("@workspace/db");
+  const school = await pool.query(`select id from schools where name = 'Trường Kiểm Thử'`);
+  const schoolId = school.rows[0].id as number;
+  const education = (major: string) => ({ schoolId, schoolName: "Trường Kiểm Thử", major, degree: "Cử nhân", startYear: 2022, endYear: 2026 });
+  const profile = { fullName: "Sinh Viên B", headline: "Sinh viên Kế toán", skills: ["Excel", "SAP", "Kế toán"] };
+  assert.equal((await call("PUT", "/v2/me/profile", "svb", { ...profile, educations: [education("Kế toán"), education("Kiểm toán")] })).status, 200);
+
+  // Only the school's own staff see the queue.
+  assert.equal((await call("GET", `/v2/school/${schoolId}/education-verifications`, "svb")).status, 403);
+  const queue = await call("GET", `/v2/school/${schoolId}/education-verifications`, "dean");
+  assert.equal(queue.status, 200, JSON.stringify(queue.body));
+  const rows = queue.body.items.filter((r: Json) => r.candidateName === "Sinh Viên B");
+  assert.equal(rows.length, 2);
+  const accounting = rows.find((r: Json) => r.major === "Kế toán").id;
+  const audit = rows.find((r: Json) => r.major === "Kiểm toán").id;
+
+  // Declining needs a reason; both decisions notify the student.
+  assert.equal((await call("POST", `/v2/school/${schoolId}/education-verifications/${audit}`, "dean", { decision: "rejected" })).status, 400);
+  assert.equal((await call("POST", `/v2/school/${schoolId}/education-verifications/${audit}`, "dean", { decision: "rejected", note: "Không có ngành Kiểm toán khóa 2022." })).body.status, "rejected");
+  assert.equal((await call("POST", `/v2/school/${schoolId}/education-verifications/${accounting}`, "dean", { decision: "verified" })).body.status, "verified");
+  const notes = (await call("GET", "/v2/me/notifications", "svb")).body as Json[] | { items: Json[] };
+  const list = Array.isArray(notes) ? notes : notes.items;
+  assert.ok(list.some((n) => n.type === "education_verified"));
+  assert.ok(list.some((n) => n.type === "education_rejected"));
+
+  // Saving the profile unchanged keeps both decisions: the verified row stays, the declined one does not re-enter the queue.
+  const mine = (await call("GET", "/v2/me/profile", "svb")).body;
+  assert.equal(mine.educations.find((x: Json) => x.major === "Kế toán").verifiedBySchool, true);
+  const selfDeclared = mine.educations.filter((x: Json) => !x.verifiedBySchool).map(({ id: _i, verifiedBySchool: _v, verificationStatus: _s, verificationNote: _n, verifiedAt: _a, verifiedBy: _b, profileId: _p, ...x }: Json) => x);
+  assert.equal((await call("PUT", "/v2/me/profile", "svb", { ...profile, educations: selfDeclared })).status, 200);
+  const after = await call("GET", `/v2/school/${schoolId}/education-verifications`, "dean");
+  assert.equal(after.body.items.filter((r: Json) => r.candidateName === "Sinh Viên B").length, 0);
+  assert.equal(after.body.counts.verified >= 1 && after.body.counts.rejected >= 1, true);
+
+  const outcomes = await call("GET", `/v2/school/${schoolId}/career-outcomes`, "dean");
+  assert.equal(outcomes.status, 200, JSON.stringify(outcomes.body));
+  assert.ok(outcomes.body.summary.students >= 1);
+  assert.ok(outcomes.body.summary.verified >= 1);
+  assert.equal((await call("GET", `/v2/school/${schoolId}/career-outcomes`, "svb")).status, 403);
+
+  const overview = await call("GET", "/admin/recruitment/overview");
+  assert.equal(overview.status, 200, JSON.stringify(overview.body));
+  assert.equal(overview.body.daily.length, 14);
+  assert.ok(overview.body.totals.verified_educations >= 1);
+  assert.equal(typeof overview.body.totals.pending_postings, "number");
+});
