@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useClerk } from "@clerk/react";
 import {
   LayoutDashboard, User, FileText, Eye, Bookmark, Briefcase, Calendar, Bell, BellRing, Search, Trophy, Wallet,
-  GraduationCap, Camera, CalendarDays, BookOpen, Bot, Flame, Compass, Brain, Handshake, Calculator,
+  GraduationCap, Camera, CalendarDays, BookOpen, Bot, Flame, Compass, Brain, Handshake, Calculator, MessageCircleQuestion,
 } from "lucide-react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { REFERRAL_STORAGE_KEY, api, useMyApplications, useMyInterviews, useSession } from "@/recruitment/api";
@@ -53,6 +53,7 @@ export function candidateNav(student: boolean, features: Features, counts: Count
         { href: "/cong-cu/tinh-luong-gross-net", label: "Tính lương Gross – Net", icon: Calculator, external: true },
       ]),
       { href: "/luong", label: "Tra cứu lương", icon: Wallet, external: true },
+      { href: `${base}/admission-inquiries`, label: "Tư vấn của tôi", icon: MessageCircleQuestion, keywords: "tuyển sinh hỏi đáp trường trả lời" },
     ]},
   ];
   if (student) {

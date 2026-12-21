@@ -73,6 +73,11 @@ test("mobile navigation supports toggle, Escape, and route-selection close actio
   assert.equal(nextSchoolAdminMenuOpen(false, "close"), false);
 });
 
+test("admissions consolidation pages are registered: inquiry queue and student account activation", () => {
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.admissionInquiries), "admissionInquiries");
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.studentAccounts), "studentAccounts");
+});
+
 test("internship pages are registered: terms, approval queue and the placements list", () => {
   assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internshipTerms), "internshipTerms");
   assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internshipQueue), "internshipQueue");

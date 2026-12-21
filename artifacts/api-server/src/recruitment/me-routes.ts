@@ -13,6 +13,7 @@ import { getOrCreateProfile, userOf, type createAuth } from "./identity";
 import { attachSkills, postingListQuery, publicPostingCondition } from "./job-search";
 import { isPlatformAdmin } from "./access";
 import { touchStreak } from "./engagement-routes";
+import { activateStudentByEmail } from "./admissions-routes";
 
 const p = jobPostingsTable;
 const text = (max: number) => z.string().trim().max(max).transform(plainText);
@@ -102,6 +103,8 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
   // ── Session ──────────────────────────────────────────────────────────────
   router.get("/me", async (_req, res) => {
     const user = userOf(res);
+    // ADS-14: signing in with the e-mail the school recorded links the student record once.
+    if (await activateStudentByEmail(user) && !user.accountType) user.accountType = "student";
     const [companies, [profile], [unread]] = await Promise.all([
       db.select({ companyId: companiesTable.id, name: companiesTable.name, logo: companiesTable.logo, status: companiesTable.status, role: companyMembershipsTable.role })
         .from(companyMembershipsTable).innerJoin(companiesTable, eq(companiesTable.id, companyMembershipsTable.companyId))

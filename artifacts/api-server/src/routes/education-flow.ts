@@ -15,6 +15,7 @@ import {
 } from "@workspace/db";
 import { requireEducationAccess, type EducationRole } from "../middlewares/educationAccess";
 import { hasCandidateSchoolEvidence } from "../lib/candidateSchoolEvidence";
+import { inviteNewStudent } from "../recruitment/admissions-routes";
 
 const router: IRouter = Router();
 const uuid = z.string().uuid();
@@ -242,6 +243,8 @@ router.post("/education/schools/:schoolId/enrollments/:enrollmentId/create-stude
     await audit(tx, p.schoolId, auth.userId, "student", String(student.id), "created_from_enrollment");
     return student;
   });
+  // ADS-14: the new student gets an activation invite at the e-mail the school recorded.
+  if (result) await inviteNewStudent(result.id).catch((err) => req.log?.error?.({ err }, "student invite failed"));
   res.status(200).json(result);
 });
 

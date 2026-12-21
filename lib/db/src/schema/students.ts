@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, date, smallint } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, date, smallint, bigint } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { schoolsTable } from "./schools";
@@ -19,6 +19,9 @@ export const studentsTable = pgTable("students", {
   creditsEarned: smallint("credits_earned"),
   academicYearNo: smallint("academic_year_no"),
   status: text("status").notNull().default("active"),
+  /** 0011: lời mời kích hoạt tài khoản và tài khoản đã nối (ADS-14). */
+  inviteSentAt: timestamp("invite_sent_at", { withTimezone: true }),
+  activatedUserId: bigint("activated_user_id", { mode: "number" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

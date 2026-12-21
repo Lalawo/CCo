@@ -122,6 +122,7 @@ import CandidateAppliedJobs from "./recruitment/candidate/AppliedJobs";
 import CandidateInterviews from "./recruitment/candidate/Interviews";
 import CandidateJobAlerts from "./recruitment/candidate/JobAlerts";
 import CandidateNotifications from "./recruitment/candidate/Notifications";
+import CandidateAdmissionInquiries from "./recruitment/candidate/AdmissionInquiries";
 
 import SchoolAdminDashboard from "./pages/school-admin/Dashboard";
 import SchoolPortalPreview from "./pages/school-admin/SchoolPortalPreview";
@@ -135,6 +136,8 @@ import SchoolAdminCompanies from "./pages/school-admin/Companies";
 import SchoolAdminReports from "./pages/school-admin/Reports";
 import SchoolAdminAdmissions from "./pages/school-admin/Admissions";
 import SchoolAdminAdmissionScores from "./pages/school-admin/AdmissionScores";
+import SchoolAdmissionInquiries from "./pages/school-admin/AdmissionInquiries";
+import SchoolStudentAccounts from "./pages/school-admin/StudentAccounts";
 import SchoolAdminEducationCatalog from "./pages/school-admin/EducationCatalog";
 import SchoolAdmissionNews from "./pages/school-admin/SchoolAdmissionNews";
 import { FloorScores, CutoffScores } from "./pages/AdmissionScores";
@@ -266,6 +269,8 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
   educationClasses: TrainingManagement,
   educationStudents: TrainingManagement,
   admissionScores: SchoolAdminAdmissionScores,
+  admissionInquiries: SchoolAdmissionInquiries,
+  studentAccounts: SchoolStudentAccounts,
   jobs: SchoolJobs,
   incomingTours: GatedSchoolAdminIncomingTours,
   settings: SchoolAdminSettings,
@@ -382,6 +387,8 @@ function Router() {
         <Route path="/candidate/job-alerts" component={CandidateJobAlerts} />
         <Route path="/candidate/achievements" component={CandidateAchievements} />
         <Route path="/candidate/notifications" component={CandidateNotifications} />
+        <Route path="/candidate/admission-inquiries" component={CandidateAdmissionInquiries} />
+        <Route path="/student/admission-inquiries" component={CandidateAdmissionInquiries} />
         <Route path="/candidate/settings">{() => <Redirect to="/candidate/profile" />}</Route>
 
         {/* Public listing pages */}
