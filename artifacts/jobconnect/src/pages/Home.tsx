@@ -30,7 +30,7 @@ import {
   HOME_TOOLS,
 } from "./home-content";
 
-const BRAND = "#c51e4b";
+const BRAND = "#005aff";
 const CONTAINER = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 const sampleless = (name: string | null | undefined) => (name ?? "").replace(/^\[Mẫu\]\s*/, "");
 
@@ -75,12 +75,12 @@ function SectionHeading({ eyebrow, title, description, action, id, center }: {
   return (
     <div className={`mb-8 flex flex-col gap-3 ${center ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between"}`}>
       <div className={center ? "max-w-2xl" : "max-w-2xl"}>
-        {eyebrow && <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#bd1e49]">{eyebrow}</p>}
+        {eyebrow && <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#005aff]">{eyebrow}</p>}
         <h2 id={id} className="mt-2 font-display text-[26px] font-bold leading-tight tracking-[-.03em] text-[#141d2f] sm:text-[32px]">{title}</h2>
         {description && <p className="mt-2 text-[15px] leading-6 text-[#667085]">{description}</p>}
       </div>
       {action && (
-        <Link href={action.href} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#bd1e49] hover:underline" data-testid={action.testId}>
+        <Link href={action.href} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#005aff] hover:underline" data-testid={action.testId}>
           {action.label} <ChevronRight className="h-4 w-4" />
         </Link>
       )}
@@ -93,7 +93,7 @@ function CatalogNotice({ message, retry }: { message: string; retry?: () => void
     <div className="rounded-2xl border border-dashed border-[#d9dde5] bg-white p-6 text-center text-sm text-[#596477]" role="status">
       <p>{message}</p>
       {retry && (
-        <button type="button" onClick={retry} className="mt-3 inline-flex items-center gap-2 font-semibold text-[#bd1e46] hover:underline" data-testid="button-home-retry-catalog">
+        <button type="button" onClick={retry} className="mt-3 inline-flex items-center gap-2 font-semibold text-[#005aff] hover:underline" data-testid="button-home-retry-catalog">
           <RefreshCw className="h-3.5 w-3.5" /> Thử tải lại
         </button>
       )}
@@ -131,16 +131,16 @@ function HeroSection({ heroContent, statValue }: {
   return (
     <section className="relative isolate flex flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 px-5 text-white" aria-labelledby="home-hero-title" data-testid="section-home-hero">
       <div aria-hidden className="absolute -left-40 bottom-[-12rem] -z-10 h-[30rem] w-[30rem] rounded-full bg-indigo-900/30" />
-      <div aria-hidden className="absolute -right-32 top-0 -z-10 h-[38rem] w-[38rem] rounded-full bg-rose-900/25" />
+      <div aria-hidden className="absolute -right-32 top-0 -z-10 h-[38rem] w-[38rem] rounded-full bg-[#005aff]/20" />
       <div className="relative z-10 mx-auto w-full max-w-6xl pb-24 pt-14 sm:pb-28 sm:pt-20">
         <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/[.08] px-4 py-1.5 text-xs font-semibold text-rose-400 sm:text-sm">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#5a94ff]/30 bg-[#005aff]/[.12] px-4 py-1.5 text-xs font-semibold text-[#8ab3ff] sm:text-sm">
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Nền tảng hướng nghiệp toàn diện tại Việt Nam
           </span>
           <h1 id="home-hero-title" className="mx-auto mt-7 max-w-4xl font-display text-[42px] font-extrabold leading-[1.05] tracking-[-.055em] sm:text-6xl lg:text-7xl">
             {heroContent.title}
             <br />
-            <span className="bg-gradient-to-r from-[#e0264f] via-[#ff6a5e] to-[#ffa93e] bg-clip-text text-transparent">{heroContent.accent}</span>
+            <span className="bg-gradient-to-r from-[#5a94ff] via-[#2b9bff] to-[#5fd4ff] bg-clip-text text-transparent">{heroContent.accent}</span>
           </h1>
           {heroContent.subtitle && <p className="mx-auto mt-7 max-w-2xl whitespace-pre-line text-[15px] leading-7 text-[#b8c0d2] sm:text-lg sm:leading-8">{heroContent.subtitle}</p>}
 
@@ -170,7 +170,7 @@ function HeroSection({ heroContent, statValue }: {
                   {provinces.rest.length > 0 && <optgroup label="Tỉnh thành khác">{provinces.rest.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>}
                 </select>
               </label>
-              <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-8 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(197,30,75,.9)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ backgroundColor: BRAND }} data-testid="button-home-search">
+              <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-8 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(0,90,255,.9)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ backgroundColor: BRAND }} data-testid="button-home-search">
                 Tìm kiếm
               </button>
             </div>
@@ -178,7 +178,7 @@ function HeroSection({ heroContent, statValue }: {
               <div className="mt-2 flex flex-wrap items-center gap-2 px-2 pb-1 pt-1 text-xs text-[#778195] sm:text-[13px]">
                 <span className="font-medium">Phổ biến:</span>
                 {heroContent.searchSuggestions.map((term, index) => (
-                  <Link key={`${term}-${index}`} href={`/viec-lam?q=${encodeURIComponent(term)}`} className="rounded-full bg-[#f1f4f8] px-3 py-1 text-[#4a5568] transition hover:bg-[#fdf0f3] hover:text-[#bd1e46]" data-testid={`link-home-search-suggestion-${index}`}>
+                  <Link key={`${term}-${index}`} href={`/viec-lam?q=${encodeURIComponent(term)}`} className="rounded-full bg-[#f1f4f8] px-3 py-1 text-[#4a5568] transition hover:bg-[#f0f4fd] hover:text-[#005aff]" data-testid={`link-home-search-suggestion-${index}`}>
                     {term}
                   </Link>
                 ))}
@@ -241,13 +241,13 @@ function RolePathsSection() {
                 <ul className="mt-4 space-y-1.5 border-t border-black/5 pt-3">
                   {role.links.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#2b364b] hover:text-[#bd1e46]">
+                      <Link href={link.href} className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#2b364b] hover:text-[#005aff]">
                         {link.label} <ChevronRight className="h-3.5 w-3.5 opacity-50" />
                       </Link>
                     </li>
                   ))}
                 </ul>
-                <Link href={role.cta.href} className="inline-flex items-center gap-1.5 pt-4 text-[13px] font-bold text-[#141d2f] hover:text-[#bd1e46]" data-testid={`link-home-role-cta-${role.id}`}>
+                <Link href={role.cta.href} className="inline-flex items-center gap-1.5 pt-4 text-[13px] font-bold text-[#141d2f] hover:text-[#005aff]" data-testid={`link-home-role-cta-${role.id}`}>
                   {role.cta.label} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                 </Link>
               </article>
@@ -284,7 +284,7 @@ function FeaturedPostingsSection() {
         <div className="-mx-5 mb-6 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Lọc việc làm nổi bật">
           <div className="flex w-max gap-2">
             {POSTING_TABS.map((item) => (
-              <button key={item.id} type="button" role="tab" aria-selected={item.id === tabId} onClick={() => setTabId(item.id)} className={`whitespace-nowrap rounded-full border px-4 py-2 text-[13px] font-semibold transition ${item.id === tabId ? "border-[#141d2f] bg-[#141d2f] text-white" : "border-[#dfe3ea] bg-white text-[#475467] hover:border-[#c51e4b] hover:text-[#bd1e46]"}`} data-testid={`tab-home-jobs-${item.id}`}>
+              <button key={item.id} type="button" role="tab" aria-selected={item.id === tabId} onClick={() => setTabId(item.id)} className={`whitespace-nowrap rounded-full border px-4 py-2 text-[13px] font-semibold transition ${item.id === tabId ? "border-[#141d2f] bg-[#141d2f] text-white" : "border-[#dfe3ea] bg-white text-[#475467] hover:border-[#005aff] hover:text-[#005aff]"}`} data-testid={`tab-home-jobs-${item.id}`}>
                 {item.label}
               </button>
             ))}
@@ -312,17 +312,17 @@ function FeaturedPostingsSection() {
 function PostingTile({ posting }: { posting: PostingSummary }) {
   const owner = posting.companyName || posting.schoolName || "Đơn vị đăng tuyển";
   return (
-    <Link href={postingHref(posting)} className="group relative flex min-w-0 flex-col rounded-2xl border border-[#e6e8ed] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#e3a3b4] hover:shadow-[0_18px_40px_-28px_rgba(32,42,62,.45)]" data-testid={`card-home-job-${posting.publicId}`}>
+    <Link href={postingHref(posting)} className="group relative flex min-w-0 flex-col rounded-2xl border border-[#e6e8ed] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#a1b9e5] hover:shadow-[0_18px_40px_-28px_rgba(32,42,62,.45)]" data-testid={`card-home-job-${posting.publicId}`}>
       <div className="flex items-start gap-3">
         <Monogram name={owner} logo={posting.companyLogo ?? posting.schoolLogo} />
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[15px] font-bold leading-5 text-[#141d2f] group-hover:text-[#bd1e46]">{posting.title}</p>
+          <p className="line-clamp-2 text-[15px] font-bold leading-5 text-[#141d2f] group-hover:text-[#005aff]">{posting.title}</p>
           <p className="mt-1 truncate text-[13px] text-[#667085]">{owner}</p>
         </div>
         {posting.featured && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-bold text-orange-600"><Flame className="h-3 w-3" />Nổi bật</span>}
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf0f3] px-2.5 py-1 font-semibold text-[#bd1e46]"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#f0f4fd] px-2.5 py-1 font-semibold text-[#005aff]"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
         {posting.provinceName && <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f4f7] px-2.5 py-1 text-[#475467]"><MapPin className="h-3.5 w-3.5" />{posting.provinceName}</span>}
         {posting.workMode !== "onsite" && <span className="rounded-full bg-sky-50 px-2.5 py-1 text-sky-700">{WORK_MODE_LABEL[posting.workMode]}</span>}
         {posting.kind === "internship" && <span className="rounded-full bg-violet-50 px-2.5 py-1 text-violet-700">Thực tập</span>}
@@ -378,10 +378,10 @@ function IndustriesSection() {
             {ranked.map(({ industry, count }) => {
               const Icon = industryIcon(industry.label);
               return (
-                <Link key={industry.id} href={`/viec-lam?nganh=${industry.id}`} className="group flex items-center gap-3 rounded-2xl border border-[#e8ebf0] bg-white p-3 transition sm:p-4 hover:border-[#e3a3b4] hover:bg-[#fff7f9]" data-testid={`link-home-industry-${industry.slug}`}>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46] transition sm:h-11 sm:w-11 group-hover:bg-[#c51e4b] group-hover:text-white"><Icon className="h-5 w-5" /></span>
+                <Link key={industry.id} href={`/viec-lam?nganh=${industry.id}`} className="group flex items-center gap-3 rounded-2xl border border-[#e8ebf0] bg-white p-3 transition sm:p-4 hover:border-[#a1b9e5] hover:bg-[#f3f7ff]" data-testid={`link-home-industry-${industry.slug}`}>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f0f4fd] text-[#005aff] transition sm:h-11 sm:w-11 group-hover:bg-[#005aff] group-hover:text-white"><Icon className="h-5 w-5" /></span>
                   <span className="min-w-0">
-                    <span className="block text-[14px] font-semibold leading-5 text-[#1d2939] group-hover:text-[#bd1e46]">{industry.label}</span>
+                    <span className="block text-[14px] font-semibold leading-5 text-[#1d2939] group-hover:text-[#005aff]">{industry.label}</span>
                     <span className="mt-0.5 block text-xs text-[#98a2b3]">{!count ? "Xem việc làm" : count.total > 0 ? `${count.total.toLocaleString("vi-VN")}${count.totalIsCapped ? "+" : ""} việc làm` : "Đang cập nhật tin"}</span>
                   </span>
                 </Link>
@@ -394,12 +394,12 @@ function IndustriesSection() {
           <div className="mt-10 rounded-2xl border border-[#e8ebf0] bg-[#fafbfc] p-5 sm:p-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
               <div className="lg:w-64 lg:shrink-0">
-                <p className="flex items-center gap-2 whitespace-nowrap font-display text-lg font-bold text-[#141d2f]"><MapPin className="h-5 w-5 text-[#bd1e46]" />Việc làm theo tỉnh thành</p>
+                <p className="flex items-center gap-2 whitespace-nowrap font-display text-lg font-bold text-[#141d2f]"><MapPin className="h-5 w-5 text-[#005aff]" />Việc làm theo tỉnh thành</p>
                 <p className="mt-1 text-xs text-[#667085]">Theo danh mục 34 tỉnh, thành phố mới.</p>
               </div>
               <div className="flex flex-1 flex-wrap gap-2">
                 {provinces.map((province) => (
-                  <Link key={province.id} href={`/viec-lam?tinh=${province.id}`} className="rounded-full border border-[#dfe3ea] bg-white px-4 py-2 text-[13px] font-medium text-[#344054] transition hover:border-[#c51e4b] hover:text-[#bd1e46]" data-testid={`link-home-province-${province.slug}`}>
+                  <Link key={province.id} href={`/viec-lam?tinh=${province.id}`} className="rounded-full border border-[#dfe3ea] bg-white px-4 py-2 text-[13px] font-medium text-[#344054] transition hover:border-[#005aff] hover:text-[#005aff]" data-testid={`link-home-province-${province.slug}`}>
                     Việc làm {province.name}
                   </Link>
                 ))}
@@ -419,11 +419,11 @@ function IndustriesSection() {
 function CareerJourneySection() {
   return (
     <section className="relative isolate overflow-hidden bg-[#0b1220] py-14 text-white sm:py-20" aria-labelledby="home-journey-title" data-testid="section-home-journey">
-      <div aria-hidden className="absolute -right-24 top-0 -z-10 h-96 w-96 rounded-full bg-[#c51e4b]/25 blur-3xl" />
+      <div aria-hidden className="absolute -right-24 top-0 -z-10 h-96 w-96 rounded-full bg-[#005aff]/25 blur-3xl" />
       <div aria-hidden className="absolute -left-24 bottom-0 -z-10 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
       <div className={CONTAINER}>
         <div className="max-w-2xl">
-          <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#ff8aa2]">Điểm khác biệt của CareerConnect</p>
+          <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#8ab3ff]">Điểm khác biệt của CareerConnect</p>
           <h2 id="home-journey-title" className="mt-2 font-display text-[28px] font-bold leading-tight tracking-[-.03em] sm:text-4xl">Đồng hành từ lúc chọn ngành đến khi thăng tiến</h2>
           <p className="mt-3 text-[15px] leading-7 text-[#b9c2d3]">Không chỉ là trang tuyển dụng. Học sinh, sinh viên và người đi làm dùng chung một hồ sơ, đi qua năm chặng của hành trình nghề nghiệp.</p>
         </div>
@@ -431,10 +431,10 @@ function CareerJourneySection() {
           {HOME_CAREER_JOURNEY.map((item, index) => (
             <li key={item.step} className="relative w-[78%] shrink-0 snap-start sm:w-auto">
               <Link href={item.href} className="group flex h-full flex-col rounded-2xl border border-white/10 bg-white/[.04] p-5 transition hover:border-white/30 hover:bg-white/[.08] md:items-center md:text-center" data-testid={`link-home-journey-${item.step}`}>
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#ff5a7e] to-[#c51e4b] font-display text-base font-bold shadow-lg shadow-rose-900/40">{item.step}</span>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#5a94ff] to-[#005aff] font-display text-base font-bold shadow-lg shadow-blue-900/40">{item.step}</span>
                 <h3 className="mt-4 font-display text-base font-bold">{item.title}</h3>
                 <p className="mt-2 text-[13px] leading-5 text-white/65">{item.description}</p>
-                <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13px] font-semibold text-[#ff8aa2] group-hover:text-white">{item.cta}<ArrowRight className="h-3.5 w-3.5" /></span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13px] font-semibold text-[#8ab3ff] group-hover:text-white">{item.cta}<ArrowRight className="h-3.5 w-3.5" /></span>
               </Link>
             </li>
           ))}
@@ -461,11 +461,11 @@ function ToolsSection() {
           {HOME_TOOLS.map((tool) => {
             const Icon = TOOL_ICONS[tool.id] ?? Sparkles;
             return (
-              <Link key={tool.id} href={tool.href} className="group flex w-[82%] shrink-0 snap-start gap-4 rounded-2xl sm:w-auto border border-[#e8ebf0] p-5 transition hover:-translate-y-0.5 hover:border-[#e3a3b4] hover:shadow-[0_18px_40px_-30px_rgba(32,42,62,.5)]" data-testid={`link-home-tool-${tool.id}`}>
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#fff1f4] to-[#ffe3ea] text-[#bd1e46]"><Icon className="h-6 w-6" /></span>
+              <Link key={tool.id} href={tool.href} className="group flex w-[82%] shrink-0 snap-start gap-4 rounded-2xl sm:w-auto border border-[#e8ebf0] p-5 transition hover:-translate-y-0.5 hover:border-[#a1b9e5] hover:shadow-[0_18px_40px_-30px_rgba(32,42,62,.5)]" data-testid={`link-home-tool-${tool.id}`}>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f3f7ff] to-[#e3edff] text-[#005aff]"><Icon className="h-6 w-6" /></span>
                 <span className="min-w-0">
                   <span className="inline-flex rounded-full bg-[#f2f4f7] px-2 py-0.5 text-[11px] font-semibold text-[#667085]">{tool.badge}</span>
-                  <span className="mt-1.5 block text-[15px] font-bold text-[#141d2f] group-hover:text-[#bd1e46]">{tool.title}</span>
+                  <span className="mt-1.5 block text-[15px] font-bold text-[#141d2f] group-hover:text-[#005aff]">{tool.title}</span>
                   <span className="mt-1 block text-[13px] leading-5 text-[#667085]">{tool.description}</span>
                 </span>
               </Link>
@@ -582,11 +582,11 @@ function CompaniesSection({ companies, loading, error, retry }: { companies: Com
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {companies.slice(0, 8).map((company, index) => (
-              <Link key={company.id} href={`/doanh-nghiep/${company.id}`} className={`group ${index >= 6 ? "hidden md:flex" : "flex"} flex-col rounded-2xl border border-[#e6e8ed] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#e3a3b4] hover:shadow-[0_18px_40px_-30px_rgba(32,42,62,.5)]`} data-testid={`card-home-company-${company.id}`}>
+              <Link key={company.id} href={`/doanh-nghiep/${company.id}`} className={`group ${index >= 6 ? "hidden md:flex" : "flex"} flex-col rounded-2xl border border-[#e6e8ed] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#a1b9e5] hover:shadow-[0_18px_40px_-30px_rgba(32,42,62,.5)]`} data-testid={`card-home-company-${company.id}`}>
                 <Monogram name={company.name} logo={company.logo} className="h-14 w-14 text-lg" />
-                <span className="mt-3 line-clamp-2 text-[14px] font-bold leading-5 text-[#141d2f] group-hover:text-[#bd1e46]">{company.name}</span>
+                <span className="mt-3 line-clamp-2 text-[14px] font-bold leading-5 text-[#141d2f] group-hover:text-[#005aff]">{company.name}</span>
                 <span className="mt-1 truncate text-xs text-[#98a2b3]">{[company.industry, company.province].filter(Boolean).join(" · ") || "Hồ sơ doanh nghiệp"}</span>
-                <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-[#bd1e46]">Xem việc làm <ArrowRight className="h-3 w-3" /></span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-[#005aff]">Xem việc làm <ArrowRight className="h-3 w-3" /></span>
               </Link>
             ))}
           </div>
@@ -622,13 +622,13 @@ function BlogSection() {
 function BlogCard({ post, large }: { post: ReturnType<typeof sortedPosts>[number]; large?: boolean }) {
   const category = findCategory(post.category);
   return (
-    <Link href={`/blog/${post.slug}`} className={`group flex flex-col overflow-hidden rounded-2xl border border-[#e8ebf0] bg-white transition hover:border-[#e3a3b4] hover:shadow-[0_18px_40px_-30px_rgba(32,42,62,.5)] ${large ? "" : "sm:flex-row"}`} data-testid={`link-home-blog-${post.slug}`}>
-      <div className={`relative flex items-end overflow-hidden bg-gradient-to-br from-[#1b2436] via-[#3b1328] to-[#c51e4b] p-5 text-white ${large ? "min-h-[220px]" : "min-h-[120px] sm:w-44 sm:shrink-0"}`}>
+    <Link href={`/blog/${post.slug}`} className={`group flex flex-col overflow-hidden rounded-2xl border border-[#e8ebf0] bg-white transition hover:border-[#a1b9e5] hover:shadow-[0_18px_40px_-30px_rgba(32,42,62,.5)] ${large ? "" : "sm:flex-row"}`} data-testid={`link-home-blog-${post.slug}`}>
+      <div className={`relative flex items-end overflow-hidden bg-gradient-to-br from-[#1b2436] via-[#12213c] to-[#005aff] p-5 text-white ${large ? "min-h-[220px]" : "min-h-[120px] sm:w-44 sm:shrink-0"}`}>
         <FileText aria-hidden className="absolute -right-4 -top-4 h-28 w-28 text-white/10" />
         <span className="relative rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold">{category?.name ?? "Cẩm nang"}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className={`font-display font-bold leading-snug text-[#141d2f] group-hover:text-[#bd1e46] ${large ? "text-xl" : "line-clamp-2 text-[15px]"}`}>{post.title}</h3>
+        <h3 className={`font-display font-bold leading-snug text-[#141d2f] group-hover:text-[#005aff] ${large ? "text-xl" : "line-clamp-2 text-[15px]"}`}>{post.title}</h3>
         {large && <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#667085]">{post.excerpt}</p>}
         <p className="mt-auto pt-3 text-xs text-[#98a2b3]">{formatBlogDate(post.publishedAt)} · {post.readMinutes} phút đọc</p>
       </div>
@@ -650,7 +650,7 @@ function SuccessStoriesSection({ testimonials }: { testimonials: WebsiteTestimon
         <div className="grid gap-4 md:grid-cols-3">
           {stories.map((story) => (
             <figure key={story.id} className="flex flex-col rounded-2xl border border-[#e7e9ee] bg-white p-6">
-              <span aria-hidden className="font-display text-4xl leading-6 text-[#bd1e49]">“</span>
+              <span aria-hidden className="font-display text-4xl leading-6 text-[#005aff]">“</span>
               <blockquote className="mt-3 flex-1 text-sm leading-6 text-[#4e596d]">{story.quote}</blockquote>
               <figcaption className="mt-5 border-t border-[#edf0f4] pt-4">
                 <span className="block text-sm font-bold text-[#141d2f]">{story.name}</span>
@@ -673,7 +673,7 @@ function PartnerCtaSection() {
     <section className="bg-white pb-16 pt-4" aria-label="Dành cho đối tác" data-testid="section-home-cta">
       <div className={`${CONTAINER} grid gap-5 lg:grid-cols-2`}>
         <PartnerCard
-          tone="from-[#c51e4b] via-[#df2450] to-[#fa741d]"
+          tone="from-[#005aff] via-[#2b74ff] to-[#00a3ff]"
           eyebrow="Nhà tuyển dụng"
           title="Đăng tin và nhận hồ sơ ngay hôm nay"
           points={["Đăng tin miễn phí, duyệt nhanh", "Quản lý ứng viên theo từng vòng", "Tiếp cận sinh viên từ trường đối tác"]}

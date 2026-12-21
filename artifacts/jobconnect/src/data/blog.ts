@@ -30,7 +30,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "cam-nang-tim-viec",
     name: "Cẩm nang tìm việc",
     description: "Từ CV, thư xin việc đến buổi phỏng vấn: các bước chuẩn bị để ứng tuyển tự tin hơn.",
-    accent: "#bd1e46",
+    accent: "#005aff",
     children: [
       { slug: "tao-cv-an-tuong", name: "Tạo CV ấn tượng", description: "Cách trình bày CV rõ ràng, đúng trọng tâm vị trí ứng tuyển." },
       { slug: "ky-nang-phong-van", name: "Kỹ năng phỏng vấn", description: "Chuẩn bị câu trả lời, câu hỏi ngược và tác phong khi phỏng vấn." },

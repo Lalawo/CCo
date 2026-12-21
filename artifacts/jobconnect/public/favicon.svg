@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">CareerConnect.vn</title>
-  <rect width="64" height="64" rx="15" fill="#BA1C3D"/>
+  <rect width="64" height="64" rx="15" fill="#005aff"/>
   <path d="M22 25v-4.5A4.5 4.5 0 0 1 26.5 16h11a4.5 4.5 0 0 1 4.5 4.5V25" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3.5"/>
   <rect x="13" y="23" width="38" height="27" rx="5" fill="none" stroke="#fff" stroke-width="3.5"/>
   <path d="M13 33h38M27 32v5h10v-5" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>

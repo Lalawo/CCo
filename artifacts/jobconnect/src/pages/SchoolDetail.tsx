@@ -28,7 +28,7 @@ export default function SchoolDetail() {
       <PublicLayout>
         <div className="mx-auto max-w-xl px-4 py-20 text-center">
           <p className="font-semibold text-[#1d2939]">Không tìm thấy trường.</p>
-          <Link href="/truong-hoc" className="mt-3 inline-block text-sm font-semibold text-[#bd1e46] hover:underline">Về danh sách trường</Link>
+          <Link href="/truong-hoc" className="mt-3 inline-block text-sm font-semibold text-[#005aff] hover:underline">Về danh sách trường</Link>
         </div>
       </PublicLayout>
     );
@@ -38,7 +38,7 @@ export default function SchoolDetail() {
   const students = isHutech ? "Chưa xác minh" : school.studentCount ? school.studentCount.toLocaleString("vi-VN") : "Chưa cập nhật";
   const logo = school.logo
     ? <img src={school.logo} alt="" className="h-14 w-14 rounded-xl object-contain" />
-    : <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46]"><GraduationCap className="h-7 w-7" /></span>;
+    : <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#f0f4fd] text-[#005aff]"><GraduationCap className="h-7 w-7" /></span>;
 
   return (
     <PublicLayout>
@@ -66,15 +66,15 @@ export default function SchoolDetail() {
               { icon: MapPin, label: "Địa chỉ", value: school.address || school.province || "Chưa cập nhật" },
               { icon: CalendarDays, label: "Năm thành lập", value: school.establishedYear || "Chưa cập nhật" },
               { icon: Users, label: "Số sinh viên", value: students },
-              { icon: Globe, label: "Website", value: school.website ? <a href={school.website} target="_blank" rel="noopener noreferrer" className="break-all text-[#bd1e46] hover:underline">{school.website.replace(/^https?:\/\//, "")}</a> : "Chưa cập nhật" },
+              { icon: Globe, label: "Website", value: school.website ? <a href={school.website} target="_blank" rel="noopener noreferrer" className="break-all text-[#005aff] hover:underline">{school.website.replace(/^https?:\/\//, "")}</a> : "Chưa cập nhật" },
             ]} />
           </SideCard>
           <SideCard title="Khám phá thêm">
             <ul className="-mx-2 space-y-1">
               {EXPLORE_LINKS.map(({ label, href, icon: Icon }) => (
                 <li key={href}>
-                  <Link href={href} className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium text-[#344054] hover:bg-[#f6f7f9] hover:text-[#bd1e46]">
-                    <Icon className="h-4 w-4 text-[#bd1e46]" />{label}<ChevronRight className="ml-auto h-4 w-4 text-[#c0c6d0]" />
+                  <Link href={href} className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium text-[#344054] hover:bg-[#f6f7f9] hover:text-[#005aff]">
+                    <Icon className="h-4 w-4 text-[#005aff]" />{label}<ChevronRight className="ml-auto h-4 w-4 text-[#c0c6d0]" />
                   </Link>
                 </li>
               ))}
@@ -88,20 +88,20 @@ export default function SchoolDetail() {
 
         <DetailSection title={`Cơ hội thực tập từ trường${internships.length ? ` (${internships.length})` : ""}`} icon={GraduationCap}>
           {internships.length === 0 ? (
-            <p className="text-sm text-[#667085]">Trường chưa đăng cơ hội thực tập. <Link href="/thuc-tap" className="font-semibold text-[#bd1e46] hover:underline">Xem tất cả thực tập</Link></p>
+            <p className="text-sm text-[#667085]">Trường chưa đăng cơ hội thực tập. <Link href="/thuc-tap" className="font-semibold text-[#005aff] hover:underline">Xem tất cả thực tập</Link></p>
           ) : (
             <div className="space-y-3">
               {internships.map((internship) => (
-                <Link key={internship.id} href={`/thuc-tap/${internship.id}`} className="group flex items-start justify-between gap-3 rounded-xl border border-[#e6e8ed] p-4 transition hover:border-[#e3a3b4] hover:bg-[#fff7f9]">
+                <Link key={internship.id} href={`/thuc-tap/${internship.id}`} className="group flex items-start justify-between gap-3 rounded-xl border border-[#e6e8ed] p-4 transition hover:border-[#a1b9e5] hover:bg-[#f3f7ff]">
                   <div className="min-w-0">
-                    <h3 className="text-[15px] font-semibold text-[#1d2939] group-hover:text-[#bd1e46]">{internship.title}</h3>
+                    <h3 className="text-[15px] font-semibold text-[#1d2939] group-hover:text-[#005aff]">{internship.title}</h3>
                     {internship.companyName && <p className="mt-0.5 text-sm text-[#667085]">{internship.companyName}</p>}
                     <div className="mt-2 flex flex-wrap gap-2 text-xs">
                       {internship.duration && <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f4f7] px-2.5 py-1 text-[#475467]"><Clock className="h-3 w-3" />{internship.duration}</span>}
-                      {internship.stipend ? <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf0f3] px-2.5 py-1 font-semibold text-[#bd1e46]"><Wallet className="h-3 w-3" />{internship.stipend.toLocaleString("vi-VN")} đ/tháng</span> : null}
+                      {internship.stipend ? <span className="inline-flex items-center gap-1 rounded-full bg-[#f0f4fd] px-2.5 py-1 font-semibold text-[#005aff]"><Wallet className="h-3 w-3" />{internship.stipend.toLocaleString("vi-VN")} đ/tháng</span> : null}
                     </div>
                   </div>
-                  <span className="shrink-0 text-sm font-semibold text-[#bd1e46]">Xem chi tiết</span>
+                  <span className="shrink-0 text-sm font-semibold text-[#005aff]">Xem chi tiết</span>
                 </Link>
               ))}
             </div>

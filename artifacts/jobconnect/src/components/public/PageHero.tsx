@@ -26,7 +26,7 @@ export default function PageHero({
   return (
     <section className="relative isolate z-10 bg-[#0b1220] text-white" data-testid={testId ?? "page-hero"}>
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(48rem_22rem_at_92%_-20%,rgba(197,30,75,.38),transparent),radial-gradient(34rem_20rem_at_-8%_130%,rgba(99,102,241,.22),transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(48rem_22rem_at_92%_-20%,rgba(0,90,255,.38),transparent),radial-gradient(34rem_20rem_at_-8%_130%,rgba(99,102,241,.22),transparent)]" />
         <div className="absolute inset-0 opacity-[.06] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
       </div>
       <div className={`${containerClassName} ${compact ? "py-7 sm:py-8" : "py-9 sm:py-12"}`}>
@@ -42,7 +42,7 @@ export default function PageHero({
                 ))}
               </nav>
             )}
-            {eyebrow && <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#ff8aa2]">{eyebrow}</p>}
+            {eyebrow && <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#8ab3ff]">{eyebrow}</p>}
             <h1 className={`${eyebrow ? "mt-2" : ""} max-w-3xl font-display text-[28px] font-extrabold leading-tight tracking-[-.035em] sm:text-[38px]`}>{title}</h1>
             {description && <div className="mt-2 max-w-2xl text-[15px] leading-7 text-[#b9c2d3]">{description}</div>}
           </div>
@@ -55,5 +55,5 @@ export default function PageHero({
 }
 
 /** Shared classes so search forms inside page heroes look the same everywhere. */
-export const heroField = "h-12 w-full rounded-xl border-0 bg-white px-3 text-[15px] text-slate-900 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-[#ff8aa2]";
-export const heroButton = "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#c51e4b] px-6 text-sm font-bold text-white transition hover:bg-[#a91840] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+export const heroField = "h-12 w-full rounded-xl border-0 bg-white px-3 text-[15px] text-slate-900 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-[#8ab3ff]";
+export const heroButton = "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#005aff] px-6 text-sm font-bold text-white transition hover:bg-[#0047d1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";

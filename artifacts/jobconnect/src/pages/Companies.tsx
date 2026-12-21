@@ -12,7 +12,7 @@ type FeaturedCompany = { id: number; name: string; industry: string; province: s
 type CompanyMeta = { total: number; industries: Facet[]; provinces?: Facet[]; featured?: FeaturedCompany[] };
 
 const PAGE_SIZE = 24;
-const selectClass = "h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-700 outline-none focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/15";
+const selectClass = "h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-700 outline-none focus:border-[#005aff] focus:ring-2 focus:ring-[#005aff]/15";
 
 function buildQuery(values: Record<string, string | number | undefined>) {
   const params = new URLSearchParams();
@@ -41,7 +41,7 @@ export function CompanyLogo({ src, name, className = "h-16 w-16" }: { src: strin
   const initials = name.replace(/^\[Mẫu\]\s*/, "").replace(/^(công ty|cty|tập đoàn)\s+(tnhh|cổ phần|cp)?\s*/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]?.toUpperCase()).join("");
   return <div className={`${className} flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm`}>
     {src ? <img src={src} alt={`Logo ${name}`} loading="lazy" className="h-full w-full object-contain p-1.5" />
-      : <span className="font-display text-lg font-extrabold text-[#bd1e49]">{initials || <Building2 className="h-6 w-6 text-slate-400" />}</span>}
+      : <span className="font-display text-lg font-extrabold text-[#005aff]">{initials || <Building2 className="h-6 w-6 text-slate-400" />}</span>}
   </div>;
 }
 
@@ -49,7 +49,7 @@ export function CompanyLogo({ src, name, className = "h-16 w-16" }: { src: strin
 export function CompanyCover({ src, className = "" }: { src: string | null | undefined; className?: string }) {
   return <div className={`relative overflow-hidden bg-[#1f2a44] ${className}`}>
     {src ? <img src={src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      : <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(189,30,73,.55),transparent_45%),radial-gradient(circle_at_85%_70%,rgba(56,189,248,.35),transparent_40%),linear-gradient(135deg,#1f2a44,#2b3a5c)]" />}
+      : <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(0,90,255,.55),transparent_45%),radial-gradient(circle_at_85%_70%,rgba(56,189,248,.35),transparent_40%),linear-gradient(135deg,#1f2a44,#2b3a5c)]" />}
   </div>;
 }
 
@@ -59,9 +59,9 @@ function FeaturedCard({ company }: { company: FeaturedCompany }) {
       <CompanyCover src={company.coverImage} className="h-28" />
       <div className="relative px-4 pb-4 pt-9">
         <CompanyLogo src={company.logo} name={company.name} className="absolute -top-8 left-4 h-14 w-14" />
-        <h3 className="line-clamp-1 font-bold text-slate-900 group-hover:text-[#bd1e49]">{company.name}</h3>
+        <h3 className="line-clamp-1 font-bold text-slate-900 group-hover:text-[#005aff]">{company.name}</h3>
         <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{company.industry} · {company.province}</p>
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#fdecef] px-2.5 py-1 text-xs font-semibold text-[#bd1e49]"><Briefcase className="h-3.5 w-3.5" />{company.openPostings.toLocaleString("vi-VN")} việc đang tuyển</p>
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#ecf2fd] px-2.5 py-1 text-xs font-semibold text-[#005aff]"><Briefcase className="h-3.5 w-3.5" />{company.openPostings.toLocaleString("vi-VN")} việc đang tuyển</p>
       </div>
     </article>
   </Link>;
@@ -69,12 +69,12 @@ function FeaturedCard({ company }: { company: FeaturedCompany }) {
 
 function CompanyCard({ company }: { company: Company }) {
   return <Link href={`/doanh-nghiep/${company.id}`} className="group block">
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:border-[#f3b8c6] hover:shadow-lg">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:border-[#b7ccf4] hover:shadow-lg">
       <CompanyCover src={company.coverImage} className="h-32" />
       <div className="relative flex flex-1 flex-col px-5 pb-5 pt-11">
         <CompanyLogo src={company.logo} name={company.name} className="absolute -top-9 left-5 h-[72px] w-[72px]" />
         {company.status === "active" && <span className="absolute right-4 top-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><BadgeCheck className="h-4 w-4" />Đã xác minh</span>}
-        <h3 className="line-clamp-2 min-h-[3rem] font-bold leading-6 text-slate-900 group-hover:text-[#bd1e49]">{company.name}</h3>
+        <h3 className="line-clamp-2 min-h-[3rem] font-bold leading-6 text-slate-900 group-hover:text-[#005aff]">{company.name}</h3>
         <p className="mt-1 line-clamp-1 text-sm text-slate-500">{company.industry || "Chưa cập nhật ngành nghề"}</p>
         {company.description && <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{company.description}</p>}
         <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1.5 border-t border-slate-100 pt-4 text-xs text-slate-600">
@@ -82,8 +82,8 @@ function CompanyCard({ company }: { company: Company }) {
           <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5 text-slate-400" />{company.size ? `${company.size} nhân sự` : "Chưa cập nhật quy mô"}</span>
         </div>
         <div className="mt-4 flex items-center justify-between">
-          <span className="text-sm">{company.openJobCount ? <><strong className="text-[#bd1e49]">{company.openJobCount.toLocaleString("vi-VN")}</strong> <span className="text-slate-600">việc làm</span></> : <span className="text-slate-400">Chưa có việc làm</span>}</span>
-          <span className="inline-flex items-center text-sm font-semibold text-[#bd1e49] opacity-80 group-hover:opacity-100">Xem công ty<ChevronRight className="h-4 w-4" /></span>
+          <span className="text-sm">{company.openJobCount ? <><strong className="text-[#005aff]">{company.openJobCount.toLocaleString("vi-VN")}</strong> <span className="text-slate-600">việc làm</span></> : <span className="text-slate-400">Chưa có việc làm</span>}</span>
+          <span className="inline-flex items-center text-sm font-semibold text-[#005aff] opacity-80 group-hover:opacity-100">Xem công ty<ChevronRight className="h-4 w-4" /></span>
         </div>
       </div>
     </article>
@@ -137,7 +137,7 @@ export default function Companies() {
 
   return <PublicLayout>
     <section className="relative overflow-hidden bg-[#0b1220] text-white">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(48rem_22rem_at_92%_-20%,rgba(197,30,75,.38),transparent),radial-gradient(34rem_20rem_at_-8%_130%,rgba(99,102,241,.22),transparent)]" />
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(48rem_22rem_at_92%_-20%,rgba(0,90,255,.38),transparent),radial-gradient(34rem_20rem_at_-8%_130%,rgba(99,102,241,.22),transparent)]" />
       <div className="container relative mx-auto px-4 pb-24 pt-14 text-center md:pb-28 md:pt-16">
         <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/80"><Building2 className="h-3.5 w-3.5" />Danh bạ doanh nghiệp</p>
         <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-5xl">Tìm hiểu nơi bạn muốn làm việc</h1>
@@ -150,7 +150,7 @@ export default function Companies() {
         <label className="relative block">
           <span className="sr-only">Tên doanh nghiệp</span>
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input value={input} onChange={event => setInput(event.target.value)} placeholder="Nhập tên doanh nghiệp" className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/15" />
+          <input value={input} onChange={event => setInput(event.target.value)} placeholder="Nhập tên doanh nghiệp" className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-9 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#005aff] focus:ring-2 focus:ring-[#005aff]/15" />
           {input && <button type="button" onClick={() => setInput("")} aria-label="Xóa từ khóa" className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700"><X className="h-4 w-4" /></button>}
         </label>
         <label className="relative block">
@@ -171,14 +171,14 @@ export default function Companies() {
           </select>
           <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         </label>
-        <Button type="submit" className="h-12 rounded-xl bg-[#c51e4b] px-7 text-base font-bold text-white hover:bg-[#a91840]"><Search className="mr-2 h-4 w-4" />Tìm kiếm</Button>
+        <Button type="submit" className="h-12 rounded-xl bg-[#005aff] px-7 text-base font-bold text-white hover:bg-[#0047d1]"><Search className="mr-2 h-4 w-4" />Tìm kiếm</Button>
       </form>
       {hasFilters && <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-slate-500">Đang lọc:</span>
         {filters.search && <FilterChip label={`“${filters.search}”`} onRemove={() => { setInput(""); apply({ ...filters, search: "" }); }} />}
         {filters.province && <FilterChip label={filters.province} onRemove={() => { setDraftProvince(""); apply({ ...filters, province: "" }); }} />}
         {filters.industry && <FilterChip label={filters.industry} onRemove={() => { setDraftIndustry(""); apply({ ...filters, industry: "" }); }} />}
-        <button type="button" onClick={clearAll} className="font-semibold text-[#bd1e49] hover:underline">Xóa bộ lọc</button>
+        <button type="button" onClick={clearAll} className="font-semibold text-[#005aff] hover:underline">Xóa bộ lọc</button>
       </div>}
     </div>
 
@@ -186,7 +186,7 @@ export default function Companies() {
       {!hasFilters && !!meta.data?.featured?.length && <section className="container mx-auto mb-12 px-4" aria-labelledby="doanh-nghiep-noi-bat">
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
-            <h2 id="doanh-nghiep-noi-bat" className="flex items-center gap-2 text-xl font-extrabold text-slate-900 md:text-2xl"><Sparkles className="h-5 w-5 text-[#bd1e49]" />Doanh nghiệp đang tuyển nhiều</h2>
+            <h2 id="doanh-nghiep-noi-bat" className="flex items-center gap-2 text-xl font-extrabold text-slate-900 md:text-2xl"><Sparkles className="h-5 w-5 text-[#005aff]" />Doanh nghiệp đang tuyển nhiều</h2>
             <p className="mt-1 text-sm text-slate-500">Xếp theo số tin tuyển dụng còn hạn trên CareerConnect.</p>
           </div>
         </div>
@@ -202,7 +202,7 @@ export default function Companies() {
             {meta.isError && <p className="mt-1 text-sm text-red-700">Chưa tải được số liệu danh mục. {meta.error instanceof Error ? meta.error.message : ""}</p>}
           </div>
           {!!meta.data?.industries.length && <div className="flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {meta.data.industries.slice(0, 6).map(item => <button key={item.name} type="button" onClick={() => pickIndustry(filters.industry === item.name ? "" : item.name)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${filters.industry === item.name ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-200 bg-white text-slate-600 hover:border-[#bd1e49] hover:text-[#bd1e49]"}`}>{item.name}</button>)}
+            {meta.data.industries.slice(0, 6).map(item => <button key={item.name} type="button" onClick={() => pickIndustry(filters.industry === item.name ? "" : item.name)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${filters.industry === item.name ? "border-[#005aff] bg-[#005aff] text-white" : "border-slate-200 bg-white text-slate-600 hover:border-[#005aff] hover:text-[#005aff]"}`}>{item.name}</button>)}
           </div>}
         </div>
 
@@ -212,7 +212,7 @@ export default function Companies() {
           : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{companies.map(company => <CompanyCard key={company.id} company={company} />)}</div>}
 
         {list.hasNextPage && <div className="mt-10 text-center">
-          <Button variant="outline" size="lg" disabled={list.isFetchingNextPage} onClick={() => list.fetchNextPage()} className="min-w-48 rounded-xl border-[#bd1e49] text-[#bd1e49] hover:bg-[#fdecef] hover:text-[#bd1e49]">
+          <Button variant="outline" size="lg" disabled={list.isFetchingNextPage} onClick={() => list.fetchNextPage()} className="min-w-48 rounded-xl border-[#005aff] text-[#005aff] hover:bg-[#ecf2fd] hover:text-[#005aff]">
             {list.isFetchingNextPage ? "Đang tải…" : <>Xem thêm<ChevronDown className="ml-1.5 h-4 w-4" /></>}
           </Button>
           <p className="mt-2 text-xs text-slate-500">Đang hiển thị {companies.length.toLocaleString("vi-VN")} / {total.toLocaleString("vi-VN")} doanh nghiệp</p>
@@ -223,7 +223,7 @@ export default function Companies() {
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
           <h2 id="doanh-nghiep-theo-nganh" className="mb-4 font-bold text-slate-900">Doanh nghiệp theo ngành nghề</h2>
           <div className="flex flex-wrap gap-2">
-            {meta.data.industries.map(item => <button key={item.name} type="button" onClick={() => pickIndustry(item.name)} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-700 hover:bg-[#fdecef] hover:text-[#bd1e49]">{item.name} <span className="text-slate-400">({item.total.toLocaleString("vi-VN")})</span></button>)}
+            {meta.data.industries.map(item => <button key={item.name} type="button" onClick={() => pickIndustry(item.name)} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-700 hover:bg-[#ecf2fd] hover:text-[#005aff]">{item.name} <span className="text-slate-400">({item.total.toLocaleString("vi-VN")})</span></button>)}
           </div>
           <p className="mt-4 text-xs text-slate-500">Thông tin do doanh nghiệp tự khai báo. Huy hiệu “Đã xác minh” chỉ hiển thị khi hồ sơ đã được CareerConnect duyệt.</p>
         </div>

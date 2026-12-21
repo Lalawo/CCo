@@ -33,11 +33,11 @@ export function DemoShell({ title, eyebrow, description, children }: { title: st
 }
 
 export function SchoolLink({ school, children }: { school: DemoUniversity; children?: ReactNode }) {
-  return <Link href={`/truong-hoc/${school.id}`} className="font-semibold text-[#b61e45] hover:text-[#861633] hover:underline" data-testid={`link-school-${school.id}`}>{children ?? school.name}</Link>;
+  return <Link href={`/truong-hoc/${school.id}`} className="font-semibold text-[#005aff] hover:text-[#003699] hover:underline" data-testid={`link-school-${school.id}`}>{children ?? school.name}</Link>;
 }
 
 export function ReturnLink({ href = "/truong-hoc", label = "Quay lại danh sách trường" }: { href?: string; label?: string }) {
-  return <Link href={href} className="inline-flex items-center gap-2 text-sm font-semibold text-[#536076] hover:text-[#bd1e46]"><ArrowLeft className="h-4 w-4" />{label}</Link>;
+  return <Link href={href} className="inline-flex items-center gap-2 text-sm font-semibold text-[#536076] hover:text-[#005aff]"><ArrowLeft className="h-4 w-4" />{label}</Link>;
 }
 
 export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {

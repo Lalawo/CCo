@@ -269,7 +269,7 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
             type="button"
             onClick={handleLogout}
             data-testid="button-school-admin-sign-out"
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs text-[#d1c8dc] transition-colors hover:bg-[#6a3441]/40 hover:text-[#ffdce0]"
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs text-[#d1c8dc] transition-colors hover:bg-[#6a3441]/40 hover:text-[#dce8ff]"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" /> Đăng xuất
           </button>

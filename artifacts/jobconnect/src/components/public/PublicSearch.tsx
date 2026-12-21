@@ -52,7 +52,7 @@ export default function PublicSearch() {
         </div>
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-2 rounded-md bg-[#c51e4b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#a91840] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c51e4b] sm:w-auto"
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-[#005aff] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0047d1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005aff] sm:w-auto"
           data-testid="button-search-submit"
         >
           Tìm kiếm <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -90,10 +90,10 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
         <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <Link href={postingHref(posting)} className="line-clamp-2 font-bold text-slate-900 hover:text-[#bd1e49]">{posting.title}</Link>
+            <Link href={postingHref(posting)} className="line-clamp-2 font-bold text-slate-900 hover:text-[#005aff]">{posting.title}</Link>
             {onToggleSave && (
               <button type="button" onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? "Bỏ lưu việc làm" : "Lưu việc làm"}
-                className={`shrink-0 rounded-lg p-1.5 transition-colors ${saved ? "text-[#bd1e49]" : "text-slate-400 hover:text-slate-700"}`}>
+                className={`shrink-0 rounded-lg p-1.5 transition-colors ${saved ? "text-[#005aff]" : "text-slate-400 hover:text-slate-700"}`}>
                 <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
               </button>
             )}
@@ -102,7 +102,7 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
             ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="text-sm text-slate-600 hover:underline">{owner}</Link>
             : <span className="text-sm text-slate-600">{owner}</span>}
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-            <span className="flex items-center gap-1 font-semibold text-[#bd1e49]"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
+            <span className="flex items-center gap-1 font-semibold text-[#005aff]"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
             {posting.provinceName && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{posting.provinceName}</span>}
             {posting.level && <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{LEVEL_LABEL[posting.level]}</span>}
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{timeAgo(posting.publishedAt)}</span>
@@ -148,7 +148,7 @@ export function Field({ label, hint, error, children, required }: { label: strin
   );
 }
 
-export const inputClass = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/20";
+export const inputClass = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#005aff] focus:ring-2 focus:ring-[#005aff]/20";
 
 
 /**
