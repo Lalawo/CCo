@@ -48,11 +48,18 @@ function Cover({ post, tall = false }: { post: BlogPost; tall?: boolean }) {
   const cat = findCategory(post.category)!;
   const sub = findSubCategory(post.category, post.subCategory);
   return (
-    <div className={`relative flex ${tall ? "h-64" : "h-40"} items-end overflow-hidden rounded-xl p-4 text-white`} style={{ background: `linear-gradient(135deg, ${cat.accent} 0%, #10182c 115%)` }}>
-      <BookOpen className="absolute right-4 top-4 h-10 w-10 opacity-20" />
+    <div className={`relative flex ${tall ? "h-64" : "h-44"} items-end overflow-hidden rounded-[20px] p-4 text-white shadow-[0_18px_40px_-28px_rgba(16,32,72,.6)] transition duration-500 group-hover:-translate-y-1`} style={{ background: coverArt(post.title, cat.accent) }}>
+      <svg aria-hidden className="absolute -right-8 -top-8 h-44 w-44 text-white/15 transition duration-700 group-hover:rotate-45" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1" /><circle cx="50" cy="50" r="30" stroke="currentColor" strokeWidth="1" strokeDasharray="3 5" /><path d="M50 4v92M4 50h92" stroke="currentColor" strokeWidth=".6" /></svg>
+      <BookOpen className="absolute left-4 top-4 h-6 w-6 opacity-40" />
       <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">{sub?.name ?? cat.name}</span>
     </div>
   );
+}
+
+/** Each post gets its own light spot on the category hue, so covers feel hand-made without stock photos. */
+function coverArt(title: string, accent: string) {
+  const seed = [...title].reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return `radial-gradient(circle at ${20 + (seed % 60)}% ${10 + ((seed >> 3) % 50)}%, rgba(255,255,255,.35), transparent 42%), radial-gradient(circle at 100% 100%, #ffc83d55, transparent 45%), linear-gradient(135deg, ${accent} 0%, #0f1a33 100%)`;
 }
 
 function PostMeta({ post }: { post: BlogPost }) {
@@ -81,7 +88,7 @@ function PostCard({ post }: { post: BlogPost }) {
 function PostRow({ post }: { post: BlogPost }) {
   return (
     <Link href={`/blog/${post.slug}`} className="group flex gap-3 rounded-lg p-2 hover:bg-[#f7f8fa]">
-      <span className="mt-1 h-12 w-12 shrink-0 rounded-lg" style={{ background: `linear-gradient(135deg, ${findCategory(post.category)?.accent} 0%, #10182c 120%)` }} />
+      <span className="mt-1 h-12 w-12 shrink-0 rounded-xl" style={{ background: coverArt(post.title, findCategory(post.category)?.accent ?? "#005aff") }} />
       <span>
         <span className="line-clamp-2 text-[13px] font-semibold leading-5 text-[#172235] group-hover:text-[#005aff]">{post.title}</span>
         <span className="mt-1 block text-[11px] text-[#7a8495]">{formatBlogDate(post.publishedAt)}</span>
@@ -94,7 +101,7 @@ function Sidebar({ exclude }: { exclude?: string }) {
   const latest = sortedPosts().filter(p => p.slug !== exclude).slice(0, 5);
   return (
     <aside className="space-y-6">
-      <section className="rounded-xl border border-[#e7e9ee] p-4">
+      <section className="cc-card p-5">
         <h2 className="mb-3 text-sm font-bold text-[#172235]">Chuyên mục</h2>
         <ul className="space-y-3">
           {BLOG_CATEGORIES.map(c => (
@@ -109,7 +116,7 @@ function Sidebar({ exclude }: { exclude?: string }) {
           ))}
         </ul>
       </section>
-      <section className="rounded-xl border border-[#e7e9ee] p-4">
+      <section className="cc-card p-5">
         <h2 className="mb-2 text-sm font-bold text-[#172235]">Bài viết mới</h2>
         <div className="space-y-1">{latest.map(p => <PostRow key={p.slug} post={p} />)}</div>
       </section>

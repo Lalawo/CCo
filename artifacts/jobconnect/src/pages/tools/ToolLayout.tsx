@@ -56,15 +56,15 @@ export function ToolPage({ title, description, crumbs, children, hero }: { title
         {hero}
       </PageHero>
       <ToolTabs />
-      <div className="bg-[#f7f8fa]">
-        <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">{children}</div>
+      <div className="cc-mesh">
+        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">{children}</div>
       </div>
     </PublicLayout>
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-[#e4e7ed] p-5 ${/\bbg-/.test(className) ? "" : "bg-white"} shadow-[0_1px_2px_rgba(20,31,52,.04)] ${className}`}>{children}</section>;
+  return <section className={`rounded-[20px] border border-[rgba(15,35,80,.07)] p-5 ${/\bbg-/.test(className) ? "" : "bg-white"} shadow-[0_1px_2px_rgba(16,32,72,.04),0_12px_32px_-22px_rgba(16,32,72,.28)] ${className}`}>{children}</section>;
 }
 
 export function Notice({ children }: { children: ReactNode }) {

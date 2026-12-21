@@ -110,7 +110,7 @@ function Board({ items, counts, onOpen }: { items: EmployerApplication[]; counts
             <section key={stage} aria-label={STAGE_LABEL[stage]}
               onDragOver={(e) => { e.preventDefault(); setOver(stage); }} onDragLeave={() => setOver(null)}
               onDrop={(e) => { e.preventDefault(); setOver(null); const a = items.find((x) => x.publicId === e.dataTransfer.getData("text/plain")); if (a) move(a, stage); }}
-              className={`flex min-h-[420px] flex-col rounded-2xl border p-2 transition-colors ${over === stage ? "border-[#c51e4b] bg-[#fdf0f3]" : stage === "rejected" ? "border-slate-200 bg-slate-50" : "border-slate-200 bg-[#f5f6f8]"}`}>
+              className={`flex min-h-[420px] flex-col rounded-2xl border p-2 transition-colors ${over === stage ? "border-[#005aff] bg-[#f0f4fd]" : stage === "rejected" ? "border-slate-200 bg-slate-50" : "border-slate-200 bg-[#f5f6f8]"}`}>
               <header className="mb-2 px-1.5 pt-1">
                 <p className="flex items-center justify-between text-sm font-bold text-slate-900">{STAGE_LABEL[stage]}<span className="rounded-full bg-white px-2 text-xs font-semibold text-slate-600">{counts[stage] ?? 0}</span></p>
                 <p className="text-[11px] text-slate-500">{BOARD_HINT[stage]}</p>
@@ -123,7 +123,7 @@ function Board({ items, counts, onOpen }: { items: EmployerApplication[]; counts
                       <span className="flex items-center gap-2">
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#141d2f] text-[11px] font-bold text-white">{initials(a.candidateName)}</span>
                         <span className={`min-w-0 flex-1 truncate text-sm ${a.employerViewedAt ? "font-medium" : "font-bold"}`}>{a.candidateName}</span>
-                        {!a.employerViewedAt && <span className="h-2 w-2 rounded-full bg-[#c51e4b]" title="Chưa xem" />}
+                        {!a.employerViewedAt && <span className="h-2 w-2 rounded-full bg-[#005aff]" title="Chưa xem" />}
                       </span>
                       <span className="mt-1 block truncate text-xs text-slate-600">{a.headline ?? "Chưa có chức danh"}</span>
                       <span className="mt-0.5 block truncate text-[11px] text-slate-400">{a.postingTitle} · {timeAgo(a.appliedAt)}</span>

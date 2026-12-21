@@ -73,7 +73,7 @@ export function Logo({ src, name, school }: { src: string | null; name: string; 
   const Icon = school ? GraduationCap : Building2;
   return src
     ? <img src={src} alt={name} loading="lazy" className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain" />
-    : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400"><Icon className="h-5 w-5" /></div>;
+    : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#eef4ff] to-[#dce8ff] text-[#005aff]"><Icon className="h-5 w-5" /></div>;
 }
 
 export function StageBadge({ stage }: { stage: Stage }) {
@@ -85,7 +85,8 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
 }) {
   const owner = posting.companyName ?? posting.schoolName ?? "Đơn vị tuyển dụng";
   return (
-    <article className={`group rounded-2xl border bg-white p-4 transition-shadow hover:shadow-md ${posting.featured ? "border-amber-300 ring-1 ring-amber-100" : "border-slate-200"}`}>
+    <article className={`cc-card cc-card-hover group relative overflow-hidden p-5 ${posting.featured ? "!border-amber-300 ring-1 ring-amber-100" : ""}`}>
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-[#005aff] via-[#00a3ff] to-[#ffc83d] transition-transform duration-500 group-hover:scale-y-100" />
       <div className="flex gap-3">
         <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
         <div className="min-w-0 flex-1">

@@ -55,7 +55,7 @@ function Content() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {queues.map((q) => (
             <Link key={q.label} href={q.href} className={`group rounded-2xl border bg-white p-4 transition-shadow hover:shadow-md ${q.n > 0 ? "border-[#f3c4d1]" : "border-[#e6e8ed]"}`}>
-              <div className="flex items-center justify-between"><q.icon className={`h-5 w-5 ${q.n > 0 ? "text-[#c51e4b]" : "text-slate-400"}`} /><ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-[#c51e4b]" /></div>
+              <div className="flex items-center justify-between"><q.icon className={`h-5 w-5 ${q.n > 0 ? "text-[#005aff]" : "text-slate-400"}`} /><ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-[#005aff]" /></div>
               <p className="mt-3 font-display text-3xl font-bold">{nf.format(q.n)}</p>
               <p className="text-sm font-semibold">{q.label}</p>
               <p className="text-xs text-[#667085]">{q.hint}</p>
@@ -68,7 +68,7 @@ function Content() {
         <h2 id="health" className="sr-only">Chỉ số sàn tuyển dụng</h2>
         {kpis.map(([label, value, sub, Icon]) => (
           <div key={label} className="flex items-center gap-4 rounded-2xl border border-[#e6e8ed] bg-white p-4">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#c51e4b]"><Icon className="h-5 w-5" /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f0f4fd] text-[#005aff]"><Icon className="h-5 w-5" /></span>
             <div><p className="font-display text-2xl font-bold leading-tight">{nf.format(value)}</p><p className="text-sm font-medium">{label}</p><p className="text-xs text-[#667085]">{sub}</p></div>
           </div>
         ))}
@@ -78,13 +78,13 @@ function Content() {
         <section className="rounded-2xl border border-[#e6e8ed] bg-white p-5 lg:col-span-2">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg font-bold">14 ngày gần nhất</h2>
-            <p className="flex gap-4 text-xs text-[#667085]"><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#c51e4b]" />Lượt ứng tuyển</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#141d2f]/25" />Tin mới đăng</span></p>
+            <p className="flex gap-4 text-xs text-[#667085]"><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#005aff]" />Lượt ứng tuyển</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#141d2f]/25" />Tin mới đăng</span></p>
           </div>
           <div className="flex h-44 items-end gap-1.5" role="img" aria-label="Biểu đồ lượt ứng tuyển và tin mới theo ngày">
             {daily.map((d) => (
               <div key={d.day} className="flex flex-1 flex-col items-center gap-1" title={`${d.day}: ${d.applications} lượt ứng tuyển, ${d.postings} tin mới`}>
                 <div className="flex h-36 w-full items-end justify-center gap-0.5">
-                  <div className="w-1/2 rounded-t bg-[#c51e4b]" style={{ height: `${(d.applications / peak) * 100}%`, minHeight: d.applications ? 3 : 0 }} />
+                  <div className="w-1/2 rounded-t bg-[#005aff]" style={{ height: `${(d.applications / peak) * 100}%`, minHeight: d.applications ? 3 : 0 }} />
                   <div className="w-1/2 rounded-t bg-[#141d2f]/25" style={{ height: `${(d.postings / peak) * 100}%`, minHeight: d.postings ? 3 : 0 }} />
                 </div>
                 <span className="text-[10px] text-[#667085]">{d.day.slice(8, 10)}/{d.day.slice(5, 7)}</span>
@@ -100,7 +100,7 @@ function Content() {
           {overview.data.slowResponders.length > 0 ? (
             <ul className="mt-3 divide-y divide-[#eef0f3] text-sm">
               {overview.data.slowResponders.map((c) => (
-                <li key={c.companyId} className="flex items-center justify-between py-2"><Link href={`/doanh-nghiep/${c.companyId}`} className="truncate font-medium hover:text-[#c51e4b]">{c.name}</Link><span className="shrink-0 text-[#667085]">{c.waiting} hồ sơ</span></li>
+                <li key={c.companyId} className="flex items-center justify-between py-2"><Link href={`/doanh-nghiep/${c.companyId}`} className="truncate font-medium hover:text-[#005aff]">{c.name}</Link><span className="shrink-0 text-[#667085]">{c.waiting} hồ sơ</span></li>
               ))}
             </ul>
           ) : <p className="mt-3 flex items-center gap-1.5 text-sm text-emerald-700"><BadgeCheck className="h-4 w-4" />Mọi doanh nghiệp đều phản hồi trong 7 ngày.</p>}
