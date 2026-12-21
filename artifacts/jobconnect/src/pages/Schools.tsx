@@ -1,5 +1,6 @@
 import { useState } from "react";
 import BrandAvatar from "@/components/public/BrandAvatar";
+import SchoolCover from "@/components/public/SchoolCover";
 import { Link } from "wouter";
 import { useListSchools, getListSchoolsQueryKey } from "@workspace/api-client-react";
 import { GraduationCap, MapPin, Search, ChevronRight } from "lucide-react";
@@ -66,7 +67,7 @@ export default function Schools() {
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1,2,3,4,5,6].map(i => <div key={i} className="h-64 bg-slate-100 animate-pulse rounded-2xl" />)}
+            {[1,2,3,4,5,6].map(i => <div key={i} className="h-96 bg-slate-100 animate-pulse rounded-2xl" />)}
           </div>
         ) : isError ? (
           <div role="alert" className="rounded-2xl border border-[#e6e8ed] bg-[#ffffff] py-16 text-center text-[#94553e]">
@@ -97,6 +98,8 @@ export default function Schools() {
                           </div>
                         </div>
                       </div>
+
+                      <SchoolCover name={school.name} src={school.coverImage} className="mb-4 aspect-[16/9]" />
 
                       {school.description && (
                         <p className="text-xs text-slate-500 line-clamp-3 mb-4 leading-relaxed">{school.description}</p>

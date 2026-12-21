@@ -172,6 +172,7 @@ export const GetSchoolProfileResponse = zod.object({
   "address": zod.string().nullable(),
   "website": zod.string().nullable(),
   "logo": zod.string().nullable(),
+  "coverImage": zod.string().nullish().describe('Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường'),
   "description": zod.string(),
   "type": zod.string(),
   "ownership": zod.string().nullable(),
@@ -216,6 +217,8 @@ export const updateSchoolProfileBodyWebsiteMax = 300;
 
 export const updateSchoolProfileBodyLogoMax = 1000;
 
+export const updateSchoolProfileBodyCoverImageMax = 1000;
+
 export const updateSchoolProfileBodyDescriptionMax = 4000;
 
 export const updateSchoolProfileBodyTypeMax = 100;
@@ -253,6 +256,7 @@ export const UpdateSchoolProfileBody = zod.object({
   "address": zod.string().max(updateSchoolProfileBodyAddressMax).nullable(),
   "website": zod.string().max(updateSchoolProfileBodyWebsiteMax).nullable(),
   "logo": zod.string().max(updateSchoolProfileBodyLogoMax).nullable(),
+  "coverImage": zod.string().max(updateSchoolProfileBodyCoverImageMax).nullish(),
   "description": zod.string().max(updateSchoolProfileBodyDescriptionMax),
   "type": zod.string().min(1).max(updateSchoolProfileBodyTypeMax),
   "ownership": zod.string().max(updateSchoolProfileBodyOwnershipMax).nullable(),
@@ -279,6 +283,7 @@ export const UpdateSchoolProfileResponse = zod.object({
   "address": zod.string().nullable(),
   "website": zod.string().nullable(),
   "logo": zod.string().nullable(),
+  "coverImage": zod.string().nullish().describe('Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường'),
   "description": zod.string(),
   "type": zod.string(),
   "ownership": zod.string().nullable(),
@@ -3424,6 +3429,7 @@ export const ListSchoolsResponseItem = zod.object({
   "address": zod.string().nullish(),
   "website": zod.string().nullish(),
   "logo": zod.string().nullish(),
+  "coverImage": zod.string().nullish().describe('Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường'),
   "description": zod.string(),
   "type": zod.string(),
   "ownership": zod.string().nullish(),
@@ -3455,6 +3461,7 @@ export const CreateSchoolBody = zod.object({
   "address": zod.string().nullish(),
   "website": zod.string().optional(),
   "logo": zod.string().optional(),
+  "coverImage": zod.string().nullish(),
   "description": zod.string(),
   "type": zod.string(),
   "ownership": zod.string().nullish(),
@@ -3480,6 +3487,7 @@ export const CreateSchoolResponse = zod.object({
   "address": zod.string().nullish(),
   "website": zod.string().nullish(),
   "logo": zod.string().nullish(),
+  "coverImage": zod.string().nullish().describe('Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường'),
   "description": zod.string(),
   "type": zod.string(),
   "ownership": zod.string().nullish(),
@@ -3515,6 +3523,7 @@ export const GetSchoolResponse = zod.object({
   "address": zod.string().nullish(),
   "website": zod.string().nullish(),
   "logo": zod.string().nullish(),
+  "coverImage": zod.string().nullish().describe('Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường'),
   "description": zod.string(),
   "type": zod.string(),
   "ownership": zod.string().nullish(),
@@ -3549,6 +3558,7 @@ export const UpdateSchoolBody = zod.object({
   "address": zod.string().nullish(),
   "website": zod.string().optional(),
   "logo": zod.string().optional(),
+  "coverImage": zod.string().nullish(),
   "description": zod.string(),
   "type": zod.string(),
   "ownership": zod.string().nullish(),
@@ -3574,6 +3584,7 @@ export const UpdateSchoolResponse = zod.object({
   "address": zod.string().nullish(),
   "website": zod.string().nullish(),
   "logo": zod.string().nullish(),
+  "coverImage": zod.string().nullish().describe('Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường'),
   "description": zod.string(),
   "type": zod.string(),
   "ownership": zod.string().nullish(),

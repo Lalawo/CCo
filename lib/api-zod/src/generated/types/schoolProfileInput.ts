@@ -48,6 +48,11 @@ export interface SchoolProfileInput {
      * @nullable
      */
   logo: string | null;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  coverImage?: string | null;
   /** @maxLength 4000 */
   description: string;
   /**

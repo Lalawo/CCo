@@ -12,6 +12,8 @@ export const schoolsTable = pgTable("schools", {
   address: text("address"),
   website: text("website"),
   logo: text("logo"),
+  /** Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường. */
+  coverImage: text("cover_image"),
   description: text("description").notNull(),
   type: text("type").notNull(),
   ownership: text("ownership"),
