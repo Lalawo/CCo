@@ -154,6 +154,9 @@ import SalaryCalculatorPage from "./pages/tools/SalaryCalculator";
 import BhxhCalculatorPage from "./pages/tools/BhxhCalculator";
 import { PersonalityHubPage, QuizPage } from "./pages/tools/QuizPages";
 import { CareerCompassPage, ToolsHubPage } from "./pages/tools/CompassAndHub";
+import { SavingsPlanPage, TaxSettlementPage, UnemploymentCalculatorPage } from "./pages/tools/FinanceTools";
+import { InterviewQuestionsPage } from "./pages/tools/InterviewQuestions";
+import { ContactPage, FaqPage, InfoArticlePage } from "./pages/info/InfoPages";
 import { useSiteFeatures, type SiteFeatures } from "./hooks/use-site-features";
 import {
   isSchoolAdminPortalPath,
@@ -287,6 +290,10 @@ function Router() {
         <Route path="/cong-cu" component={ToolsHubPage} />
         <Route path="/cong-cu/tinh-luong-gross-net" component={SalaryCalculatorPage} />
         <Route path="/cong-cu/tinh-bhxh-mot-lan" component={BhxhCalculatorPage} />
+        <Route path="/cong-cu/tinh-tro-cap-that-nghiep" component={UnemploymentCalculatorPage} />
+        <Route path="/cong-cu/tinh-thue-tncn" component={TaxSettlementPage} />
+        <Route path="/cong-cu/ke-hoach-tiet-kiem" component={SavingsPlanPage} />
+        <Route path="/cong-cu/cau-hoi-phong-van" component={InterviewQuestionsPage} />
         <Route path="/cong-cu/la-ban-huong-nghiep" component={CareerCompassPage} />
         <Route path="/cong-cu/trac-nghiem-tinh-cach" component={PersonalityHubPage} />
         <Route path="/cong-cu/trac-nghiem/:slug" component={QuizPage} />
@@ -412,6 +419,13 @@ function Router() {
         <Route path="/super-admin/recruitment-categories" component={SuperAdminRecruitmentCategories} />
         <Route path="/super-admin/content-settings" component={SuperAdminContentSettings} />
         <Route path="/super-admin/website-content" component={WebsitePages} />
+        <Route path="/gioi-thieu">{() => <InfoArticlePage slug="gioi-thieu" />}</Route>
+        <Route path="/lien-he" component={ContactPage} />
+        <Route path="/hoi-dap" component={FaqPage} />
+        <Route path="/tim-viec-an-toan">{() => <InfoArticlePage slug="tim-viec-an-toan" />}</Route>
+        <Route path="/dieu-khoan-su-dung">{() => <InfoArticlePage slug="dieu-khoan-su-dung" />}</Route>
+        <Route path="/chinh-sach-bao-mat">{() => <InfoArticlePage slug="chinh-sach-bao-mat" />}</Route>
+        <Route path="/quy-che-hoat-dong">{() => <InfoArticlePage slug="quy-che-hoat-dong" />}</Route>
         <Route path="/trang/:slug">{params => <WebsitePage slug={params.slug} />}</Route>
         <Route path="/super-admin/email-templates" component={SuperAdminEmailTemplates} />
         <Route path="/super-admin/media" component={SuperAdminMedia} />

@@ -17,6 +17,10 @@ export const TOOL_CARDS: ToolCard[] = [
   { id: "salary-lookup", label: "Tra cứu lương", href: "/luong", description: "Xem mức lương theo vị trí, kinh nghiệm và khu vực từ dữ liệu người dùng chia sẻ.", badge: "Lương" },
   { id: "gross-net", label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net", description: "Quy đổi hai chiều theo biểu thuế 5 bậc, giảm trừ gia cảnh và mức đóng bảo hiểm năm 2026.", badge: "Lương" },
   { id: "bhxh", label: "Tính BHXH một lần", href: "/cong-cu/tinh-bhxh-mot-lan", description: "Ước tính số tiền BHXH một lần theo Luật BHXH 2024 và hệ số trượt giá năm 2026.", badge: "Bảo hiểm" },
+  { id: "unemployment", label: "Tính trợ cấp thất nghiệp", href: "/cong-cu/tinh-tro-cap-that-nghiep", description: "Ước tính mức hưởng và số tháng nhận trợ cấp theo Luật Việc làm 2025.", badge: "Bảo hiểm" },
+  { id: "pit", label: "Quyết toán thuế TNCN", href: "/cong-cu/tinh-thue-tncn", description: "Tính thuế thu nhập cá nhân cả năm, biết mình được hoàn hay phải nộp thêm.", badge: "Thuế" },
+  { id: "savings", label: "Kế hoạch tiết kiệm", href: "/cong-cu/ke-hoach-tiet-kiem", description: "Tiết kiệm đều mỗi tháng với lãi kép, xem số tiền tích luỹ theo từng năm.", badge: "Tài chính" },
+  { id: "interview", label: "Câu hỏi phỏng vấn", href: "/cong-cu/cau-hoi-phong-van", description: "Hơn 20 câu hỏi thường gặp kèm mục đích, cách trả lời và câu trả lời mẫu.", badge: "Phỏng vấn" },
   { id: "compass", label: "La bàn hướng nghiệp", href: "/cong-cu/la-ban-huong-nghiep", description: "Chọn khối ngành để xem vị trí công việc, lộ trình thăng tiến và kỹ năng cần có.", badge: "Hướng nghiệp" },
   { id: "personality", label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach", description: "Sáu bài trắc nghiệm: MBTI, Enneagram, DISC, Holland, IQ và EQ, có kết quả ngay.", badge: "Trắc nghiệm" },
 ];
@@ -25,6 +29,10 @@ export const TOOLS_MENU_ITEMS: PublicMenuItem[] = [
   { id: "tools-salary-lookup", label: "Tra cứu lương", href: "/luong" },
   { id: "tools-gross-net", label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net" },
   { id: "tools-bhxh", label: "Tính BHXH một lần", href: "/cong-cu/tinh-bhxh-mot-lan" },
+  { id: "tools-unemployment", label: "Tính trợ cấp thất nghiệp", href: "/cong-cu/tinh-tro-cap-that-nghiep" },
+  { id: "tools-pit", label: "Quyết toán thuế TNCN", href: "/cong-cu/tinh-thue-tncn" },
+  { id: "tools-savings", label: "Kế hoạch tiết kiệm", href: "/cong-cu/ke-hoach-tiet-kiem" },
+  { id: "tools-interview", label: "Câu hỏi phỏng vấn", href: "/cong-cu/cau-hoi-phong-van" },
   { id: "tools-compass", label: "La bàn hướng nghiệp", href: "/cong-cu/la-ban-huong-nghiep" },
   {
     id: "tools-personality", label: "Trắc nghiệm tính cách",

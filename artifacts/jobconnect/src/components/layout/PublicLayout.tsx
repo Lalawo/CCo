@@ -34,7 +34,7 @@ const FOOTER_COLUMNS = [
   { title: "Người tìm việc", links: [{ label: "Việc làm", href: "/viec-lam" }, { label: "Việc cho người mới", href: "/viec-lam?cap-bac=fresher" }, { label: "Việc từ xa / hybrid", href: "/viec-lam?hinh-thuc=remote,hybrid" }, { label: "Tra cứu lương", href: "/luong" }, { label: "Tin đã lưu", href: "/saved" }] },
   { title: "Học sinh & sinh viên", links: [{ label: "Thực tập", href: "/thuc-tap" }, { label: "Trường học", href: "/truong-hoc" }, { label: "Ngành học", href: "/nganh-hoc" }, { label: "Điểm chuẩn", href: "/diem-chuan" }, { label: "Khám phá bản thân", href: "/dinh-huong/ban-than" }] },
   { title: "Nhà tuyển dụng & nhà trường", links: [{ label: "Đăng tin tuyển dụng", href: "/dang-tin" }, { label: "Danh bạ doanh nghiệp", href: "/doanh-nghiep" }, { label: "Không gian nhà tuyển dụng", href: "/employer" }, { label: "Không gian nhà trường", href: "/school-admin" }] },
-  { title: "Công cụ & cẩm nang", links: [{ label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net" }, { label: "Tính BHXH một lần", href: "/cong-cu/tinh-bhxh-mot-lan" }, { label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach" }, { label: "Blog hướng nghiệp", href: "/blog" }] },
+  { title: "Công cụ & cẩm nang", links: [{ label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net" }, { label: "Quyết toán thuế TNCN", href: "/cong-cu/tinh-thue-tncn" }, { label: "Câu hỏi phỏng vấn", href: "/cong-cu/cau-hoi-phong-van" }, { label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach" }, { label: "Blog hướng nghiệp", href: "/blog" }] },
 ];
 
 const BLOG_DESCRIPTIONS = Object.fromEntries(BLOG_CATEGORIES.map((category) => [`blog-${category.slug}`, category.description]));
@@ -235,7 +235,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           </div>
           <div className="flex flex-col gap-2 pt-5 text-[11px] sm:flex-row sm:items-center sm:justify-between">
             <span>{website.data?.document.footer.copyright ?? "© 2026 CareerConnect.vn"}. Bảo lưu mọi quyền.</span>
-            <div className="flex gap-4"><span>Điều khoản sử dụng</span><span>Chính sách bảo mật</span></div>
+            <nav aria-label="Chính sách" className="flex flex-wrap gap-x-4 gap-y-1">{[["Giới thiệu", "/gioi-thieu"], ["Liên hệ", "/lien-he"], ["Hỏi đáp", "/hoi-dap"], ["Tìm việc an toàn", "/tim-viec-an-toan"], ["Quy chế hoạt động", "/quy-che-hoat-dong"], ["Điều khoản sử dụng", "/dieu-khoan-su-dung"], ["Chính sách bảo mật", "/chinh-sach-bao-mat"]].map(([label, href]) => <Link key={href} href={href} className="hover:text-white">{label}</Link>)}</nav>
           </div>
         </div>
       </footer>
