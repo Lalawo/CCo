@@ -72,3 +72,8 @@ test("mobile navigation supports toggle, Escape, and route-selection close actio
   assert.equal(nextSchoolAdminMenuOpen(true, "navigate"), false);
   assert.equal(nextSchoolAdminMenuOpen(false, "close"), false);
 });
+
+test("admissions consolidation pages are registered: inquiry queue and student account activation", () => {
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.admissionInquiries), "admissionInquiries");
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.studentAccounts), "studentAccounts");
+});

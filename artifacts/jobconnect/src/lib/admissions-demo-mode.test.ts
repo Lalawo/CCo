@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getAdmissionsDemoMode, setAdmissionsDemoMode } from "./admissions-demo-mode.ts";
+import { getAdmissionsDemoMode, loadAdmissionsAvailability, setAdmissionsDefaultFromAvailability, setAdmissionsDemoMode } from "./admissions-demo-mode.ts";
 import { ADMISSIONS_DEMO_PATHS, isAdmissionsDemoPath } from "../pages/admissions-demo/paths.ts";
 import { admissionsDemoUniversities } from "../data/admissions-demo.ts";
 
@@ -36,6 +36,27 @@ test("explicit server selection persists; selecting demo never writes any admiss
     assert.equal(getAdmissionsDemoMode(), true);
     assert.deepEqual([...storage], [["careerconnect:admissions-demo-mode:v1", "demo"]]);
   } finally {
+    Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow });
+  }
+});
+
+test("without a stored choice the default follows published data; an explicit choice wins", async () => {
+  const storage = new Map<string, string>();
+  const originalWindow = globalThis.window;
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { localStorage: { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value) } },
+  });
+  try {
+    setAdmissionsDefaultFromAvailability(false);
+    assert.equal(getAdmissionsDemoMode(), true, "an empty platform falls back to the demo");
+    const fetcher = (async () => new Response(JSON.stringify({ hasPublishedData: true }), { status: 200 })) as typeof fetch;
+    await loadAdmissionsAvailability(fetcher);
+    assert.equal(getAdmissionsDemoMode(), false, "published data makes real data the default");
+    storage.set("careerconnect:admissions-demo-mode:v1", "demo");
+    assert.equal(getAdmissionsDemoMode(), true, "an explicit demo choice still wins");
+  } finally {
+    setAdmissionsDefaultFromAvailability(false);
     Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow });
   }
 });

@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useClerk } from "@clerk/react";
 import {
   Activity, BadgeCheck, BookOpen, BriefcaseBusiness, Building2, CalendarDays, Database, FileText, GraduationCap, Handshake,
-  Globe, Inbox, LayoutDashboard, Newspaper, PlusCircle, Settings2, Share2, TrendingUp, Users, Layers,
+  Globe, Inbox, MessageCircleQuestion, UserCheck, LayoutDashboard, Newspaper, PlusCircle, Settings2, Share2, TrendingUp, Users, Layers,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSiteFeatures } from "@/hooks/use-site-features";
@@ -44,6 +44,7 @@ export function schoolNav(opts: { pendingVerifications: number; features?: Param
       { href: R.admissions, label: "Đợt & hồ sơ tuyển sinh", icon: GraduationCap, exact: true },
       { href: R.admissionScores, label: "Điểm chuẩn & điểm sàn", icon: TrendingUp, exact: true },
       { href: R.admissionNews, label: "Tin tuyển sinh", icon: Newspaper, exact: true },
+      { href: R.admissionInquiries, label: "Tư vấn tuyển sinh", icon: MessageCircleQuestion, exact: true, keywords: "hỏi đáp thí sinh phụ huynh câu hỏi" },
     ]},
     { label: "Đào tạo", items: [
       { href: R.educationUnits, label: "Khoa / Viện", icon: Building2, exact: true },
@@ -51,6 +52,7 @@ export function schoolNav(opts: { pendingVerifications: number; features?: Param
       { href: R.educationCohorts, label: "Khóa", icon: CalendarDays, exact: true },
       { href: R.educationClasses, label: "Lớp", icon: Layers, exact: true },
       { href: R.educationStudents, label: "Sinh viên đào tạo", icon: Users, exact: true },
+      { href: R.studentAccounts, label: "Kích hoạt tài khoản SV", icon: UserCheck, exact: true, keywords: "mời đăng ký tài khoản sinh viên email trường" },
     ]},
     { label: "Việc làm & doanh nghiệp", items: [
       { href: R.careerOutcomes, label: "Kết quả việc làm", icon: TrendingUp, exact: true, keywords: "tỷ lệ có việc outcome" },

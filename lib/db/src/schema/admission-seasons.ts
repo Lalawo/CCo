@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { date, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { date, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -30,6 +30,8 @@ export const admissionSeasonsTable = pgTable("admission_seasons", {
   endDate: date("end_date", { mode: "string" }).notNull(),
   methods: jsonb("methods").$type<AdmissionMethod[]>().notNull().default([]),
   timeline: jsonb("timeline").$type<AdmissionMilestone[]>().notNull().default([]),
+  /** 0011: nối mùa cũ về đợt chuẩn trong admission_cycles. */
+  admissionCycleId: uuid("admission_cycle_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, table => [

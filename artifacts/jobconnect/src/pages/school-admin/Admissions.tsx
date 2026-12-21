@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import SchoolAdminLayout from "@/components/layout/SchoolAdminLayout";
+import AdmissionCyclesPanel from "./AdmissionCyclesPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -187,6 +188,8 @@ export default function SchoolAdminAdmissions() {
             <Button size="sm" className="bg-violet-600 hover:bg-violet-500 gap-1.5" onClick={openCreate}><Plus className="w-4 h-4" />Thêm mùa tuyển sinh</Button>
           </div>
         </div>
+
+        <AdmissionCyclesPanel schoolId={schoolId ?? null} />
 
         {!activeSeason ? (
           <div className="bg-white border border-dashed rounded-3xl p-14 text-center">
