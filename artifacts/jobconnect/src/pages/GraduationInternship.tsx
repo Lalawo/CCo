@@ -14,7 +14,7 @@ const roles = [
     color: "emerald",
     description: "Đăng ký đề án, chọn doanh nghiệp và thực hiện công việc gắn với chuẩn đầu ra của ngành học.",
     tasks: ["Nộp hồ sơ và đề xuất hướng đề tài", "Thực hiện công việc tại doanh nghiệp", "Cập nhật nhật ký, báo cáo và sản phẩm", "Bảo vệ kết quả theo yêu cầu của trường"],
-    href: "/sinh-vien/thuc-tap-tot-nghiep",
+    href: "/student/internships",
     action: "Đăng ký thực tập tốt nghiệp",
   },
   {
@@ -23,8 +23,8 @@ const roles = [
     color: "blue",
     description: "Đề xuất bài toán thực tế, tiếp nhận sinh viên và cử người hướng dẫn chuyên môn tại doanh nghiệp.",
     tasks: ["Đăng nhu cầu và danh sách đề tài", "Phỏng vấn, tiếp nhận sinh viên phù hợp", "Phân công mentor và xác nhận tiến độ", "Đánh giá thái độ, năng lực và sản phẩm"],
-    href: "/employer/internships",
-    action: "Quản lý đề tài doanh nghiệp",
+    href: "/employer/interns",
+    action: "Xác nhận thực tập sinh",
   },
   {
     title: "Trường đại học",
@@ -66,7 +66,7 @@ export default function GraduationInternship() {
               </p>
               <div className="flex flex-wrap gap-3 mt-7">
                 <Button asChild className="bg-emerald-500 hover:bg-emerald-400 text-white">
-                  <Link href="/sinh-vien/thuc-tap-tot-nghiep">Sinh viên đăng ký <ArrowRight className="w-4 h-4 ml-2" /></Link>
+                  <Link href="/student/internships">Sinh viên đăng ký <ArrowRight className="w-4 h-4 ml-2" /></Link>
                 </Button>
                 <Button asChild variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white">
                   <Link href="/thuc-tap">Xem thực tập việc làm</Link>

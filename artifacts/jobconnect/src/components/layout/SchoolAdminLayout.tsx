@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { useClerk } from "@clerk/react";
 import {
-  Activity, BadgeCheck, BookOpen, BriefcaseBusiness, Building2, CalendarDays, Database, FileText, GraduationCap, Handshake,
+  Activity, BadgeCheck, BookOpen, ListChecks, BriefcaseBusiness, Building2, CalendarDays, Database, FileText, GraduationCap, Handshake,
   Globe, Inbox, LayoutDashboard, Newspaper, PlusCircle, Settings2, Share2, TrendingUp, Users, Layers,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -52,6 +52,11 @@ export function schoolNav(opts: { pendingVerifications: number; features?: Param
       { href: R.educationClasses, label: "Lớp", icon: Layers, exact: true },
       { href: R.educationStudents, label: "Sinh viên đào tạo", icon: Users, exact: true },
     ]},
+    { label: "Thực tập", items: [
+      { href: R.internshipTerms, label: "Đợt thực tập", icon: CalendarDays, exact: true, keywords: "học kỳ thực tập tốt nghiệp mở đăng ký" },
+      { href: R.internshipQueue, label: "Hàng chờ duyệt", icon: ListChecks, exact: true, keywords: "duyệt nơi thực tập điều kiện" },
+      { href: R.internships, label: "Sinh viên thực tập", icon: FileText, exact: true, keywords: "đang thực tập thỏa thuận doanh nghiệp xác nhận" },
+    ]},
     { label: "Việc làm & doanh nghiệp", items: [
       { href: R.careerOutcomes, label: "Kết quả việc làm", icon: TrendingUp, exact: true, keywords: "tỷ lệ có việc outcome" },
       { href: R.educationVerification, label: "Xác thực học vấn", icon: BadgeCheck, exact: true, badge: opts.pendingVerifications || undefined, keywords: "xác nhận sinh viên verify" },
@@ -59,7 +64,6 @@ export function schoolNav(opts: { pendingVerifications: number; features?: Param
       { href: R.jobs, label: "Tin tuyển dụng của trường", icon: BriefcaseBusiness, exact: true },
       { href: R.jobApplications, label: "Hồ sơ ứng tuyển", icon: Inbox, exact: true },
       { href: R.companies, label: "Doanh nghiệp đối tác", icon: Handshake, exact: true },
-      { href: R.internships, label: "Thực tập", icon: FileText, exact: true },
       { href: SCHOOL_ADMIN_FEATURE_ROUTES.incomingTours.path, label: "Đón doanh nghiệp tham quan", icon: CalendarDays, exact: true, hidden: gated("companyTourVisible") },
     ]},
     { label: "Hồ sơ trường", items: [

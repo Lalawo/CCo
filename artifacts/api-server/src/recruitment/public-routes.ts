@@ -81,6 +81,12 @@ export function publicRoutes(auth: ReturnType<typeof createAuth>): Router {
       description: p.description,
       requirements: p.requirements,
       benefits: p.benefits,
+      // Internship details (0009). Mentor contact stays private; only name and title are public.
+      internshipStartDate: p.internshipStartDate, internshipEndDate: p.internshipEndDate, startFlexible: p.startFlexible, minWeeks: p.minWeeks,
+      workSchedule: p.workSchedule, daysPerWeek: p.daysPerWeek, acceptedMajors: p.acceptedMajors, acceptedStudyYears: p.acceptedStudyYears,
+      acceptedInternshipTypes: p.acceptedInternshipTypes, signsSchoolForms: p.signsSchoolForms, usesSchoolEvaluation: p.usesSchoolEvaluation,
+      supportsThesis: p.supportsThesis, requiresNda: p.requiresNda, perks: p.perks, conversionPossible: p.conversionPossible, selectionSteps: p.selectionSteps,
+      mentorName: sql<string | null>`${p.mentor}->>'name'`, mentorTitle: sql<string | null>`${p.mentor}->>'title'`,
       status: p.status,
       viewCount: p.viewCount,
       source: p.source,

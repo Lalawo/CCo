@@ -75,7 +75,7 @@ export type PostingDetail = PostingSummary & {
   companyDescription: string | null; companySize: string | null; companyWebsite: string | null; companyVerified: boolean | null;
   similar: Omit<PostingSummary, "skills">[];
   viewer: { saved: boolean; application: { stage: Stage; publicId: string } | null } | null;
-};
+} & Partial<Omit<InternshipPostingFields, "mentor"> & { mentorName: string | null; mentorTitle: string | null }>;
 
 export type SearchResult = { items: PostingSummary[]; total: number; totalIsCapped: boolean; page: number; pageSize: number };
 
@@ -142,6 +142,15 @@ export type PostingInput = {
   level?: Level | null; employmentType: EmploymentType; workMode: WorkMode; headcount?: number | null; salaryMin?: number | null; salaryMax?: number | null;
   salaryNegotiable: boolean; minYearsExperience?: number | null; durationWeeks?: number | null; description: string; requirements: string;
   benefits?: string | null; expiresAt?: string | null; skills: (number | string)[];
+} & InternshipPostingFields;
+/** Internship details (INT-11): required to publish an internship. */
+export type InternshipPostingFields = {
+  internshipStartDate?: string | null; internshipEndDate?: string | null; startFlexible?: boolean; minWeeks?: number | null;
+  workSchedule?: "full_time" | "part_time" | null; daysPerWeek?: number | null; acceptedMajors?: string[]; acceptedStudyYears?: number[];
+  acceptedInternshipTypes?: ("course" | "graduation" | "employment")[];
+  mentor?: { name: string; title?: string | null; email: string; phone?: string | null } | null;
+  signsSchoolForms?: boolean | null; usesSchoolEvaluation?: boolean | null; supportsThesis?: "yes" | "no" | "negotiable" | null;
+  requiresNda?: boolean; perks?: string[]; conversionPossible?: "yes" | "maybe" | "no" | null; selectionSteps?: string[];
 };
 export type EmployerPostingDetail = Omit<PostingInput, "skills"> & { publicId: string; slug: string; status: PostingStatus; skills: Skill[]; moderationNote: string | null };
 /** Who a posting belongs to. The API re-checks the caller's rights on every request. */
@@ -181,6 +190,14 @@ export type EmployerApplicationDetail = {
   appliedAt: string; postingTitle: string; postingPublicId: string;
   candidate: { fullName: string; email: string; phone: string | null; avatarUrl: string | null; headline: string | null; summary: string | null; yearsExperience: number; currentLevel: Level | null; provinceName: string | null };
   skills: Skill[]; experiences: Experience[]; educations: Education[]; events: ApplicationEvent[]; interviews: Interview[];
+  /** Present when the applicant registered a school internship term (internship postings only). */
+  internship: ApplicantInternshipContext | null;
+};
+export type ApplicantInternshipContext = {
+  termName: string; termKind: "course" | "graduation"; startDate: string; endDate: string; minWeeks: number; schoolName: string;
+  contactName: string | null; contactEmail: string | null; contactPhone: string | null; availableFrom: string; availableTo: string;
+  workSchedule: "full_time" | "part_time"; daysPerWeek: number | null; remoteOk: boolean; shareGpa: boolean; status: string;
+  studentMajor: string | null; academicYearNo: number | null; gpa: string | null; provinces: string[];
 };
 export type TalentCandidate = { profileId: number; fullName: string; avatarUrl: string | null; headline: string | null; yearsExperience: number; currentLevel: Level | null; provinceName: string | null; jobSeekingStatus: string; updatedAt: string; appliedToCompany: boolean; skills: string[] };
 export type Member = { id: number; role: string; status: string; createdAt: string; fullName: string; email: string; avatarUrl: string | null; joined: boolean };
@@ -193,7 +210,7 @@ export function useSession() {
   return { isLoaded, isSignedIn: !!userId, me: query.data, isLoading: !isLoaded || (!!userId && query.isLoading), error: query.error };
 }
 
-function useInvalidate() {
+export function useInvalidate() {
   const client = useQueryClient();
   return (...keys: string[]) => Promise.all(keys.map((key) => client.invalidateQueries({ queryKey: ["v2", key] })));
 }
@@ -218,7 +235,7 @@ export const useSalaryInsight = (params: { title: string; provinceId?: number; l
 export const useCompanyReviews = (companyId: number) => useQuery({ queryKey: ["v2", "reviews", companyId], queryFn: () => api<ReviewList>(`/companies/${companyId}/reviews`), enabled: companyId > 0 });
 
 // ── Candidate ────────────────────────────────────────────────────────────────
-const useAuthed = <T,>(key: unknown[], path: string, enabled = true) => {
+export const useAuthed = <T,>(key: unknown[], path: string, enabled = true) => {
   const { isLoaded, userId } = useClerkAuth();
   return useQuery({ queryKey: ["v2", ...key, userId], queryFn: () => api<T>(path), enabled: enabled && isLoaded && !!userId, retry: false });
 };

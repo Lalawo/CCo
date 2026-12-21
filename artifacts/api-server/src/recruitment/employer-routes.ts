@@ -11,6 +11,7 @@ import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } f
 import { requireCompanyRole, userOf, type createAuth } from "./identity";
 import { notify } from "./me-routes";
 import { notifyFollowers, requirePostingAccess } from "./access";
+import { internshipContextForApplication, onInternshipHired } from "./internship-routes";
 
 const p = jobPostingsTable;
 const a = jobApplicationsTable;
@@ -19,6 +20,8 @@ const text = (max: number) => z.string().trim().max(max).transform(plainText);
 export const DEFAULT_POSTING_DAYS = 60;
 const MAX_NEW_POSTINGS_PER_DAY = 50;
 const companyParam = z.object({ companyId: z.coerce.number().int().positive() });
+
+export const INTERNSHIP_ACCEPTED_TYPES = ["course", "graduation", "employment"] as const;
 
 export const postingBody = z.object({
   kind: z.enum(JOB_KINDS).default("job"),
@@ -41,7 +44,48 @@ export const postingBody = z.object({
   benefits: text(10000).nullable().optional(),
   expiresAt: z.iso.datetime().nullable().optional(),
   skills: z.array(z.union([z.number().int().positive(), text(40).pipe(z.string().min(1))])).max(15).default([]),
+  // Internship details (INT-11). Required to publish an internship, optional while drafting.
+  internshipStartDate: z.iso.date().nullable().optional(),
+  internshipEndDate: z.iso.date().nullable().optional(),
+  startFlexible: z.boolean().default(false),
+  minWeeks: z.number().int().min(1).max(52).nullable().optional(),
+  workSchedule: z.enum(["full_time", "part_time"]).nullable().optional(),
+  daysPerWeek: z.number().int().min(1).max(7).nullable().optional(),
+  acceptedMajors: z.array(text(80).pipe(z.string().min(2))).max(20).default([]),
+  acceptedStudyYears: z.array(z.number().int().min(1).max(6)).max(6).default([]),
+  acceptedInternshipTypes: z.array(z.enum(INTERNSHIP_ACCEPTED_TYPES)).max(3).default([]),
+  mentor: z.object({
+    name: text(120).pipe(z.string().min(2, "Nhập tên người hướng dẫn")), title: text(120).nullable().optional(),
+    email: z.email("Email người hướng dẫn không hợp lệ").max(200), phone: z.string().trim().max(20).nullable().optional(),
+  }).nullable().optional(),
+  signsSchoolForms: z.boolean().nullable().optional(),
+  usesSchoolEvaluation: z.boolean().nullable().optional(),
+  supportsThesis: z.enum(["yes", "no", "negotiable"]).nullable().optional(),
+  requiresNda: z.boolean().default(false),
+  perks: z.array(text(60).pipe(z.string().min(2))).max(12).default([]),
+  conversionPossible: z.enum(["yes", "maybe", "no"]).nullable().optional(),
+  selectionSteps: z.array(text(60).pipe(z.string().min(2))).max(8).default([]),
 });
+
+
+/** INT-11: what a school and a student need before an internship can be published. Returns the missing items. */
+export function missingInternshipInfo(posting: {
+  kind: string; internshipStartDate: string | null; startFlexible: boolean; workSchedule: string | null; acceptedMajors: string[];
+  acceptedInternshipTypes: string[]; mentor: unknown; signsSchoolForms: boolean | null; minWeeks: number | null; internshipEndDate: string | null;
+}): string[] {
+  if (posting.kind !== "internship") return [];
+  const missing: string[] = [];
+  if (!posting.internshipStartDate && !posting.startFlexible) missing.push("ngày bắt đầu (hoặc chọn linh hoạt)");
+  if (!posting.internshipEndDate && !posting.minWeeks) missing.push("ngày kết thúc hoặc số tuần tối thiểu");
+  if (!posting.workSchedule) missing.push("lịch làm việc");
+  if (!posting.acceptedMajors.length) missing.push("ngành phù hợp");
+  if (!posting.acceptedInternshipTypes.length) missing.push("loại thực tập nhận");
+  if (!posting.mentor) missing.push("người hướng dẫn");
+  if (posting.acceptedInternshipTypes.some((t) => t !== "employment") && posting.signsSchoolForms !== true) {
+    missing.push("đồng ý ký giấy tiếp nhận của trường (bắt buộc khi nhận thực tập học phần hoặc tốt nghiệp)");
+  }
+  return missing;
+}
 
 export function normalizePosting(body: z.infer<typeof postingBody>) {
   if (body.salaryMin != null && body.salaryMax != null && body.salaryMax < body.salaryMin) {
@@ -53,6 +97,9 @@ export function normalizePosting(body: z.infer<typeof postingBody>) {
   // Legitimate employers never charge candidates; this is the most common scam pattern.
   if (/(đặt cọc|nộp phí|phí giữ chỗ|phí hồ sơ)/i.test(`${body.description} ${body.requirements} ${body.benefits ?? ""}`)) {
     throw new HttpError(400, "Tin tuyển dụng không được yêu cầu ứng viên đặt cọc hoặc nộp phí.");
+  }
+  if (body.internshipStartDate && body.internshipEndDate && body.internshipEndDate <= body.internshipStartDate) {
+    throw new HttpError(400, "Ngày kết thúc thực tập phải sau ngày bắt đầu.");
   }
   const { skills: _skills, ...rest } = body;
   return {
@@ -91,7 +138,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
   }
 
   async function ownedApplication(res: Parameters<typeof userOf>[0], publicId: string, minRole: "VIEWER" | "HIRING_MANAGER" | "RECRUITER" = "VIEWER") {
-    const [row] = await db.select({ application: a, companyId: p.companyId, schoolId: p.schoolId, postingTitle: p.title, postingPublicId: p.publicId })
+    const [row] = await db.select({ application: a, companyId: p.companyId, schoolId: p.schoolId, postingTitle: p.title, postingPublicId: p.publicId, postingKind: p.kind })
       .from(a).innerJoin(p, eq(p.id, a.jobPostingId)).where(eq(a.publicId, publicId));
     if (!row) throw new HttpError(404, "Không tìm thấy đơn ứng tuyển.");
     await requirePostingAccess(userOf(res), row, minRole);
@@ -265,6 +312,8 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     if (!allowed[posting.status]?.includes(status)) throw new HttpError(409, "Không thể chuyển trạng thái tin từ trạng thái hiện tại.");
     let next: string = status;
     if (status === "published") {
+      const missing = missingInternshipInfo(posting);
+      if (missing.length) throw new HttpError(400, `Tin thực tập còn thiếu: ${missing.join(", ")}.`);
       if (posting.expiresAt && posting.expiresAt.getTime() < Date.now()) throw new HttpError(409, "Hãy cập nhật hạn nộp hồ sơ trước khi đăng lại.");
       if (access.ownerStatus === "inactive") throw new HttpError(403, "Hồ sơ doanh nghiệp chưa được chấp nhận nên chưa thể đăng tin.");
       // Unverified owners and previously rejected postings are checked by a person before going public.
@@ -345,10 +394,13 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
         if (row.companyId) await tx.insert(profileViewsTable).values({ profileId: app.profileId, viewerCompanyId: row.companyId });
       });
     }
+    // Internship applicants who registered a school term: show the term, and hide GPA unless the student shares it (INT-07).
+    const internship = row.postingKind === "internship" ? await internshipContextForApplication(app.profileId) : null;
+    const visibleEducations = internship && !internship.shareGpa ? educations.map((e) => ({ ...e, gpa: null, gpaScale: null })) : educations;
     res.json({
       publicId: app.publicId, stage: app.stage, rating: app.rating, rejectionReason: app.rejectionReason, coverLetter: app.coverLetter,
       resumeSnapshot: app.resumeSnapshot, appliedAt: app.appliedAt, postingTitle: row.postingTitle, postingPublicId: row.postingPublicId,
-      candidate, skills, experiences, educations, events, interviews,
+      candidate, skills, experiences, educations: visibleEducations, events, interviews, internship,
     });
   });
 
@@ -383,6 +435,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
       }
     });
 
+    if (stageChanged && body.stage === "hired") await onInternshipHired(app.id, user);
     if (stageChanged) {
       const labels: Record<string, string> = { screening: "đang được xem xét", interview: "được mời phỏng vấn", offer: "nhận được đề nghị làm việc", hired: "đã trúng tuyển", rejected: "chưa phù hợp ở lần này" };
       const [owner] = await db.select({ userId: candidateProfilesTable.userId }).from(candidateProfilesTable).where(eq(candidateProfilesTable.id, app.profileId));

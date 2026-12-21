@@ -25,3 +25,4 @@ export * from "./admission-score-catalog";
 export * from "./discovery-content";
 export * from "./website-configuration";
 export * from "./recruitment";
+export * from "./internship-placements";

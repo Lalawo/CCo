@@ -72,3 +72,9 @@ test("mobile navigation supports toggle, Escape, and route-selection close actio
   assert.equal(nextSchoolAdminMenuOpen(true, "navigate"), false);
   assert.equal(nextSchoolAdminMenuOpen(false, "close"), false);
 });
+
+test("internship pages are registered: terms, approval queue and the placements list", () => {
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internshipTerms), "internshipTerms");
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internshipQueue), "internshipQueue");
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.internships), "internships");
+});

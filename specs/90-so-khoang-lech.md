@@ -25,7 +25,7 @@ Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệ
 
 | Mã | Mức | Khoảng lệch | Yêu cầu liên quan | Hướng xử lý đề xuất |
 | --- | --- | --- | --- | --- |
-| GAP-02 | P0 | Thực tập tốt nghiệp qua nhà trường và theo dõi thực tập (nhật ký, báo cáo, đánh giá) chỉ là màn hình mẫu. Đã gắn nhãn nhưng chưa có chức năng | CAN-13, SCH-11 | Viết spec riêng cho luồng trường làm trung gian; dùng `job_postings` loại `graduation_project` làm nền |
+| GAP-02 | P1 | Thực tập qua nhà trường: đợt, đăng ký, duyệt và xác nhận ba bên đã chạy thật (`08-thuc-tap-ba-ben.md`). Còn thiếu nhật ký tuần, đánh giá, chấm điểm, phân bổ và giấy tờ (INT-08..10); người liên hệ khẩn cấp chưa được mã hóa khi lưu | CAN-13, SCH-11, INT-08..10 | Đợt 2 của luồng thực tập |
 | GAP-26 | P0 | Chưa chạy thử bất kỳ màn hình sau đăng nhập nào bằng phiên Clerk thật | mọi dòng "Một phần" | Cấu hình khóa Clerk cho môi trường thử, chạy kịch bản bấm tay theo từng spec |
 | GAP-07 | P0 | Thư viện phụ thuộc có lỗ hổng mức critical theo bản audit 01/10/2026 | NFR-14 | Nâng Orval, Vite và các gói được nêu; chạy lại codegen và build |
 | GAP-03 | P1 | Giới hạn tần suất lưu trong bộ nhớ từng máy | NFR-08, NFR-13 | Chuyển sang Redis trước khi chạy nhiều máy chủ |

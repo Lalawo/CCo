@@ -22,6 +22,7 @@ export function employerNav(opts: { newApplications: number; companyId?: number;
     { label: "Tin đăng", items: [
       { href: "/employer/jobs", label: "Tin tuyển dụng", icon: Briefcase, keywords: "việc làm đăng tin" },
       { href: "/employer/internships", label: "Tin thực tập", icon: GraduationCap },
+      { href: "/employer/interns", label: "Thực tập sinh", icon: UserCheck, keywords: "xác nhận tiếp nhận sinh viên thực tập nhà trường" },
     ]},
     { label: "Ứng viên", items: [
       { href: "/employer/applications", label: "Hồ sơ ứng tuyển", icon: KanbanSquare, badge: opts.newApplications || undefined, keywords: "pipeline ats kanban đơn" },

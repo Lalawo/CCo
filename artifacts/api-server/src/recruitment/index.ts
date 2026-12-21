@@ -7,6 +7,7 @@ import { meRoutes } from "./me-routes";
 import { publicRoutes } from "./public-routes";
 import { engagementMeRoutes, engagementPublicRoutes } from "./engagement-routes";
 import { schoolRoutes } from "./school-routes";
+import { internshipConfirmationRoutes, internshipEmployerRoutes, internshipMeRoutes, internshipSchoolRoutes } from "./internship-routes";
 
 /**
  * Recruitment API v2.
@@ -19,7 +20,11 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   const auth = createAuth(resolveIdentity);
   const router = Router();
   router.use("/v2/employer", employerRoutes(auth));
+  router.use("/v2/employer", internshipEmployerRoutes(auth));
   router.use("/v2/school", schoolRoutes(auth));
+  router.use("/v2/school", internshipSchoolRoutes(auth));
+  router.use("/v2", internshipConfirmationRoutes());
+  router.use("/v2", internshipMeRoutes(auth));
   router.use("/v2", publicRoutes(auth));
   router.use("/v2", engagementPublicRoutes(auth));
   const me = meRoutes(auth);
