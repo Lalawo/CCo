@@ -159,9 +159,20 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
         await tx.insert(candidateExperiencesTable).values(body.experiences.map((e) => ({ ...e, endDate: e.endDate ?? null, profileId: profile.id })));
       }
       // School-verified rows are owned by the school: keep them, replace only self-declared ones.
+      // A row the school already declined keeps its decision while the candidate leaves it unchanged,
+      // so it does not re-enter the school's queue on every profile save.
+      const declined = await tx.select().from(candidateEducationsTable)
+        .where(and(eq(candidateEducationsTable.profileId, profile.id), eq(candidateEducationsTable.verificationStatus, "rejected")));
+      const sameRow = (x: { schoolId?: number | null; schoolName: string; major?: string | null; startYear?: number | null; endYear?: number | null }, y: typeof declined[number]) =>
+        (x.schoolId ?? null) === y.schoolId && x.schoolName === y.schoolName && (x.major ?? null) === y.major && (x.startYear ?? null) === y.startYear && (x.endYear ?? null) === y.endYear;
       await tx.delete(candidateEducationsTable).where(and(eq(candidateEducationsTable.profileId, profile.id), eq(candidateEducationsTable.verifiedBySchool, false)));
       if (body.educations.length) {
-        await tx.insert(candidateEducationsTable).values(body.educations.map((e) => ({ ...e, profileId: profile.id, verifiedBySchool: false })));
+        await tx.insert(candidateEducationsTable).values(body.educations.map((e) => {
+          const previous = declined.find((d) => sameRow(e, d));
+          return previous
+            ? { ...e, profileId: profile.id, verifiedBySchool: false, verificationStatus: "rejected", verificationNote: previous.verificationNote, verifiedAt: previous.verifiedAt, verifiedBy: previous.verifiedBy }
+            : { ...e, profileId: profile.id, verifiedBySchool: false };
+        }));
       }
 
       const ids = body.skills.filter((s): s is number => typeof s === "number");

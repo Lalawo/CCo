@@ -15,8 +15,8 @@ export function ToolsHubPage() {
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="tool-cards">
         {TOOL_CARDS.map(tool => (
-          <Link key={tool.id} href={tool.href} className="group flex flex-col rounded-xl border border-[#e4e7ed] bg-white p-5 transition hover:border-[#bd1e46] hover:shadow-md" data-testid={`tool-card-${tool.id}`}>
-            <span className="w-fit rounded-full bg-[#f8f0f2] px-2.5 py-1 text-[11px] font-bold text-[#bd1e46]">{tool.badge}</span>
+          <Link key={tool.id} href={tool.href} className="cc-card cc-card-hover group relative flex flex-col overflow-hidden p-6" data-testid={`tool-card-${tool.id}`}>
+            <span aria-hidden className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br from-[#fbdbe3] to-transparent transition duration-500 group-hover:scale-150" /><span className="relative w-fit rounded-full bg-[#f8f0f2] px-2.5 py-1 text-[11px] font-bold text-[#bd1e46]">{tool.badge}</span>
             <h2 className="mt-3 text-[15px] font-bold text-[#172235] group-hover:text-[#bd1e46]">{tool.label}</h2>
             <p className="mt-1.5 flex-1 text-[13px] leading-6 text-[#5b6577]">{tool.description}</p>
             <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#bd1e46]">Sử dụng <ArrowRight className="h-3.5 w-3.5" /></span>
@@ -26,8 +26,8 @@ export function ToolsHubPage() {
       <h2 className="mt-10 font-display text-lg font-extrabold text-[#172235]">Bài trắc nghiệm</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {QUIZZES.map(q => (
-          <Link key={q.slug} href={quizPath(q.slug)} className="rounded-xl border border-[#e4e7ed] bg-white p-4 text-center transition hover:border-[#bd1e46]">
-            <p className="font-display text-lg font-extrabold text-[#bd1e46]">{q.menuLabel}</p>
+          <Link key={q.slug} href={quizPath(q.slug)} className="cc-card cc-card-hover p-4 text-center">
+            <p className="cc-accent text-2xl text-[#bd1e46]">{q.menuLabel}</p>
             <p className="mt-1 text-[11px] text-[#7a8495]">{q.items.length} câu · {q.minutes} phút</p>
           </Link>
         ))}
@@ -106,7 +106,7 @@ export function CareerCompassPage() {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Link href={`/viec-lam?q=${encodeURIComponent(field.searchKeyword)}`} className="inline-flex items-center gap-1.5 rounded-md bg-[#c51e4b] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#a91840]">Xem việc làm {field.name.toLowerCase()} <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href={`/viec-lam?q=${encodeURIComponent(field.searchKeyword)}`} className="inline-flex items-center gap-1.5 rounded-md bg-[#bd1e46] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#a91840]">Xem việc làm {field.name.toLowerCase()} <ArrowRight className="h-3.5 w-3.5" /></Link>
             <Link href={`/thuc-tap?q=${encodeURIComponent(field.searchKeyword)}`} className="inline-flex items-center gap-1.5 rounded-md border border-[#dfe2e9] bg-white px-4 py-2.5 text-xs font-semibold text-[#3c475b]">Tìm cơ hội thực tập</Link>
           </div>
           <Notice>Nội dung định hướng do CareerConnect biên soạn từ mô tả nghề nghiệp phổ biến, dùng để tham khảo. Đây không phải số liệu thống kê về cựu sinh viên hay thị trường lao động.</Notice>

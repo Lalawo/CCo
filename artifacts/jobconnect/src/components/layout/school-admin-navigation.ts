@@ -21,6 +21,9 @@ export const SCHOOL_ADMIN_ROUTES = {
   settings: "/school-admin/settings",
   socialConnections: "/school-admin/social-connections",
   dataConnections: "/school-admin/data-connections",
+  jobApplications: "/school-admin/job-applications",
+  educationVerification: "/school-admin/education-verification",
+  careerOutcomes: "/school-admin/career-outcomes",
 } as const;
 
 export const SCHOOL_ADMIN_PAGE_ROUTES = [
@@ -43,6 +46,8 @@ export const SCHOOL_ADMIN_PAGE_ROUTES = [
   { path: SCHOOL_ADMIN_ROUTES.settings, page: "settings" },
   { path: SCHOOL_ADMIN_ROUTES.socialConnections, page: "socialConnections" },
   { path: SCHOOL_ADMIN_ROUTES.dataConnections, page: "dataConnections" },
+  { path: SCHOOL_ADMIN_ROUTES.educationVerification, page: "educationVerification" },
+  { path: SCHOOL_ADMIN_ROUTES.careerOutcomes, page: "careerOutcomes" },
 ] as const;
 
 export type SchoolAdminPageId = (typeof SCHOOL_ADMIN_PAGE_ROUTES)[number]["page"];

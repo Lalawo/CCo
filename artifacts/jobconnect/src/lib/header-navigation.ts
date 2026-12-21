@@ -76,6 +76,10 @@ const META: Record<string, Omit<Slot, "id">> = {
   "tools-salary-lookup": { desc: "Mức lương theo vị trí và kinh nghiệm", icon: "wallet" },
   "tools-gross-net": { desc: "Quy đổi lương theo biểu thuế 2026", icon: "calculator" },
   "tools-bhxh": { desc: "Ước tính số tiền BHXH được nhận", icon: "shield" },
+  "tools-unemployment": { desc: "Mức hưởng và số tháng được nhận", icon: "shield" },
+  "tools-pit": { desc: "Biết mình được hoàn hay nộp thêm thuế", icon: "calculator" },
+  "tools-savings": { desc: "Tích luỹ đều mỗi tháng với lãi kép", icon: "wallet" },
+  "tools-interview": { desc: "Câu hỏi thường gặp và câu trả lời mẫu", icon: "sparkles" },
   "tools-compass": { desc: "Vị trí, lộ trình, kỹ năng theo khối ngành", icon: "compass" },
   "tools-quiz-all": { label: "Trắc nghiệm tính cách", desc: "MBTI, Holland, DISC, IQ, EQ…", icon: "brain" },
 };
@@ -181,8 +185,8 @@ export function buildHeaderMenus(
     {
       id: "tools", label: "Công cụ", icon: "calculator",
       columns: [
-        column("tools-money", "Lương & bảo hiểm", ["tools-salary-lookup", "tools-gross-net", "tools-bhxh"].map(toolLink), { rich: true }),
-        column("tools-career", "Hướng nghiệp", ["tools-compass", "tools-quiz-all"].map(toolLink), { rich: true }),
+        column("tools-money", "Lương & bảo hiểm", ["tools-salary-lookup", "tools-gross-net", "tools-pit", "tools-bhxh", "tools-unemployment", "tools-savings"].map(toolLink), { rich: true }),
+        column("tools-career", "Hướng nghiệp", ["tools-interview", "tools-compass", "tools-quiz-all"].map(toolLink), { rich: true }),
         column("tools-quizzes", "Bài trắc nghiệm", quizzes.map(quiz => ({ id: quiz.id, label: quiz.label, href: quiz.href }))),
       ],
       all: { label: "Xem tất cả công cụ", href: "/cong-cu" },

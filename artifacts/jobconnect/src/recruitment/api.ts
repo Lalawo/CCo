@@ -93,7 +93,8 @@ export type Me = {
 };
 
 export type Experience = { id?: number; companyName: string; title: string; startDate: string; endDate?: string | null; description?: string | null };
-export type Education = { id?: number; schoolId?: number | null; schoolName: string; major?: string | null; degree?: string | null; gpa?: number | null; gpaScale?: 4 | 10 | null; startYear?: number | null; endYear?: number | null; verifiedBySchool?: boolean };
+export type Education = { id?: number; schoolId?: number | null; schoolName: string; major?: string | null; degree?: string | null; gpa?: number | null; gpaScale?: 4 | 10 | null; startYear?: number | null; endYear?: number | null; verifiedBySchool?: boolean;
+  verificationStatus?: "unverified" | "verified" | "rejected"; verificationNote?: string | null };
 export type FullProfile = {
   user: { fullName: string; email: string; phone: string | null; avatarUrl: string | null };
   profile: null | {
@@ -323,3 +324,41 @@ export function useModerationActions() {
     decideSalary: m((v: { id: number; decision: "approved" | "rejected" }) => adminApi(`/salary-reports/${v.id}/decision`, { decision: v.decision })),
   };
 }
+
+// ── Portal workflows (0007): platform overview, school education verification and career outcomes ──
+export type AdminOverview = {
+  totals: Record<
+    | "pending_postings" | "pending_companies" | "pending_reviews" | "pending_salaries" | "live_postings" | "new_postings_7d"
+    | "applications_total" | "applications_7d" | "hires_total" | "unanswered_7d" | "users_total" | "users_7d"
+    | "candidates_total" | "companies_active" | "verified_educations" | "expiring_7d", number>;
+  daily: { day: string; applications: number; postings: number }[];
+  slowResponders: { companyId: number; name: string; waiting: number }[];
+};
+export const useAdminOverview = (enabled = true) =>
+  useQuery({ queryKey: ["v2", "moderation", "overview"], queryFn: () => adminApi<AdminOverview>("/overview"), retry: false, enabled, staleTime: 60_000 });
+
+export type VerificationStatus = "unverified" | "verified" | "rejected";
+export type EducationVerification = {
+  id: number; schoolName: string; major: string | null; degree: string | null; gpa: number | null; gpaScale: number | null;
+  startYear: number | null; endYear: number | null; status: VerificationStatus; note: string | null; decidedAt: string | null;
+  candidateName: string; candidateEmail: string; headline: string | null;
+};
+export const useEducationVerifications = (schoolId: number, params: { status: VerificationStatus; q?: string; page?: number }) =>
+  useAuthed<{ items: EducationVerification[]; counts: Record<VerificationStatus, number>; page: number; pageSize: number }>(
+    ["school", "verifications", schoolId, params], `/school/${schoolId}/education-verifications${toQuery(params)}`, schoolId > 0);
+export function useVerificationActions(schoolId: number) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (v: { id: number; decision: "verified" | "rejected"; note?: string }) =>
+      api(`/school/${schoolId}/education-verifications/${v.id}`, { method: "POST", body: { decision: v.decision, note: v.note } }),
+    onSuccess: () => invalidate("school"),
+  });
+}
+export type CareerOutcomes = {
+  summary: { students: number; verified: number; active_seekers: number; applied: number; interviewing: number; offered: number; hired: number };
+  stageCounts: Partial<Record<Stage, number>>;
+  byGraduationYear: { year: number; students: number; hired: number }[];
+  topEmployers: { companyId: number; name: string; applications: number; hired: number }[];
+};
+export const useCareerOutcomes = (schoolId: number) =>
+  useAuthed<CareerOutcomes>(["school", "outcomes", schoolId], `/school/${schoolId}/career-outcomes`, schoolId > 0);

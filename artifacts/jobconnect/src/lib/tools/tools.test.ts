@@ -82,3 +82,42 @@ test("BHXH một lần: dưới 1 năm hưởng 22%, tối đa 2 tháng bình qu
   const v = calculateOneTimeBhxh([{ kind: "voluntary", fromMonth: 1, fromYear: 2025, toMonth: 12, toYear: 2025, monthlyAmount: 2_000_000 }], 300_000);
   assert.equal(v.benefit, 2 * 2_000_000 - 300_000);
 });
+
+import { annualProgressiveTax, savingsPlan, taxSettlement, unemploymentBenefit, unemploymentDuration } from "./finance.ts";
+
+test("thời gian hưởng trợ cấp thất nghiệp theo Luật Việc làm 2025", () => {
+  assert.equal(unemploymentDuration(11), 0);
+  assert.equal(unemploymentDuration(12), 3);
+  assert.equal(unemploymentDuration(35), 3);
+  assert.equal(unemploymentDuration(36), 4);
+  assert.equal(unemploymentDuration(47), 4);
+  assert.equal(unemploymentDuration(48), 5);
+  assert.equal(unemploymentDuration(144), 12);
+  assert.equal(unemploymentDuration(300), 12);
+});
+
+test("mức trợ cấp 60%, trần 5 lần lương tối thiểu vùng", () => {
+  const r = unemploymentBenefit({ averageSalary: 10_000_000, contributionMonths: 40, recentMonths: 24, region: 1 });
+  assert.equal(r.monthlyBenefit, 6_000_000);
+  assert.equal(r.durationMonths, 4);
+  assert.equal(r.total, 24_000_000);
+  const high = unemploymentBenefit({ averageSalary: 80_000_000, contributionMonths: 60, recentMonths: 24, region: 1 });
+  assert.equal(high.monthlyBenefit, 26_550_000);
+  assert.equal(high.capped, true);
+  assert.equal(unemploymentBenefit({ averageSalary: 10_000_000, contributionMonths: 30, recentMonths: 8, region: 2 }).eligible, false);
+});
+
+test("quyết toán thuế năm dùng biểu thuế tháng × 12", () => {
+  assert.equal(annualProgressiveTax(120_000_000).tax, 6_000_000);
+  assert.equal(annualProgressiveTax(360_000_000).tax, 30_000_000);
+  const r = taxSettlement({ annualIncome: 360_000_000, annualInsurance: 37_800_000, dependentMonths: 12, otherDeductions: 0, withheld: 5_000_000 });
+  assert.equal(r.taxableIncome, 360_000_000 - 37_800_000 - 186_000_000 - 74_400_000);
+  assert.equal(r.taxDue, 3_090_000);
+  assert.equal(r.balance, -1_910_000);
+});
+
+test("kế hoạch tiết kiệm lãi kép", () => {
+  assert.deepEqual(savingsPlan({ initial: 0, monthly: 1_000_000, annualRate: 0, years: 2 }).map(r => r.balance), [12_000_000, 24_000_000]);
+  const rows = savingsPlan({ initial: 10_000_000, monthly: 0, annualRate: 12, years: 1 });
+  assert.equal(rows[0]!.balance, Math.round(10_000_000 * 1.01 ** 12));
+});

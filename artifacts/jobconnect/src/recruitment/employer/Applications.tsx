@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, useSearch } from "wouter";
-import { CalendarPlus, Mail, Phone, Star } from "lucide-react";
+import { CalendarPlus, KanbanSquare, List, Mail, Phone, Star } from "lucide-react";
 import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
-import { useEmployerActions, useEmployerApplication, useOwnerApplications, useOwnerPostings, type Stage } from "../api";
+import { useEmployerActions, useEmployerApplication, useOwnerApplications, useOwnerPostings, type EmployerApplication, type Stage } from "../api";
 import { Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, STAGE_LABEL, Spinner, StageBadge, formatDate, formatDateTime, initials, inputClass, timeAgo } from "../shared";
 import { usePostingOwner } from "./company";
 
@@ -33,16 +33,23 @@ function Content() {
   const postings = useOwnerPostings(owner, {});
   const counts = list.data?.stageCounts ?? {};
   const total = Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
+  const [view, setView] = useState<"list" | "board">(() => (localStorage.getItem("cc_ats_view") === "board" ? "board" : "list"));
+  const switchView = (v: "list" | "board") => { setView(v); localStorage.setItem("cc_ats_view", v); if (v === "board") setStage(""); };
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageTitle title="Đơn ứng tuyển" subtitle={`${total} hồ sơ${posting ? " cho tin đã chọn" : ""}`} />
+    <div className={`mx-auto ${view === "board" ? "max-w-[1400px]" : "max-w-6xl"}`}>
+      <PageTitle title="Hồ sơ ứng tuyển" subtitle={`${total} hồ sơ${posting ? " cho tin đã chọn" : ""}`} actions={
+        <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5" role="group" aria-label="Cách hiển thị">
+          <button type="button" aria-pressed={view === "list"} onClick={() => switchView("list")} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${view === "list" ? "bg-[#141d2f] text-white" : "text-slate-600"}`}><List className="h-4 w-4" />Danh sách</button>
+          <button type="button" aria-pressed={view === "board"} onClick={() => switchView("board")} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${view === "board" ? "bg-[#141d2f] text-white" : "text-slate-600"}`}><KanbanSquare className="h-4 w-4" />Bảng quy trình</button>
+        </div>} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <select className={`${inputClass} max-w-xs`} value={posting} onChange={(e) => setPosting(e.target.value)} aria-label="Lọc theo tin tuyển dụng">
           <option value="">Tất cả tin tuyển dụng</option>
           {postings.data?.items.map((p) => <option key={p.publicId} value={p.publicId}>{p.title}</option>)}
         </select>
       </div>
+      {view === "board" ? (list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : <Board items={list.data?.items ?? []} counts={counts} onOpen={setOpenId} />) : <>
       <div className="mb-4 flex flex-wrap gap-1.5" role="tablist">
         <button role="tab" aria-selected={stage === ""} onClick={() => setStage("")} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${stage === "" ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>Tất cả ({total})</button>
         {STAGES.map((s) => <button key={s} role="tab" aria-selected={stage === s} onClick={() => setStage(s)} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${stage === s ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>{STAGE_LABEL[s]} ({counts[s] ?? 0})</button>)}
@@ -68,7 +75,78 @@ function Content() {
           ))}
         </ul>
       )}
+      </>}
       <ApplicationSheet publicId={openId} onClose={() => setOpenId(null)} />
+    </div>
+  );
+}
+
+const BOARD: Stage[] = ["new", "screening", "interview", "offer", "hired", "rejected"];
+const BOARD_HINT: Partial<Record<Stage, string>> = { new: "Chưa ai xem", screening: "Đọc CV, gọi sơ loại", interview: "Đã hẹn lịch", offer: "Chờ ứng viên đồng ý", hired: "Đã nhận việc", rejected: "Kèm lời nhắn lịch sự" };
+
+/**
+ * Pipeline board: one column per hiring step. Dragging a card (or using its menu on touch screens) moves the
+ * application and notifies the candidate, exactly like the buttons in the detail panel.
+ */
+function Board({ items, counts, onOpen }: { items: EmployerApplication[]; counts: Partial<Record<Stage, number>>; onOpen: (id: string) => void }) {
+  const owner = usePostingOwner();
+  const actions = useEmployerActions(owner.id, owner);
+  const { toast } = useToast();
+  const [over, setOver] = useState<Stage | null>(null);
+  const move = (a: EmployerApplication, stage: Stage) => {
+    if (a.stage === stage || ["withdrawn", "hired"].includes(a.stage) || !owner.canReview) return;
+    if (stage === "rejected" && !window.confirm(`Chuyển ${a.candidateName} sang “Không phù hợp”? Ứng viên sẽ nhận thông báo.`)) return;
+    actions.updateApplication.mutate({ publicId: a.publicId, stage, messageToCandidate: null }, {
+      onSuccess: () => toast({ title: `${a.candidateName}: ${STAGE_LABEL[stage]}`, description: "Ứng viên đã được thông báo." }),
+      onError: (e: Error) => toast({ title: "Không chuyển được", description: e.message, variant: "destructive" }),
+    });
+  };
+  return (
+    <div className="-mx-1 overflow-x-auto pb-3">
+      <div className="grid min-w-[1080px] grid-cols-6 gap-3 px-1">
+        {BOARD.map((stage) => {
+          const cards = items.filter((a) => a.stage === stage);
+          return (
+            <section key={stage} aria-label={STAGE_LABEL[stage]}
+              onDragOver={(e) => { e.preventDefault(); setOver(stage); }} onDragLeave={() => setOver(null)}
+              onDrop={(e) => { e.preventDefault(); setOver(null); const a = items.find((x) => x.publicId === e.dataTransfer.getData("text/plain")); if (a) move(a, stage); }}
+              className={`flex min-h-[420px] flex-col rounded-2xl border p-2 transition-colors ${over === stage ? "border-[#bd1e46] bg-[#fdf0f3]" : stage === "rejected" ? "border-slate-200 bg-slate-50" : "border-slate-200 bg-[#f5f6f8]"}`}>
+              <header className="mb-2 px-1.5 pt-1">
+                <p className="flex items-center justify-between text-sm font-bold text-slate-900">{STAGE_LABEL[stage]}<span className="rounded-full bg-white px-2 text-xs font-semibold text-slate-600">{counts[stage] ?? 0}</span></p>
+                <p className="text-[11px] text-slate-500">{BOARD_HINT[stage]}</p>
+              </header>
+              <ul className="flex-1 space-y-2">
+                {cards.map((a) => (
+                  <li key={a.publicId} draggable={owner.canReview} onDragStart={(e) => e.dataTransfer.setData("text/plain", a.publicId)}
+                    className="cursor-grab rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm active:cursor-grabbing">
+                    <button type="button" onClick={() => onOpen(a.publicId)} className="block w-full text-left">
+                      <span className="flex items-center gap-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#141d2f] text-[11px] font-bold text-white">{initials(a.candidateName)}</span>
+                        <span className={`min-w-0 flex-1 truncate text-sm ${a.employerViewedAt ? "font-medium" : "font-bold"}`}>{a.candidateName}</span>
+                        {!a.employerViewedAt && <span className="h-2 w-2 rounded-full bg-[#bd1e46]" title="Chưa xem" />}
+                      </span>
+                      <span className="mt-1 block truncate text-xs text-slate-600">{a.headline ?? "Chưa có chức danh"}</span>
+                      <span className="mt-0.5 block truncate text-[11px] text-slate-400">{a.postingTitle} · {timeAgo(a.appliedAt)}</span>
+                      {a.rating ? <span className="mt-1 flex items-center gap-0.5 text-xs font-semibold text-amber-600"><Star className="h-3 w-3" fill="currentColor" />{a.rating}</span> : null}
+                    </button>
+                    {owner.canReview && stage !== "hired" && (
+                      <label className="mt-1.5 block md:sr-only">
+                        <span className="sr-only">Chuyển bước cho {a.candidateName}</span>
+                        <select className="w-full rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-xs" value="" onChange={(e) => e.target.value && move(a, e.target.value as Stage)}>
+                          <option value="">Chuyển bước…</option>
+                          {BOARD.filter((s) => s !== stage).map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
+                        </select>
+                      </label>
+                    )}
+                  </li>
+                ))}
+                {cards.length === 0 && <li className="rounded-xl border border-dashed border-slate-300 px-2 py-6 text-center text-xs text-slate-400">Kéo hồ sơ vào đây</li>}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      {(counts.withdrawn ?? 0) > 0 && <p className="mt-2 px-1 text-xs text-slate-500">{counts.withdrawn} ứng viên đã tự rút đơn (xem ở chế độ Danh sách).</p>}
     </div>
   );
 }

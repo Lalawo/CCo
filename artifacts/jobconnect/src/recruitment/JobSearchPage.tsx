@@ -204,8 +204,8 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
           </form>
       </PageHero>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[260px_1fr]">
-        <aside className="hidden lg:block"><div className="sticky top-20 rounded-2xl border border-slate-200 bg-white p-4">{filters}</div></aside>
+      <div className="cc-mesh"><div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[260px_1fr]">
+        <aside className="hidden lg:block"><div className="cc-card sticky top-20 p-5">{filters}</div></aside>
         <main>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-slate-600" aria-live="polite">
@@ -242,7 +242,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
             </nav>
           )}
         </main>
-      </div>
+      </div></div>
     </PublicLayout>
   );
 }
