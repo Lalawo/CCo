@@ -2,6 +2,7 @@ import { and, gt, sql } from "drizzle-orm";
 import { db, jobPostingsTable, notificationsTable, type JobAlertCriteria } from "@workspace/db";
 import { searchConditions, type JobSearchQuery } from "./job-search";
 import { notifyPostingOwners } from "./access";
+import { runInternshipReminders } from "./internship-ops-routes";
 
 const BATCH = 200;
 
@@ -86,12 +87,15 @@ export async function expireDuePostings(): Promise<number> {
 export function startJobAlertWorker(log: { error: (o: unknown, m: string) => void }, everyMs = 5 * 60_000): void {
   if (process.env["JOB_ALERT_WORKER"] === "off") return;
   let running = false;
+  let lastInternshipRun = 0;
   const tick = async () => {
     if (running) return;
     running = true;
     try {
       for (let i = 0; i < 20 && (await expireDuePostings()) === 500; i++);
       for (let i = 0; i < 50 && (await runJobAlerts()) === BATCH; i++);
+      // Internship reminders are deduplicated per person per week; once an hour is enough.
+      if (Date.now() - lastInternshipRun > 3_600_000) { lastInternshipRun = Date.now(); await runInternshipReminders(); }
     }
     catch (err) { log.error({ err }, "Job alert run failed"); }
     finally { running = false; }

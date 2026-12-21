@@ -43,9 +43,9 @@ export const DEFAULT_EVALUATION_CRITERIA: EvaluationCriterion[] = [
   { key: "attitude", label: "Tinh thần học hỏi, chủ động", max: 10 },
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+export const today = () => new Date().toISOString().slice(0, 10);
 const weeksBetween = (from: string, to: string) => Math.floor((Date.parse(to) - Date.parse(from)) / DAY / 7);
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 // ── Notifications ─────────────────────────────────────────────────────────────
 type Note = { type: string; title: string; body?: string | null; link: string };
@@ -53,19 +53,19 @@ type Note = { type: string; title: string; body?: string | null; link: string };
 async function notifyUser(userId: number, n: Note) {
   await db.insert(notificationsTable).values({ userId, type: n.type, title: n.title, body: n.body ?? null, link: n.link });
 }
-async function notifyProfile(profileId: number, n: Note) {
+export async function notifyProfile(profileId: number, n: Note) {
   const [owner] = await db.select({ userId: candidateProfilesTable.userId }).from(candidateProfilesTable).where(eq(candidateProfilesTable.id, profileId));
   if (owner) await notifyUser(owner.userId, n);
 }
 /** Every SCHOOL_ADMIN of the school who has signed in at least once. */
-async function notifySchool(schoolId: number, n: Note) {
+export async function notifySchool(schoolId: number, n: Note) {
   await db.execute(sql`
     insert into ${notificationsTable} (user_id, type, title, body, link)
     select distinct u.id, ${n.type}, ${n.title}, ${n.body ?? null}, ${n.link}
     from school_memberships m join users u on u.auth_provider_id = m.user_id
     where m.school_id = ${schoolId} and m.role = 'SCHOOL_ADMIN'`);
 }
-async function notifyCompany(companyId: number, n: Note) {
+export async function notifyCompany(companyId: number, n: Note) {
   await db.execute(sql`
     insert into ${notificationsTable} (user_id, type, title, body, link)
     select m.user_id, ${n.type}, ${n.title}, ${n.body ?? null}, ${n.link}
@@ -152,7 +152,7 @@ async function checkEligibility(term: InternshipTerm, student: StudentRecord | n
 
 // ── Placement state ───────────────────────────────────────────────────────────
 /** Applies the two decisions to the placement and its registration. */
-async function settle(placementId: number): Promise<InternshipPlacement> {
+export async function settle(placementId: number): Promise<InternshipPlacement> {
   const [pl] = await db.select().from(P).where(eq(P.id, placementId));
   if (!pl) throw new HttpError(404, "Không tìm thấy thỏa thuận thực tập.");
   if (pl.status !== "pending") return pl;
@@ -173,10 +173,10 @@ async function settle(placementId: number): Promise<InternshipPlacement> {
 }
 
 /** New single-use link for the mentor; older unused links of the same placement stop working. */
-async function issueConfirmationLink(pl: InternshipPlacement, schoolName: string, studentName: string): Promise<{ url: string; emailDelivery: MailDelivery }> {
+export async function issueConfirmationLink(pl: InternshipPlacement, schoolName: string, studentName: string): Promise<{ url: string; emailDelivery: MailDelivery }> {
   const token = randomBytes(24).toString("base64url");
   await db.update(internshipConfirmationTokensTable).set({ usedAt: new Date() })
-    .where(and(eq(internshipConfirmationTokensTable.placementId, pl.id), isNull(internshipConfirmationTokensTable.usedAt)));
+    .where(and(eq(internshipConfirmationTokensTable.placementId, pl.id), eq(internshipConfirmationTokensTable.purpose, "confirm"), isNull(internshipConfirmationTokensTable.usedAt)));
   await db.insert(internshipConfirmationTokensTable).values({
     placementId: pl.id, tokenHash: hashToken(token), email: pl.mentorEmail, expiresAt: new Date(Date.now() + TOKEN_DAYS * DAY),
   });
@@ -266,13 +266,13 @@ async function createSelfArrangedPlacement(term: InternshipTerm, registration: {
 }
 
 // ── Shapes returned to each party ─────────────────────────────────────────────
-const termColumns = {
+export const termColumns = {
   publicId: T.publicId, name: T.name, academicYear: T.academicYear, semester: T.semester, kind: T.kind,
   registrationDeadline: T.registrationDeadline, startDate: T.startDate, endDate: T.endDate, minWeeks: T.minWeeks,
   minCredits: T.minCredits, minGpa: T.minGpa, gpaScale: T.gpaScale, prerequisiteNote: T.prerequisiteNote, allowedRoutes: T.allowedRoutes,
   creditCount: T.creditCount, contactName: T.contactName, contactEmail: T.contactEmail, contactPhone: T.contactPhone, status: T.status,
 };
-const placementColumns = {
+export const placementColumns = {
   publicId: P.publicId, route: P.route, companyId: P.companyId, companyName: P.companyName, companyTaxCode: P.companyTaxCode,
   position: P.position, department: P.department, workAddress: P.workAddress, jobDescription: P.jobDescription,
   startDate: P.startDate, endDate: P.endDate, workSchedule: P.workSchedule, daysPerWeek: P.daysPerWeek, stipendVnd: P.stipendVnd,
@@ -728,7 +728,7 @@ async function applyCompanyDecision(pl: InternshipPlacement, body: z.infer<typeo
       ...(body.mentorPhone !== undefined ? { mentorPhone: body.mentorPhone } : {}),
     } : {}),
   }).where(eq(P.id, pl.id));
-  await db.update(internshipConfirmationTokensTable).set({ usedAt: new Date() }).where(and(eq(internshipConfirmationTokensTable.placementId, pl.id), isNull(internshipConfirmationTokensTable.usedAt)));
+  await db.update(internshipConfirmationTokensTable).set({ usedAt: new Date() }).where(and(eq(internshipConfirmationTokensTable.placementId, pl.id), eq(internshipConfirmationTokensTable.purpose, "confirm"), isNull(internshipConfirmationTokensTable.usedAt)));
   const after = await settle(pl.id);
   await notifySchool(pl.schoolId, {
     type: body.decision === "confirmed" ? "internship_company_confirmed" : "internship_company_declined",
@@ -797,7 +797,7 @@ export function internshipConfirmationRoutes(): Router {
   async function byToken(token: string) {
     if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) throw new HttpError(404, "Đường link không hợp lệ.");
     const [row] = await db.select({ token: internshipConfirmationTokensTable, placement: P }).from(internshipConfirmationTokensTable)
-      .innerJoin(P, eq(P.id, internshipConfirmationTokensTable.placementId)).where(eq(internshipConfirmationTokensTable.tokenHash, hashToken(token)));
+      .innerJoin(P, eq(P.id, internshipConfirmationTokensTable.placementId)).where(and(eq(internshipConfirmationTokensTable.tokenHash, hashToken(token)), eq(internshipConfirmationTokensTable.purpose, "confirm")));
     if (!row) throw new HttpError(404, "Đường link không hợp lệ hoặc đã được thay bằng link mới.");
     if (row.token.usedAt) throw new HttpError(410, "Đường link đã được sử dụng hoặc đã bị thay bằng link mới.");
     if (row.token.expiresAt.getTime() < Date.now()) throw new HttpError(410, "Đường link đã hết hạn. Liên hệ nhà trường để nhận link mới.");

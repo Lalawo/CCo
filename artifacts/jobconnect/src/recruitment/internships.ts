@@ -167,3 +167,111 @@ export const useConfirmationAnswer = (token: string) =>
 export const formatVnd = (n: number | null | undefined) => (n == null ? "Không có" : n === 0 ? "Không có" : `${new Intl.NumberFormat("vi-VN").format(n)} ₫/tháng`);
 export const formatDay = (iso: string | null | undefined) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—");
 export const weeksBetween = (from: string, to: string) => Math.max(0, Math.floor((Date.parse(to) - Date.parse(from)) / 86_400_000 / 7));
+
+// ═════════════════════════════════════════════════════════════════════════════
+// Đợt 2: nhật ký, đánh giá, điểm, chỉ tiêu và phân bổ, giấy tờ
+// ═════════════════════════════════════════════════════════════════════════════
+export type HireRecommendation = "yes" | "maybe" | "no";
+export const HIRE_LABEL: Record<HireRecommendation, string> = { yes: "Có, muốn tuyển", maybe: "Có thể", no: "Không" };
+export type Criterion = { key: string; label: string; max: number };
+export type Weeks = { total: number; completed: number; current: number; missing: number[]; late: number[] };
+export type InternshipLog = { weekNo: number; tasks: string; outcomes: string | null; issues: string | null; hours: number | null; submittedAt: string; mentorStatus: "pending" | "acknowledged" | "commented"; mentorComment: string | null; mentorAt: string | null };
+export type GradeView = { companyScore: number | null; advisorScore: number | null; reportScore: number | null; defenseScore: number | null; finalScore: number; letterGrade: string; gradedAt?: string; publishedAt: string | null };
+export type EvaluationView = { criteriaScores: Record<string, number>; score: number; absentDays: number; comment: string | null; hireRecommendation: HireRecommendation | null; evaluatorName: string; submittedAt: string };
+export type PlacementWork = {
+  publicId: string; status: PlacementStatus; companyName: string; position: string; startDate: string; endDate: string; schoolName: string; termName: string; termKind: TermKind;
+  termStatus: TermStatus; gradingWeights: GradingWeights; criteria: Criterion[]; mentorName: string; mentorTitle: string | null; advisorName: string | null; advisorEmail: string | null;
+  weeks: Weeks; logs: InternshipLog[]; report: { url: string | null; summary: string | null; submittedAt: string } | null;
+  evaluation: EvaluationView | { submitted: true } | null; grade: GradeView | null;
+};
+export const isFullEvaluation = (e: PlacementWork["evaluation"]): e is EvaluationView => !!e && "score" in e;
+export type LogInput = { tasks: string; outcomes?: string | null; issues?: string | null; hours?: number | null };
+export type EvaluationInput = { criteriaScores: Record<string, number>; absentDays: number; comment?: string | null; hireRecommendation: HireRecommendation };
+
+// Sinh viên
+export const useMyPlacementWork = (publicId: string | null) => useAuthed<PlacementWork>(["internships", "work", publicId], `/me/internship-placements/${publicId}`, !!publicId);
+export function useStudentWorkActions(publicId: string) {
+  const invalidate = useInvalidate();
+  const done = { onSuccess: () => invalidate("internships") };
+  return {
+    saveLog: useMutation({ mutationFn: (v: { weekNo: number; body: LogInput }) => api(`/me/internship-placements/${publicId}/logs/${v.weekNo}`, { method: "PUT", body: v.body }), ...done }),
+    submitReport: useMutation({ mutationFn: (body: { reportUrl: string; summary: string }) => api(`/me/internship-placements/${publicId}/report`, { method: "POST", body }), ...done }),
+  };
+}
+
+// Nhà trường
+export type GradebookRow = SchoolPlacement & {
+  advisorName: string | null; advisorEmail: string | null; reportUrl: string | null; reportSubmittedAt: string | null; evaluationScore: number | null; hireRecommendation: HireRecommendation | null;
+  weeks: Weeks; evaluationLinkSentAt: string | null; grade: GradeView | null;
+};
+export type Gradebook = { term: { publicId: string; name: string; status: TermStatus; gradingWeights: GradingWeights }; items: GradebookRow[] };
+export const useSchoolPlacementWork = (schoolId: number, publicId: string | null) =>
+  useAuthed<PlacementWork>(["internships", "school", schoolId, "work", publicId], `/school/${schoolId}/internship-placements/${publicId}/detail`, schoolId > 0 && !!publicId);
+export const useGradebook = (schoolId: number, term: string) =>
+  useAuthed<Gradebook>(["internships", "school", schoolId, "grades", term], `/school/${schoolId}/internship-grades${toQuery({ term })}`, schoolId > 0 && !!term);
+export type Offer = {
+  publicId: string; companyId?: number; companyName?: string; companyVerified?: boolean; position: string; description: string | null; majors: string[]; slots: number; filled: number;
+  workAddress: string | null; startDate: string; endDate: string; workSchedule: WorkSchedule; daysPerWeek: number | null; stipendVnd: number | null;
+  mentorName: string; mentorTitle: string | null; mentorEmail?: string; mentorPhone?: string | null; status: "open" | "closed" | "withdrawn";
+  termPublicId?: string; termName?: string; termKind?: TermKind; schoolName?: string; createdAt?: string;
+};
+export type AllocationCandidate = { publicId: string; fullName: string; studentCode: string | null; major: string | null; gpa: string | null; availableFrom: string; availableTo: string; workSchedule: WorkSchedule; daysPerWeek: number | null; remoteOk: boolean; note: string | null };
+export type Allocation = {
+  term: { publicId: string; name: string; status: TermStatus }; offers: Offer[]; candidates: AllocationCandidate[];
+  suggestions: { offerPublicId: string; matches: { registrationPublicId?: string; tier: "strong" | "good" | "possible"; rank: number; reasons: string[]; gaps: string[] }[] }[];
+};
+export const useAllocation = (schoolId: number, term: string) =>
+  useAuthed<Allocation>(["internships", "school", schoolId, "allocation", term], `/school/${schoolId}/internship-allocation${toQuery({ term })}`, schoolId > 0 && !!term);
+export function useSchoolWorkActions(schoolId: number) {
+  const invalidate = useInvalidate();
+  const m = <V, R = unknown>(fn: (v: V) => Promise<R>) => useMutation({ mutationFn: fn, onSuccess: () => invalidate("internships") });
+  const base = `/school/${schoolId}`;
+  return {
+    setAdvisor: m((v: { publicId: string; advisorName: string; advisorEmail: string | null }) => api(`${base}/internship-placements/${v.publicId}/advisor`, { method: "POST", body: { advisorName: v.advisorName, advisorEmail: v.advisorEmail } })),
+    evaluationLink: m((publicId: string) => api<{ evaluationUrl: string; emailDelivery: "sent" | "not_configured" | "failed" }>(`${base}/internship-placements/${publicId}/evaluation-link`, { method: "POST" })),
+    grade: m((v: { publicId: string; advisorScore: number | null; reportScore: number | null; defenseScore: number | null }) =>
+      api<{ finalScore: number; letterGrade: string }>(`${base}/internship-placements/${v.publicId}/grade`, { method: "PUT", body: { advisorScore: v.advisorScore, reportScore: v.reportScore, defenseScore: v.defenseScore } })),
+    publish: m((termPublicId: string) => api<{ published: number; stillOpen: number }>(`${base}/internship-terms/${termPublicId}/publish-grades`, { method: "POST" })),
+    remind: m((termPublicId: string) => api<{ lateLogs: number; evaluationLinks: number }>(`${base}/internship-terms/${termPublicId}/remind`, { method: "POST" })),
+    allocate: m((v: { registrationPublicId: string; offerPublicId: string }) => api<{ placementPublicId: string; confirmationUrl: string; emailDelivery: "sent" | "not_configured" | "failed" }>(`${base}/internship-allocation`, { method: "POST", body: v })),
+  };
+}
+
+// Doanh nghiệp
+export type PartnerTerm = { publicId: string; name: string; kind: TermKind; academicYear: string; startDate: string; endDate: string; minWeeks: number; registrationDeadline: string; status: TermStatus; schoolName: string; contactName: string | null; contactEmail: string | null };
+export type OfferInput = {
+  termPublicId: string; position: string; description?: string | null; majors: string[]; slots: number; workAddress: string; startDate: string; endDate: string;
+  workSchedule: WorkSchedule; daysPerWeek?: number | null; stipendVnd?: number | null; mentorName: string; mentorTitle?: string | null; mentorEmail: string; mentorPhone?: string | null;
+};
+export const usePartnerTerms = (q: string) => useAuthed<PartnerTerm[]>(["internships", "partner-terms", q], `/employer/internship-terms${toQuery({ q: q || undefined })}`);
+export const useCompanyOffers = (companyId: number) => useAuthed<Offer[]>(["internships", "company", companyId, "offers"], `/employer/companies/${companyId}/internship-offers`, companyId > 0);
+export const useCompanyPlacementWork = (publicId: string | null) => useAuthed<PlacementWork>(["internships", "company-work", publicId], `/employer/internship-placements/${publicId}/detail`, !!publicId);
+export function useCompanyWorkActions(companyId: number) {
+  const invalidate = useInvalidate();
+  const m = <V, R = unknown>(fn: (v: V) => Promise<R>) => useMutation({ mutationFn: fn, onSuccess: () => invalidate("internships") });
+  return {
+    createOffer: m((body: OfferInput) => api<{ publicId: string }>(`/employer/companies/${companyId}/internship-offers`, { method: "POST", body })),
+    setOfferStatus: m((v: { publicId: string; status: "open" | "closed" | "withdrawn" }) => api(`/employer/internship-offers/${v.publicId}/status`, { method: "POST", body: { status: v.status } })),
+    reviewLog: m((v: { publicId: string; weekNo: number; comment: string | null }) => api(`/employer/internship-placements/${v.publicId}/logs/${v.weekNo}/review`, { method: "POST", body: { comment: v.comment } })),
+    evaluate: m((v: { publicId: string; body: EvaluationInput }) => api<{ score: number }>(`/employer/internship-placements/${v.publicId}/evaluation`, { method: "POST", body: v.body })),
+  };
+}
+
+// Người hướng dẫn qua link
+export type EvaluationRequest = PlacementWork & { studentName: string; expiresAt: string };
+export const useEvaluationRequest = (token: string) =>
+  useQuery({ queryKey: ["v2", "internship-evaluation", token], queryFn: () => api<EvaluationRequest>(`/internship-evaluations/${encodeURIComponent(token)}`), retry: false, enabled: !!token });
+export const useEvaluationAnswer = (token: string) =>
+  useMutation({ mutationFn: (body: EvaluationInput & { evaluatorName: string }) => api<{ score: number }>(`/internship-evaluations/${encodeURIComponent(token)}`, { method: "POST", body }) });
+
+// Giấy tờ
+export type InternshipDocumentData = {
+  studentName: string; studentCode: string | null; major: string | null; className: string | null; dateOfBirth: string | null; schoolName: string; schoolAddress: string | null; schoolLogo: string | null;
+  termName: string; termKind: TermKind; academicYear: string; contactName: string | null; contactEmail: string | null; contactPhone: string | null; criteria: Criterion[];
+  companyName: string; companyTaxCode: string | null; position: string; department: string | null; workAddress: string | null; startDate: string; endDate: string;
+  workSchedule: WorkSchedule; daysPerWeek: number | null; mentorName: string; mentorTitle: string | null; advisorName: string | null; status: PlacementStatus;
+  companyDecision: string; companySignerName: string | null; companySignerTitle: string | null; companyDecidedAt: string | null; schoolDecidedAt: string | null;
+  evaluation: { criteriaScores: Record<string, number>; score: number; absentDays: number; comment: string | null; evaluatorName: string; submittedAt: string } | null;
+};
+export const useInternshipDocument = (publicId: string) => useAuthed<InternshipDocumentData>(["internships", "document", publicId], `/internship-documents/${publicId}`, !!publicId);
+export const documentHref = (publicId: string, kind: "gioi-thieu" | "tiep-nhan" | "danh-gia") => `/thuc-tap/giay-to/${publicId}?loai=${kind}`;

@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { PhaseBadge, PlacementFacts, PlacementTracker } from "@/recruitment/internship-ui";
 import { ROUTE_LABEL, formatDay, weeksBetween, useSchoolTerms, type SchoolPlacement } from "@/recruitment/internships";
 import { inputClass } from "@/recruitment/shared";
+import { DocumentLinks } from "@/recruitment/internship-work";
 
 /** Read and write one query-string key without dropping the others. */
 export function useQueryParam(key: string, fallback: string): [string, (v: string) => void] {
@@ -94,6 +95,7 @@ export function SchoolPlacementCard({ placement: p, actions }: { placement: Scho
             {p.cancelReason && <div><dt className="text-xs text-[#667085]">Lý do hủy</dt><dd>{p.cancelReason}</dd></div>}
             {p.lastLinkSentAt && <div><dt className="text-xs text-[#667085]">Link xác nhận gửi lần cuối</dt><dd>{formatDay(p.lastLinkSentAt)}</dd></div>}
           </PlacementFacts>
+          {p.schoolDecision === "approved" && !["cancelled", "rejected"].includes(p.status) && <DocumentLinks publicId={p.publicId} />}
           {actions && <div className="flex flex-wrap justify-end gap-2 border-t border-[#eef0f3] pt-3">{actions}</div>}
         </div>
       )}
