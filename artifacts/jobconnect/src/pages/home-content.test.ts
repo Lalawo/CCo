@@ -7,7 +7,9 @@ import {
   getApprovedHomeTestimonials,
   getHomepageHeroContent,
   getHomeAudienceFeatures,
+  getHomeHeroSlides,
   HOME_AUDIENCES,
+  HOME_HERO_SLIDE_MS,
 } from "./home-content.ts";
 
 test("homepage audience cards hide Company Tour and Learning Hub until their shared flags are enabled", () => {
@@ -116,4 +118,30 @@ test("editing public testimonial text clears its prior consent and approval", ()
 
   const reconsented = applyTestimonialEdit(edited, { source: "updated source", consentConfirmed: true });
   assert.equal(canApproveTestimonial(reconsented), true);
+});
+
+test("hero slider opens with the saved copy and every slide links to a real route", () => {
+  const hero = getHomepageHeroContent({ title: "Tiêu đề đã lưu", accent: "Nhấn mạnh", subtitle: "Mô tả" });
+  const slides = getHomeHeroSlides(hero);
+  assert.ok(slides.length >= 4, "the hero should rotate through several slides");
+  assert.equal(slides[0].title, "Tiêu đề đã lưu");
+  assert.equal(slides[0].accent, "Nhấn mạnh");
+  assert.equal(new Set(slides.map((slide) => slide.id)).size, slides.length);
+  assert.ok(HOME_HERO_SLIDE_MS >= 5000, "slides need time to be read");
+
+  const router = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+  for (const slide of slides) {
+    for (const link of [slide.primary, slide.secondary].filter(Boolean)) {
+      const path = link!.href.split("?")[0];
+      assert.ok(router.includes(`path="${path}"`) || router.includes(`path="${path}/*?"`), `${slide.id}: ${path} is not a route`);
+    }
+  }
+});
+
+test("hero slider can be paused and respects reduced motion", () => {
+  const source = readFileSync(new URL("./Home.tsx", import.meta.url), "utf8");
+  assert.match(source, /aria-roledescription="carousel"/);
+  assert.match(source, /prefers-reduced-motion: reduce/);
+  assert.match(source, /button-home-hero-toggle/);
+  assert.match(source, /inert=\{!active\}/);
 });

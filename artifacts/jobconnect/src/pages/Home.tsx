@@ -1,9 +1,9 @@
-import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type TouchEvent as ReactTouchEvent } from "react";
 import BrandAvatar from "@/components/public/BrandAvatar";
 import {
   ArrowRight, Award, BadgeCheck, BarChart3, BookOpen, BriefcaseBusiness, Building2, Calculator, Camera,
-  ChevronRight, Clock, Compass, Factory, FileText, Flame, GraduationCap, Hammer, Headphones, Landmark, Laptop, MapPin,
-  Megaphone, Palette, Plane, RefreshCw, Route, Scale, School, Search, ShieldCheck, Sparkles, Target, Truck, UserRound,
+  ChevronLeft, ChevronRight, Clock, Compass, Factory, FileText, Flame, GraduationCap, Hammer, Headphones, Landmark, Laptop, MapPin,
+  Megaphone, Palette, Pause, Plane, Play, RefreshCw, Route, Scale, School, Search, ShieldCheck, Sparkles, Target, Truck, UserRound,
   Users, Wallet,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
@@ -24,7 +24,9 @@ import { formatSalary, postingHref, timeAgo, WORK_MODE_LABEL } from "@/recruitme
 import { sortedPosts, findCategory, formatBlogDate } from "@/data/blog";
 import {
   getApprovedHomeTestimonials,
+  getHomeHeroSlides,
   getHomepageHeroContent,
+  HOME_HERO_SLIDE_MS,
   HOME_CAREER_JOURNEY,
   HOME_FEATURED_PROVINCES,
   HOME_ROLE_PATHS,
@@ -150,25 +152,116 @@ function HeroSection({ heroContent, statValue }: {
     const rest = all.filter((p) => !featured.includes(p)).sort((a, b) => a.name.localeCompare(b.name, "vi"));
     return { featured, rest };
   }, [meta.data]);
+  const slides = useMemo(() => getHomeHeroSlides(heroContent), [heroContent.title, heroContent.accent, heroContent.subtitle]);
+  const slider = useHeroSlider(slides.length);
 
   return (
-    <section className="relative isolate flex flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 px-5 text-white" aria-labelledby="home-hero-title" data-testid="section-home-hero">
-      <div aria-hidden className="absolute -left-40 bottom-[-12rem] -z-10 h-[30rem] w-[30rem] rounded-full bg-indigo-900/30" />
-      <div aria-hidden className="absolute -right-32 top-0 -z-10 h-[38rem] w-[38rem] rounded-full bg-[#bd1e46]/20" />
-      <div className="relative z-10 mx-auto w-full max-w-6xl pb-24 pt-14 sm:pb-28 sm:pt-20">
+    <section
+      className="relative isolate flex flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 px-5 text-white"
+      aria-labelledby="home-hero-title"
+      data-testid="section-home-hero"
+      onMouseEnter={() => slider.setHovered(true)}
+      onMouseLeave={() => slider.setHovered(false)}
+      onFocusCapture={() => slider.setFocused(true)}
+      onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) slider.setFocused(false); }}
+    >
+      {slides.map((slide, index) => (
+        <div key={slide.id} aria-hidden className={`pointer-events-none absolute inset-0 -z-10 transition-opacity duration-1000 ${index === slider.index ? "opacity-100" : "opacity-0"}`}>
+          <div className="cc-float absolute -left-40 bottom-[-12rem] h-[30rem] w-[30rem] rounded-full blur-2xl" style={{ backgroundColor: slide.glow[1] }} />
+          <div className="absolute -right-32 top-0 h-[38rem] w-[38rem] rounded-full blur-2xl" style={{ backgroundColor: slide.glow[0] }} />
+        </div>
+      ))}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[.06] [background-image:radial-gradient(white_1px,transparent_1.4px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+
+      <div className="relative z-10 mx-auto w-full max-w-6xl pb-24 pt-12 sm:pb-28 sm:pt-16">
         <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#e0264f]/30 bg-[#bd1e46]/[.12] px-4 py-1.5 text-xs font-semibold text-[#ff8aa2] sm:text-sm">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Nền tảng hướng nghiệp toàn diện tại Việt Nam
-          </span>
-          <h1 id="home-hero-title" className="mx-auto mt-7 max-w-4xl font-display text-[42px] font-extrabold leading-[1.05] tracking-[-.055em] sm:text-6xl lg:text-7xl">
-            {heroContent.title}
-            <br />
-            <span className="bg-gradient-to-r from-[#e0264f] via-[#ff6a5e] to-[#ffa93e] bg-clip-text text-transparent">{heroContent.accent}</span>
-          </h1>
-          {heroContent.subtitle && <p className="mx-auto mt-7 max-w-2xl whitespace-pre-line text-[15px] leading-7 text-[#b8c0d2] sm:text-lg sm:leading-8">{heroContent.subtitle}</p>}
+          <div
+            className="relative"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Giới thiệu CareerConnect"
+            onTouchStart={slider.onTouchStart}
+            onTouchEnd={slider.onTouchEnd}
+            data-testid="home-hero-slider"
+          >
+            {/* Every slide sits in the same grid cell, so the hero keeps the height of the tallest one and never jumps. */}
+            <div className="grid">
+              {slides.map((slide, index) => {
+                const active = index === slider.index;
+                const Heading = index === 0 ? "h1" : "h2";
+                return (
+                  <div
+                    key={slide.id}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${index + 1} / ${slides.length}`}
+                    aria-hidden={!active}
+                    inert={!active}
+                    className={`cc-hero-slide [grid-area:1/1] ${active ? "is-active" : "pointer-events-none"}`}
+                    data-testid={`home-hero-slide-${slide.id}`}
+                  >
+                    <span className="cc-hero-item inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-4 py-1.5 text-xs font-semibold text-white/85 sm:text-sm">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" /> {slide.badge}
+                    </span>
+                    <Heading id={index === 0 ? "home-hero-title" : undefined} className="cc-hero-item mx-auto mt-6 max-w-4xl font-display text-[38px] font-extrabold leading-[1.06] tracking-[-.05em] [transition-delay:80ms] sm:text-6xl lg:text-7xl">
+                      {slide.title}
+                      <br />
+                      <span className={`bg-gradient-to-r ${slide.accentClass} bg-clip-text text-transparent`}>{slide.accent}</span>
+                    </Heading>
+                    {slide.subtitle && <p className="cc-hero-item mx-auto mt-6 max-w-2xl whitespace-pre-line text-[15px] leading-7 text-[#b8c0d2] [transition-delay:160ms] sm:text-lg sm:leading-8">{slide.subtitle}</p>}
+                    <div className="cc-hero-item mt-7 flex flex-wrap items-center justify-center gap-2.5 [transition-delay:240ms] sm:gap-3">
+                      <Link href={slide.primary.href} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0f1a33] shadow-[0_12px_30px_-12px_rgba(255,255,255,.5)] transition hover:-translate-y-0.5 hover:bg-white/90" data-testid={`link-home-hero-${slide.id}-primary`}>
+                        {slide.primary.label} <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      {slide.secondary && (
+                        <Link href={slide.secondary.href} className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white/90 transition hover:border-white/60 hover:bg-white/10" data-testid={`link-home-hero-${slide.id}-secondary`}>
+                          {slide.secondary.label}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-7 flex items-center justify-center gap-3">
+              <button type="button" onClick={slider.prev} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:border-white/50 hover:text-white" aria-label="Slide trước" data-testid="button-home-hero-prev">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <div className="flex items-center gap-2">
+                {slides.map((slide, index) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => slider.goTo(index)}
+                    aria-label={`Xem slide ${index + 1}: ${slide.badge}`}
+                    aria-current={index === slider.index}
+                    className={`relative h-2 overflow-hidden rounded-full transition-all duration-500 ${index === slider.index ? "w-10 bg-white/20" : "w-2 bg-white/30 hover:bg-white/60"}`}
+                    data-testid={`button-home-hero-dot-${index}`}
+                  >
+                    {index === slider.index && (
+                      <span
+                        key={slider.cycle}
+                        aria-hidden
+                        className="cc-hero-progress absolute inset-y-0 left-0 rounded-full bg-white"
+                        style={{ animationDuration: `${HOME_HERO_SLIDE_MS}ms`, animationPlayState: slider.paused ? "paused" : "running" }}
+                        onAnimationEnd={slider.next}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={slider.next} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:border-white/50 hover:text-white" aria-label="Slide tiếp theo" data-testid="button-home-hero-next">
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <button type="button" onClick={slider.togglePlay} className="flex h-9 w-9 items-center justify-center rounded-full text-white/50 transition hover:text-white" aria-label={slider.stopped ? "Tiếp tục tự chạy slide" : "Dừng tự chạy slide"} data-testid="button-home-hero-toggle">
+                {slider.stopped ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              </button>
+            </div>
+          </div>
 
           <form
-            className="mx-auto mt-10 max-w-3xl rounded-2xl bg-white p-2.5 text-left shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]"
+            className="mx-auto mt-8 max-w-3xl rounded-2xl bg-white p-2.5 text-left shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]"
             role="search"
             onSubmit={(event) => {
               event.preventDefault();
@@ -229,6 +322,58 @@ function HeroSection({ heroContent, statValue }: {
       </div>
     </section>
   );
+}
+
+/**
+ * Slide state for the hero. The progress bar's CSS animation is the timer: when it ends the next slide shows,
+ * and pausing it (hover, keyboard focus, hidden tab, or the pause button) holds the slide where it is.
+ * People who ask their system for reduced motion start paused and can press play.
+ */
+function useHeroSlider(count: number) {
+  const [index, setIndex] = useState(0);
+  const [cycle, setCycle] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocusedState] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [stopped, setStopped] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true);
+  const touchX = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  const goTo = useCallback((next: number) => {
+    setIndex(((next % count) + count) % count);
+    setCycle((value) => value + 1);
+  }, [count]);
+
+  return {
+    index,
+    cycle,
+    stopped,
+    paused: stopped || hovered || focused || hidden,
+    setHovered,
+    // Only keyboard focus pauses; a mouse click on a dot should not freeze the slider.
+    setFocused: (value: boolean) => setFocusedState(value && Boolean(document.activeElement?.matches(":focus-visible"))),
+    goTo,
+    next: () => goTo(index + 1),
+    prev: () => goTo(index - 1),
+    togglePlay: () => setStopped((value) => !value),
+    onTouchStart: (event: ReactTouchEvent) => {
+      const touch = event.touches[0];
+      touchX.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    },
+    onTouchEnd: (event: ReactTouchEvent) => {
+      const start = touchX.current;
+      const touch = event.changedTouches[0];
+      touchX.current = null;
+      if (!start || !touch) return;
+      const dx = touch.clientX - start.x;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(touch.clientY - start.y)) goTo(index + (dx < 0 ? 1 : -1));
+    },
+  };
 }
 
 type HeroStatKey = "totalJobs" | "totalCompanies" | "totalSchools" | "totalCandidates";
