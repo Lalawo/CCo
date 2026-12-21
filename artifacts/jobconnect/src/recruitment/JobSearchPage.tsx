@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { BellPlus, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PageHero, { heroButton, heroField } from "@/components/public/PageHero";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -172,18 +173,20 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
 
   return (
     <PublicLayout>
-      <section className="border-b border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 px-4 py-8 text-white">
-        <div className="mx-auto max-w-6xl">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">{kind === "internship" ? "Cơ hội thực tập" : "Tìm việc làm"}</h1>
-          <p className="mt-1 text-sm text-slate-300">Gõ có dấu hoặc không dấu đều được: “ke toan”, “lap trinh vien react”…</p>
-          <form className="mt-4 flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); setShowSuggest(false); update({ q: keyword.trim() || undefined, "sap-xep": undefined }); }}>
+      <PageHero
+        compact
+        crumbs={[{ label: "Trang chủ", href: "/" }, { label: kind === "internship" ? "Thực tập" : "Việc làm" }]}
+        title={kind === "internship" ? "Cơ hội thực tập" : "Tìm việc làm"}
+        description="Gõ có dấu hoặc không dấu đều được: “ke toan”, “lap trinh vien react”…"
+      >
+          <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); setShowSuggest(false); update({ q: keyword.trim() || undefined, "sap-xep": undefined }); }}>
             <div className="relative flex-1" ref={boxRef}>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input value={keyword} onChange={(e) => { setKeyword(e.target.value); setShowSuggest(true); }} onFocus={() => setShowSuggest(true)}
                 placeholder="Chức danh, kỹ năng hoặc từ khóa" aria-label="Từ khóa tìm kiếm" autoComplete="off"
-                className="h-11 w-full rounded-xl border-0 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-[#c51e4b]" />
+                className={`${heroField} pl-9`} />
               {showSuggest && suggest.data && (suggest.data.titles.length > 0 || suggest.data.companies.length > 0) && (
-                <div className="absolute left-0 right-0 top-12 z-20 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-lg">
+                <div className="absolute left-0 right-0 top-[52px] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-lg">
                   {suggest.data.titles.map((title) => (
                     <button key={title} type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-50" onClick={() => { setShowSuggest(false); update({ q: title }); }}>
                       <Search className="h-3.5 w-3.5 text-slate-400" />{title}
@@ -197,10 +200,9 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                 </div>
               )}
             </div>
-            <Button type="submit" className="h-11 rounded-xl bg-[#c51e4b] px-6 font-bold text-white hover:bg-[#a91840]">Tìm kiếm</Button>
+            <button type="submit" className={heroButton}><Search className="h-4 w-4" />Tìm kiếm</button>
           </form>
-        </div>
-      </section>
+      </PageHero>
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[260px_1fr]">
         <aside className="hidden lg:block"><div className="sticky top-20 rounded-2xl border border-slate-200 bg-white p-4">{filters}</div></aside>

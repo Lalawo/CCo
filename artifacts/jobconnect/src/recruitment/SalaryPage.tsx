@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { Search, ShieldCheck } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PageHero, { heroButton, heroField } from "@/components/public/PageHero";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useCandidateActions, useMeta, useSalaryInsight, useSession, type Level } from "./api";
@@ -35,17 +36,19 @@ export default function SalaryPage() {
 
   return (
     <PublicLayout>
-      <section className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 py-8 text-white">
-        <div className="container mx-auto max-w-4xl px-4">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">Tra cứu lương</h1>
-          <p className="mt-1 text-sm text-white/80">Mức lương tháng trước thuế do người lao động chia sẻ ẩn danh.</p>
-          <form onSubmit={submit} className="mt-4 flex flex-wrap gap-2">
-            <label className="relative min-w-[220px] flex-1"><span className="sr-only">Chức danh</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className="w-full rounded-lg border-0 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900" value={text} onChange={(e) => setText(e.target.value)} placeholder="VD: kế toán, backend, marketing" maxLength={80} /></label>
-            <select aria-label="Tỉnh thành" className="rounded-lg border-0 bg-white px-3 py-2.5 text-sm text-slate-900" value={province} onChange={(e) => setProvince(e.target.value)}><option value="">Toàn quốc</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-            <Button type="submit" className="bg-[#c51e4b] font-bold text-white hover:bg-[#a91840]">Tra cứu</Button>
+      <PageHero
+        compact
+        containerClassName="container mx-auto max-w-4xl px-4"
+        crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Công cụ", href: "/cong-cu" }, { label: "Tra cứu lương" }]}
+        title="Tra cứu lương"
+        description="Mức lương tháng trước thuế do người lao động chia sẻ ẩn danh, tổng hợp theo cấp bậc."
+      >
+          <form onSubmit={submit} className="flex flex-wrap gap-2">
+            <label className="relative min-w-[220px] flex-1"><span className="sr-only">Chức danh</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className={`${heroField} pl-9`} value={text} onChange={(e) => setText(e.target.value)} placeholder="VD: kế toán, backend, marketing" maxLength={80} /></label>
+            <select aria-label="Tỉnh thành" className="h-12 min-w-[160px] rounded-xl border-0 bg-white px-3 text-[15px] text-slate-900 outline-none focus:ring-2 focus:ring-[#ff8aa2]" value={province} onChange={(e) => setProvince(e.target.value)}><option value="">Toàn quốc</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+            <button type="submit" className={heroButton}>Tra cứu</button>
           </form>
-        </div>
-      </section>
+      </PageHero>
 
       <div className="container mx-auto max-w-4xl space-y-5 px-4 py-8">
         {title.trim().length < 2 ? <Empty title="Nhập chức danh để tra cứu" hint="Gõ ít nhất 2 ký tự, có dấu hoặc không dấu đều được." />

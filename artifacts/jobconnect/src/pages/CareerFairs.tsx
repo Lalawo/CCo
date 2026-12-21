@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useListCareerFairs, getListCareerFairsQueryKey } from "@workspace/api-client-react";
-import { Calendar, MapPin, Building2, Users, Clock, ArrowRight, Sparkles, Search } from "lucide-react";
+import { Calendar, MapPin, Building2, Users, Clock, ArrowRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PageHero, { heroButton, heroField } from "@/components/public/PageHero";
 
 const FAIR_COLORS = [
   { bar: "from-primary to-rose-600", icon: "bg-primary/10 text-primary" },
@@ -40,40 +41,38 @@ export default function CareerFairs() {
 
   return (
     <PublicLayout>
-      {/* Hero */}
-      <div className="bg-gradient-to-br from-orange-900 via-rose-900 to-slate-900 text-white py-12">
-        <div className="container mx-auto px-4 text-center">
-          <Badge className="mb-4 bg-orange-400/20 text-orange-300 border-orange-400/30">
-            <Sparkles className="w-3 h-3 mr-1" />
-            Sự kiện nổi bật
-          </Badge>
-          <h1 className="text-4xl font-bold font-display mb-2">Ngày hội việc làm</h1>
-          <p className="text-orange-200 mb-6 max-w-2xl mx-auto">
-            Gặp gỡ trực tiếp nhà tuyển dụng, nộp CV và nhận phỏng vấn ngay tại sự kiện. Cơ hội không thể bỏ lỡ!
-          </p>
-          <form onSubmit={event => event.preventDefault()} className="flex items-center max-w-2xl mx-auto bg-white rounded-xl p-1.5 mb-7">
-            <Search className="w-4 h-4 text-slate-400 ml-3 shrink-0" />
-            <input value={keyword} onChange={event => setKeyword(event.target.value)} placeholder="Tìm sự kiện hoặc địa điểm" className="w-full bg-transparent text-slate-800 outline-none px-3 py-2 text-sm" />
-            <Button type="submit" className="rounded-lg">Tìm kiếm</Button>
+      <PageHero
+        containerClassName="container mx-auto px-4"
+        crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Ngày hội việc làm" }]}
+        eyebrow="Sự kiện nổi bật"
+        title="Ngày hội việc làm"
+        description="Gặp gỡ trực tiếp nhà tuyển dụng, nộp CV và nhận phỏng vấn ngay tại sự kiện."
+      >
+          <form onSubmit={event => event.preventDefault()} className="mb-7 flex max-w-2xl gap-2" role="search">
+            <label className="relative flex-1">
+              <span className="sr-only">Sự kiện hoặc địa điểm</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input value={keyword} onChange={event => setKeyword(event.target.value)} placeholder="Tìm sự kiện hoặc địa điểm" className={`${heroField} pl-9`} />
+            </label>
+            <button type="submit" className={heroButton}>Tìm kiếm</button>
           </form>
-          <div className="flex justify-center gap-8 text-center">
+          <div className="flex gap-8">
             <div>
               <p className="text-3xl font-bold">{visibleFairs?.length ?? 0}</p>
-              <p className="text-orange-300 text-sm">Sự kiện</p>
+              <p className="text-white/60 text-sm">Sự kiện</p>
             </div>
             <div className="w-px bg-white/20" />
             <div>
               <p className="text-3xl font-bold">{companyTotal == null ? "—" : companyTotal.toLocaleString("vi-VN")}</p>
-              <p className="text-orange-300 text-sm">Doanh nghiệp</p>
+              <p className="text-white/60 text-sm">Doanh nghiệp</p>
             </div>
             <div className="w-px bg-white/20" />
             <div>
               <p className="text-3xl font-bold">{attendeeTotal == null ? "—" : attendeeTotal.toLocaleString("vi-VN")}</p>
-              <p className="text-orange-300 text-sm">Người tham dự</p>
+              <p className="text-white/60 text-sm">Người tham dự</p>
             </div>
           </div>
-        </div>
-      </div>
+      </PageHero>
 
       <div className="container mx-auto px-4 py-10">
         <div className="flex items-center justify-between mb-8">

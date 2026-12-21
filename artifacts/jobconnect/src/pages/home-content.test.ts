@@ -54,13 +54,13 @@ test("homepage testimonials exclude drafts, hidden entries, and blank quotes", (
   assert.deepEqual(getApprovedHomeTestimonials(undefined), []);
 });
 
-test("homepage reads published testimonials and keeps the empty state neutral", () => {
+test("homepage reads published testimonials and hides the section until approved stories exist", () => {
   const source = readFileSync(new URL("./Home.tsx", import.meta.url), "utf8");
   assert.match(source, /useGetPublishedWebsite/);
   assert.match(source, /getHomepageHeroContent/);
   assert.match(source, /link-home-search-suggestion-/);
-  assert.match(source, /home-stories-empty/);
-  assert.match(source, /Khi có chia sẻ với nguồn xác minh và sự đồng ý công khai/);
+  assert.match(source, /getApprovedHomeTestimonials\(testimonials\)/);
+  assert.match(source, /if \(!stories\.length\) return null;/);
   assert.doesNotMatch(source, /Company Tour 2026|Thực tập FPT|AI Engineer|Data Analyst/);
   assert.doesNotMatch(source, /Nguyễn Minh Anh|Võ Thị Thu Hà|PGS\\.TS\\. Phạm Minh Tuấn/);
 });

@@ -85,7 +85,7 @@ function QuizRunner({ quiz }: { quiz: Quiz }) {
           <Card>
             <Article sections={quiz.intro} />
             <div className="mt-5"><Notice>{quiz.disclaimer}</Notice></div>
-            <button type="button" onClick={() => setStage("test")} className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-[#d5003d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#b90035]" data-testid="button-start-quiz">Bắt đầu làm bài <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setStage("test")} className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-[#c51e4b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#a91840]" data-testid="button-start-quiz">Bắt đầu làm bài <ArrowRight className="h-4 w-4" /></button>
           </Card>
         )}
 
@@ -116,7 +116,7 @@ function QuizRunner({ quiz }: { quiz: Quiz }) {
               <button type="button" disabled={page === 0} onClick={() => setPage(p => p - 1)} className="inline-flex items-center gap-1 rounded-md border border-[#dfe2e9] px-3 py-2 text-xs font-semibold text-[#3c475b] disabled:opacity-40"><ArrowLeft className="h-3.5 w-3.5" />Quay lại</button>
               {page < pages - 1
                 ? <button type="button" disabled={!pageDone} onClick={() => setPage(p => p + 1)} className="inline-flex items-center gap-1 rounded-md bg-[#c51e4b] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" data-testid="button-next-page">Tiếp tục <ArrowRight className="h-3.5 w-3.5" /></button>
-                : <button type="button" disabled={answered < quiz.items.length} onClick={() => setStage("result")} className="inline-flex items-center gap-1 rounded-md bg-[#d5003d] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" data-testid="button-submit-quiz">Xem kết quả <CheckCircle2 className="h-3.5 w-3.5" /></button>}
+                : <button type="button" disabled={answered < quiz.items.length} onClick={() => setStage("result")} className="inline-flex items-center gap-1 rounded-md bg-[#c51e4b] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" data-testid="button-submit-quiz">Xem kết quả <CheckCircle2 className="h-3.5 w-3.5" /></button>}
             </div>
             {!pageDone && <p className="mt-2 text-right text-[11px] text-[#8b94a3]">Trả lời tất cả câu trong trang để tiếp tục.</p>}
           </Card>
@@ -129,7 +129,7 @@ function QuizRunner({ quiz }: { quiz: Quiz }) {
             <div className="flex flex-wrap gap-3">
               <button type="button" onClick={restart} className="inline-flex items-center gap-1.5 rounded-md border border-[#dfe2e9] bg-white px-4 py-2 text-xs font-semibold text-[#3c475b]"><RotateCcw className="h-3.5 w-3.5" />Làm lại</button>
               <Link href="/cong-cu/trac-nghiem-tinh-cach" className="inline-flex items-center gap-1.5 rounded-md border border-[#dfe2e9] bg-white px-4 py-2 text-xs font-semibold text-[#3c475b]">Bài trắc nghiệm khác</Link>
-              <Link href="/viec-lam" className="inline-flex items-center gap-1.5 rounded-md bg-[#d5003d] px-4 py-2 text-xs font-semibold text-white">Tìm việc phù hợp <ArrowRight className="h-3.5 w-3.5" /></Link>
+              <Link href="/viec-lam" className="inline-flex items-center gap-1.5 rounded-md bg-[#c51e4b] px-4 py-2 text-xs font-semibold text-white">Tìm việc phù hợp <ArrowRight className="h-3.5 w-3.5" /></Link>
             </div>
           </div>
         )}
