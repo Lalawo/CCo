@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import BrandAvatar from "@/components/public/BrandAvatar";
+import SchoolCover from "@/components/public/SchoolCover";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, BookOpen, CalendarDays, GraduationCap, Search, SlidersHorizontal } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
@@ -28,6 +29,7 @@ function FilterBar({ search, setSearch, province, setProvince, program, setProgr
 function SchoolCard({ school }: { school: DemoUniversity }) {
   return <article className="group rounded-xl border border-[#e5e8ed] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#e8b9c7] hover:shadow-[0_12px_28px_-20px_rgba(79,24,43,.3)]" data-testid={`card-school-${school.id}`}>
     <div className="flex items-start justify-between gap-3"><BrandAvatar name={school.name} kind="school" className="h-14 w-14" /><DemoTag /></div>
+    <SchoolLink school={school}><SchoolCover name={school.name} className="mt-4 aspect-[16/9]" /></SchoolLink>
     <SchoolLink school={school}><h2 className="mt-4 text-lg font-bold leading-snug text-[#1d2940] group-hover:text-[#b61e45]">{school.name}</h2></SchoolLink>
     <p className="mt-1 text-xs text-[#778195]">{school.province} · {school.region} · {school.ownership}</p>
     <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#667286]">{school.description}</p>

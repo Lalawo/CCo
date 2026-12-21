@@ -1,5 +1,6 @@
 import { useGetSchool, getGetSchoolQueryKey, useListInternships, getListInternshipsQueryKey } from "@workspace/api-client-react";
 import BrandAvatar from "@/components/public/BrandAvatar";
+import SchoolCover from "@/components/public/SchoolCover";
 import { useParams, Link } from "wouter";
 import PublicLayout from "@/components/layout/PublicLayout";
 import { Building2, CalendarDays, ChevronRight, Clock, Globe, GraduationCap, Landmark, MapPin, Scale, Target, Users, Wallet, BookOpen } from "lucide-react";
@@ -81,7 +82,7 @@ export default function SchoolDetail() {
           </SideCard>
         </>}
       >
-        <DetailSection title="Giới thiệu" icon={Building2}><DetailText text={school.description} empty="Trường chưa cập nhật phần giới thiệu." /></DetailSection>
+        <DetailSection title="Giới thiệu" icon={Building2}>{school.coverImage && <SchoolCover name={school.name} src={school.coverImage} className="mb-4 aspect-[21/9]" />}<DetailText text={school.description} empty="Trường chưa cập nhật phần giới thiệu." /></DetailSection>
 
         {isHutech && <HutechOverview />}
 
