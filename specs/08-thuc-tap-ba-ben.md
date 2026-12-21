@@ -2,12 +2,13 @@
 
 Màn hình:
 - Sinh viên: `/student/internships` (liên kết mã sinh viên, đăng ký đợt, khai nơi thực tập, theo dõi xác nhận).
-- Nhà trường: `/school-admin/internship-terms` (đợt thực tập), `/school-admin/internship-queue` (hàng chờ duyệt), `/school-admin/internships` (sinh viên thực tập).
+- Nhà trường: `/school-admin/internship-terms` (đợt thực tập), `/school-admin/internship-queue` (hàng chờ duyệt), `/school-admin/internship-allocation` (phân bổ theo chỉ tiêu), `/school-admin/internships` (sinh viên thực tập), `/school-admin/internship-grades` (theo dõi và chấm điểm).
 - Doanh nghiệp: `/employer/interns` (đề nghị tiếp nhận, thực tập sinh); thông tin thực tập trong form tin thực tập.
-- Người hướng dẫn không có tài khoản: `/xac-nhan-thuc-tap/:token`.
+- Người hướng dẫn không có tài khoản: `/xac-nhan-thuc-tap/:token` (xác nhận), `/danh-gia-thuc-tap/:token` (đánh giá).
+- Giấy tờ in: `/thuc-tap/giay-to/:publicId?loai=gioi-thieu|tiep-nhan|danh-gia`.
 
 API: `/api/v2/me/internships*`, `/api/v2/me/student-link`, `/api/v2/school/:schoolId/internship-*`, `/api/v2/employer/.../internship-placements`, `/api/v2/internship-confirmations/:token`.
-Bảng: `internship_terms`, `internship_term_targets`, `internship_registrations`, `internship_placements`, `internship_confirmation_tokens` (migration `0009_internship_core.sql`).
+Bảng: `internship_terms`, `internship_term_targets`, `internship_registrations`, `internship_placements`, `internship_confirmation_tokens` (migration `0009_internship_core.sql`); `company_internship_offers`, `internship_logs`, `internship_evaluations`, `internship_grades` (migration `0010_internship_operations.sql`).
 Thiết kế đầy đủ: tài liệu "Thiết kế tuyển sinh và thực tập" trong thư mục dự án.
 
 ## Ba đường tìm nơi thực tập
@@ -16,7 +17,7 @@ Thiết kế đầy đủ: tài liệu "Thiết kế tuyển sinh và thực t�
 | --- | --- | --- |
 | A. Ứng tuyển tin trên sàn | Sinh viên ứng tuyển, doanh nghiệp chọn "Trúng tuyển" | Doanh nghiệp chuyển hồ sơ sang Trúng tuyển; doanh nghiệp coi như đã xác nhận, chờ trường duyệt |
 | B. Tự liên hệ | Sinh viên khai doanh nghiệp và người hướng dẫn | Sinh viên gửi đăng ký; trường duyệt rồi gửi link xác nhận cho người hướng dẫn |
-| C. Trường phân bổ | Nhà trường ghép | Đợt 2 (bảng phân bổ) |
+| C. Trường phân bổ | Doanh nghiệp khai chỉ tiêu, nhà trường ghép | Trường ghép sinh viên vào chỉ tiêu; người hướng dẫn xác nhận qua link |
 
 Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt và doanh nghiệp đã xác nhận. Một bên từ chối thì thỏa thuận thành `rejected` và đăng ký trở lại "Đủ điều kiện".
 
@@ -31,9 +32,12 @@ Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt v
 | INT-05 | Đường A nối với đợt của trường | Doanh nghiệp chuyển sang Trúng tuyển hồ sơ của sinh viên có đăng ký đợt thì sinh ra thỏa thuận chờ trường duyệt | Đạt | T1 |
 | INT-06 | Chỉ "Đang thực tập" khi đủ hai xác nhận | Thiếu trường duyệt hoặc doanh nghiệp xác nhận thì không thành `confirmed` | Đạt | T1 |
 | INT-07 | Điểm TB chỉ hiện cho doanh nghiệp khi sinh viên cho phép | Hồ sơ ứng tuyển và danh sách thực tập sinh phía doanh nghiệp không trả điểm khi `share_gpa = false` | Đạt | T1 |
-| INT-08 | Nhật ký tuần và nhắc trễ | Quá 2 tuần không nộp thì giảng viên hướng dẫn nhận thông báo | Chưa có | Đợt 2 |
-| INT-09 | Đánh giá theo mẫu của đợt | Form doanh nghiệp hiện đúng tiêu chí trường cấu hình | Chưa có | Đợt 2 (tiêu chí đã lưu theo đợt) |
-| INT-10 | Điểm tổng theo trọng số của đợt | Điểm cuối bằng tổng có trọng số; khoa duyệt mới công bố | Chưa có | Đợt 2 (trọng số đã lưu, tổng phải bằng 100) |
+| INT-08 | Nhật ký tuần và nhắc trễ | Tuần chưa nộp nhật ký sau 2 tuần là trễ; sinh viên nhận thông báo, giảng viên hướng dẫn nhận email; mỗi người tối đa một lần mỗi tuần; tuần chưa tới không nộp được; người hướng dẫn đã xác nhận thì khóa | Đạt | T1 (`internship.integration.test.ts`, test 2); tiến trình nền chạy mỗi giờ |
+| INT-09 | Đánh giá theo mẫu của đợt | Phiếu hiện đúng tiêu chí của đợt; thiếu tiêu chí hoặc vượt điểm tối đa bị từ chối; người hướng dẫn đánh giá qua link 21 ngày dùng một lần hoặc trong cổng doanh nghiệp; sinh viên chỉ thấy điểm sau khi công bố, không thấy đề xuất tuyển dụng | Đạt | T1 |
+| INT-10 | Điểm tổng theo trọng số của đợt | Điểm cuối bằng tổng có trọng số, thiếu thành phần có trọng số thì không lưu; chỉ công bố khi đợt ở trạng thái Đang chấm điểm; sau khi công bố điểm, nhật ký và đánh giá bị khóa | Đạt | T1 |
+| INT-12 | Chỉ tiêu và phân bổ (đường C) | Doanh nghiệp khai chỉ tiêu theo đợt của trường; trường ghép sinh viên "nhờ trường phân bổ" đủ điều kiện; không vượt số chỉ tiêu; người hướng dẫn nhận link xác nhận | Đạt | T1. Gợi ý ghép dùng bộ xếp hạng tạm trong `internship-matching.ts` |
+| INT-13 | Báo cáo cuối kỳ | Sinh viên nộp link https và tóm tắt; khóa sau khi công bố điểm | Đạt | T1 |
+| INT-14 | Giấy tờ in được | Giấy giới thiệu, phiếu tiếp nhận, phiếu đánh giá lấy dữ liệu từ thỏa thuận; chỉ ba bên của thỏa thuận xem được | Một phần | T1 kiểm tra quyền; mẫu in chưa chạy thử trên trình duyệt |
 | INT-11 | Tin thực tập đủ thông tin nhận sinh viên | Tin thực tập thiếu ngày bắt đầu, thời lượng, lịch làm, ngành nhận, loại thực tập hoặc người hướng dẫn không đăng được; nhận thực tập học phần hoặc tốt nghiệp thì phải đồng ý ký giấy của trường | Đạt | T1 (`recruitment.integration.test.ts`) |
 
 ## Quyền và dữ liệu nhạy cảm

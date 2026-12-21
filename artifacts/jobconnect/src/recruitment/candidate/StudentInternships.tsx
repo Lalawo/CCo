@@ -12,6 +12,7 @@ import {
   REGISTRATION_STATUS_LABEL, ROUTE_HINT, ROUTE_LABEL, TERM_KIND_LABEL, formatDay, useMyInternships, useStudentInternshipActions, weeksBetween,
   type InternshipRoute, type MyInternships, type PlacementInput, type RegistrationInput,
 } from "../internships";
+import { StudentPlacementWork } from "./StudentPlacementWork";
 import { PhaseBadge, PlacementFacts, PlacementFields, PlacementTracker, ScheduleFields, emptyPlacement } from "../internship-ui";
 
 /** Thực tập của tôi (sinh viên): liên kết MSSV, đợt đang mở, đăng ký, tiến trình xác nhận ba bên. */
@@ -141,7 +142,7 @@ function TermCard({ term, onRegister }: { term: OpenTerm; onRegister: () => void
 function RegistrationCard({ reg, onDeclare }: { reg: MyInternships["registrations"][number]; onDeclare: () => void }) {
   const actions = useStudentInternshipActions();
   const { toast } = useToast();
-  const live = reg.placements.find((p) => ["pending", "confirmed", "grading"].includes(p.status));
+  const live = reg.placements.find((p) => ["pending", "confirmed", "grading"].includes(p.status)) ?? reg.placements.find((p) => p.status === "completed");
   const past = reg.placements.filter((p) => p !== live);
   const canDeclare = !live && ["submitted", "eligible"].includes(reg.status) && reg.term.allowedRoutes.includes("self_arranged");
   const withdraw = () => {
@@ -168,6 +169,7 @@ function RegistrationCard({ reg, onDeclare }: { reg: MyInternships["registration
           <PlacementTracker placement={live} />
           <PlacementFacts placement={live} />
           {live.schoolNote && <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-[#475467]">Nhà trường: {live.schoolNote}</p>}
+          {["confirmed", "grading", "completed"].includes(live.status) && <StudentPlacementWork publicId={live.publicId} />}
         </div>
       ) : reg.route === "apply" && ["submitted", "eligible"].includes(reg.status) ? (
         <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-[#475467]">

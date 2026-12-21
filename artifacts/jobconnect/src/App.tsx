@@ -95,6 +95,10 @@ import InternshipConfirmationPage from "./recruitment/InternshipConfirmationPage
 import EmployerInterns from "./recruitment/employer/Interns";
 import SchoolInternshipTerms from "./pages/school-admin/InternshipTerms";
 import SchoolInternshipQueue from "./pages/school-admin/InternshipQueue";
+import SchoolInternshipGrades from "./pages/school-admin/InternshipGrades";
+import SchoolInternshipAllocation from "./pages/school-admin/InternshipAllocation";
+import InternshipEvaluationPage from "./recruitment/InternshipEvaluationPage";
+import InternshipDocumentPage from "./recruitment/InternshipDocumentPage";
 
 // Student Portal (/student/*)
 import StudentCompanyTour from "./pages/student/CompanyTour";
@@ -249,6 +253,8 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
   internships: SchoolAdminInternships,
   internshipTerms: SchoolInternshipTerms,
   internshipQueue: SchoolInternshipQueue,
+  internshipGrades: SchoolInternshipGrades,
+  internshipAllocation: SchoolInternshipAllocation,
   companies: SchoolAdminCompanies,
   reports: SchoolAdminReports,
   admissions: SchoolAdminAdmissions,
@@ -382,6 +388,8 @@ function Router() {
         <Route path="/thuc-tap">{() => <JobSearchPage kind="internship" />}</Route>
         <Route path="/thuc-tap/tot-nghiep" component={GraduationInternship} />
         <Route path="/xac-nhan-thuc-tap/:token" component={InternshipConfirmationPage} />
+        <Route path="/danh-gia-thuc-tap/:token" component={InternshipEvaluationPage} />
+        <Route path="/thuc-tap/giay-to/:publicId" component={InternshipDocumentPage} />
         <Route path="/thuc-tap/:id">{() => <JobPostingPage kind="internship" />}</Route>
         <Route path="/doanh-nghiep" component={Companies} />
         <Route path="/doanh-nghiep/:id" component={CompanyPage} />

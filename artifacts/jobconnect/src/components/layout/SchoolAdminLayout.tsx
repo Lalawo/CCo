@@ -55,7 +55,9 @@ export function schoolNav(opts: { pendingVerifications: number; features?: Param
     { label: "Thực tập", items: [
       { href: R.internshipTerms, label: "Đợt thực tập", icon: CalendarDays, exact: true, keywords: "học kỳ thực tập tốt nghiệp mở đăng ký" },
       { href: R.internshipQueue, label: "Hàng chờ duyệt", icon: ListChecks, exact: true, keywords: "duyệt nơi thực tập điều kiện" },
+      { href: R.internshipAllocation, label: "Phân bổ theo chỉ tiêu", icon: Handshake, exact: true, keywords: "ghép sinh viên doanh nghiệp đối tác chỉ tiêu" },
       { href: R.internships, label: "Sinh viên thực tập", icon: FileText, exact: true, keywords: "đang thực tập thỏa thuận doanh nghiệp xác nhận" },
+      { href: R.internshipGrades, label: "Theo dõi và chấm điểm", icon: BadgeCheck, exact: true, keywords: "nhật ký đánh giá điểm công bố báo cáo" },
     ]},
     { label: "Việc làm & doanh nghiệp", items: [
       { href: R.careerOutcomes, label: "Kết quả việc làm", icon: TrendingUp, exact: true, keywords: "tỷ lệ có việc outcome" },

@@ -26,6 +26,7 @@ async function call(method: string, path: string, as?: string, body?: unknown): 
   return { status: response.status, body: textBody ? JSON.parse(textBody) : null };
 }
 
+let shared: { school: number; termId: string; companyId: number; placementPublicId: string; sv2Registration: string } | null = null;
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
 before(async () => {
@@ -204,4 +205,125 @@ test("internship: term, eligibility, self-arranged placement, mentor link, route
   assert.equal((await call("POST", `/v2/school/${school}/internship-placements/${routeA.publicId}/cancel`, "dean", { reason: "Sinh viên chuyển sang đợt sau" })).status, 200);
   mine = await call("GET", "/v2/me/internships", "sv2");
   assert.equal(mine.body.registrations[0].status, "eligible");
+  shared = { school, termId, companyId, placementPublicId: placement.publicId as string, sv2Registration: reg2.body.publicId as string };
+});
+
+test("internship operations: weekly logs, mentor evaluation link, grading by weights, publishing, route C allocation", { skip: !url }, async () => {
+  assert.ok(shared, "runs after the first internship test");
+  const { school, termId, companyId, placementPublicId, sv2Registration } = shared!;
+  const { letterGrade, weightedFinal, logWeeks, runInternshipReminders } = await import("./internship-ops-routes");
+
+  // Pure rules first.
+  assert.equal(letterGrade(8.5), "A");
+  assert.equal(letterGrade(6.9), "C+");
+  assert.equal(letterGrade(3.99), "F");
+  assert.deepEqual(weightedFinal({ company: 40, advisor: 30, report: 30, defense: 0 }, { company: 9, advisor: 8, report: 7 }), { final: 8.1, missing: [] });
+  assert.deepEqual(weightedFinal({ company: 40, advisor: 30, report: 30, defense: 0 }, { company: 9 }).missing, ["điểm giảng viên hướng dẫn", "điểm báo cáo"]);
+  assert.deepEqual(logWeeks({ startDate: "2026-01-05", endDate: "2026-03-27" }, [1, 2], "2026-02-09").late, [3], "week 3 is late once weeks 4 and 5 have passed");
+
+  // The internship started five weeks ago (move the dates so the weeks are real).
+  await query(`update internship_placements set start_date = $2, end_date = $3 where public_id = $1`, [placementPublicId, day(-35), day(2)]);
+
+  // ── F-SV2: weekly logs; future weeks are refused; strangers cannot read ──
+  const logBody = { tasks: "Viết API danh sách đơn hàng và kiểm thử đơn vị cho module thanh toán.", outcomes: "Hoàn thành 2 API", hours: 40 };
+  assert.equal((await call("PUT", `/v2/me/internship-placements/${placementPublicId}/logs/1`, "sv2", logBody)).status, 404, "another student");
+  assert.equal((await call("PUT", `/v2/me/internship-placements/${placementPublicId}/logs/9`, "sv1", logBody)).status, 400, "week not started");
+  assert.equal((await call("PUT", `/v2/me/internship-placements/${placementPublicId}/logs/1`, "sv1", { tasks: "ngắn" })).status, 400);
+  assert.equal((await call("PUT", `/v2/me/internship-placements/${placementPublicId}/logs/1`, "sv1", logBody)).status, 200);
+  assert.equal((await call("PUT", `/v2/me/internship-placements/${placementPublicId}/logs/2`, "sv1", logBody)).status, 200);
+  let mineDetail = await call("GET", `/v2/me/internship-placements/${placementPublicId}`, "sv1");
+  assert.equal(mineDetail.status, 200, JSON.stringify(mineDetail.body));
+  assert.deepEqual(mineDetail.body.weeks.late, [3], "INT-08: week 3 is late");
+
+  // INT-08: the reminder reaches the student once a week, not on every run.
+  const first = await runInternshipReminders(undefined, undefined);
+  assert.ok(first.lateLogs >= 1);
+  assert.equal((await runInternshipReminders()).lateLogs, 0, "deduplicated");
+  const notes = (await call("GET", "/v2/me/notifications", "sv1")).body;
+  assert.ok(JSON.stringify(notes).includes("nhật ký thực tập tuần 3"), JSON.stringify(notes).slice(0, 400));
+
+  // The company in the placement is not on the platform (route B without tax match); the school assigns an advisor.
+  assert.equal((await call("POST", `/v2/school/${school}/internship-placements/${placementPublicId}/advisor`, "dean", { advisorName: "TS. Giảng Viên", advisorEmail: "gv@truong.test" })).status, 200);
+
+  // ── F-DN2 via link: the reminder already sent the evaluation link (ends in 2 days); the school can issue a new one ──
+  const link = await call("POST", `/v2/school/${school}/internship-placements/${placementPublicId}/evaluation-link`, "dean");
+  assert.equal(link.status, 200, JSON.stringify(link.body));
+  const evalToken = String(link.body.evaluationUrl).split("/danh-gia-thuc-tap/")[1]!;
+  const form = await call("GET", `/v2/internship-evaluations/${evalToken}`);
+  assert.equal(form.status, 200, JSON.stringify(form.body));
+  assert.equal(form.body.criteria.length, 5);
+  assert.equal(form.body.advisorEmail, null, "mentor does not see the advisor e-mail");
+  assert.equal((await call("GET", `/v2/internship-confirmations/${evalToken}`)).status, 404, "an evaluation link is not a confirmation link");
+  const scores = Object.fromEntries(form.body.criteria.map((c: any) => [c.key, 9]));
+  assert.equal((await call("POST", `/v2/internship-evaluations/${evalToken}`, undefined, { criteriaScores: { discipline: 9 }, hireRecommendation: "yes", evaluatorName: "Lê Hướng Dẫn" })).status, 400, "every criterion");
+  assert.equal((await call("POST", `/v2/internship-evaluations/${evalToken}`, undefined, { criteriaScores: { ...scores, discipline: 11 }, hireRecommendation: "yes", evaluatorName: "Lê Hướng Dẫn" })).status, 400, "above the maximum");
+  const evaluated = await call("POST", `/v2/internship-evaluations/${evalToken}`, undefined, { criteriaScores: scores, hireRecommendation: "yes", evaluatorName: "Lê Hướng Dẫn", comment: "Chủ động, tiến bộ nhanh." });
+  assert.equal(evaluated.status, 200, JSON.stringify(evaluated.body));
+  assert.equal(evaluated.body.score, 9);
+  assert.equal((await call("GET", `/v2/internship-evaluations/${evalToken}`)).status, 410, "single use");
+  mineDetail = await call("GET", `/v2/me/internship-placements/${placementPublicId}`, "sv1");
+  assert.deepEqual(mineDetail.body.evaluation, { submitted: true }, "the student sees scores only after publishing");
+
+  // Report (F-SV3).
+  assert.equal((await call("POST", `/v2/me/internship-placements/${placementPublicId}/report`, "sv1", { reportUrl: "http://x.test/a.pdf", summary: "x".repeat(60) })).status, 400, "https only");
+  assert.equal((await call("POST", `/v2/me/internship-placements/${placementPublicId}/report`, "sv1", { reportUrl: "https://drive.test/bao-cao.pdf", summary: "Báo cáo về hệ thống thanh toán, các API đã xây dựng và bài học rút ra trong kỳ thực tập." })).status, 200);
+
+  // ── INT-10: weighted grade (company 40, advisor 30, report 30) ──
+  const gradeUrl = `/v2/school/${school}/internship-placements/${placementPublicId}/grade`;
+  assert.equal((await call("PUT", gradeUrl, "dean", { advisorScore: 8 })).status, 400, "report score missing");
+  const graded = await call("PUT", gradeUrl, "dean", { advisorScore: 8, reportScore: 7 });
+  assert.equal(graded.status, 200, JSON.stringify(graded.body));
+  assert.equal(graded.body.finalScore, 8.1);
+  assert.equal(graded.body.letterGrade, "B+");
+  const book = await call("GET", `/v2/school/${school}/internship-grades?term=${termId}`, "dean");
+  assert.equal(book.status, 200, JSON.stringify(book.body));
+  const row = book.body.items.find((i: any) => i.publicId === placementPublicId);
+  assert.equal(row.evaluationScore, 9);
+  assert.equal(row.grade.publishedAt, null);
+  assert.equal((await call("GET", `/v2/school/${school}/internship-grades?term=${termId}`, "outsider")).status, 403);
+
+  // Publishing needs the term in grading; afterwards logs and evaluations are locked.
+  assert.equal((await call("POST", `/v2/school/${school}/internship-terms/${termId}/publish-grades`, "dean")).status, 409);
+  await call("POST", `/v2/school/${school}/internship-terms/${termId}/status`, "dean", { status: "closed" });
+
+  // ── Route C before grading: a company offers slots, the school allocates an eligible student ──
+  const openTerms = await call("GET", "/v2/employer/internship-terms", "hr");
+  assert.ok(openTerms.body.some((t: any) => t.publicId === termId), JSON.stringify(openTerms.body));
+  const offerInput = {
+    termPublicId: termId, position: "Thực tập sinh phân tích dữ liệu", majors: ["Công nghệ thông tin"], slots: 1, workAddress: "1 Phạm Hùng, Hà Nội",
+    startDate: day(30), endDate: day(30 + 7 * 12), mentorName: "Trần Dữ Liệu", mentorEmail: "data@nhanthuctap.vn",
+  };
+  assert.equal((await call("POST", `/v2/employer/companies/${companyId}/internship-offers`, "sv1", offerInput)).status, 403);
+  const offer = await call("POST", `/v2/employer/companies/${companyId}/internship-offers`, "hr", offerInput);
+  assert.equal(offer.status, 201, JSON.stringify(offer.body));
+  await query(`update internship_registrations set route = 'school_assigned' where public_id = $1`, [sv2Registration]);
+  const board = await call("GET", `/v2/school/${school}/internship-allocation?term=${termId}`, "dean");
+  assert.equal(board.status, 200, JSON.stringify(board.body));
+  assert.equal(board.body.candidates.length, 1);
+  assert.equal(board.body.offers[0].filled, 0);
+  assert.equal(board.body.suggestions[0].matches[0].registrationPublicId, sv2Registration);
+  const allocated = await call("POST", `/v2/school/${school}/internship-allocation`, "dean", { registrationPublicId: sv2Registration, offerPublicId: offer.body.publicId });
+  assert.equal(allocated.status, 201, JSON.stringify(allocated.body));
+  assert.ok(allocated.body.confirmationUrl.includes("/xac-nhan-thuc-tap/"));
+  assert.equal((await call("POST", `/v2/school/${school}/internship-allocation`, "dean", { registrationPublicId: sv2Registration, offerPublicId: offer.body.publicId })).status, 409, "slot used and student placed");
+  const requests = await call("GET", `/v2/employer/companies/${companyId}/internship-placements?view=requests`, "hr");
+  assert.ok(requests.body.items.some((i: any) => i.route === "school_assigned"), "company sees the allocation as a request");
+
+  // ── Publish ──
+  await call("POST", `/v2/school/${school}/internship-terms/${termId}/status`, "dean", { status: "grading" });
+  const published = await call("POST", `/v2/school/${school}/internship-terms/${termId}/publish-grades`, "dean");
+  assert.equal(published.status, 200, JSON.stringify(published.body));
+  assert.equal(published.body.published, 1);
+  mineDetail = await call("GET", `/v2/me/internship-placements/${placementPublicId}`, "sv1");
+  assert.equal(mineDetail.body.status, "completed");
+  assert.equal(mineDetail.body.grade.finalScore, 8.1);
+  assert.equal(mineDetail.body.evaluation.score, 9, "visible after publishing");
+  assert.equal(mineDetail.body.evaluation.hireRecommendation, null, "hire recommendation stays between company and school");
+  assert.equal((await call("PUT", `/v2/me/internship-placements/${placementPublicId}/logs/3`, "sv1", logBody)).status, 409, "locked after publishing");
+  assert.equal((await call("PUT", gradeUrl, "dean", { advisorScore: 10, reportScore: 10 })).status, 409, "grades are final once published");
+
+  // Documents: the three parties only.
+  assert.equal((await call("GET", `/v2/internship-documents/${placementPublicId}`, "sv1")).status, 200);
+  assert.equal((await call("GET", `/v2/internship-documents/${placementPublicId}`, "dean")).status, 200);
+  assert.equal((await call("GET", `/v2/internship-documents/${placementPublicId}`, "sv3")).status, 404);
 });

@@ -135,6 +135,12 @@ export const internshipPlacementsTable = pgTable("internship_placements", {
   companySignerIp: text("company_signer_ip"),
   companyNote: text("company_note"),
   cancelReason: text("cancel_reason"),
+  offerId: bigint("offer_id", { mode: "number" }),
+  advisorName: text("advisor_name"),
+  advisorEmail: text("advisor_email"),
+  reportUrl: text("report_url"),
+  reportSummary: text("report_summary"),
+  reportSubmittedAt: timestamp("report_submitted_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [
@@ -150,9 +156,86 @@ export const internshipConfirmationTokensTable = pgTable("internship_confirmatio
   email: text("email").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
+  purpose: text("purpose").notNull().default("confirm"),
   createdAt: createdAt(),
+});
+
+export const OFFER_STATUSES = ["open", "closed", "withdrawn"] as const;
+export const HIRE_RECOMMENDATIONS = ["yes", "maybe", "no"] as const;
+
+/** Chỉ tiêu doanh nghiệp nhận sinh viên theo đợt của một trường (đường C). */
+export const companyInternshipOffersTable = pgTable("company_internship_offers", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  publicId: uuid("public_id").notNull().defaultRandom().unique(),
+  companyId: integer("company_id").notNull().references(() => companiesTable.id),
+  termId: bigint("term_id", { mode: "number" }).notNull().references(() => internshipTermsTable.id),
+  jobPostingId: bigint("job_posting_id", { mode: "number" }),
+  position: text("position").notNull(),
+  description: text("description"),
+  majors: text("majors").array().notNull().default(sql`'{}'::text[]`),
+  slots: smallint("slots").notNull(),
+  workAddress: text("work_address"),
+  startDate: date("start_date", { mode: "string" }).notNull(),
+  endDate: date("end_date", { mode: "string" }).notNull(),
+  workSchedule: text("work_schedule").notNull().default("full_time"),
+  daysPerWeek: smallint("days_per_week"),
+  stipendVnd: bigint("stipend_vnd", { mode: "number" }),
+  mentorName: text("mentor_name").notNull(),
+  mentorTitle: text("mentor_title"),
+  mentorEmail: text("mentor_email").notNull(),
+  mentorPhone: text("mentor_phone"),
+  status: text("status").notNull().default("open"),
+  createdBy: bigint("created_by", { mode: "number" }).references(() => usersTable.id),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index("company_internship_offers_term").on(t.termId, t.status), index("company_internship_offers_company").on(t.companyId)]);
+
+/** Nhật ký tuần (F-SV2). */
+export const internshipLogsTable = pgTable("internship_logs", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  placementId: bigint("placement_id", { mode: "number" }).notNull().references(() => internshipPlacementsTable.id),
+  weekNo: smallint("week_no").notNull(),
+  tasks: text("tasks").notNull(),
+  outcomes: text("outcomes"),
+  issues: text("issues"),
+  hours: smallint("hours"),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  mentorStatus: text("mentor_status").notNull().default("pending"),
+  mentorComment: text("mentor_comment"),
+  mentorAt: timestamp("mentor_at", { withTimezone: true }),
+}, (t) => [uniqueIndex("internship_logs_placement_week").on(t.placementId, t.weekNo)]);
+
+/** Đánh giá cuối kỳ của doanh nghiệp (F-DN2). `score` là điểm quy về thang 10. */
+export const internshipEvaluationsTable = pgTable("internship_evaluations", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  placementId: bigint("placement_id", { mode: "number" }).notNull().unique().references(() => internshipPlacementsTable.id),
+  criteriaScores: jsonb("criteria_scores").$type<Record<string, number>>().notNull(),
+  score: numeric("score", { precision: 4, scale: 2 }).notNull(),
+  absentDays: smallint("absent_days").notNull().default(0),
+  comment: text("comment"),
+  hireRecommendation: text("hire_recommendation").notNull(),
+  evaluatorName: text("evaluator_name").notNull(),
+  evaluatorEmail: text("evaluator_email"),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Điểm thực tập (INT-10). */
+export const internshipGradesTable = pgTable("internship_grades", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  placementId: bigint("placement_id", { mode: "number" }).notNull().unique().references(() => internshipPlacementsTable.id),
+  companyScore: numeric("company_score", { precision: 4, scale: 2 }),
+  advisorScore: numeric("advisor_score", { precision: 4, scale: 2 }),
+  reportScore: numeric("report_score", { precision: 4, scale: 2 }),
+  defenseScore: numeric("defense_score", { precision: 4, scale: 2 }),
+  finalScore: numeric("final_score", { precision: 4, scale: 2 }).notNull(),
+  letterGrade: text("letter_grade").notNull(),
+  gradedBy: bigint("graded_by", { mode: "number" }).references(() => usersTable.id),
+  gradedAt: timestamp("graded_at", { withTimezone: true }).notNull().defaultNow(),
+  publishedBy: bigint("published_by", { mode: "number" }).references(() => usersTable.id),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
 });
 
 export type InternshipTerm = typeof internshipTermsTable.$inferSelect;
 export type InternshipRegistration = typeof internshipRegistrationsTable.$inferSelect;
 export type InternshipPlacement = typeof internshipPlacementsTable.$inferSelect;
+export type CompanyInternshipOffer = typeof companyInternshipOffersTable.$inferSelect;
