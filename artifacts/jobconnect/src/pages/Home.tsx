@@ -1,4 +1,5 @@
 import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import BrandAvatar from "@/components/public/BrandAvatar";
 import {
   ArrowRight, Award, BadgeCheck, BarChart3, BookOpen, BriefcaseBusiness, Building2, Calculator, Camera,
   ChevronRight, Clock, Compass, Factory, FileText, Flame, GraduationCap, Hammer, Headphones, Landmark, Laptop, MapPin,
@@ -128,11 +129,7 @@ function CatalogNotice({ message, retry }: { message: string; retry?: () => void
 }
 
 function Monogram({ name, logo, className = "h-12 w-12 text-base" }: { name: string; logo?: string | null; className?: string }) {
-  if (logo) return <img src={logo} alt="" loading="lazy" className={`${className} shrink-0 rounded-xl border border-[#edf0f4] bg-white object-contain p-1`} />;
-  const letter = sampleless(name).trim().split(/\s+/).filter((word) => !/^(công|ty|tnhh|cổ|phần|cp|jsc)$/i.test(word))[0]?.[0]?.toLocaleUpperCase("vi") ?? "C";
-  const palette = ["bg-gradient-to-br from-[#fdeef2] to-[#f9d3dd] text-[#8e1a3b]", "bg-gradient-to-br from-[#e6f8ff] to-[#c7ecfb] text-sky-800", "bg-gradient-to-br from-[#fff6dc] to-[#ffe7a6] text-amber-800", "bg-gradient-to-br from-[#f1ecff] to-[#dcd2ff] text-violet-800", "bg-gradient-to-br from-[#e5f8ef] to-[#c6eedb] text-emerald-800", "bg-gradient-to-br from-[#f2f4f8] to-[#e0e5ee] text-slate-700"];
-  const tone = palette[[...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) % palette.length];
-  return <span aria-hidden className={`${className} flex shrink-0 items-center justify-center rounded-2xl font-display font-bold ring-1 ring-white/60 ${tone}`}>{letter}</span>;
+  return <BrandAvatar name={sampleless(name)} src={logo} className={className.replace(/text-\S+/g, "")} />;
 }
 
 /* ------------------------------------------------------------------ */

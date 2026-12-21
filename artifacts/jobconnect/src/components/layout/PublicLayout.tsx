@@ -9,6 +9,7 @@ import { BLOG_CATEGORIES, BLOG_MENU_ITEMS, sortedPosts } from "@/data/blog";
 import { useMeta } from "@/recruitment/api";
 import { TOOLS_MENU_ITEMS } from "@/data/tools";
 import AdmissionsDataMode from "@/components/AdmissionsDataMode";
+import SignInGate from "@/components/auth/SignInGate";
 import { isAdmissionsDemoPath } from "@/pages/admissions-demo/paths";
 import {
   ArrowRight, BookOpen, Brain, BriefcaseBusiness, Building2, Bus, Calculator, CalendarDays, ChevronDown, ChevronRight,
@@ -203,6 +204,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         )}
       </header>
 
+      <SignInGate />
       <main className="flex-1">
         {website.isError && <p role="status" className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">Chưa tải được nội dung website đã xuất bản. Đang hiển thị cấu hình gốc.</p>}
         {isAdmissionsDemoPath(location) && <AdmissionsDataMode />}

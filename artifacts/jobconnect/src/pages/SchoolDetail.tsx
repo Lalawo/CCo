@@ -1,4 +1,5 @@
 import { useGetSchool, getGetSchoolQueryKey, useListInternships, getListInternshipsQueryKey } from "@workspace/api-client-react";
+import BrandAvatar from "@/components/public/BrandAvatar";
 import { useParams, Link } from "wouter";
 import PublicLayout from "@/components/layout/PublicLayout";
 import { Building2, CalendarDays, ChevronRight, Clock, Globe, GraduationCap, Landmark, MapPin, Scale, Target, Users, Wallet, BookOpen } from "lucide-react";
@@ -36,9 +37,7 @@ export default function SchoolDetail() {
 
   const isHutech = schoolId === HUTECH_SCHOOL_ID;
   const students = isHutech ? "Chưa xác minh" : school.studentCount ? school.studentCount.toLocaleString("vi-VN") : "Chưa cập nhật";
-  const logo = school.logo
-    ? <img src={school.logo} alt="" className="h-14 w-14 rounded-xl object-contain" />
-    : <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46]"><GraduationCap className="h-7 w-7" /></span>;
+  const logo = <BrandAvatar name={school.name} src={school.logo} kind="school" className="h-14 w-14" />;
 
   return (
     <PublicLayout>
