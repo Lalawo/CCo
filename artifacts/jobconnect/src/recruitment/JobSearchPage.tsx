@@ -1,19 +1,32 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { BellPlus, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  BellPlus, Briefcase, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronRight as Arrow, Clock, FileText, Heart,
+  MapPin, Search, SlidersHorizontal, Users, X,
+} from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
-import PageHero, { heroButton, heroField } from "@/components/public/PageHero";
-import { Button } from "@/components/ui/button";
+import BrandAvatar from "@/components/public/BrandAvatar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import {
   useCandidateActions, useJobSearch, useMeta, useSavedIds, useSession, useSuggest,
-  type Kind, type Level, type SearchParams, type WorkMode,
+  type EmploymentType, type Kind, type Level, type PostingSummary, type SearchParams, type WorkMode,
 } from "./api";
-import { Empty, ErrorNote, LEVEL_LABEL, PostingCard, Spinner, WORK_MODE_LABEL, inputClass } from "./shared";
+import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Spinner, WORK_MODE_LABEL, formatSalary, postingHref, timeAgo } from "./shared";
 
-const SALARY_OPTIONS = [10, 15, 20, 30, 50];
-const EXPERIENCE_OPTIONS: [number, string][] = [[0, "Chưa có kinh nghiệm"], [1, "Đến 1 năm"], [3, "Đến 3 năm"], [5, "Đến 5 năm"]];
-const POSTED_OPTIONS: [number, string][] = [[1, "24 giờ qua"], [7, "7 ngày qua"], [30, "30 ngày qua"]];
+/**
+ * Job search laid out like the big Vietnamese job boards: a search band (keyword + location),
+ * a sticky row of filter dropdowns with an "all filters" drawer, a sort switch, a dense result
+ * list and a right-hand column with alerts and tools. The URL stays the single source of truth.
+ */
+
+const BRAND = "#bd1e49";
+const PAGE_SIZE = 20;
+const SALARY_OPTIONS: [number, string][] = [[5, "Từ 5 triệu"], [10, "Từ 10 triệu"], [15, "Từ 15 triệu"], [20, "Từ 20 triệu"], [30, "Từ 30 triệu"], [50, "Từ 50 triệu"]];
+const EXPERIENCE_OPTIONS: [number, string][] = [[0, "Chưa có kinh nghiệm"], [1, "Đến 1 năm"], [2, "Đến 2 năm"], [3, "Đến 3 năm"], [5, "Đến 5 năm"], [10, "Đến 10 năm"]];
+const POSTED_OPTIONS: [number, string][] = [[1, "24 giờ qua"], [3, "3 ngày qua"], [7, "7 ngày qua"], [14, "14 ngày qua"], [30, "30 ngày qua"]];
+const SORTS: [NonNullable<SearchParams["sort"]>, string][] = [["relevance", "Phù hợp nhất"], ["newest", "Mới đăng"], ["salary_desc", "Lương cao nhất"]];
 const ints = (value: string | null) => (value ? value.split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0) : []);
 
 /** The URL is the single source of truth, so every search is shareable, bookmarkable and indexable. */
@@ -26,6 +39,7 @@ function readParams(search: string, kind: Kind): SearchParams {
     industryIds: ints(s.get("nganh")),
     levels: (s.get("cap-bac")?.split(",").filter((l) => l in LEVEL_LABEL) ?? []) as Level[],
     workModes: (s.get("hinh-thuc")?.split(",").filter((m) => m in WORK_MODE_LABEL) ?? []) as WorkMode[],
+    employmentTypes: (s.get("loai-hinh")?.split(",").filter((t) => t in EMPLOYMENT_LABEL) ?? []) as EmploymentType[],
     salaryMin: Number(s.get("luong")) > 0 ? Number(s.get("luong")) * 1_000_000 : undefined,
     maxExperience: s.get("kinh-nghiem") != null && s.get("kinh-nghiem") !== "" ? Number(s.get("kinh-nghiem")) : undefined,
     postedWithinDays: Number(s.get("dang-trong")) || undefined,
@@ -33,12 +47,159 @@ function readParams(search: string, kind: Kind): SearchParams {
     companyId: Number(s.get("cong-ty")) || undefined,
     sort: (["newest", "salary_desc", "relevance"].includes(s.get("sap-xep") ?? "") ? s.get("sap-xep") : undefined) as SearchParams["sort"],
     page: Math.max(1, Number(s.get("trang")) || 1),
-    pageSize: 20,
+    pageSize: PAGE_SIZE,
   };
+}
+
+type Option<T> = { value: T; label: string };
+
+/** One option row inside a dropdown or the drawer: a tick box for lists, a dot for single choices. */
+function OptionRow({ selected, single, label, onClick }: { selected: boolean; single?: boolean; label: string; onClick: () => void }) {
+  return (
+    <button type="button" role={single ? "menuitemradio" : "menuitemcheckbox"} aria-checked={selected} onClick={onClick}
+      className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-slate-50 ${selected ? "font-semibold text-slate-900" : "text-slate-700"}`}>
+      <span aria-hidden className={`grid h-4 w-4 shrink-0 place-items-center border ${single ? "rounded-full" : "rounded"} ${selected ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-300 bg-white"}`}>
+        {selected && (single ? <span className="h-1.5 w-1.5 rounded-full bg-white" /> : <Check className="h-3 w-3" strokeWidth={3} />)}
+      </span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+    </button>
+  );
+}
+
+/** A list of options with an optional search box (provinces and industries are long). */
+function OptionList<T extends string | number>({ options, selected, single, onPick, searchable, placeholder }: {
+  options: Option<T>[]; selected: T[]; single?: boolean; onPick: (value: T) => void; searchable?: boolean; placeholder?: string;
+}) {
+  const [text, setText] = useState("");
+  const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+  const shown = text ? options.filter((o) => fold(o.label).includes(fold(text))) : options;
+  return (
+    <div>
+      {searchable && (
+        <div className="relative mb-1.5">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+            className="h-9 w-full rounded-md border border-slate-200 bg-white pl-8 pr-2 text-sm outline-none focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/15" />
+        </div>
+      )}
+      <div role="menu" className="max-h-72 overflow-y-auto">
+        {shown.length === 0 && <p className="px-2.5 py-3 text-sm text-slate-500">Không có lựa chọn phù hợp</p>}
+        {shown.map((o) => <OptionRow key={String(o.value)} single={single} selected={selected.includes(o.value)} label={o.label} onClick={() => onPick(o.value)} />)}
+      </div>
+    </div>
+  );
+}
+
+/** A filter shown as a pill on the filter bar; its options open in a dropdown and apply at once. */
+function FilterPill({ label, summary, active, children, onClear }: { label: string; summary?: string; active: boolean; children: ReactNode; onClear: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors ${active ? "border-[#bd1e49] bg-[#fdf1f4] font-semibold text-[#bd1e49]" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`}>
+          <span className="max-w-[180px] truncate">{active && summary ? summary : label}</span>
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-72 p-2">
+        <div className="mb-1 flex items-center justify-between px-2.5 pt-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
+          {active && <button type="button" className="text-xs font-semibold text-[#bd1e49] hover:underline" onClick={() => { onClear(); setOpen(false); }}>Bỏ chọn</button>}
+        </div>
+        {children}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+const isNew = (iso: string | null) => !!iso && Date.now() - new Date(iso).getTime() < 2 * 86_400_000;
+
+/** A result row: logo, title, company, salary and place on top; tags and posting time below. */
+function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSummary; saved: boolean; onToggleSave: () => void; onSkill: (name: string) => void }) {
+  const owner = posting.companyName ?? posting.schoolName ?? "Đơn vị tuyển dụng";
+  const href = postingHref(posting);
+  const tags = [
+    posting.level ? LEVEL_LABEL[posting.level] : null,
+    posting.workMode !== "onsite" ? WORK_MODE_LABEL[posting.workMode] : null,
+    posting.employmentType !== "full_time" ? EMPLOYMENT_LABEL[posting.employmentType] : null,
+    posting.kind === "internship" ? (posting.internshipTrack === "graduation_project" ? "Thực tập tốt nghiệp" : "Thực tập") : null,
+  ].filter(Boolean) as string[];
+  return (
+    <article className={`group relative rounded-xl border bg-white p-4 transition-all hover:border-[#bd1e49]/40 hover:shadow-[0_6px_24px_rgba(20,31,52,.08)] sm:p-5 ${posting.featured ? "border-amber-300 bg-gradient-to-r from-amber-50/70 to-white" : "border-slate-200"}`}
+      data-testid="job-row">
+      <div className="flex gap-3 sm:gap-4">
+        <Link href={href} className="shrink-0" tabIndex={-1} aria-hidden>
+          <span className="grid h-14 w-14 place-items-center rounded-lg border border-slate-100 bg-white p-1 sm:h-20 sm:w-20 sm:p-1.5">
+            <BrandAvatar name={owner} src={posting.companyLogo ?? posting.schoolLogo} kind={posting.companyName ? "company" : "school"} className="h-full w-full" rounded="rounded-md" />
+          </span>
+        </Link>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {posting.featured && <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Nổi bật</span>}
+                {isNew(posting.publishedAt) && <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Mới</span>}
+                <Link href={href} title={posting.title} className="line-clamp-2 text-[15px] font-bold sm:line-clamp-1 text-slate-900 group-hover:text-[#bd1e49] sm:text-base">{posting.title}</Link>
+              </div>
+              {posting.companyId
+                ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="mt-0.5 line-clamp-1 text-sm text-slate-500 hover:text-slate-800 hover:underline">{owner}</Link>
+                : <p className="mt-0.5 line-clamp-1 text-sm text-slate-500">{owner}</p>}
+            </div>
+            <button type="button" onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? "Bỏ lưu việc làm" : "Lưu việc làm"} title={saved ? "Bỏ lưu" : "Lưu việc làm"}
+              className={`shrink-0 rounded-full p-2 transition-colors ${saved ? "text-[#bd1e49]" : "text-slate-400 hover:bg-[#fdf1f4] hover:text-[#bd1e49]"}`}>
+              <Heart className="h-[18px] w-[18px]" fill={saved ? "currentColor" : "none"} />
+            </button>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <span className="font-semibold text-[#bd1e49]">{formatSalary(posting) === "Thỏa thuận" ? "Thương lượng" : `${formatSalary(posting)}/tháng`}</span>
+            {posting.provinceName && <span className="inline-flex items-center gap-1 text-slate-600"><MapPin className="h-3.5 w-3.5 text-slate-400" />{posting.provinceName}</span>}
+            {posting.minYearsExperience != null && posting.minYearsExperience > 0 && <span className="inline-flex items-center gap-1 text-slate-600"><Briefcase className="h-3.5 w-3.5 text-slate-400" />Từ {posting.minYearsExperience} năm</span>}
+          </div>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap gap-1.5">
+              {tags.map((t) => <span key={t} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t}</span>)}
+              {posting.skills.slice(0, 4).map((s) => (
+                <button key={s.id} type="button" onClick={() => onSkill(s.name)} title={`Tìm việc “${s.name}”`}
+                  className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-600 hover:border-[#bd1e49]/50 hover:text-[#bd1e49]">{s.name}</button>
+              ))}
+            </div>
+            <div className="flex shrink-0 items-center gap-3 text-xs text-slate-500">
+              {posting.applyCount > 0 && <span className="hidden items-center gap-1 sm:inline-flex"><Users className="h-3.5 w-3.5" />{posting.applyCount} ứng viên</span>}
+              <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Đăng {timeAgo(posting.publishedAt).toLowerCase()}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Link href={href} className="absolute bottom-4 right-4 hidden rounded-lg px-3.5 py-1.5 text-sm font-semibold text-white opacity-0 shadow-sm transition-opacity group-hover:opacity-100 lg:block" style={{ background: BRAND }} tabIndex={-1}>
+        Ứng tuyển
+      </Link>
+    </article>
+  );
+}
+
+/** Numbered pages with ellipses: 1 … 4 5 [6] 7 8 … 20 */
+function Pager({ page, pageCount, onGo }: { page: number; pageCount: number; onGo: (page: number) => void }) {
+  const pages: (number | "…")[] = [];
+  for (let n = 1; n <= pageCount; n++) {
+    if (n === 1 || n === pageCount || Math.abs(n - page) <= 2) pages.push(n);
+    else if (pages[pages.length - 1] !== "…") pages.push("…");
+  }
+  const cell = "grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm";
+  return (
+    <nav className="mt-6 flex flex-wrap items-center justify-center gap-1.5" aria-label="Phân trang">
+      <button type="button" className={`${cell} border border-slate-200 bg-white text-slate-600 enabled:hover:border-slate-400 disabled:opacity-40`} disabled={page <= 1} onClick={() => onGo(page - 1)} aria-label="Trang trước"><ChevronLeft className="h-4 w-4" /></button>
+      {pages.map((n, i) => n === "…"
+        ? <span key={`gap-${i}`} className="px-1 text-slate-400">…</span>
+        : <button key={n} type="button" onClick={() => onGo(n)} aria-current={n === page ? "page" : undefined}
+            className={`${cell} border ${n === page ? "border-[#bd1e49] bg-[#bd1e49] font-semibold text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>{n}</button>)}
+      <button type="button" className={`${cell} border border-slate-200 bg-white text-slate-600 enabled:hover:border-slate-400 disabled:opacity-40`} disabled={page >= pageCount} onClick={() => onGo(page + 1)} aria-label="Trang sau"><ChevronRight className="h-4 w-4" /></button>
+    </nav>
+  );
 }
 
 export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   const basePath = kind === "internship" ? "/thuc-tap" : "/viec-lam";
+  const noun = kind === "internship" ? "vị trí thực tập" : "việc làm";
   const search = useSearch();
   const [, navigate] = useLocation();
   const params = useMemo(() => readParams(search, kind), [search, kind]);
@@ -50,7 +211,8 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   const { toast } = useToast();
   const [keyword, setKeyword] = useState(params.q ?? "");
   const [showSuggest, setShowSuggest] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [placeOpen, setPlaceOpen] = useState(false);
   const [debounced, setDebounced] = useState(keyword);
   const boxRef = useRef<HTMLDivElement>(null);
   const suggest = useSuggest(showSuggest ? debounced : "");
@@ -72,17 +234,39 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
     if (!keepPage) s.delete("trang");
     const query = s.toString();
     navigate(`${basePath}${query ? `?${query}` : ""}`);
-    if (!keepPage) window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   }
   const toggle = <T extends string | number>(key: string, list: T[], value: T) =>
     update({ [key]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] });
+  const searchFor = (q: string) => { setShowSuggest(false); update({ q: q.trim() || undefined, "sap-xep": undefined }); };
 
-  const activeCount = (params.provinceIds?.length ?? 0) + (params.industryIds?.length ?? 0) + (params.levels?.length ?? 0) + (params.workModes?.length ?? 0)
-    + (params.salaryMin ? 1 : 0) + (params.maxExperience != null ? 1 : 0) + (params.postedWithinDays ? 1 : 0);
+  // ── Option lists ──
+  const provinces: Option<number>[] = (meta?.provinces ?? []).map((p) => ({ value: p.id, label: p.name }));
+  const industries: Option<number>[] = (meta?.industries ?? []).map((i) => ({ value: i.id, label: i.label }));
+  const levels: Option<Level>[] = (Object.keys(LEVEL_LABEL) as Level[]).filter((l) => kind === "internship" || l !== "intern").map((l) => ({ value: l, label: LEVEL_LABEL[l] }));
+  const workModes: Option<WorkMode>[] = (Object.keys(WORK_MODE_LABEL) as WorkMode[]).map((m) => ({ value: m, label: WORK_MODE_LABEL[m] }));
+  const employmentTypes: Option<EmploymentType>[] = (Object.keys(EMPLOYMENT_LABEL) as EmploymentType[]).filter((t) => kind === "internship" ? t === "internship" || t === "part_time" : t !== "internship").map((t) => ({ value: t, label: EMPLOYMENT_LABEL[t] }));
+  const nameOf = <T,>(options: Option<T>[], selected: T[] | undefined) =>
+    selected?.length ? `${options.find((o) => o.value === selected[0])?.label ?? "…"}${selected.length > 1 ? ` +${selected.length - 1}` : ""}` : undefined;
+
+  const salaryM = params.salaryMin ? params.salaryMin / 1_000_000 : undefined;
+  const filterCount = (params.industryIds?.length ?? 0) + (params.levels?.length ?? 0) + (params.workModes?.length ?? 0) + (params.employmentTypes?.length ?? 0)
+    + (params.salaryMin ? 1 : 0) + (params.maxExperience != null ? 1 : 0) + (params.postedWithinDays ? 1 : 0) + (params.internshipTrack ? 1 : 0);
+  const anyFilter = filterCount + (params.provinceIds?.length ?? 0) > 0;
+  const clearAll = () => navigate(`${basePath}${params.q ? `?q=${encodeURIComponent(params.q)}` : ""}`);
+
   const saved = new Set(savedIds.data ?? []);
   const total = result.data?.total ?? 0;
-  const pageCount = Math.min(Math.ceil(total / 20), 100);
+  const pageCount = Math.min(Math.ceil(total / PAGE_SIZE), 100);
   const page = params.page ?? 1;
+  const sort = params.sort ?? (params.q ? "relevance" : "newest");
+
+  // Skills that appear most often in this page of results, offered as related searches.
+  const related = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of result.data?.items ?? []) for (const s of item.skills) counts.set(s.name, (counts.get(s.name) ?? 0) + 1);
+    return [...counts.entries()].filter(([name]) => name.toLowerCase() !== params.q?.toLowerCase()).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name]) => name);
+  }, [result.data, params.q]);
 
   function toggleSave(publicId: string) {
     if (!isSignedIn) { navigate(`/sign-in?redirect_url=${encodeURIComponent(basePath + (search ? `?${search}` : ""))}`); return; }
@@ -90,7 +274,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   }
 
   function createAlert() {
-    if (!isSignedIn) { navigate("/sign-in"); return; }
+    if (!isSignedIn) { navigate(`/sign-in?redirect_url=${encodeURIComponent(basePath + (search ? `?${search}` : ""))}`); return; }
     const provinceName = meta?.provinces.find((p) => p.id === params.provinceIds?.[0])?.name;
     actions.createAlert.mutate({
       name: [params.q, provinceName].filter(Boolean).join(" · ") || (kind === "internship" ? "Thực tập mới" : "Việc làm mới"),
@@ -102,147 +286,223 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
     });
   }
 
-  const chip = (active: boolean) => `rounded-full border px-3 py-1 text-xs transition-colors ${active ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`;
-  const filters = (
-    <div className="space-y-5 text-sm">
-      <fieldset>
-        <legend className="mb-2 font-semibold text-slate-800">Tỉnh / thành phố</legend>
-        <select className={inputClass} value="" onChange={(e) => e.target.value && toggle("tinh", params.provinceIds ?? [], Number(e.target.value))} aria-label="Thêm tỉnh thành">
-          <option value="">Chọn tỉnh thành…</option>
-          {meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {params.provinceIds?.map((id) => <button key={id} type="button" className={chip(true)} onClick={() => toggle("tinh", params.provinceIds ?? [], id)}>{meta?.provinces.find((p) => p.id === id)?.name ?? id} ✕</button>)}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend className="mb-2 font-semibold text-slate-800">Ngành nghề</legend>
-        <select className={inputClass} value="" onChange={(e) => e.target.value && toggle("nganh", params.industryIds ?? [], Number(e.target.value))} aria-label="Thêm ngành nghề">
-          <option value="">Chọn ngành nghề…</option>
-          {meta?.industries.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
-        </select>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {params.industryIds?.map((id) => <button key={id} type="button" className={chip(true)} onClick={() => toggle("nganh", params.industryIds ?? [], id)}>{meta?.industries.find((i) => i.id === id)?.label ?? id} ✕</button>)}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend className="mb-2 font-semibold text-slate-800">Mức lương tối thiểu</legend>
-        <div className="flex flex-wrap gap-1.5">
-          {SALARY_OPTIONS.map((m) => <button key={m} type="button" className={chip(params.salaryMin === m * 1_000_000)} onClick={() => update({ luong: params.salaryMin === m * 1_000_000 ? undefined : m })}>Từ {m} triệu</button>)}
-        </div>
-      </fieldset>
-      {kind === "job" && (
-        <fieldset>
-          <legend className="mb-2 font-semibold text-slate-800">Cấp bậc</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {(Object.keys(LEVEL_LABEL) as Level[]).filter((l) => l !== "intern").map((l) => <button key={l} type="button" className={chip(!!params.levels?.includes(l))} onClick={() => toggle("cap-bac", params.levels ?? [], l)}>{LEVEL_LABEL[l]}</button>)}
-          </div>
-        </fieldset>
-      )}
-      <fieldset>
-        <legend className="mb-2 font-semibold text-slate-800">Hình thức làm việc</legend>
-        <div className="flex flex-wrap gap-1.5">
-          {(Object.keys(WORK_MODE_LABEL) as WorkMode[]).map((m) => <button key={m} type="button" className={chip(!!params.workModes?.includes(m))} onClick={() => toggle("hinh-thuc", params.workModes ?? [], m)}>{WORK_MODE_LABEL[m]}</button>)}
-        </div>
-      </fieldset>
-      {kind === "job" ? (
-        <fieldset>
-          <legend className="mb-2 font-semibold text-slate-800">Kinh nghiệm yêu cầu</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {EXPERIENCE_OPTIONS.map(([years, label]) => <button key={years} type="button" className={chip(params.maxExperience === years)} onClick={() => update({ "kinh-nghiem": params.maxExperience === years ? undefined : String(years) })}>{label}</button>)}
-          </div>
-        </fieldset>
-      ) : (
-        <fieldset>
-          <legend className="mb-2 font-semibold text-slate-800">Loại thực tập</legend>
-          <div className="flex flex-wrap gap-1.5">
-            <button type="button" className={chip(params.internshipTrack === "employment")} onClick={() => update({ loai: params.internshipTrack === "employment" ? undefined : "employment" })}>Thực tập trải nghiệm</button>
-            <button type="button" className={chip(params.internshipTrack === "graduation_project")} onClick={() => update({ loai: params.internshipTrack === "graduation_project" ? undefined : "graduation_project" })}>Thực tập tốt nghiệp</button>
-          </div>
-        </fieldset>
-      )}
-      <fieldset>
-        <legend className="mb-2 font-semibold text-slate-800">Thời gian đăng</legend>
-        <div className="flex flex-wrap gap-1.5">
-          {POSTED_OPTIONS.map(([days, label]) => <button key={days} type="button" className={chip(params.postedWithinDays === days)} onClick={() => update({ "dang-trong": params.postedWithinDays === days ? undefined : days })}>{label}</button>)}
-        </div>
-      </fieldset>
-      {activeCount > 0 && <Button variant="outline" size="sm" className="w-full" onClick={() => navigate(`${basePath}${params.q ? `?q=${encodeURIComponent(params.q)}` : ""}`)}><X className="mr-1 h-3.5 w-3.5" />Xóa {activeCount} bộ lọc</Button>}
-    </div>
-  );
+  // ── Filter groups: the same definitions feed the pills and the drawer ──
+  const groups: { key: string; label: string; summary?: string; active: boolean; clear: () => void; body: ReactNode; inBar: boolean }[] = [
+    { key: "nganh", label: "Ngành nghề", summary: nameOf(industries, params.industryIds), active: !!params.industryIds?.length, clear: () => update({ nganh: undefined }), inBar: true,
+      body: <OptionList searchable placeholder="Tìm ngành nghề" options={industries} selected={params.industryIds ?? []} onPick={(v) => toggle("nganh", params.industryIds ?? [], v)} /> },
+    { key: "cap-bac", label: "Cấp bậc", summary: nameOf(levels, params.levels), active: !!params.levels?.length, clear: () => update({ "cap-bac": undefined }), inBar: kind === "job",
+      body: <OptionList options={levels} selected={params.levels ?? []} onPick={(v) => toggle("cap-bac", params.levels ?? [], v)} /> },
+    { key: "luong", label: "Mức lương", summary: SALARY_OPTIONS.find(([m]) => m === salaryM)?.[1], active: !!salaryM, clear: () => update({ luong: undefined }), inBar: true,
+      body: <OptionList single options={SALARY_OPTIONS.map(([value, label]) => ({ value, label }))} selected={salaryM ? [salaryM] : []} onPick={(v) => update({ luong: salaryM === v ? undefined : v })} /> },
+    ...(kind === "job"
+      ? [{ key: "kinh-nghiem", label: "Kinh nghiệm", summary: EXPERIENCE_OPTIONS.find(([y]) => y === params.maxExperience)?.[1], active: params.maxExperience != null, clear: () => update({ "kinh-nghiem": undefined }), inBar: true,
+          body: <OptionList single options={EXPERIENCE_OPTIONS.map(([value, label]) => ({ value, label }))} selected={params.maxExperience != null ? [params.maxExperience] : []} onPick={(v) => update({ "kinh-nghiem": params.maxExperience === v ? undefined : String(v) })} /> }]
+      : [{ key: "loai", label: "Loại thực tập", summary: params.internshipTrack === "graduation_project" ? "Thực tập tốt nghiệp" : params.internshipTrack ? "Thực tập trải nghiệm" : undefined, active: !!params.internshipTrack, clear: () => update({ loai: undefined }), inBar: true,
+          body: <OptionList single options={[{ value: "employment", label: "Thực tập trải nghiệm" }, { value: "graduation_project", label: "Thực tập tốt nghiệp" }]} selected={params.internshipTrack ? [params.internshipTrack] : []} onPick={(v) => update({ loai: params.internshipTrack === v ? undefined : v })} /> }]),
+    { key: "hinh-thuc", label: "Nơi làm việc", summary: nameOf(workModes, params.workModes), active: !!params.workModes?.length, clear: () => update({ "hinh-thuc": undefined }), inBar: true,
+      body: <OptionList options={workModes} selected={params.workModes ?? []} onPick={(v) => toggle("hinh-thuc", params.workModes ?? [], v)} /> },
+    { key: "loai-hinh", label: "Loại hình", summary: nameOf(employmentTypes, params.employmentTypes), active: !!params.employmentTypes?.length, clear: () => update({ "loai-hinh": undefined }), inBar: false,
+      body: <OptionList options={employmentTypes} selected={params.employmentTypes ?? []} onPick={(v) => toggle("loai-hinh", params.employmentTypes ?? [], v)} /> },
+    { key: "dang-trong", label: "Ngày đăng", summary: POSTED_OPTIONS.find(([d]) => d === params.postedWithinDays)?.[1], active: !!params.postedWithinDays, clear: () => update({ "dang-trong": undefined }), inBar: false,
+      body: <OptionList single options={POSTED_OPTIONS.map(([value, label]) => ({ value, label }))} selected={params.postedWithinDays ? [params.postedWithinDays] : []} onPick={(v) => update({ "dang-trong": params.postedWithinDays === v ? undefined : v })} /> },
+  ];
+
+  const placeLabel = nameOf(provinces, params.provinceIds) ?? "Tất cả địa điểm";
 
   return (
     <PublicLayout>
-      <PageHero
-        compact
-        crumbs={[{ label: "Trang chủ", href: "/" }, { label: kind === "internship" ? "Thực tập" : "Việc làm" }]}
-        title={kind === "internship" ? "Cơ hội thực tập" : "Tìm việc làm"}
-        description="Gõ có dấu hoặc không dấu đều được: “ke toan”, “lap trinh vien react”…"
-      >
-          <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); setShowSuggest(false); update({ q: keyword.trim() || undefined, "sap-xep": undefined }); }}>
+      {/* ── Search band ── */}
+      <section className="relative isolate bg-[#0b1220] text-white" data-testid="job-search-band">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(46rem_18rem_at_95%_-30%,rgba(197,30,75,.5),transparent),radial-gradient(30rem_16rem_at_-5%_150%,rgba(255,106,94,.22),transparent)]" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#e0264f]/60 to-[#ffa93e]/60" />
+        </div>
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+          <nav aria-label="Đường dẫn" className="mb-3 flex items-center gap-1 text-xs text-white/55">
+            <Link href="/" className="hover:text-white">Trang chủ</Link><Arrow className="h-3 w-3 opacity-60" />
+            <Link href={basePath} className="hover:text-white">{kind === "internship" ? "Thực tập" : "Việc làm"}</Link><Arrow className="h-3 w-3 opacity-60" />
+            <span className="text-white/80">{params.q ? `“${params.q}”` : kind === "internship" ? "Tất cả vị trí thực tập" : "Tất cả việc làm"}</span>
+          </nav>
+          <form role="search" className="flex flex-col gap-2 rounded-xl bg-white p-1.5 shadow-[0_10px_40px_rgba(0,0,0,.25)] md:flex-row md:items-center md:gap-0"
+            onSubmit={(e) => { e.preventDefault(); searchFor(keyword); }}>
             <div className="relative flex-1" ref={boxRef}>
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
               <input value={keyword} onChange={(e) => { setKeyword(e.target.value); setShowSuggest(true); }} onFocus={() => setShowSuggest(true)}
-                placeholder="Chức danh, kỹ năng hoặc từ khóa" aria-label="Từ khóa tìm kiếm" autoComplete="off"
-                className={`${heroField} pl-9`} />
+                placeholder={kind === "internship" ? "Vị trí thực tập, kỹ năng, công ty…" : "Tìm kiếm việc làm, công ty, kỹ năng…"} aria-label="Từ khóa tìm kiếm" autoComplete="off"
+                className="h-12 w-full rounded-lg bg-transparent pl-11 pr-9 text-[15px] text-slate-900 outline-none placeholder:text-slate-400" />
+              {keyword && <button type="button" aria-label="Xóa từ khóa" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" onClick={() => { setKeyword(""); if (params.q) searchFor(""); }}><X className="h-4 w-4" /></button>}
               {showSuggest && suggest.data && (suggest.data.titles.length > 0 || suggest.data.companies.length > 0) && (
-                <div className="absolute left-0 right-0 top-[52px] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-lg">
+                <div className="absolute left-0 right-0 top-[54px] z-40 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-sm text-slate-800 shadow-xl">
                   {suggest.data.titles.map((title) => (
-                    <button key={title} type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-slate-50" onClick={() => { setShowSuggest(false); update({ q: title }); }}>
+                    <button key={title} type="button" className="flex w-full items-center gap-2 px-3.5 py-2 text-left hover:bg-slate-50" onClick={() => searchFor(title)}>
                       <Search className="h-3.5 w-3.5 text-slate-400" />{title}
                     </button>
                   ))}
                   {suggest.data.companies.map((c) => (
-                    <Link key={c.id} href={`/doanh-nghiep/${c.id}`} className="flex items-center gap-2 border-t border-slate-100 px-3 py-2 hover:bg-slate-50">
+                    <Link key={c.id} href={`/doanh-nghiep/${c.id}`} className="flex items-center gap-2 border-t border-slate-100 px-3.5 py-2 hover:bg-slate-50">
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-500">Công ty</span>{c.name}
                     </Link>
                   ))}
                 </div>
               )}
             </div>
-            <button type="submit" className={heroButton}><Search className="h-4 w-4" />Tìm kiếm</button>
+            <span aria-hidden className="hidden h-7 w-px bg-slate-200 md:block" />
+            <Popover open={placeOpen} onOpenChange={setPlaceOpen}>
+              <PopoverTrigger asChild>
+                <button type="button" className="flex h-12 items-center gap-2 rounded-lg px-3.5 text-left text-[15px] text-slate-800 hover:bg-slate-50 md:w-60" aria-label="Chọn địa điểm">
+                  <MapPin className="h-[18px] w-[18px] shrink-0 text-slate-400" />
+                  <span className={`min-w-0 flex-1 truncate ${params.provinceIds?.length ? "font-semibold" : "text-slate-600"}`}>{placeLabel}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-72 p-2">
+                <button type="button" onClick={() => { update({ tinh: undefined }); setPlaceOpen(false); }} className={`mb-1 w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-slate-50 ${params.provinceIds?.length ? "text-slate-700" : "font-semibold text-[#bd1e49]"}`}>Tất cả địa điểm</button>
+                <OptionList searchable placeholder="Tìm tỉnh, thành phố" options={provinces} selected={params.provinceIds ?? []} onPick={(v) => toggle("tinh", params.provinceIds ?? [], v)} />
+              </PopoverContent>
+            </Popover>
+            <button type="submit" className="flex h-12 items-center justify-center gap-2 rounded-lg px-7 text-[15px] font-semibold text-white transition hover:brightness-110" style={{ background: BRAND }}>
+              <Search className="h-4 w-4" />Tìm kiếm
+            </button>
           </form>
-      </PageHero>
+        </div>
+      </section>
 
-      <div className="cc-mesh"><div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[260px_1fr]">
-        <aside className="hidden lg:block"><div className="cc-card sticky top-20 p-5">{filters}</div></aside>
-        <main>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-slate-600" aria-live="polite">
-              {result.isLoading ? "Đang tìm…" : <><strong className="text-slate-900">{result.data?.totalIsCapped ? "Hơn 10.000" : total.toLocaleString("vi-VN")}</strong> {kind === "internship" ? "vị trí thực tập" : "việc làm"}{params.q ? <> cho “{params.q}”</> : null}</>}
-            </p>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setShowFilters((v) => !v)}><SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />Bộ lọc{activeCount ? ` (${activeCount})` : ""}</Button>
-              <Button variant="outline" size="sm" onClick={createAlert} disabled={actions.createAlert.isPending}><BellPlus className="mr-1.5 h-3.5 w-3.5" />Nhận thông báo</Button>
-              <select aria-label="Sắp xếp" className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs" value={params.sort ?? (params.q ? "relevance" : "newest")} onChange={(e) => update({ "sap-xep": e.target.value })}>
-                {params.q && <option value="relevance">Phù hợp nhất</option>}
-                <option value="newest">Mới nhất</option>
-                <option value="salary_desc">Lương cao nhất</option>
-              </select>
-            </div>
+      {/* ── Filter bar ── */}
+      <div className="sticky top-16 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" data-testid="job-filter-bar">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] sm:px-6">
+          <button type="button" onClick={() => setDrawerOpen(true)}
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${filterCount ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-300 bg-white text-slate-800 hover:border-slate-400"}`}>
+            <SlidersHorizontal className="h-4 w-4" />Tất cả bộ lọc{filterCount ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-xs text-[#bd1e49]">{filterCount}</span> : null}
+          </button>
+          <span aria-hidden className="h-6 w-px shrink-0 bg-slate-200" />
+          {groups.filter((g) => g.inBar || g.active).map((g) => (
+            <FilterPill key={g.key} label={g.label} summary={g.summary} active={g.active} onClear={g.clear}>{g.body}</FilterPill>
+          ))}
+          {anyFilter && <button type="button" onClick={clearAll} className="shrink-0 px-2 text-sm font-semibold text-slate-500 hover:text-[#bd1e49]">Xóa lọc</button>}
+        </div>
+      </div>
+
+      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+          <SheetHeader className="border-b border-slate-200 px-5 py-4 text-left">
+            <SheetTitle>Tất cả bộ lọc</SheetTitle>
+            <SheetDescription>Kết quả cập nhật ngay khi bạn chọn.</SheetDescription>
+          </SheetHeader>
+          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+            <section>
+              <h3 className="mb-1.5 text-sm font-bold text-slate-900">Địa điểm</h3>
+              <OptionList searchable placeholder="Tìm tỉnh, thành phố" options={provinces} selected={params.provinceIds ?? []} onPick={(v) => toggle("tinh", params.provinceIds ?? [], v)} />
+            </section>
+            {groups.map((g) => (
+              <section key={g.key} className="border-t border-slate-100 pt-4">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900">{g.label}</h3>
+                  {g.active && <button type="button" className="text-xs font-semibold text-[#bd1e49] hover:underline" onClick={g.clear}>Bỏ chọn</button>}
+                </div>
+                {g.body}
+              </section>
+            ))}
           </div>
-          {showFilters && <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 lg:hidden">{filters}</div>}
+          <div className="flex gap-2 border-t border-slate-200 px-5 py-3">
+            <button type="button" onClick={clearAll} className="h-10 flex-1 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Xóa tất cả</button>
+            <button type="button" onClick={() => setDrawerOpen(false)} className="h-10 flex-1 rounded-lg text-sm font-semibold text-white" style={{ background: BRAND }}>
+              Xem {result.isLoading ? "" : total.toLocaleString("vi-VN")} kết quả
+            </button>
+          </div>
+        </SheetContent>
+      </Sheet>
 
-          {result.isLoading ? <Spinner label="Đang tìm việc phù hợp…" />
-            : result.isError ? <ErrorNote error={result.error} onRetry={() => result.refetch()} />
-            : result.data!.items.length === 0 ? (
-              <Empty title="Chưa có tin phù hợp với tìm kiếm này" hint="Thử bỏ bớt bộ lọc, dùng từ khóa ngắn hơn, hoặc bật thông báo để nhận tin ngay khi có việc mới."
-                action={<Button variant="outline" onClick={() => navigate(basePath)}>Xem tất cả tin</Button>} />
-            ) : (
-              <div className={`space-y-3 transition-opacity ${result.isPlaceholderData ? "opacity-60" : ""}`}>
-                {result.data!.items.map((posting) => <PostingCard key={posting.publicId} posting={posting} saved={saved.has(posting.publicId)} onToggleSave={() => toggleSave(posting.publicId)} />)}
+      {/* ── Results ── */}
+      <div className="bg-[#f4f5f8]">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_300px]">
+          <main className="min-w-0">
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl" aria-live="polite">
+              {result.isLoading && !result.data ? "Đang tìm…" : <>
+                <span style={{ color: BRAND }}>{result.data?.totalIsCapped ? "Hơn 10.000" : total.toLocaleString("vi-VN")}</span> {noun}{params.q ? <> cho “{params.q}”</> : " phù hợp"}
+              </>}
+            </h1>
+
+            {related.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-sm text-slate-500">Gợi ý:</span>
+                {related.map((name) => (
+                  <button key={name} type="button" onClick={() => searchFor(name)} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:border-[#bd1e49]/50 hover:text-[#bd1e49]">{name}</button>
+                ))}
               </div>
             )}
 
-          {pageCount > 1 && (
-            <nav className="mt-6 flex items-center justify-center gap-3 text-sm" aria-label="Phân trang">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => { update({ trang: page - 1 > 1 ? page - 1 : undefined }, true); window.scrollTo({ top: 0 }); }}><ChevronLeft className="h-4 w-4" />Trước</Button>
-              <span className="text-slate-600">Trang {page} / {pageCount}</span>
-              <Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => { update({ trang: page + 1 }, true); window.scrollTo({ top: 0 }); }}>Sau<ChevronRight className="h-4 w-4" /></Button>
-            </nav>
-          )}
-        </main>
-      </div></div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" role="radiogroup" aria-label="Sắp xếp">
+                <span className="text-slate-500">Sắp xếp theo:</span>
+                {SORTS.filter(([value]) => value !== "relevance" || params.q).map(([value, label]) => (
+                  <label key={value} className="inline-flex cursor-pointer items-center gap-1.5">
+                    <input type="radio" name="sort" className="h-4 w-4 accent-[#bd1e49]" checked={sort === value} onChange={() => update({ "sap-xep": value })} />
+                    <span className={sort === value ? "font-semibold text-slate-900" : "text-slate-600"}>{label}</span>
+                  </label>
+                ))}
+              </div>
+              <button type="button" onClick={createAlert} disabled={actions.createAlert.isPending} className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline disabled:opacity-50" style={{ color: BRAND }}>
+                <BellPlus className="h-4 w-4" />Nhận thông báo việc mới
+              </button>
+            </div>
+
+            <div className="mt-3">
+              {result.isLoading ? <Spinner label="Đang tìm việc phù hợp…" />
+                : result.isError ? <ErrorNote error={result.error} onRetry={() => result.refetch()} />
+                : result.data!.items.length === 0 ? (
+                  <Empty title="Chưa có tin phù hợp với tìm kiếm này" hint="Thử bỏ bớt bộ lọc, dùng từ khóa ngắn hơn, hoặc bật thông báo để nhận tin ngay khi có việc mới."
+                    action={<button type="button" onClick={() => navigate(basePath)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Xem tất cả tin</button>} />
+                ) : (
+                  <div className={`space-y-3 transition-opacity ${result.isPlaceholderData ? "opacity-60" : ""}`}>
+                    {result.data!.items.map((posting) => (
+                      <JobRow key={posting.publicId} posting={posting} saved={saved.has(posting.publicId)} onToggleSave={() => toggleSave(posting.publicId)} onSkill={searchFor} />
+                    ))}
+                  </div>
+                )}
+            </div>
+
+            {pageCount > 1 && <Pager page={page} pageCount={pageCount} onGo={(n) => update({ trang: n > 1 ? n : undefined }, true)} />}
+          </main>
+
+          {/* ── Right column ── */}
+          <aside className="space-y-4 lg:sticky lg:top-[132px] lg:self-start">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div className="bg-gradient-to-br from-[#0b1220] to-[#3a0d1d] px-5 py-4 text-white">
+                <BellPlus className="h-6 w-6 text-[#ff8aa2]" />
+                <p className="mt-2 font-bold">Nhận việc làm mới qua thông báo</p>
+                <p className="mt-1 text-sm text-white/70">Lưu tìm kiếm này, chúng tôi báo ngay khi có tin phù hợp.</p>
+              </div>
+              <div className="p-4">
+                <button type="button" onClick={createAlert} disabled={actions.createAlert.isPending} className="h-10 w-full rounded-lg text-sm font-semibold text-white disabled:opacity-60" style={{ background: BRAND }}>Tạo thông báo việc làm</button>
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-2">
+              {[
+                { href: "/candidate/cv", icon: FileText, title: "Tạo CV online", hint: "Mẫu CV chuẩn, in ra PDF" },
+                { href: "/luong", icon: Calculator, title: "Tra cứu lương", hint: "So sánh lương theo vị trí" },
+                { href: "/doanh-nghiep", icon: Briefcase, title: "Khám phá doanh nghiệp", hint: "Đánh giá, phúc lợi, tin đang tuyển" },
+              ].map(({ href, icon: Icon, title, hint }) => (
+                <Link key={href} href={href} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-50">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#fdf1f4] text-[#bd1e49]"><Icon className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{title}</span><span className="block truncate text-xs text-slate-500">{hint}</span></span>
+                  <ChevronRight className="h-4 w-4 text-slate-400" />
+                </Link>
+              ))}
+            </div>
+            {industries.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="mb-2 text-sm font-bold text-slate-900">Ngành nghề nổi bật</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {industries.slice(0, 10).map((i) => (
+                    <button key={i.value} type="button" onClick={() => toggle("nganh", params.industryIds ?? [], i.value)}
+                      className={`rounded-full border px-2.5 py-1 text-xs ${params.industryIds?.includes(i.value) ? "border-[#bd1e49] bg-[#fdf1f4] text-[#bd1e49]" : "border-slate-200 text-slate-600 hover:border-slate-400"}`}>{i.label}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
     </PublicLayout>
   );
 }
