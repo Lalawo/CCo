@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import BrandAvatar from "@/components/public/BrandAvatar";
 import { Link, useLocation } from "wouter";
 import { Bookmark, Building2, Clock, GraduationCap, Loader2, LogIn, MapPin, Users, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -70,10 +71,7 @@ export function PageTitle({ title, subtitle, actions }: { title: string; subtitl
 }
 
 export function Logo({ src, name, school }: { src: string | null; name: string; school?: boolean }) {
-  const Icon = school ? GraduationCap : Building2;
-  return src
-    ? <img src={src} alt={name} loading="lazy" className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain" />
-    : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#fdf0f3] to-[#fbdbe3] text-[#bd1e46]"><Icon className="h-5 w-5" /></div>;
+  return <BrandAvatar name={name} src={src} kind={school ? "school" : "company"} className="h-12 w-12" />;
 }
 
 export function StageBadge({ stage }: { stage: Stage }) {

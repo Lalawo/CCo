@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { SignIn, SignUp, useAuth as useClerkAuth, useUser } from "@clerk/react";
+import { safeNext } from "@/lib/auth-gate";
 import {
   isSignUpCompletion,
   trackEmployerRegistrationSubmitted,
@@ -184,7 +185,7 @@ function AuthShell({
   );
 }
 
-function ClerkAppearance() {
+export function ClerkAppearance() {
   return {
     variables: {
       colorPrimary: "#126c68",
@@ -222,14 +223,22 @@ function ClerkAppearance() {
   };
 }
 
+/** `?next=` (or Clerk's `redirect_url`) survives the sign-in round trip when it points inside the site. */
+function nextFromLocation() {
+  const params = new URLSearchParams(window.location.search);
+  return safeNext(params.get("next")) ?? safeNext(params.get("redirect_url"));
+}
+const withNext = (url: string, next: string | null) => (next ? `${url}${url.includes("?") ? "&" : "?"}next=${encodeURIComponent(next)}` : url);
+
 export function SignInPage() {
+  const next = useMemo(nextFromLocation, []);
   return (
     <AuthShell mode="sign-in">
       <SignIn
         routing="path"
         path={signInPath}
-        signUpUrl={signUpPath}
-        forceRedirectUrl={completePath}
+        signUpUrl={withNext(signUpPath, next)}
+        forceRedirectUrl={withNext(completePath, next)}
         appearance={ClerkAppearance()}
       />
     </AuthShell>
@@ -237,7 +246,11 @@ export function SignInPage() {
 }
 
 export function SignUpPage() {
-  const [accountType, setAccountType] = useState<AccountType | null>(null);
+  const [accountType, setAccountType] = useState<AccountType | null>(() => {
+    const type = new URLSearchParams(window.location.search).get("type");
+    return type && accountOptions.some(option => option.value === type) ? type as AccountType : null;
+  });
+  const next = useMemo(nextFromLocation, []);
   const [schools, setSchools] = useState<Array<{ id: number; name: string; province: string }>>([]);
   const [schoolsLoading, setSchoolsLoading] = useState(false);
   const [schoolsError, setSchoolsError] = useState("");
@@ -353,7 +366,7 @@ export function SignUpPage() {
                 accountType,
                 ...(import.meta.env.DEV && accountType === "school" ? { schoolId: Number(schoolId) } : {}),
               }}
-              forceRedirectUrl={signUpCompletePath}
+              forceRedirectUrl={withNext(signUpCompletePath, next)}
               appearance={appearance}
             />
           ) : (
@@ -496,7 +509,8 @@ export function AuthCompletePage() {
       if (typedAccount === "employer" && isSignUpFlow) {
         trackEmployerRegistrationSubmitted();
       }
-      window.location.replace(appPath(ACCOUNT_DESTINATIONS[typedAccount]));
+      const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+      window.location.replace(appPath(next ?? ACCOUNT_DESTINATIONS[typedAccount]));
     };
     void complete();
   }, [getToken, isLoaded, isSignedIn, retryAttempt, selectedSchoolId, user]);

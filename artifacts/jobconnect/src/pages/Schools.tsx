@@ -1,4 +1,5 @@
 import { useState } from "react";
+import BrandAvatar from "@/components/public/BrandAvatar";
 import { Link } from "wouter";
 import { useListSchools, getListSchoolsQueryKey } from "@workspace/api-client-react";
 import { GraduationCap, MapPin, Search, ChevronRight } from "lucide-react";
@@ -88,9 +89,7 @@ export default function Schools() {
                     <div className={`h-2 ${i % 2 === 0 ? "bg-[#6e9a86]" : "bg-[#c47c5b]"}`} />
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="flex items-start gap-4 mb-4">
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#fdf0f3]">
-                          <GraduationCap className="h-7 w-7 text-[#bd1e46]" />
-                        </div>
+                        <BrandAvatar name={school.name} src={school.logo} kind="school" className="h-14 w-14" />
                         <div className="flex-1 min-w-0">
                           <h3 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[#141d2f] transition-colors group-hover:text-[#c51e4b]">{school.name}</h3>
                           <div className="flex items-center gap-1 text-xs text-[#667085]">

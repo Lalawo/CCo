@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import BrandAvatar, { brandColors } from "@/components/public/BrandAvatar";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { listCompanies } from "@workspace/api-client-react";
@@ -38,25 +39,25 @@ function syncUrl(filters: { search: string; province: string; industry: string }
 
 /** Logo tile; falls back to the company initials so empty profiles still read clearly. */
 export function CompanyLogo({ src, name, className = "h-16 w-16" }: { src: string | null | undefined; name: string; className?: string }) {
-  const initials = name.replace(/^\[Mẫu\]\s*/, "").replace(/^(công ty|cty|tập đoàn)\s+(tnhh|cổ phần|cp)?\s*/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]?.toUpperCase()).join("");
-  return <div className={`${className} flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm`}>
-    {src ? <img src={src} alt={`Logo ${name}`} loading="lazy" className="h-full w-full object-contain p-1.5" />
-      : <span className="font-display text-lg font-extrabold text-[#bd1e49]">{initials || <Building2 className="h-6 w-6 text-slate-400" />}</span>}
-  </div>;
+  return <BrandAvatar name={name} src={src} className={className} />;
 }
 
 /** Cover banner; without an uploaded image we draw a neutral brand pattern instead of a stock photo. */
-export function CompanyCover({ src, className = "" }: { src: string | null | undefined; className?: string }) {
+export function CompanyCover({ src, name = "", className = "" }: { src: string | null | undefined; name?: string; className?: string }) {
+  const [from, to] = brandColors(name || "CareerConnect");
   return <div className={`relative overflow-hidden bg-[#1f2a44] ${className}`}>
     {src ? <img src={src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      : <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(189,30,73,.55),transparent_45%),radial-gradient(circle_at_85%_70%,rgba(56,189,248,.35),transparent_40%),linear-gradient(135deg,#1f2a44,#2b3a5c)]" />}
+      : <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at 18% 20%, ${to}aa, transparent 45%), radial-gradient(circle at 88% 80%, ${from}cc, transparent 50%), linear-gradient(135deg, #111a2e, ${from})` }}>
+        <svg className="absolute -right-6 -top-10 h-44 w-44 text-white/15" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="46" stroke="currentColor" /><circle cx="50" cy="50" r="30" stroke="currentColor" strokeDasharray="3 5" /></svg>
+        <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(white_1px,transparent_1.3px)] [background-size:18px_18px] [mask-image:linear-gradient(90deg,transparent,black)]" />
+      </div>}
   </div>;
 }
 
 function FeaturedCard({ company }: { company: FeaturedCompany }) {
   return <Link href={`/doanh-nghiep/${company.id}`} className="group block w-64 shrink-0 snap-start sm:w-72">
     <article className="h-full overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:shadow-lg">
-      <CompanyCover src={company.coverImage} className="h-28" />
+      <CompanyCover src={company.coverImage} name={company.name} className="h-28" />
       <div className="relative px-4 pb-4 pt-9">
         <CompanyLogo src={company.logo} name={company.name} className="absolute -top-8 left-4 h-14 w-14" />
         <h3 className="line-clamp-1 font-bold text-slate-900 group-hover:text-[#bd1e49]">{company.name}</h3>
@@ -70,7 +71,7 @@ function FeaturedCard({ company }: { company: FeaturedCompany }) {
 function CompanyCard({ company }: { company: Company }) {
   return <Link href={`/doanh-nghiep/${company.id}`} className="group block">
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:border-[#f3b8c6] hover:shadow-lg">
-      <CompanyCover src={company.coverImage} className="h-32" />
+      <CompanyCover src={company.coverImage} name={company.name} className="h-32" />
       <div className="relative flex flex-1 flex-col px-5 pb-5 pt-11">
         <CompanyLogo src={company.logo} name={company.name} className="absolute -top-9 left-5 h-[72px] w-[72px]" />
         {company.status === "active" && <span className="absolute right-4 top-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><BadgeCheck className="h-4 w-4" />Đã xác minh</span>}
