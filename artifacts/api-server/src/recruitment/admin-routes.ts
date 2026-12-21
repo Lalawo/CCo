@@ -26,6 +26,45 @@ export function adminRecruitmentRoutes(): Router {
     res.json({ postings, reviews, salaries });
   });
 
+  /** Operations overview for the platform admin home: real queue sizes, marketplace health and trends. */
+  router.get("/overview", async (_req, res) => {
+    const [totals, daily, slow, expiring] = await Promise.all([
+      db.execute<Record<string, number>>(sql`select
+        (select count(*)::int from job_postings where status = 'pending_review' and deleted_at is null) as pending_postings,
+        (select count(*)::int from companies where status = 'pending') as pending_companies,
+        (select count(*)::int from company_reviews where moderation_status = 'pending') as pending_reviews,
+        (select count(*)::int from salary_reports where moderation_status = 'pending') as pending_salaries,
+        (select count(*)::int from job_postings where status = 'published' and deleted_at is null) as live_postings,
+        (select count(*)::int from job_postings where status = 'published' and deleted_at is null and published_at > now() - interval '7 days') as new_postings_7d,
+        (select count(*)::int from job_applications) as applications_total,
+        (select count(*)::int from job_applications where applied_at > now() - interval '7 days') as applications_7d,
+        (select count(*)::int from job_applications where stage = 'hired') as hires_total,
+        (select count(*)::int from job_applications where stage = 'new' and employer_viewed_at is null and applied_at < now() - interval '7 days') as unanswered_7d,
+        (select count(*)::int from users where deleted_at is null) as users_total,
+        (select count(*)::int from users where deleted_at is null and created_at > now() - interval '7 days') as users_7d,
+        (select count(*)::int from candidate_profiles) as candidates_total,
+        (select count(*)::int from companies where status = 'active') as companies_active,
+        (select count(*)::int from candidate_educations where verification_status = 'verified') as verified_educations`),
+      db.execute<{ day: string; applications: number; postings: number } & Record<string, unknown>>(sql`
+        select to_char(d.day, 'YYYY-MM-DD') as day,
+          (select count(*)::int from job_applications where applied_at >= d.day and applied_at < d.day + interval '1 day') as applications,
+          (select count(*)::int from job_postings where published_at >= d.day and published_at < d.day + interval '1 day') as postings
+        from generate_series(current_date - 13, current_date, interval '1 day') as d(day) order by d.day`),
+      db.execute<{ company_id: number; name: string; waiting: number } & Record<string, unknown>>(sql`
+        select c.id as company_id, c.name, count(*)::int as waiting
+        from job_applications ja join job_postings jp on jp.id = ja.job_posting_id join companies c on c.id = jp.company_id
+        where ja.stage = 'new' and ja.employer_viewed_at is null and ja.applied_at < now() - interval '7 days'
+        group by c.id, c.name order by waiting desc limit 5`),
+      db.execute<{ n: number } & Record<string, unknown>>(sql`
+        select count(*)::int as n from job_postings where status = 'published' and deleted_at is null and expires_at between now() and now() + interval '7 days'`),
+    ]);
+    res.json({
+      totals: { ...totals.rows[0], expiring_7d: expiring.rows[0]?.n ?? 0 },
+      daily: daily.rows,
+      slowResponders: slow.rows.map((r) => ({ companyId: r.company_id, name: r.name, waiting: r.waiting })),
+    });
+  });
+
   router.post("/job-postings/:publicId/decision", async (req, res) => {
     const { publicId } = parse(uuidParam, req.params);
     const { decision: d, note } = parse(decision, req.body);

@@ -52,6 +52,8 @@ const PUBLIC_PAGES: Record<string, Omit<PageMetadata, "indexable">> = {
     description:
       "Tìm hiểu thông tin tuyển sinh và các trường trên CareerConnect. Tham khảo nội dung được đăng tải để bắt đầu tìm kiếm lựa chọn học tập phù hợp.",
   },
+  "/nha-tuyen-dung": { title: "Giải pháp tuyển dụng cho doanh nghiệp", description: "Đăng tin miễn phí, nhận hồ sơ có học vấn được nhà trường xác nhận và quản lý ứng viên trên bảng quy trình." },
+  "/nha-truong": { title: "Không gian dành cho nhà trường", description: "Tuyển sinh, đào tạo, xác thực học vấn và theo dõi kết quả việc làm của sinh viên trên một nền tảng." },
   "/nganh-hoc": { title: "Tìm ngành học", description: "Tra cứu ngành học theo trường và danh mục đào tạo, xem thông tin hiện có cùng trạng thái xác minh." },
   "/chuong-trinh": { title: "Chương trình đào tạo", description: "Khám phá chương trình đào tạo theo trường, ngành và trình độ trong danh mục công khai." },
   "/tuyen-sinh/phuong-thuc": { title: "Phương thức tuyển sinh", description: "Tra cứu phương thức xét tuyển theo trường và năm tuyển sinh. Thông tin thiếu nguồn được ghi rõ chưa xác minh." },

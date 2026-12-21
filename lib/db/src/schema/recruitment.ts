@@ -221,8 +221,15 @@ export const candidateEducationsTable = pgTable("candidate_educations", {
   startYear: smallint("start_year"),
   endYear: smallint("end_year"),
   verifiedBySchool: boolean("verified_by_school").notNull().default(false),
+  /** unverified → verified | rejected, decided by the school named in school_id (0007). */
+  verificationStatus: text("verification_status").notNull().default("unverified"),
+  verificationNote: text("verification_note"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  verifiedBy: bigint("verified_by", { mode: "number" }).references(() => usersTable.id),
 }, (t) => [
   index("candidate_educations_profile").on(t.profileId),
+  index("candidate_educations_school_status").on(t.schoolId, t.verificationStatus).where(sql`${t.schoolId} is not null`),
+  check("candidate_educations_verification_status_check", sql`${t.verificationStatus} in ('unverified', 'verified', 'rejected')`),
   check("candidate_educations_gpa_scale_check", sql`${t.gpaScale} is null or ${t.gpaScale} in (4, 10)`),
 ]);
 
