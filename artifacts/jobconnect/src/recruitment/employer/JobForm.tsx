@@ -8,15 +8,17 @@ import { useToast } from "@/hooks/use-toast";
 import { useEmployerActions, useEmployerPosting, useMeta, useSkillSearch, type EmploymentType, type EmployerPostingDetail, type Kind, type Level, type PostingInput, type WorkMode } from "../api";
 import { EMPLOYMENT_LABEL, Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, Spinner, WORK_MODE_LABEL, formatSalary, inputClass } from "../shared";
 import { usePostingOwner } from "./company";
+import { InternshipPostingSection, blankInternship, internshipFromDetail, internshipPayload, missingInternship, type InternshipForm } from "./InternshipPostingSection";
 
 type Form = {
   kind: Kind; internshipTrack: string; title: string; industryId: string; provinceId: string; address: string; level: string; employmentType: EmploymentType; workMode: WorkMode;
   headcount: string; salaryMin: string; salaryMax: string; salaryNegotiable: boolean; minYearsExperience: string; durationWeeks: string;
   description: string; requirements: string; benefits: string; expiresAt: string; skills: { id?: number; name: string }[];
+  intern: InternshipForm;
 };
 const blank = (kind: Kind): Form => ({
   kind, internshipTrack: "employment", title: "", industryId: "", provinceId: "", address: "", level: kind === "internship" ? "intern" : "", employmentType: kind === "internship" ? "internship" : "full_time",
-  workMode: "onsite", headcount: "1", salaryMin: "", salaryMax: "", salaryNegotiable: false, minYearsExperience: "", durationWeeks: "", description: "", requirements: "", benefits: "", expiresAt: "", skills: [],
+  workMode: "onsite", headcount: "1", salaryMin: "", salaryMax: "", salaryNegotiable: false, minYearsExperience: "", durationWeeks: "", description: "", requirements: "", benefits: "", expiresAt: "", skills: [], intern: blankInternship(),
 });
 const fromDetail = (d: EmployerPostingDetail): Form => ({
   kind: d.kind, internshipTrack: d.internshipTrack ?? "employment", title: d.title, industryId: d.industryId ? String(d.industryId) : "", provinceId: d.provinceId ? String(d.provinceId) : "",
@@ -24,6 +26,7 @@ const fromDetail = (d: EmployerPostingDetail): Form => ({
   salaryMin: d.salaryMin ? String(d.salaryMin / 1_000_000) : "", salaryMax: d.salaryMax ? String(d.salaryMax / 1_000_000) : "", salaryNegotiable: d.salaryNegotiable,
   minYearsExperience: d.minYearsExperience != null ? String(d.minYearsExperience) : "", durationWeeks: d.durationWeeks ? String(d.durationWeeks) : "",
   description: d.description, requirements: d.requirements, benefits: d.benefits ?? "", expiresAt: d.expiresAt ? d.expiresAt.slice(0, 10) : "", skills: d.skills,
+  intern: internshipFromDetail(d),
 });
 const num = (text: string) => (text.trim() === "" ? null : Number(text));
 
@@ -92,12 +95,15 @@ function Content() {
       minYearsExperience: num(f.minYearsExperience), durationWeeks: f.kind === "internship" ? num(f.durationWeeks) : null,
       description: f.description, requirements: f.requirements, benefits: f.benefits || null,
       expiresAt: f.expiresAt ? new Date(`${f.expiresAt}T23:59:59`).toISOString() : null, skills: f.skills.map((s) => s.id ?? s.name),
+      ...(f.kind === "internship" ? internshipPayload(f.intern) : {}),
     };
   }
 
   async function save(publish: boolean) {
     const body = validate();
     if (!body) return;
+    const missing = publish && form!.kind === "internship" ? missingInternship(form!.intern) : [];
+    if (missing.length) { toast({ title: "Tin thực tập còn thiếu thông tin", description: `${missing.join(", ")}. Bạn vẫn có thể lưu nháp.`, variant: "destructive" }); return; }
     try {
       const saved = publicId ? await actions.updatePosting.mutateAsync({ publicId, body }) : await actions.createPosting.mutateAsync(body);
       let message = "Đã lưu tin";
@@ -170,6 +176,8 @@ function Content() {
         </div>
         {errors.salary && <p className="mt-1 text-xs text-red-600">{errors.salary}</p>}
       </section>
+
+      {isInternship && <InternshipPostingSection value={form.intern} onChange={(intern) => set("intern", intern)} />}
 
       <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="font-bold text-slate-900">Nội dung tin</h2>

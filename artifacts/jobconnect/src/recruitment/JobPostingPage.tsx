@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { InternshipPostingDetails } from "./InternshipPostingDetails";
 import { ApiError, api, useCandidateActions, usePosting, useResumes, useSession, type Kind, type PostingDetail } from "./api";
 import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Logo, PostingCard, Spinner, StageBadge, WORK_MODE_LABEL, formatDate, formatSalary, inputClass, postingHref, usePortalHref } from "./shared";
 
@@ -174,6 +175,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
       >
         <DetailSection title="Mô tả công việc" icon={Briefcase}><DetailText text={posting.description} /></DetailSection>
         <DetailSection title="Yêu cầu ứng viên" icon={Users}><DetailText text={posting.requirements} /></DetailSection>
+        <InternshipPostingDetails posting={posting} />
         {posting.benefits && <DetailSection title="Quyền lợi" icon={Wallet}><DetailText text={posting.benefits} /></DetailSection>}
         {posting.skills.length > 0 && (
           <DetailSection title="Kỹ năng liên quan">

@@ -30,8 +30,8 @@ export function candidateNav(student: boolean, features: Features, counts: Count
     ]},
     { label: student ? "Thực tập & việc đầu tiên" : "Tìm việc", items: [
       ...(student ? [
+        { href: "/student/internships", label: "Thực tập của tôi", icon: Handshake, keywords: "đăng ký thực tập tốt nghiệp học phần nơi thực tập trường duyệt" },
         { href: "/thuc-tap", label: "Tìm thực tập", icon: GraduationCap, external: true },
-        { href: "/thuc-tap/tot-nghiep", label: "Thực tập tốt nghiệp", icon: Handshake, external: true, badge: "Demo" },
         { href: "/viec-lam?cap-bac=intern,fresher", label: "Việc cho sinh viên", icon: Search, external: true },
       ] as PortalNavItem[] : [
         { href: "/viec-lam", label: "Tìm việc làm", icon: Search, external: true },
