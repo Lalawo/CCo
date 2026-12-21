@@ -155,3 +155,118 @@ export function getHomepageHeroContent(
       .slice(0, 5),
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Homepage v3: content blocks that do not come from the database.     */
+/* Every link points to a page that exists today; nothing here is a    */
+/* metric, ranking or testimonial.                                     */
+/* ------------------------------------------------------------------ */
+
+export type HomeRolePath = {
+  id: "pupil" | "student" | "professional" | "employer" | "school";
+  label: string;
+  title: string;
+  description: string;
+  tone: { bg: string; ring: string; icon: string; text: string };
+  links: Array<{ label: string; href: string }>;
+  cta: { label: string; href: string };
+};
+
+/** "Bạn là ai?" — one entry per group the platform serves, in the order of a career lifecycle. */
+export const HOME_ROLE_PATHS: HomeRolePath[] = [
+  {
+    id: "pupil",
+    label: "Học sinh & phụ huynh",
+    title: "Chọn ngành, chọn trường",
+    description: "Tra điểm chuẩn, so sánh trường và khám phá ngành học phù hợp trước kỳ tuyển sinh.",
+    tone: { bg: "bg-amber-50", ring: "hover:border-amber-300", icon: "bg-amber-500", text: "text-amber-700" },
+    links: [
+      { label: "Tra cứu điểm chuẩn", href: "/diem-chuan" },
+      { label: "So sánh trường", href: "/so-sanh/truong-hoc" },
+      { label: "Khám phá ngành học", href: "/nganh-hoc" },
+    ],
+    cta: { label: "Thông tin tuyển sinh", href: "/tuyen-sinh" },
+  },
+  {
+    id: "student",
+    label: "Sinh viên",
+    title: "Thực tập & việc đầu tiên",
+    description: "Tìm thực tập đúng chuyên ngành, chuẩn bị CV và định hướng lộ trình ngay từ năm nhất.",
+    tone: { bg: "bg-sky-50", ring: "hover:border-sky-300", icon: "bg-sky-600", text: "text-sky-700" },
+    links: [
+      { label: "Việc làm thực tập", href: "/thuc-tap" },
+      { label: "Trắc nghiệm nghề nghiệp", href: "/cong-cu/trac-nghiem-tinh-cach" },
+      { label: "Lộ trình nghề nghiệp", href: "/dinh-huong/lo-trinh" },
+    ],
+    cta: { label: "Tạo hồ sơ sinh viên", href: "/sign-up" },
+  },
+  {
+    id: "professional",
+    label: "Người đi làm",
+    title: "Việc tốt hơn, lương xứng đáng",
+    description: "Tìm việc theo ngành và địa điểm, tra cứu lương thị trường, nhận thông báo việc phù hợp.",
+    tone: { bg: "bg-rose-50", ring: "hover:border-rose-300", icon: "bg-[#c51e4b]", text: "text-[#bd1e49]" },
+    links: [
+      { label: "Tìm việc làm", href: "/viec-lam" },
+      { label: "Tra cứu lương", href: "/luong" },
+      { label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net" },
+    ],
+    cta: { label: "Tạo hồ sơ ứng viên", href: "/sign-up" },
+  },
+  {
+    id: "employer",
+    label: "Nhà tuyển dụng",
+    title: "Tuyển đúng người, nhanh hơn",
+    description: "Đăng tin, quản lý hồ sơ theo quy trình và tiếp cận sinh viên từ các trường đối tác.",
+    tone: { bg: "bg-violet-50", ring: "hover:border-violet-300", icon: "bg-violet-600", text: "text-violet-700" },
+    links: [
+      { label: "Đăng tin tuyển dụng", href: "/dang-tin" },
+      { label: "Danh bạ doanh nghiệp", href: "/doanh-nghiep" },
+      { label: "Tra cứu mặt bằng lương", href: "/luong" },
+    ],
+    cta: { label: "Đăng tin miễn phí", href: "/dang-tin" },
+  },
+  {
+    id: "school",
+    label: "Nhà trường",
+    title: "Kết nối đào tạo và việc làm",
+    description: "Giới thiệu chương trình, đăng tin tuyển sinh và mở cơ hội thực tập cho sinh viên.",
+    tone: { bg: "bg-emerald-50", ring: "hover:border-emerald-300", icon: "bg-emerald-600", text: "text-emerald-700" },
+    links: [
+      { label: "Danh sách trường", href: "/truong-hoc" },
+      { label: "Chương trình đào tạo", href: "/chuong-trinh" },
+      { label: "Tin tuyển sinh", href: "/tin-tuyen-sinh" },
+    ],
+    cta: { label: "Đăng ký tài khoản trường", href: "/sign-up" },
+  },
+];
+
+/** The lifecycle the platform covers end to end, which is what sets it apart from job-only boards. */
+export const HOME_CAREER_JOURNEY: Array<{ step: string; title: string; description: string; href: string; cta: string }> = [
+  { step: "01", title: "Hiểu bản thân", description: "Làm trắc nghiệm MBTI, Holland, DISC để biết điểm mạnh và nhóm nghề hợp với mình.", href: "/cong-cu/trac-nghiem-tinh-cach", cta: "Làm trắc nghiệm" },
+  { step: "02", title: "Chọn ngành, chọn trường", description: "Xem điểm chuẩn nhiều năm, so sánh chương trình và cơ hội nghề nghiệp sau tốt nghiệp.", href: "/diem-chuan", cta: "Tra điểm chuẩn" },
+  { step: "03", title: "Thực tập đúng chuyên ngành", description: "Ứng tuyển thực tập tại doanh nghiệp, theo dõi trạng thái hồ sơ trên một trang.", href: "/thuc-tap", cta: "Tìm thực tập" },
+  { step: "04", title: "Việc làm đầu tiên", description: "Tìm việc cho người mới tốt nghiệp, chuẩn bị CV và phỏng vấn với cẩm nang.", href: "/viec-lam?cap-bac=fresher", cta: "Việc cho fresher" },
+  { step: "05", title: "Phát triển sự nghiệp", description: "Tra cứu lương, theo dõi doanh nghiệp và đón cơ hội tốt hơn khi bạn sẵn sàng.", href: "/luong", cta: "Tra cứu lương" },
+];
+
+/** Free tools shown on the homepage. Paths match `src/data/tools` and the router. */
+export const HOME_TOOLS: Array<{ id: string; title: string; description: string; href: string; badge: string }> = [
+  { id: "gross-net", title: "Tính lương Gross – Net", description: "Quy đổi hai chiều theo biểu thuế và mức đóng bảo hiểm hiện hành.", href: "/cong-cu/tinh-luong-gross-net", badge: "Lương" },
+  { id: "salary", title: "Tra cứu lương", description: "Mức lương theo vị trí, cấp bậc và khu vực.", href: "/luong", badge: "Lương" },
+  { id: "bhxh", title: "Tính BHXH một lần", description: "Ước tính số tiền nhận BHXH một lần theo quy định mới.", href: "/cong-cu/tinh-bhxh-mot-lan", badge: "Bảo hiểm" },
+  { id: "compass", title: "La bàn hướng nghiệp", description: "Chọn khối ngành để xem vị trí, lộ trình và kỹ năng cần có.", href: "/cong-cu/la-ban-huong-nghiep", badge: "Hướng nghiệp" },
+  { id: "mbti", title: "Trắc nghiệm MBTI", description: "32 câu, khoảng 8 phút, có kết quả và gợi ý nghề ngay.", href: "/cong-cu/trac-nghiem/mbti", badge: "Trắc nghiệm" },
+  { id: "holland", title: "Trắc nghiệm Holland", description: "Tìm nhóm sở thích nghề nghiệp RIASEC của bạn.", href: "/cong-cu/trac-nghiem/holland", badge: "Trắc nghiệm" },
+];
+
+/** Quick links under the hero search. */
+export const HOME_QUICK_ENTRIES: Array<{ id: string; label: string; hint: string; href: string }> = [
+  { id: "jobs", label: "Việc làm", hint: "Theo ngành, địa điểm, mức lương", href: "/viec-lam" },
+  { id: "internships", label: "Thực tập", hint: "Dành cho sinh viên các năm", href: "/thuc-tap" },
+  { id: "scores", label: "Điểm chuẩn", hint: "Tra cứu và so sánh nhiều năm", href: "/diem-chuan" },
+  { id: "quiz", label: "Trắc nghiệm nghề", hint: "MBTI, Holland, DISC, EQ…", href: "/cong-cu/trac-nghiem-tinh-cach" },
+];
+
+/** Provinces featured as shortcuts, by name as stored in the recruitment catalogue. */
+export const HOME_FEATURED_PROVINCES = ["Hà Nội", "TP.HCM", "Đà Nẵng", "Hải Phòng", "Cần Thơ", "Bình Dương", "Đồng Nai", "Bắc Ninh", "Quảng Ninh", "Khánh Hòa", "Huế", "Nghệ An"];

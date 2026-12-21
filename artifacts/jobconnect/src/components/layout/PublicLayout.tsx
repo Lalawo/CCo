@@ -30,9 +30,10 @@ const PORTALS = [
 ];
 
 const FOOTER_COLUMNS = [
-  { title: "Ứng viên", links: [{ label: "Việc làm", href: "/viec-lam" }, { label: "Thực tập", href: "/thuc-tap" }, { label: "Tra cứu lương", href: "/luong" }, { label: "Công cụ", href: "/cong-cu" }, { label: "Blog", href: "/blog" }] },
-  { title: "Doanh nghiệp", links: [{ label: "Danh sách doanh nghiệp", href: "/doanh-nghiep" }, { label: "Đăng tin tuyển dụng", href: "/dang-tin" }] },
-  { title: "Tuyển sinh & hướng nghiệp", links: [{ label: "Trường học", href: "/truong-hoc" }, { label: "Ngành học", href: "/nganh-hoc" }, { label: "Điểm chuẩn", href: "/diem-chuan" }, { label: "Khám phá bản thân", href: "/dinh-huong/ban-than" }] },
+  { title: "Người tìm việc", links: [{ label: "Việc làm", href: "/viec-lam" }, { label: "Việc cho người mới", href: "/viec-lam?cap-bac=fresher" }, { label: "Việc từ xa / hybrid", href: "/viec-lam?hinh-thuc=remote,hybrid" }, { label: "Tra cứu lương", href: "/luong" }, { label: "Tin đã lưu", href: "/saved" }] },
+  { title: "Học sinh & sinh viên", links: [{ label: "Thực tập", href: "/thuc-tap" }, { label: "Trường học", href: "/truong-hoc" }, { label: "Ngành học", href: "/nganh-hoc" }, { label: "Điểm chuẩn", href: "/diem-chuan" }, { label: "Khám phá bản thân", href: "/dinh-huong/ban-than" }] },
+  { title: "Nhà tuyển dụng & nhà trường", links: [{ label: "Đăng tin tuyển dụng", href: "/dang-tin" }, { label: "Danh bạ doanh nghiệp", href: "/doanh-nghiep" }, { label: "Không gian nhà tuyển dụng", href: "/employer" }, { label: "Không gian nhà trường", href: "/school-admin" }] },
+  { title: "Công cụ & cẩm nang", links: [{ label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net" }, { label: "Tính BHXH một lần", href: "/cong-cu/tinh-bhxh-mot-lan" }, { label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach" }, { label: "Blog hướng nghiệp", href: "/blog" }] },
 ];
 
 const COLUMN_WIDTH = 248;
@@ -170,7 +171,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
               </button>
               {myCareerOpen && <PortalDropdown onNavigate={closeAll} />}
             </div>
-            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#d5003d] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(213,0,61,.8)] transition hover:bg-[#b90035]" data-testid="link-header-sign-up">
+            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#c51e4b] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(213,0,61,.8)] transition hover:bg-[#a91840]" data-testid="link-header-sign-up">
               <Sparkles className="h-3.5 w-3.5" /> <span className="hidden 2xl:inline">Bắt đầu miễn phí</span><span className="2xl:hidden">Đăng ký</span>
             </Link>
           </div>
@@ -196,10 +197,10 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-white/10 bg-[#10182c] text-[#c4ccda]">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:py-12">
-          <div className="grid gap-9 border-b border-white/10 pb-9 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-            <div>
+      <footer className="border-t border-white/10 bg-[#0b1220] text-[#c4ccda]">
+        <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 lg:py-14">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-9 border-b border-white/10 pb-9 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+            <div className="col-span-2 lg:col-span-1">
               <Link href="/" className="inline-flex items-center gap-2 font-display text-sm font-bold text-white" data-testid="link-footer-home">
                 <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#bd1e46] text-white"><BriefcaseBusiness className="h-4 w-4" /></span>
                 <span>Career<span className="text-[#f15b78]">Connect</span><span className="font-medium text-white/50">.vn</span></span>
@@ -215,7 +216,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
               <div key={column.title}>
                 <h2 className="text-xs font-bold text-white">{column.title}</h2>
                 <ul className="mt-3 space-y-2">
-                  {column.links.map((item) => <li key={item.href}><Link href={item.href} className="text-xs leading-5 text-[#c4ccda] transition hover:text-white">{item.label}</Link></li>)}
+                  {column.links.map((item) => <li key={item.label}><Link href={item.href} className="text-xs leading-5 text-[#c4ccda] transition hover:text-white">{item.label}</Link></li>)}
                 </ul>
               </div>
             ))}
@@ -398,7 +399,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
       </div>
       <div className="grid grid-cols-2 gap-2 border-t border-[#eceef2] bg-white px-4 py-3 shadow-[0_-8px_20px_-16px_rgba(20,31,52,.4)]">
         <Link href="/sign-in" onClick={onNavigate} className="rounded-full border border-[#dfe2e9] py-2.5 text-center text-sm font-semibold text-[#3c475b]" data-testid="link-mobile-sign-in">Đăng nhập</Link>
-        <Link href="/sign-up" onClick={onNavigate} className="rounded-full bg-[#d5003d] py-2.5 text-center text-sm font-semibold text-white" data-testid="link-mobile-sign-up">Đăng ký</Link>
+        <Link href="/sign-up" onClick={onNavigate} className="rounded-full bg-[#c51e4b] py-2.5 text-center text-sm font-semibold text-white" data-testid="link-mobile-sign-up">Đăng ký</Link>
       </div>
     </div>
   );

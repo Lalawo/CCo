@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { useListSchools, getListSchoolsQueryKey } from "@workspace/api-client-react";
 import { ArrowDownUp, ArrowRight, BookOpen, CalendarDays, ChevronRight, ExternalLink, Filter, GraduationCap, Info, Search, Sparkles, X } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PageHero from "@/components/public/PageHero";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { usePublishedDesignContent, safeContentUrl, type DesignContentKind, type DesignContentRecord } from "@/lib/design-content";
@@ -153,19 +154,17 @@ export function DiscoveryPage({ mode }: { mode: DiscoveryMode }) {
   return (
     <PublicLayout>
       <main className="min-h-[75vh] bg-[#fafbfc] text-[#172235]">
-        <section className="relative overflow-hidden bg-[#172235] px-5 py-10 text-white sm:py-14">
-          <div className="absolute -right-16 -top-28 h-72 w-72 rounded-full border-[38px] border-white/[.035]" />
-          <div className="absolute bottom-0 right-[18%] h-24 w-24 rotate-12 border border-[#e7a34b]/40" />
-          <div className="relative mx-auto max-w-6xl">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.19em] text-[#f3b55e]"><Icon className="h-4 w-4" />{config.eyebrow}</div>
-            <h1 className="mt-3 max-w-3xl font-display text-3xl font-bold tracking-[-.04em] sm:text-[2.65rem]">{config.title}</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#c3cbd6]">{config.description}</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              <Link href="/truong-hoc" className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#172235] hover:bg-[#f5e9ec]">Danh mục trường <ArrowRight className="h-3.5 w-3.5" /></Link>
-              <Link href="/diem-chuan" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10">Điểm chuẩn có nguồn</Link>
-            </div>
+        <PageHero
+          crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Tuyển sinh", href: "/tuyen-sinh" }, { label: config.title }]}
+          eyebrow={<span className="inline-flex items-center gap-2"><Icon className="h-4 w-4" />{config.eyebrow}</span>}
+          title={config.title}
+          description={config.description}
+        >
+          <div className="flex flex-wrap gap-2">
+            <Link href="/truong-hoc" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#172235] hover:bg-[#fdeef2]">Danh mục trường <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href="/diem-chuan" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10">Điểm chuẩn có nguồn</Link>
           </div>
-        </section>
+        </PageHero>
 
         <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:py-9">
           <section className="rounded-2xl border border-[#e6e8ed] bg-white p-4 shadow-[0_8px_28px_-24px_rgba(23,34,53,.38)] sm:p-5">

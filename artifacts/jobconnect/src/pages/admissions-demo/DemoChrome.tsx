@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import PageHero from "@/components/public/PageHero";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowRight, BadgeAlert } from "lucide-react";
 import type { DemoUniversity } from "@/data/admissions-demo";
@@ -18,15 +19,14 @@ export function DemoTag() {
 export function DemoShell({ title, eyebrow, description, children }: { title: string; eyebrow: string; description: string; children: ReactNode }) {
   return (
     <div className="min-h-[70vh] bg-[#f7f8fa]">
-      <div className="border-b border-[#e7e9ee] bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-7 sm:py-10">
-          <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#bd1e46]">{eyebrow} · Tuyển sinh 2026</p>
-          <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div><h1 className="max-w-3xl font-display text-3xl font-extrabold tracking-[-.045em] text-[#172235] sm:text-[2.5rem]">{title}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#697488]">{description}</p></div>
-            <DemoTag />
-          </div>
-        </div>
-      </div>
+      <PageHero
+        containerClassName="mx-auto max-w-7xl px-4 sm:px-7"
+        crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Tuyển sinh", href: "/tuyen-sinh" }, { label: eyebrow }]}
+        eyebrow={`${eyebrow} · Tuyển sinh 2026`}
+        title={title}
+        description={description}
+        aside={<DemoTag />}
+      />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-7 sm:py-8"><DemoNotice />{children}</div>
     </div>
   );

@@ -106,7 +106,7 @@ export function CareerCompassPage() {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Link href={`/viec-lam?q=${encodeURIComponent(field.searchKeyword)}`} className="inline-flex items-center gap-1.5 rounded-md bg-[#d5003d] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#b90035]">Xem việc làm {field.name.toLowerCase()} <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href={`/viec-lam?q=${encodeURIComponent(field.searchKeyword)}`} className="inline-flex items-center gap-1.5 rounded-md bg-[#c51e4b] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#a91840]">Xem việc làm {field.name.toLowerCase()} <ArrowRight className="h-3.5 w-3.5" /></Link>
             <Link href={`/thuc-tap?q=${encodeURIComponent(field.searchKeyword)}`} className="inline-flex items-center gap-1.5 rounded-md border border-[#dfe2e9] bg-white px-4 py-2.5 text-xs font-semibold text-[#3c475b]">Tìm cơ hội thực tập</Link>
           </div>
           <Notice>Nội dung định hướng do CareerConnect biên soạn từ mô tả nghề nghiệp phổ biến, dùng để tham khảo. Đây không phải số liệu thống kê về cựu sinh viên hay thị trường lao động.</Notice>

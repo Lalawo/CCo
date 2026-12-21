@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { ArrowRight, BookOpen, ExternalLink, FileText, Search, Sparkles } from "lucide-react";
 import { usePublishedDesignContent, safeContentUrl, type DesignContentKind, type DesignContentRecord } from "@/lib/design-content";
 import { contentOrigin, publicationLabel, publicContentQueryState, withPublicationFields } from "@/lib/content-publication";
+import PageHero from "@/components/public/PageHero";
 
 export const discoveryNav = [
   { href: "/dinh-huong/ban-than", label: "Hiểu mình" },
@@ -20,18 +21,17 @@ export function isApprovedPublishedRecord(record: DesignContentRecord) {
 
 export function DiscoveryFrame({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: ReactNode }) {
   return <main className="min-h-[70vh] bg-[#f7f8fa] text-[#172235]">
-    <section className="relative overflow-hidden border-b border-[#e4e8ee] bg-white">
-      <div className="pointer-events-none absolute -right-16 -top-28 h-80 w-80 rounded-full bg-[#fff0e2]" />
-      <div className="pointer-events-none absolute right-36 top-14 h-28 w-28 rounded-full border-[18px] border-[#f9e2e4]" />
-      <div className="relative mx-auto max-w-7xl px-4 pb-9 pt-9 sm:px-6 lg:px-8">
-        <div className="mb-5 flex flex-wrap gap-2">
-          {discoveryNav.map(item => <Link key={item.href} href={item.href} data-testid={`link-discovery-${item.href.split("/").pop()}`} aria-current={item.href === window.location.pathname ? "page" : undefined} className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${item.href === window.location.pathname ? "bg-[#172235] text-white" : "border border-[#e0e5eb] bg-white text-[#5e6b7d] hover:border-[#ba1c36] hover:text-[#ba1c36]"}`}>{item.label}</Link>)}
-        </div>
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-[#ba1c36]"><Sparkles className="h-4 w-4" />{eyebrow}</p>
-        <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#667386] sm:text-base">{intro}</p>
+    <PageHero
+      containerClassName="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+      crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Hướng nghiệp", href: "/dinh-huong/ban-than" }, { label: eyebrow }]}
+      eyebrow={<span className="inline-flex items-center gap-2"><Sparkles className="h-4 w-4" />{eyebrow}</span>}
+      title={title}
+      description={intro}
+    >
+      <div className="flex flex-wrap gap-2">
+        {discoveryNav.map(item => <Link key={item.href} href={item.href} data-testid={`link-discovery-${item.href.split("/").pop()}`} aria-current={item.href === window.location.pathname ? "page" : undefined} className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${item.href === window.location.pathname ? "bg-white text-[#172235]" : "border border-white/20 text-white/80 hover:border-white/50 hover:text-white"}`}>{item.label}</Link>)}
       </div>
-    </section>
+    </PageHero>
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</div>
   </main>;
 }

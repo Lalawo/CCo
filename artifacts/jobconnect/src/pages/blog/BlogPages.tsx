@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useParams } from "wouter";
 import { ArrowRight, BookOpen, CalendarDays, ChevronRight, Clock, Search, Tag } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PageHero from "@/components/public/PageHero";
 import {
   BLOG_CATEGORIES, findCategory, findPost, findSubCategory, formatBlogDate, sortedPosts,
   type BlogCategory, type BlogPost,
@@ -115,7 +116,7 @@ function Sidebar({ exclude }: { exclude?: string }) {
       <section className="rounded-xl bg-[#10182c] p-5 text-white">
         <p className="text-sm font-bold">Sẵn sàng ứng tuyển?</p>
         <p className="mt-1 text-xs leading-5 text-white/70">Hàng nghìn việc làm và cơ hội thực tập đang chờ bạn trên CareerConnect.</p>
-        <Link href="/viec-lam" className="mt-3 inline-flex items-center gap-1 rounded-md bg-[#d5003d] px-3 py-2 text-xs font-semibold">Tìm việc ngay <ArrowRight className="h-3.5 w-3.5" /></Link>
+        <Link href="/viec-lam" className="mt-3 inline-flex items-center gap-1 rounded-md bg-[#c51e4b] px-3 py-2 text-xs font-semibold">Tìm việc ngay <ArrowRight className="h-3.5 w-3.5" /></Link>
       </section>
     </aside>
   );
@@ -123,14 +124,9 @@ function Sidebar({ exclude }: { exclude?: string }) {
 
 function Hero({ title, description, crumbs, children }: { title: string; description: string; crumbs: { label: string; href?: string }[]; children?: ReactNode }) {
   return (
-    <section className="bg-[#f7f8fa]">
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        <Breadcrumbs items={crumbs} />
-        <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#172235] sm:text-3xl">{title}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5b6577]">{description}</p>
-        {children}
-      </div>
-    </section>
+    <PageHero containerClassName="mx-auto max-w-7xl px-5 sm:px-8" crumbs={crumbs} title={title} description={description}>
+      {children}
+    </PageHero>
   );
 }
 
@@ -148,9 +144,9 @@ export function BlogHome() {
   return (
     <PublicLayout>
       <Hero title="CareerConnect Blog" description="Cẩm nang tìm việc, phát triển sự nghiệp, kiến thức ngành nghề và tuyển dụng, do Ban biên tập CareerConnect thực hiện." crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Blog" }]}>
-        <label className="mt-5 flex max-w-xl items-center gap-2 rounded-lg border border-[#e2e5eb] bg-white px-3 py-2.5">
+        <label className="flex h-12 max-w-xl items-center gap-2 rounded-xl bg-white px-3">
           <Search className="h-4 w-4 text-[#8b94a3]" />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm bài viết: CV, phỏng vấn, lương..." className="w-full bg-transparent text-sm outline-none" data-testid="input-blog-search" />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm bài viết: CV, phỏng vấn, lương..." className="w-full bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-400" data-testid="input-blog-search" />
         </label>
       </Hero>
       <BlogTabs />
@@ -276,7 +272,7 @@ export function BlogPostPage() {
           </div>
           <div className="mt-6 flex flex-col gap-3 rounded-xl bg-[#f8f0f2] p-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-semibold text-[#29364e]">Áp dụng ngay: tìm việc làm và thực tập phù hợp trên CareerConnect.</p>
-            <Link href="/viec-lam" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#d5003d] px-3 py-2 text-xs font-semibold text-white">Xem việc làm <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href="/viec-lam" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#c51e4b] px-3 py-2 text-xs font-semibold text-white">Xem việc làm <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
           {related.length > 0 && (
             <section className="mt-10">
@@ -297,7 +293,7 @@ function BlogNotFound({ what }: { what: string }) {
       <div className="mx-auto max-w-xl px-5 py-20 text-center">
         <h1 className="text-2xl font-extrabold text-[#172235]">Không tìm thấy {what}</h1>
         <p className="mt-2 text-sm text-[#5b6577]">Đường dẫn có thể đã thay đổi hoặc nội dung đã được gỡ.</p>
-        <Link href="/blog" className="mt-5 inline-flex items-center gap-1 rounded-md bg-[#d5003d] px-4 py-2 text-sm font-semibold text-white">Về trang Blog <ArrowRight className="h-4 w-4" /></Link>
+        <Link href="/blog" className="mt-5 inline-flex items-center gap-1 rounded-md bg-[#c51e4b] px-4 py-2 text-sm font-semibold text-white">Về trang Blog <ArrowRight className="h-4 w-4" /></Link>
       </div>
     </PublicLayout>
   );

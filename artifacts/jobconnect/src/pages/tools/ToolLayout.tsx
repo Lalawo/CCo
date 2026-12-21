@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { ChevronRight, Info } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PageHero from "@/components/public/PageHero";
 import { TOOLS_MENU_ITEMS } from "@/data/tools";
 
 export function usePageTitle(title: string) {
@@ -46,14 +47,14 @@ export function ToolPage({ title, description, crumbs, children, hero }: { title
   usePageTitle(title);
   return (
     <PublicLayout>
-      <section className="bg-[#10182c] text-white">
-        <div className="mx-auto max-w-7xl px-5 py-9 sm:px-8">
-          <Breadcrumbs items={[{ label: "Trang chủ", href: "/" }, { label: "Công cụ", href: "/cong-cu" }, ...crumbs]} />
-          <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-white/75">{description}</p>
-          {hero}
-        </div>
-      </section>
+      <PageHero
+        containerClassName="mx-auto max-w-7xl px-5 sm:px-8"
+        crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Công cụ", href: "/cong-cu" }, ...crumbs]}
+        title={title}
+        description={description}
+      >
+        {hero}
+      </PageHero>
       <ToolTabs />
       <div className="bg-[#f7f8fa]">
         <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">{children}</div>

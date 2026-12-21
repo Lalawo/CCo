@@ -91,7 +91,7 @@ export default function SavedItemsPage() {
               <h2 className="text-xl font-bold text-slate-900">Chưa có mục nào được lưu trên thiết bị này</h2>
               <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">Khi bạn đánh dấu việc làm trên danh sách hoặc trang chi tiết, mục đó sẽ xuất hiện ở đây. Danh sách này không đại diện cho dữ liệu lưu ở tài khoản.</p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Button asChild className="rounded-xl bg-red-600 text-white hover:bg-red-700">
+                <Button asChild className="rounded-xl bg-[#c51e4b] text-white hover:bg-[#a91840]">
                   <Link href="/viec-lam">Khám phá việc làm</Link>
                 </Button>
                 <Button asChild variant="outline" className="rounded-xl">

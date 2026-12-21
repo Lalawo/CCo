@@ -15,6 +15,7 @@ import { ArrowRight, BriefcaseBusiness, Building2, GraduationCap, Search } from 
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PageHero from "@/components/public/PageHero";
 
 type SearchKind = "job" | "internship" | "company" | "school";
 type SearchFormValues = { keyword: string };
@@ -107,13 +108,14 @@ export default function PublicSearchPage() {
   return (
     <PublicLayout>
       <main className="min-h-[60vh] bg-slate-50">
-        <section className="border-b border-slate-200 bg-white">
-          <div className="container mx-auto px-4 py-12">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.15em] text-red-600">CareerConnect</p>
-            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Tìm kiếm cơ hội</h1>
-            <p className="mt-3 max-w-2xl text-slate-600">Tìm trong danh mục việc làm, thực tập, doanh nghiệp hoặc trường học hiện có trên CareerConnect.</p>
+        <PageHero
+          containerClassName="container mx-auto px-4"
+          crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Tìm kiếm" }]}
+          title="Tìm kiếm cơ hội"
+          description="Tìm trong danh mục việc làm, thực tập, doanh nghiệp hoặc trường học hiện có trên CareerConnect."
+        >
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(navigateToCatalog)} className="mt-7 flex max-w-4xl flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row">
+              <form onSubmit={form.handleSubmit(navigateToCatalog)} className="flex max-w-4xl flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row">
                 <FormField
                   control={form.control}
                   name="keyword"
@@ -144,14 +146,13 @@ export default function PublicSearchPage() {
                     {SEARCH_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                 </label>
-                <Button type="submit" data-testid="button-public-search-submit" className="min-h-12 rounded-xl bg-red-600 px-6 text-white hover:bg-red-700">
+                <Button type="submit" data-testid="button-public-search-submit" className="min-h-12 rounded-xl bg-[#c51e4b] px-6 font-bold text-white hover:bg-[#a91840]">
                   Tìm kiếm
                 </Button>
               </form>
             </Form>
-            <p className="mt-3 text-xs leading-5 text-slate-500">Kết quả xem trước được lấy từ danh mục API theo loại đã chọn; thông tin có thể thay đổi và chưa hàm ý đã được xác minh.</p>
-          </div>
-        </section>
+            <p className="mt-3 text-xs leading-5 text-white/55">Kết quả xem trước được lấy từ danh mục API theo loại đã chọn; thông tin có thể thay đổi và chưa hàm ý đã được xác minh.</p>
+        </PageHero>
 
         <section className="container mx-auto px-4 py-9" aria-live="polite">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -160,7 +161,7 @@ export default function PublicSearchPage() {
               <p className="mt-1 text-sm text-slate-500">{hasSearch ? `Xem trước cho “${keyword}” từ danh mục hiện có.` : "Nhập từ khóa để xem các kết quả phù hợp."}</p>
             </div>
             {hasSearch && (
-              <Link href={`${SEARCH_OPTIONS.find(option => option.value === kind)?.path}?q=${encodeURIComponent(keyword)}`} className="inline-flex items-center gap-1 text-sm font-semibold text-red-700 hover:text-red-800">
+              <Link href={`${SEARCH_OPTIONS.find(option => option.value === kind)?.path}?q=${encodeURIComponent(keyword)}`} className="inline-flex items-center gap-1 text-sm font-semibold text-[#bd1e46] hover:underline">
                 Xem toàn bộ danh mục <ArrowRight className="h-4 w-4" />
               </Link>
             )}

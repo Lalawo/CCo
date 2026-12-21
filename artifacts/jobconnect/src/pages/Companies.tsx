@@ -38,7 +38,7 @@ function syncUrl(filters: { search: string; province: string; industry: string }
 
 /** Logo tile; falls back to the company initials so empty profiles still read clearly. */
 export function CompanyLogo({ src, name, className = "h-16 w-16" }: { src: string | null | undefined; name: string; className?: string }) {
-  const initials = name.replace(/^(công ty|cty|tập đoàn)\s+(tnhh|cổ phần|cp)?\s*/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]?.toUpperCase()).join("");
+  const initials = name.replace(/^\[Mẫu\]\s*/, "").replace(/^(công ty|cty|tập đoàn)\s+(tnhh|cổ phần|cp)?\s*/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]?.toUpperCase()).join("");
   return <div className={`${className} flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm`}>
     {src ? <img src={src} alt={`Logo ${name}`} loading="lazy" className="h-full w-full object-contain p-1.5" />
       : <span className="font-display text-lg font-extrabold text-[#bd1e49]">{initials || <Building2 className="h-6 w-6 text-slate-400" />}</span>}
@@ -136,8 +136,8 @@ export default function Companies() {
   }
 
   return <PublicLayout>
-    <section className="relative overflow-hidden bg-[#1f2a44] text-white">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_12%_10%,rgba(189,30,73,.5),transparent_38%),radial-gradient(circle_at_90%_85%,rgba(56,189,248,.25),transparent_40%)]" />
+    <section className="relative overflow-hidden bg-[#0b1220] text-white">
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(48rem_22rem_at_92%_-20%,rgba(197,30,75,.38),transparent),radial-gradient(34rem_20rem_at_-8%_130%,rgba(99,102,241,.22),transparent)]" />
       <div className="container relative mx-auto px-4 pb-24 pt-14 text-center md:pb-28 md:pt-16">
         <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/80"><Building2 className="h-3.5 w-3.5" />Danh bạ doanh nghiệp</p>
         <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-5xl">Tìm hiểu nơi bạn muốn làm việc</h1>
@@ -171,7 +171,7 @@ export default function Companies() {
           </select>
           <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         </label>
-        <Button type="submit" className="h-12 rounded-xl bg-[#bd1e49] px-7 text-base font-semibold text-white hover:bg-[#a3183e]"><Search className="mr-2 h-4 w-4" />Tìm kiếm</Button>
+        <Button type="submit" className="h-12 rounded-xl bg-[#c51e4b] px-7 text-base font-bold text-white hover:bg-[#a91840]"><Search className="mr-2 h-4 w-4" />Tìm kiếm</Button>
       </form>
       {hasFilters && <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-slate-500">Đang lọc:</span>
