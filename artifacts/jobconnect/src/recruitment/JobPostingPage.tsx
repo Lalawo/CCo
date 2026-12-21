@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Bookmark, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Eye, MapPin, Send, Share2, Users, Wallet } from "lucide-react";
+import { BadgeCheck, Bookmark, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Eye, MapPin, Send, Share2, ShieldAlert, Users, Wallet } from "lucide-react";
+import { DetailHero, DetailLayout, DetailSection, DetailText, FactList, MobileActionBar, SideCard, heroPrimary, heroSecondary } from "@/components/public/Detail";
 import PublicLayout from "@/components/layout/PublicLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,16 +46,6 @@ function useSeo(posting: PostingDetail | undefined) {
   }, [posting]);
 }
 
-function Block({ title, text }: { title: string; text: string | null }) {
-  if (!text) return null;
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <h2 className="mb-2 text-base font-bold text-slate-900">{title}</h2>
-      {/* Rendered as text (never as HTML) so employer-supplied content cannot inject markup. */}
-      <div className="whitespace-pre-line text-sm leading-7 text-slate-700">{text}</div>
-    </section>
-  );
-}
 
 export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
   const { id = "" } = useParams<{ id: string }>();
@@ -120,81 +111,103 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
     [Eye, "Kinh nghiệm", posting.minYearsExperience ? `Từ ${posting.minYearsExperience} năm` : "Không yêu cầu"],
   ];
 
+  const typeLabel = kind === "internship" ? "Thực tập" : "Việc làm";
+  const applyButton = (extra = "") => application
+    ? <Link href={ph("/candidate/applied-jobs")} className={`${heroPrimary} bg-emerald-600 hover:bg-emerald-700 ${extra}`}><CheckCircle2 className="h-4 w-4" />Đã ứng tuyển · xem trạng thái</Link>
+    : <button type="button" onClick={openApply} className={`${heroPrimary} ${extra}`}><Send className="h-4 w-4" />Ứng tuyển ngay</button>;
+  const toggleSave = () => (isSignedIn ? actions.toggleSaved.mutate({ publicId: posting.publicId, saved: !saved }) : signIn());
+
   return (
     <PublicLayout>
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <nav className="mb-4 text-xs text-slate-500" aria-label="Đường dẫn">
-          <Link href="/" className="hover:underline">Trang chủ</Link> / <Link href={listHref} className="hover:underline">{kind === "internship" ? "Thực tập" : "Việc làm"}</Link>
-          {posting.industryName && <> / <Link href={`${listHref}?nganh=${posting.industryId}`} className="hover:underline">{posting.industryName}</Link></>}
-        </nav>
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="space-y-4">
-            <header className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="flex gap-4">
-                <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
-                <div className="min-w-0 flex-1">
-                  <h1 className="font-display text-2xl font-extrabold leading-snug tracking-tight text-[#172235]">{posting.title}</h1>
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
-                    {posting.companyId ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="font-medium hover:underline">{owner}</Link> : owner}
-                    {posting.companyVerified && <span className="inline-flex items-center gap-1 text-xs text-emerald-700"><BadgeCheck className="h-3.5 w-3.5" />Doanh nghiệp đã xác minh</span>}
-                  </p>
-                </div>
-              </div>
-              <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {facts.map(([Icon, label, value]) => (
-                  <div key={label} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-[#f9edf0] text-[#bd1e49]"><Icon className="h-4 w-4" /></span>
-                    <div><dt className="text-xs text-slate-500">{label}</dt><dd className="text-sm font-semibold text-slate-800">{value}</dd></div>
-                  </div>
-                ))}
-              </dl>
-              {posting.skills.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {posting.skills.map((s) => <Link key={s.id} href={`${listHref}?q=${encodeURIComponent(s.name)}`}><Badge variant="secondary" className="font-normal hover:bg-slate-200">{s.name}</Badge></Link>)}
-                </div>
-              )}
-              <div className="mt-5 flex flex-wrap items-center gap-2">
-                {application
-                  ? <Button asChild variant="outline"><Link href={ph("/candidate/applied-jobs")}><CheckCircle2 className="mr-1.5 h-4 w-4 text-emerald-600" />Đã ứng tuyển · xem trạng thái</Link></Button>
-                  : <Button onClick={openApply} className="bg-[#bd1e49] px-6 font-bold hover:bg-[#a91840]"><Send className="mr-1.5 h-4 w-4" />Ứng tuyển ngay</Button>}
-                <Button variant="outline" aria-pressed={saved} onClick={() => (isSignedIn ? actions.toggleSaved.mutate({ publicId: posting.publicId, saved: !saved }) : signIn())}>
-                  <Bookmark className="mr-1.5 h-4 w-4" fill={saved ? "currentColor" : "none"} />{saved ? "Đã lưu" : "Lưu tin"}
-                </Button>
-                <Button variant="ghost" onClick={share}><Share2 className="mr-1.5 h-4 w-4" />Chia sẻ</Button>
-                {application && <StageBadge stage={application.stage} />}
-                <span className="ml-auto text-xs text-slate-500">{posting.applyCount} lượt ứng tuyển · {posting.viewCount} lượt xem</span>
-              </div>
-            </header>
+      <DetailHero
+        crumbs={[
+          { label: "Trang chủ", href: "/" },
+          { label: typeLabel, href: listHref },
+          ...(posting.industryName ? [{ label: posting.industryName, href: `${listHref}?nganh=${posting.industryId}` }] : []),
+        ]}
+        logo={<Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />}
+        title={posting.title}
+        subtitle={
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {posting.companyId ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="font-semibold text-white hover:underline">{owner}</Link> : <span className="font-semibold text-white">{owner}</span>}
+            {posting.companyVerified && <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300"><BadgeCheck className="h-3.5 w-3.5" />Đã xác minh</span>}
+          </span>
+        }
+        chips={[
+          { icon: Wallet, label: formatSalary(posting), tone: "brand" },
+          { icon: MapPin, label: posting.provinceName ?? "Chưa cập nhật địa điểm" },
+          { icon: Eye, label: posting.minYearsExperience ? `Từ ${posting.minYearsExperience} năm kinh nghiệm` : "Không yêu cầu kinh nghiệm" },
+          { icon: CalendarClock, label: posting.expiresAt ? `Hạn nộp ${formatDate(posting.expiresAt)}` : "Nhận hồ sơ đến khi tuyển đủ" },
+        ]}
+        actions={<>
+          {applyButton()}
+          <button type="button" aria-pressed={saved} onClick={toggleSave} className={heroSecondary}><Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />{saved ? "Đã lưu" : "Lưu tin"}</button>
+          <button type="button" onClick={share} className={heroSecondary}><Share2 className="h-4 w-4" />Chia sẻ</button>
+          {application && <StageBadge stage={application.stage} />}
+        </>}
+        meta={`${posting.applyCount} lượt ứng tuyển · ${posting.viewCount} lượt xem`}
+      />
 
-            <Block title="Mô tả công việc" text={posting.description} />
-            <Block title="Yêu cầu ứng viên" text={posting.requirements} />
-            <Block title="Quyền lợi" text={posting.benefits} />
-            {posting.source === "crawler" && posting.sourceUrl && (
-              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                Tin được tổng hợp từ nguồn bên ngoài. <a href={posting.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-semibold underline">Xem tin gốc<ExternalLink className="h-3 w-3" /></a>
-              </p>
-            )}
-            <p className="text-xs text-slate-500">Cảnh báo an toàn: nhà tuyển dụng hợp pháp không yêu cầu ứng viên đặt cọc hay nộp phí. Nếu thấy dấu hiệu bất thường, hãy dừng lại và báo cho CareerConnect.</p>
+      <DetailLayout
+        aside={<>
+          <SideCard title="Thông tin chung">
+            <FactList items={facts.map(([icon, label, value]) => ({ icon, label, value }))} />
+          </SideCard>
+          <SideCard title={`Về ${posting.companyName ? "doanh nghiệp" : "đơn vị tuyển dụng"}`}>
+            <div className="flex items-center gap-3">
+              <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
+              <div className="min-w-0">
+                <p className="font-semibold leading-5 text-[#1d2939]">{owner}</p>
+                {posting.companySize && <p className="mt-0.5 text-xs text-[#667085]">Quy mô: {posting.companySize}</p>}
+              </div>
+            </div>
+            {posting.companyDescription && <p className="mt-3 line-clamp-5 text-sm leading-6 text-[#475467]">{posting.companyDescription}</p>}
+            {posting.companyId && <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link href={`/doanh-nghiep/${posting.companyId}`}><Building2 className="mr-1.5 h-4 w-4" />Xem trang công ty & đánh giá</Link></Button>}
+            {posting.companyId && <Button asChild variant="ghost" size="sm" className="mt-1 w-full"><Link href={`${listHref}?cong-ty=${posting.companyId}`}>Tất cả tin của công ty</Link></Button>}
+          </SideCard>
+          {posting.similar.length > 0 && (
+            <SideCard title={`${typeLabel} tương tự`}>
+              <div className="-mx-1 space-y-2">{posting.similar.map((s) => <PostingCard key={s.publicId} posting={s} />)}</div>
+            </SideCard>
+          )}
+        </>}
+      >
+        <DetailSection title="Mô tả công việc" icon={Briefcase}><DetailText text={posting.description} /></DetailSection>
+        <DetailSection title="Yêu cầu ứng viên" icon={Users}><DetailText text={posting.requirements} /></DetailSection>
+        {posting.benefits && <DetailSection title="Quyền lợi" icon={Wallet}><DetailText text={posting.benefits} /></DetailSection>}
+        {posting.skills.length > 0 && (
+          <DetailSection title="Kỹ năng liên quan">
+            <div className="flex flex-wrap gap-2">
+              {posting.skills.map((s) => <Link key={s.id} href={`${listHref}?q=${encodeURIComponent(s.name)}`} className="rounded-full border border-[#e6e8ed] bg-[#f6f7f9] px-3 py-1.5 text-[13px] text-[#344054] hover:border-[#c51e4b] hover:text-[#bd1e46]">{s.name}</Link>)}
+            </div>
+          </DetailSection>
+        )}
+        <DetailSection title="Địa điểm làm việc" icon={MapPin}>
+          <p className="text-[15px] text-[#344054]">{[posting.address, posting.provinceName].filter(Boolean).join(", ") || "Chưa cập nhật"}</p>
+          <p className="mt-1 text-sm text-[#667085]">{EMPLOYMENT_LABEL[posting.employmentType]} · {WORK_MODE_LABEL[posting.workMode]}</p>
+        </DetailSection>
+        <DetailSection title="Cách ứng tuyển">
+          <p className="text-[15px] leading-7 text-[#344054]">Bấm “Ứng tuyển ngay”, chọn CV và gửi kèm thư giới thiệu nếu có. Bạn theo dõi trạng thái hồ sơ trong mục Việc đã ứng tuyển.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {application
+              ? <Button asChild variant="outline"><Link href={ph("/candidate/applied-jobs")}><CheckCircle2 className="mr-1.5 h-4 w-4 text-emerald-600" />Đã ứng tuyển · xem trạng thái</Link></Button>
+              : <Button onClick={openApply} className="bg-[#c51e4b] px-6 font-bold hover:bg-[#a91840]"><Send className="mr-1.5 h-4 w-4" />Ứng tuyển ngay</Button>}
+            <Button variant="outline" aria-pressed={saved} onClick={toggleSave}><Bookmark className="mr-1.5 h-4 w-4" fill={saved ? "currentColor" : "none"} />{saved ? "Đã lưu" : "Lưu tin"}</Button>
           </div>
+        </DetailSection>
+        {posting.source === "crawler" && posting.sourceUrl && (
+          <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            Tin được tổng hợp từ nguồn bên ngoài. <a href={posting.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-semibold underline">Xem tin gốc<ExternalLink className="h-3 w-3" /></a>
+          </p>
+        )}
+        <p className="flex gap-2 rounded-xl border border-[#e6e8ed] bg-white p-3 text-xs leading-5 text-[#667085]"><ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" />Cảnh báo an toàn: nhà tuyển dụng hợp pháp không yêu cầu ứng viên đặt cọc hay nộp phí. Nếu thấy dấu hiệu bất thường, hãy dừng lại và báo cho CareerConnect.</p>
+        <div className="h-16 lg:hidden" aria-hidden />
+      </DetailLayout>
 
-          <aside className="space-y-4">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900"><Building2 className="h-4 w-4" />Về {posting.companyName ? "doanh nghiệp" : "đơn vị tuyển dụng"}</h2>
-              <p className="font-semibold text-slate-800">{owner}</p>
-              {posting.companySize && <p className="mt-1 text-xs text-slate-500">Quy mô: {posting.companySize}</p>}
-              {posting.companyDescription && <p className="mt-2 line-clamp-5 text-sm text-slate-600">{posting.companyDescription}</p>}
-              {posting.companyId && <Button asChild variant="outline" size="sm" className="mt-3 w-full"><Link href={`/doanh-nghiep/${posting.companyId}`}>Xem trang công ty & đánh giá</Link></Button>}
-              {posting.companyId && <Button asChild variant="ghost" size="sm" className="mt-1 w-full"><Link href={`${listHref}?cong-ty=${posting.companyId}`}>Tất cả tin của công ty</Link></Button>}
-            </section>
-            {posting.similar.length > 0 && (
-              <section>
-                <h2 className="mb-2 text-sm font-bold text-slate-900">Việc làm tương tự</h2>
-                <div className="space-y-2">{posting.similar.map((s) => <PostingCard key={s.publicId} posting={s} />)}</div>
-              </section>
-            )}
-          </aside>
-        </div>
-      </div>
+      <MobileActionBar>
+        {applyButton("flex-1")}
+        <button type="button" aria-label={saved ? "Bỏ lưu tin" : "Lưu tin"} aria-pressed={saved} onClick={toggleSave} className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#e6e8ed] text-[#344054]"><Bookmark className="h-5 w-5" fill={saved ? "currentColor" : "none"} /></button>
+      </MobileActionBar>
 
       <Dialog open={applyOpen} onOpenChange={setApplyOpen}>
         <DialogContent>

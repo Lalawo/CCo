@@ -68,3 +68,9 @@ Trên điện thoại, các khối thẻ theo nhóm, hành trình và công cụ
 ## 5. Chân trang
 
 Năm cột: giới thiệu và liên hệ, Người tìm việc, Học sinh & sinh viên, Nhà tuyển dụng & nhà trường, Công cụ & cẩm nang. Trên điện thoại hiển thị hai cột.
+
+## Cập nhật v3.1
+
+- **Hero trang chủ**: giữ bố cục cũ (căn giữa, ô tìm kiếm trắng có từ khoá + tỉnh/thành, chip "Phổ biến", 4 số liệu thật từ `/api/dashboard/stats`, sóng ở đáy). Các phần bên dưới theo giao diện mới.
+- **Menu**: mỗi menu xổ xuống có cùng thứ tự: cột chính (mục có mô tả) → cột lọc nhanh (ngành nghề, địa điểm, chuyên mục…) → ô gợi ý bên phải. Danh sách ngành/tỉnh lấy từ `useMeta()`, bài blog mới lấy từ dữ liệu blog.
+- **Màn hình chi tiết** (`artifacts/jobconnect/src/components/public/Detail.tsx`): tin tuyển dụng/thực tập, trường học, doanh nghiệp, bài blog dùng chung một trình tự đọc: đầu trang tối (breadcrumb → logo + tên → chip thông tin chính → nút hành động) → các mục nội dung bên trái → cột tóm tắt dính bên phải (trên điện thoại xuống cuối) → thanh hành động cố định ở đáy trên điện thoại cho tin tuyển dụng.

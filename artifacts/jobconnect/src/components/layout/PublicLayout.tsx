@@ -5,7 +5,8 @@ import { PUBLIC_MENU_GROUPS, type PublicMenuItem } from "@/lib/public-navigation
 import { websiteNavigation, type WebsiteNavigationGroup } from "@/lib/website-navigation";
 import { buildHeaderMenus, isHeaderMenuActive, type HeaderColumn, type HeaderIcon, type HeaderLink, type HeaderMenu } from "@/lib/header-navigation";
 import { useWebsite } from "@/hooks/use-website";
-import { BLOG_MENU_ITEMS } from "@/data/blog";
+import { BLOG_CATEGORIES, BLOG_MENU_ITEMS, sortedPosts } from "@/data/blog";
+import { useMeta } from "@/recruitment/api";
 import { TOOLS_MENU_ITEMS } from "@/data/tools";
 import AdmissionsDataMode from "@/components/AdmissionsDataMode";
 import { isAdmissionsDemoPath } from "@/pages/admissions-demo/paths";
@@ -36,12 +37,16 @@ const FOOTER_COLUMNS = [
   { title: "Công cụ & cẩm nang", links: [{ label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net" }, { label: "Tính BHXH một lần", href: "/cong-cu/tinh-bhxh-mot-lan" }, { label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach" }, { label: "Blog hướng nghiệp", href: "/blog" }] },
 ];
 
+const BLOG_DESCRIPTIONS = Object.fromEntries(BLOG_CATEGORIES.map((category) => [`blog-${category.slug}`, category.description]));
+const LATEST_POSTS = sortedPosts().slice(0, 5).map((post) => ({ id: `blog-post-${post.slug}`, label: post.title, href: `/blog/${post.slug}` }));
+
 const COLUMN_WIDTH = 248;
 const PROMO_WIDTH = 272;
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   const { data: features } = useSiteFeatures();
   const website = useWebsite();
+  const meta = useMeta();
   const [location] = useLocation();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [panelLeft, setPanelLeft] = useState(0);
@@ -56,8 +61,15 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       ? websiteNavigation(website.data.document.menus)
       : [{ id: "home", label: "Trang chủ", href: "/", items: [] }, { id: "jobs", label: "Việc làm", href: "/viec-lam", items: [] }, ...PUBLIC_MENU_GROUPS];
     const available = (item: PublicMenuItem) => !item.feature || features?.[item.feature] === true;
-    return buildHeaderMenus(configured, { tools: TOOLS_MENU_ITEMS, blog: BLOG_MENU_ITEMS }, available);
-  }, [website.data, features]);
+    return buildHeaderMenus(configured, {
+      tools: TOOLS_MENU_ITEMS,
+      blog: BLOG_MENU_ITEMS,
+      industries: meta.data?.industries,
+      provinces: meta.data?.provinces,
+      blogDescriptions: BLOG_DESCRIPTIONS,
+      latestPosts: LATEST_POSTS,
+    }, available);
+  }, [website.data, features, meta.data]);
 
   const closeAll = useCallback(() => {
     window.clearTimeout(closeTimer.current);
@@ -295,7 +307,7 @@ function RichLink({ item, active, onNavigate }: { item: HeaderLink; active: bool
       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition ${active ? "bg-[#bd1e46] text-white" : "bg-[#fbeef1] text-[#bd1e46] group-hover:bg-[#bd1e46] group-hover:text-white"}`}><Icon className="h-[18px] w-[18px]" /></span>
       <span className="min-w-0">
         <span className={`block text-[13.5px] font-semibold leading-5 ${active ? "text-[#bd1e46]" : "text-[#1f2a3f] group-hover:text-[#bd1e46]"}`}>{item.label}</span>
-        {item.desc && <span className="mt-0.5 block text-[12px] leading-[1.35] text-[#7d8797]">{item.desc}</span>}
+        {item.desc && <span className="mt-0.5 line-clamp-2 text-[12px] leading-[1.35] text-[#7d8797]">{item.desc}</span>}
       </span>
     </WebsiteLink>
   );
@@ -304,7 +316,7 @@ function RichLink({ item, active, onNavigate }: { item: HeaderLink; active: bool
 function PlainLink({ item, active, onNavigate }: { item: HeaderLink; active: boolean; onNavigate: () => void }) {
   return (
     <WebsiteLink href={item.href} onClick={onNavigate} className={`group flex items-center justify-between rounded-lg px-2.5 py-[7px] text-[13.5px] transition ${active ? "bg-[#fbf0f3] font-semibold text-[#bd1e46]" : "text-[#3a465b] hover:bg-[#f7f8fa] hover:text-[#bd1e46]"}`} testId={`link-menu-item-${item.id}`}>
-      <span className="truncate">{item.label}</span>
+      <span className="line-clamp-2">{item.label}</span>
       <ChevronRight className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
     </WebsiteLink>
   );

@@ -243,15 +243,18 @@ export function BlogPostPage() {
 
   return (
     <PublicLayout>
+      <PageHero
+        compact
+        containerClassName="mx-auto max-w-7xl px-5 sm:px-8"
+        crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Blog", href: "/blog" }, { label: category.name, href: `/blog/chuyen-muc/${category.slug}` }, { label: sub.name, href: `/blog/chuyen-muc/${category.slug}/${sub.slug}` }]}
+        eyebrow={category.name}
+        title={post.title}
+        description={<span className="text-sm"><span className="font-semibold text-white">{post.author}</span> · {formatBlogDate(post.publishedAt)} · {post.readMinutes} phút đọc</span>}
+      />
       <BlogTabs active={category.slug} />
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_320px]">
         <article data-testid="blog-article">
-          <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: category.name, href: `/blog/chuyen-muc/${category.slug}` }, { label: sub.name, href: `/blog/chuyen-muc/${category.slug}/${sub.slug}` }]} />
-          <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-[#172235] sm:text-[2rem]">{post.title}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#5b6577]">
-            <span className="font-semibold text-[#29364e]">{post.author}</span><PostMeta post={post} />
-          </div>
-          <div className="mt-5"><Cover post={post} tall /></div>
+          <Cover post={post} tall />
           <p className="mt-6 border-l-4 border-[#bd1e46] pl-4 text-[15px] font-medium leading-7 text-[#29364e]">{post.excerpt}</p>
           <nav className="mt-6 rounded-xl bg-[#f7f8fa] p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-[#7a8495]">Nội dung bài viết</p>
