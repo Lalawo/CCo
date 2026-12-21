@@ -33,7 +33,17 @@ export type HeaderMenu = {
 export type HeaderSources = {
   tools: PublicMenuItem[];
   blog: PublicMenuItem[];
+  /** Recruitment catalogue (from /api/v2/meta) used for "by industry" and "by location" shortcuts. */
+  industries?: { id: number; label: string }[];
+  provinces?: { id: number; name: string }[];
+  /** One-line description per blog category id (`blog-<slug>`). */
+  blogDescriptions?: Record<string, string>;
+  latestPosts?: { id: string; label: string; href: string }[];
 };
+
+/** Locations shown first in the jobs menu, by catalogue name. */
+const MENU_PROVINCES = ["Hà Nội", "TP.HCM", "Đà Nẵng", "Hải Phòng", "Cần Thơ", "Bình Dương", "Đồng Nai", "Bắc Ninh"];
+const BLOG_ICONS: HeaderIcon[] = ["briefcase", "route", "book", "wallet", "megaphone", "newspaper"];
 
 type Slot = { id: string; label?: string; href?: string; desc?: string; icon?: HeaderIcon; managed?: boolean };
 
@@ -41,9 +51,15 @@ const META: Record<string, Omit<Slot, "id">> = {
   "jobs-all": { label: "Tất cả việc làm", href: "/viec-lam", desc: "Tin tuyển dụng mới cập nhật mỗi ngày", icon: "briefcase" },
   "explore-search": { label: "Tìm kiếm nâng cao", desc: "Lọc theo ngành, địa điểm, mức lương", icon: "search", managed: true },
   "jobs-saved": { label: "Việc làm đã lưu", href: "/saved", desc: "Xem lại các tin bạn quan tâm", icon: "heart" },
+  "jobs-fresher": { label: "Việc cho người mới", href: "/viec-lam?cap-bac=fresher", desc: "Không yêu cầu hoặc ít kinh nghiệm", icon: "sparkles" },
+  "jobs-remote": { label: "Việc từ xa / hybrid", href: "/viec-lam?hinh-thuc=remote,hybrid", desc: "Làm việc linh hoạt, không cố định văn phòng", icon: "map" },
   "internships-all": { desc: "Cơ hội thực tập tại doanh nghiệp", icon: "graduation", managed: true },
   "internships-academic": { desc: "Đề tài và vị trí cho sinh viên năm cuối", icon: "scroll", managed: true },
 
+  "admissions-schools": { desc: "Hồ sơ, ngành đào tạo và học phí từng trường", icon: "school", managed: true },
+  "admissions-majors": { desc: "Ngành đang tuyển sinh và trường đào tạo", icon: "book", managed: true },
+  "admissions-benchmark": { desc: "Điểm chuẩn theo trường, ngành và năm", icon: "target", managed: true },
+  "admissions-news": { desc: "Thông báo tuyển sinh mới từ các trường", icon: "newspaper", managed: true },
   "companies-directory": { desc: "Hồ sơ, văn hoá và việc làm của từng công ty", icon: "building", managed: true },
   "companies-tour": { desc: "Tham quan doanh nghiệp cùng nhà trường", icon: "bus", managed: true },
   "events-jobfair": { desc: "Ngày hội việc làm trực tiếp và trực tuyến", icon: "calendar", managed: true },
@@ -74,7 +90,7 @@ const GROUP_HOME: Record<string, string> = {
 /** Known CMS links that duplicate another menu and are intentionally left out of the header. */
 const DROPPED = new Set([
   "internships-recruitment", "companies-industries", "companies-recruitment", "companies-internships",
-  "events-tour", "schools-directory", "schools-majors", "schools-programs", "schools-opportunities", "explore-compare",
+  "events-tour", "explore-search", "schools-directory", "schools-majors", "schools-programs", "schools-opportunities", "explore-compare",
 ]);
 
 const ICON_BY_GROUP: Record<string, HeaderIcon> = {
@@ -128,8 +144,9 @@ export function buildHeaderMenus(
     {
       id: "jobs", label: groupById.get("jobs")?.label ?? "Việc làm", icon: "briefcase",
       columns: [
-        column("jobs-find", "Tìm việc làm", ["jobs-all", "explore-search", "jobs-saved"], { rich: true }),
-        column("jobs-internships", groupById.get("internships")?.label ?? "Thực tập", managed("internships-all", "internships-academic"), { rich: true }),
+        column("jobs-find", "Tìm việc làm", ["jobs-all", ...managed("internships-all", "internships-academic"), "jobs-fresher", "jobs-remote"], { rich: true }),
+        column("jobs-industries", "Theo ngành nghề", (sources.industries ?? []).slice(0, 8).map(item => ({ id: `jobs-industry-${item.id}`, label: item.label, href: `/viec-lam?nganh=${item.id}` }))),
+        column("jobs-locations", "Theo địa điểm", provinceSlots(sources.provinces ?? [])),
       ],
       promo: { eyebrow: "Tra cứu lương", title: "Bạn đáng được trả bao nhiêu?", text: "So sánh mức lương theo vị trí, kinh nghiệm và khu vực trước khi ứng tuyển.", href: "/luong", cta: "Tra cứu ngay" },
       all: { label: "Xem tất cả việc làm", href: "/viec-lam" },
@@ -146,11 +163,11 @@ export function buildHeaderMenus(
     {
       id: "admissions", label: groupById.get("admissions")?.label ?? "Tuyển sinh", icon: "school",
       columns: [
-        column("admissions-schools", "Trường & ngành", managed("admissions-schools", "admissions-majors", "admissions-programs", "explore-map")),
-        column("admissions-info", "Thông tin tuyển sinh", managed("admissions-methods", "admissions-combinations", "admissions-targets", "admissions-calendar", "admissions-news")),
-        column("admissions-scores", "Điểm & học bổng", managed("admissions-floor", "admissions-benchmark", "admissions-conversion", "admissions-scholarships")),
-        column("admissions-compare", "So sánh", managed("compare-schools", "compare-majors", "compare-programs", "compare-benchmarks")),
+        column("admissions-start", "Bắt đầu tìm hiểu", managed("admissions-schools", "admissions-majors", "admissions-benchmark", "admissions-news"), { rich: true }),
+        column("admissions-info", "Thông tin tuyển sinh", managed("admissions-programs", "admissions-methods", "admissions-combinations", "admissions-targets", "admissions-calendar", "admissions-floor", "admissions-conversion", "admissions-scholarships")),
+        column("admissions-compare", "So sánh & bản đồ", managed("compare-schools", "compare-majors", "compare-programs", "compare-benchmarks", "explore-map")),
       ],
+      promo: { eyebrow: "Chưa chọn được ngành?", title: "Tìm ngành hợp với bạn", text: "Trả lời vài câu hỏi về sở thích và thế mạnh để nhận gợi ý ngành học.", href: "/dinh-huong/chon-nganh", cta: "Bắt đầu" },
       all: { label: "Cổng thông tin tuyển sinh", href: "/tuyen-sinh" },
     },
     {
@@ -172,10 +189,17 @@ export function buildHeaderMenus(
     },
     {
       id: "blog", label: "Blog", icon: "newspaper",
-      columns: sources.blog.filter(item => item.children?.length).map(category => {
-        const [first, ...rest] = category.children!;
-        return column(category.id, category.label, rest.map(child => ({ id: child.id, label: child.label, href: child.href })), { href: first.href });
-      }),
+      columns: [
+        {
+          id: "blog-categories", title: "Chuyên mục", rich: true,
+          links: sources.blog.filter(item => item.children?.length).map((category, index) => ({
+            id: category.id, label: category.label, href: category.children![0].href!,
+            desc: sources.blogDescriptions?.[category.id], icon: BLOG_ICONS[index % BLOG_ICONS.length],
+          })),
+        },
+        ...(sources.latestPosts?.length ? [{ id: "blog-latest", title: "Bài viết mới", links: sources.latestPosts.slice(0, 5) }] : []),
+      ],
+      promo: { eyebrow: "Sẵn sàng ứng tuyển?", title: "Áp dụng ngay điều bạn vừa đọc", text: "Tìm việc làm và thực tập phù hợp, chuẩn bị CV theo cẩm nang của CareerConnect.", href: "/viec-lam", cta: "Tìm việc ngay" },
       all: { label: "Trang chủ Blog", href: sources.blog.find(item => !item.children)?.href ?? "/blog" },
     },
   ];
@@ -198,6 +222,13 @@ export function buildHeaderMenus(
   }
 
   return menus.map(menu => dedupe(menu)).filter(menu => menu.href || menu.columns.length);
+}
+
+function provinceSlots(provinces: { id: number; name: string }[]): Slot[] {
+  return MENU_PROVINCES
+    .map(name => provinces.find(item => item.name === name))
+    .filter((item): item is { id: number; name: string } => !!item)
+    .map(item => ({ id: `jobs-province-${item.id}`, label: `Việc làm ${item.name}`, href: `/viec-lam?tinh=${item.id}` }));
 }
 
 function dedupe(menu: HeaderMenu): HeaderMenu {

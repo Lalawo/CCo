@@ -260,13 +260,5 @@ export const HOME_TOOLS: Array<{ id: string; title: string; description: string;
   { id: "holland", title: "Trắc nghiệm Holland", description: "Tìm nhóm sở thích nghề nghiệp RIASEC của bạn.", href: "/cong-cu/trac-nghiem/holland", badge: "Trắc nghiệm" },
 ];
 
-/** Quick links under the hero search. */
-export const HOME_QUICK_ENTRIES: Array<{ id: string; label: string; hint: string; href: string }> = [
-  { id: "jobs", label: "Việc làm", hint: "Theo ngành, địa điểm, mức lương", href: "/viec-lam" },
-  { id: "internships", label: "Thực tập", hint: "Dành cho sinh viên các năm", href: "/thuc-tap" },
-  { id: "scores", label: "Điểm chuẩn", hint: "Tra cứu và so sánh nhiều năm", href: "/diem-chuan" },
-  { id: "quiz", label: "Trắc nghiệm nghề", hint: "MBTI, Holland, DISC, EQ…", href: "/cong-cu/trac-nghiem-tinh-cach" },
-];
-
 /** Provinces featured as shortcuts, by name as stored in the recruitment catalogue. */
 export const HOME_FEATURED_PROVINCES = ["Hà Nội", "TP.HCM", "Đà Nẵng", "Hải Phòng", "Cần Thơ", "Bình Dương", "Đồng Nai", "Bắc Ninh", "Quảng Ninh", "Khánh Hòa", "Huế", "Nghệ An"];

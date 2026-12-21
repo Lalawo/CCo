@@ -1,6 +1,6 @@
 import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 import {
-  ArrowRight, ArrowUpRight, Award, BadgeCheck, BarChart3, BookOpen, BriefcaseBusiness, Building2, Calculator, Camera,
+  ArrowRight, Award, BadgeCheck, BarChart3, BookOpen, BriefcaseBusiness, Building2, Calculator, Camera,
   ChevronRight, Clock, Compass, Factory, FileText, Flame, GraduationCap, Hammer, Headphones, Landmark, Laptop, MapPin,
   Megaphone, Palette, Plane, RefreshCw, Route, Scale, School, Search, ShieldCheck, Sparkles, Target, Truck, UserRound,
   Users, Wallet,
@@ -26,7 +26,6 @@ import {
   getHomepageHeroContent,
   HOME_CAREER_JOURNEY,
   HOME_FEATURED_PROVINCES,
-  HOME_QUICK_ENTRIES,
   HOME_ROLE_PATHS,
   HOME_TOOLS,
 } from "./home-content";
@@ -35,7 +34,7 @@ const BRAND = "#c51e4b";
 const CONTAINER = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 const sampleless = (name: string | null | undefined) => (name ?? "").replace(/^\[Mẫu\]\s*/, "");
 
-type StatKey = "totalJobs" | "totalInternships" | "totalCompanies" | "totalSchools";
+type StatKey = "totalJobs" | "totalInternships" | "totalCompanies" | "totalSchools" | "totalCandidates";
 
 export default function Home() {
   const { data: features } = useSiteFeatures();
@@ -114,13 +113,9 @@ function Monogram({ name, logo, className = "h-12 w-12 text-base" }: { name: str
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
 
-const QUICK_ENTRY_ICONS: Record<string, ComponentType<{ className?: string }>> = {
-  jobs: BriefcaseBusiness, internships: GraduationCap, scores: BarChart3, quiz: Sparkles,
-};
-
 function HeroSection({ heroContent, statValue }: {
   heroContent: ReturnType<typeof getHomepageHeroContent>;
-  statValue: (key: StatKey) => string;
+  statValue: (key: HeroStatKey) => string;
 }) {
   const [, navigate] = useLocation();
   const meta = useMeta();
@@ -134,24 +129,23 @@ function HeroSection({ heroContent, statValue }: {
   }, [meta.data]);
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#0b1220] text-white" aria-labelledby="home-hero-title" data-testid="section-home-hero">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_85%_-10%,rgba(197,30,75,.35),transparent),radial-gradient(40rem_26rem_at_-10%_110%,rgba(99,102,241,.25),transparent)]" />
-      <div aria-hidden className="absolute inset-0 -z-10 opacity-[.07] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-
-      <div className={`${CONTAINER} grid items-center gap-10 py-14 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:gap-14 lg:py-20`}>
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-3 py-1.5 text-xs font-semibold text-white/85">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Tuyển sinh · Thực tập · Việc làm trên một nền tảng
+    <section className="relative isolate flex flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 px-5 text-white" aria-labelledby="home-hero-title" data-testid="section-home-hero">
+      <div aria-hidden className="absolute -left-40 bottom-[-12rem] -z-10 h-[30rem] w-[30rem] rounded-full bg-indigo-900/30" />
+      <div aria-hidden className="absolute -right-32 top-0 -z-10 h-[38rem] w-[38rem] rounded-full bg-rose-900/25" />
+      <div className="relative z-10 mx-auto w-full max-w-6xl pb-24 pt-14 sm:pb-28 sm:pt-20">
+        <div className="mx-auto max-w-4xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/[.08] px-4 py-1.5 text-xs font-semibold text-rose-400 sm:text-sm">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Nền tảng hướng nghiệp toàn diện tại Việt Nam
           </span>
-          <h1 id="home-hero-title" className="mt-6 font-display text-[40px] font-extrabold leading-[1.05] tracking-[-.045em] sm:text-6xl">
+          <h1 id="home-hero-title" className="mx-auto mt-7 max-w-4xl font-display text-[42px] font-extrabold leading-[1.05] tracking-[-.055em] sm:text-6xl lg:text-7xl">
             {heroContent.title}
             <br />
-            <span className="bg-gradient-to-r from-[#ff5a7e] via-[#ff7a68] to-[#ffb44a] bg-clip-text text-transparent">{heroContent.accent}</span>
+            <span className="bg-gradient-to-r from-[#e0264f] via-[#ff6a5e] to-[#ffa93e] bg-clip-text text-transparent">{heroContent.accent}</span>
           </h1>
-          {heroContent.subtitle && <p className="mt-5 max-w-xl whitespace-pre-line text-[15px] leading-7 text-[#b9c2d3] sm:text-base">{heroContent.subtitle}</p>}
+          {heroContent.subtitle && <p className="mx-auto mt-7 max-w-2xl whitespace-pre-line text-[15px] leading-7 text-[#b8c0d2] sm:text-lg sm:leading-8">{heroContent.subtitle}</p>}
 
           <form
-            className="mt-8 rounded-2xl bg-white p-2 shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]"
+            className="mx-auto mt-10 max-w-3xl rounded-2xl bg-white p-2.5 text-left shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]"
             role="search"
             onSubmit={(event) => {
               event.preventDefault();
@@ -162,71 +156,65 @@ function HeroSection({ heroContent, statValue }: {
             }}
           >
             <div className="flex flex-col gap-2 md:flex-row">
-              <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-3 text-[#354055]">
-                <Search className="h-5 w-5 shrink-0" style={{ color: BRAND }} />
+              <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-[#f5f7fa] px-4 py-3 text-[#354055]">
+                <Search className="h-5 w-5 shrink-0 text-[#7c8799]" />
                 <span className="sr-only">Từ khóa</span>
-                <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Vị trí, kỹ năng, tên công ty…" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#98a2b3]" aria-label="Vị trí, kỹ năng, tên công ty" data-testid="input-home-search" />
+                <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Tên công việc, kỹ năng, công ty…" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#98a2b3]" aria-label="Tên công việc, kỹ năng, công ty" data-testid="input-home-search" />
               </label>
-              <label className="flex items-center gap-2 rounded-xl border-t border-[#eef0f4] px-3 py-3 text-[#354055] md:w-56 md:border-l md:border-t-0">
-                <MapPin className="h-4 w-4 shrink-0 text-[#7c8799]" />
+              <label className="flex items-center gap-3 rounded-xl bg-[#f5f7fa] px-4 py-3 text-[#354055] md:w-72">
+                <MapPin className="h-5 w-5 shrink-0 text-[#7c8799]" />
                 <span className="sr-only">Tỉnh thành</span>
-                <select value={provinceId} onChange={(event) => setProvinceId(event.target.value)} className={`w-full min-w-0 bg-transparent text-sm outline-none ${provinceId ? "text-[#26334a]" : "text-[#98a2b3]"}`} aria-label="Tỉnh thành" data-testid="select-home-province">
-                  <option value="">Tất cả tỉnh thành</option>
+                <select value={provinceId} onChange={(event) => setProvinceId(event.target.value)} className={`w-full min-w-0 bg-transparent text-[15px] outline-none ${provinceId ? "text-[#26334a]" : "text-[#98a2b3]"}`} aria-label="Tỉnh thành" data-testid="select-home-province">
+                  <option value="">Hà Nội, TP.HCM, Đà Nẵng…</option>
                   {provinces.featured.length > 0 && <optgroup label="Phổ biến">{provinces.featured.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>}
                   {provinces.rest.length > 0 && <optgroup label="Tỉnh thành khác">{provinces.rest.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>}
                 </select>
               </label>
-              <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-7 text-sm font-bold text-white transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ backgroundColor: BRAND }} data-testid="button-home-search">
-                Tìm việc <ArrowRight className="h-4 w-4" />
+              <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-8 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(197,30,75,.9)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ backgroundColor: BRAND }} data-testid="button-home-search">
+                Tìm kiếm
               </button>
             </div>
+            {heroContent.searchSuggestions.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-2 px-2 pb-1 pt-1 text-xs text-[#778195] sm:text-[13px]">
+                <span className="font-medium">Phổ biến:</span>
+                {heroContent.searchSuggestions.map((term, index) => (
+                  <Link key={`${term}-${index}`} href={`/viec-lam?q=${encodeURIComponent(term)}`} className="rounded-full bg-[#f1f4f8] px-3 py-1 text-[#4a5568] transition hover:bg-[#fdf0f3] hover:text-[#bd1e46]" data-testid={`link-home-search-suggestion-${index}`}>
+                    {term}
+                  </Link>
+                ))}
+              </div>
+            )}
           </form>
 
-          {heroContent.searchSuggestions.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/60">
-              <span className="font-semibold text-white/75">Tìm nhiều:</span>
-              {heroContent.searchSuggestions.map((term, index) => (
-                <Link key={`${term}-${index}`} href={`/viec-lam?q=${encodeURIComponent(term)}`} className="rounded-full border border-white/15 bg-white/[.04] px-3 py-1 text-white/80 transition hover:border-white/40 hover:text-white" data-testid={`link-home-search-suggestion-${index}`}>
-                  {term}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="rounded-3xl border border-white/10 bg-white/[.04] p-4 backdrop-blur-sm sm:p-5">
-          <p className="px-1 text-xs font-semibold uppercase tracking-[.16em] text-white/55">Bắt đầu nhanh</p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            {HOME_QUICK_ENTRIES.map((entry) => {
-              const Icon = QUICK_ENTRY_ICONS[entry.id] ?? ArrowUpRight;
-              return (
-                <Link key={entry.id} href={entry.href} className="group rounded-2xl border border-white/10 bg-white/[.05] p-4 transition hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[.09]" data-testid={`link-home-quick-${entry.id}`}>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff5a7e] to-[#c51e4b] text-white shadow-lg shadow-rose-900/40"><Icon className="h-5 w-5" /></span>
-                  <span className="mt-3 flex items-center gap-1 text-[15px] font-bold text-white">{entry.label}<ArrowUpRight className="h-4 w-4 opacity-0 transition group-hover:opacity-100" /></span>
-                  <span className="mt-1 block text-xs leading-5 text-white/60">{entry.hint}</span>
-                </Link>
-              );
-            })}
-          </div>
-          <dl className="mt-4 grid grid-cols-4 divide-x divide-white/10 rounded-2xl border border-white/10 bg-black/20 py-3 text-center">
-            {([
-              ["totalJobs", "Việc làm"],
-              ["totalInternships", "Thực tập"],
-              ["totalCompanies", "Doanh nghiệp"],
-              ["totalSchools", "Trường"],
-            ] as Array<[StatKey, string]>).map(([key, label]) => (
-              <div key={key} className="px-1" data-testid={`home-hero-stat-${key}`}>
-                <dt className="sr-only">{label}</dt>
-                <dd className="font-display text-lg font-bold leading-6 text-white sm:text-xl">{statValue(key)}</dd>
-                <dd className="mt-0.5 text-[11px] text-white/55">{label}</dd>
+          <div className="mx-auto mt-9 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+            {HERO_STATS.map(({ key, label, icon: Icon }) => (
+              <div key={key} className="flex items-center justify-center gap-3 sm:justify-start" data-testid={`home-hero-stat-${key}`}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[.07] text-white/80"><Icon className="h-5 w-5" /></span>
+                <span className="text-left">
+                  <span className="block font-display text-xl font-bold leading-6 text-white sm:text-2xl">{statValue(key)}</span>
+                  <span className="mt-0.5 block text-xs text-[#9ca8bf] sm:text-sm">{label}</span>
+                </span>
               </div>
             ))}
-          </dl>
+          </div>
         </div>
+      </div>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16">
+        <svg viewBox="0 0 1440 64" className="absolute inset-x-0 bottom-0 h-full w-full" preserveAspectRatio="none">
+          <path d="M0,40 C360,26 1080,14 1440,20 L1440,64 L0,64 Z" fill="white" />
+        </svg>
       </div>
     </section>
   );
 }
+
+type HeroStatKey = "totalJobs" | "totalCompanies" | "totalSchools" | "totalCandidates";
+const HERO_STATS: Array<{ key: HeroStatKey; label: string; icon: ComponentType<{ className?: string }> }> = [
+  { key: "totalJobs", label: "Tin tuyển dụng", icon: BriefcaseBusiness },
+  { key: "totalCompanies", label: "Doanh nghiệp", icon: Building2 },
+  { key: "totalSchools", label: "Trường học", icon: GraduationCap },
+  { key: "totalCandidates", label: "Ứng viên", icon: Users },
+];
 
 /* ------------------------------------------------------------------ */
 /* Who are you?                                                        */

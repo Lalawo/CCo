@@ -1,121 +1,113 @@
 import { useGetSchool, getGetSchoolQueryKey, useListInternships, getListInternshipsQueryKey } from "@workspace/api-client-react";
-import { useParams, useLocation, Link } from "wouter";
+import { useParams, Link } from "wouter";
 import PublicLayout from "@/components/layout/PublicLayout";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { GraduationCap, MapPin, Users, ChevronLeft, Globe, Clock, DollarSign } from "lucide-react";
+import { Building2, CalendarDays, ChevronRight, Clock, Globe, GraduationCap, Landmark, MapPin, Scale, Target, Users, Wallet, BookOpen } from "lucide-react";
 import HutechOverview from "@/components/schools/HutechOverview";
 import { HUTECH_SCHOOL_ID } from "@/data/hutech-admissions";
+import { DetailHero, DetailLayout, DetailSection, DetailText, FactList, SideCard, heroPrimary, heroSecondary } from "@/components/public/Detail";
+
+const EXPLORE_LINKS = [
+  { label: "Ngành học đang tuyển sinh", href: "/nganh-hoc", icon: BookOpen },
+  { label: "Tra cứu điểm chuẩn", href: "/diem-chuan", icon: Target },
+  { label: "So sánh với trường khác", href: "/so-sanh/truong-hoc", icon: Scale },
+];
 
 export default function SchoolDetail() {
   const { id } = useParams<{ id: string }>();
-  const [, navigate] = useLocation();
-
   const schoolId = Number(id);
   const { data: school, isLoading } = useGetSchool(schoolId, { query: { queryKey: getGetSchoolQueryKey(schoolId) } });
   const { data: availableInternships } = useListInternships({ limit: 100 }, { query: { queryKey: getListInternshipsQueryKey({ limit: 100 }) } });
-  const internships = availableInternships?.filter(internship => internship.schoolId === schoolId);
+  const internships = availableInternships?.filter(internship => internship.schoolId === schoolId) ?? [];
 
   if (isLoading) {
-    return <PublicLayout><div className="container mx-auto px-4 py-10"><div className="h-96 bg-slate-100 animate-pulse rounded-2xl"/></div></PublicLayout>;
+    return <PublicLayout><div className="mx-auto max-w-6xl px-4 py-10"><div className="h-96 animate-pulse rounded-2xl bg-slate-100" /></div></PublicLayout>;
   }
 
   if (!school) {
-    return <PublicLayout><div className="container mx-auto px-4 py-20 text-center"><p>Không tìm thấy trường.</p></div></PublicLayout>;
+    return (
+      <PublicLayout>
+        <div className="mx-auto max-w-xl px-4 py-20 text-center">
+          <p className="font-semibold text-[#1d2939]">Không tìm thấy trường.</p>
+          <Link href="/truong-hoc" className="mt-3 inline-block text-sm font-semibold text-[#bd1e46] hover:underline">Về danh sách trường</Link>
+        </div>
+      </PublicLayout>
+    );
   }
+
+  const isHutech = schoolId === HUTECH_SCHOOL_ID;
+  const students = isHutech ? "Chưa xác minh" : school.studentCount ? school.studentCount.toLocaleString("vi-VN") : "Chưa cập nhật";
+  const logo = school.logo
+    ? <img src={school.logo} alt="" className="h-14 w-14 rounded-xl object-contain" />
+    : <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46]"><GraduationCap className="h-7 w-7" /></span>;
 
   return (
     <PublicLayout>
-      <div className="bg-slate-50 border-b">
-        <div className="container mx-auto px-4 py-3">
-          <button onClick={() => navigate("/truong-hoc")} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary transition-colors">
-            <ChevronLeft className="w-4 h-4" /> Quay lại Trường học
-          </button>
-        </div>
-      </div>
+      <DetailHero
+        crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Tuyển sinh", href: "/tuyen-sinh" }, { label: "Trường học", href: "/truong-hoc" }, { label: school.name }]}
+        logo={logo}
+        title={school.name}
+        subtitle={[school.type, school.ownership, school.code ? `Mã trường ${school.code}` : null].filter(Boolean).join(" · ")}
+        chips={[
+          { icon: MapPin, label: school.province || "Chưa cập nhật" },
+          { icon: Users, label: `${students} sinh viên` },
+          ...(school.establishedYear ? [{ icon: CalendarDays, label: `Thành lập ${school.establishedYear}` }] : []),
+        ]}
+        actions={<>
+          <Link href="/tuyen-sinh" className={heroPrimary}><GraduationCap className="h-4 w-4" />Thông tin tuyển sinh</Link>
+          {school.website && <a href={school.website} target="_blank" rel="noopener noreferrer" className={heroSecondary}><Globe className="h-4 w-4" />Website trường</a>}
+        </>}
+      />
 
-      {/* Cover */}
-      <div className="bg-gradient-to-br from-violet-900 to-slate-900 h-40 relative">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-violet-500 to-transparent" />
-        <div className="container mx-auto px-4 h-full flex items-end pb-0">
-          <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center translate-y-10">
-            <GraduationCap className="w-10 h-10 text-violet-500" />
-          </div>
-        </div>
-      </div>
+      <DetailLayout
+        aside={<>
+          <SideCard title="Thông tin trường">
+            <FactList items={[
+              { icon: Landmark, label: "Loại hình", value: [school.type, school.ownership].filter(Boolean).join(" · ") || "Chưa cập nhật" },
+              { icon: MapPin, label: "Địa chỉ", value: school.address || school.province || "Chưa cập nhật" },
+              { icon: CalendarDays, label: "Năm thành lập", value: school.establishedYear || "Chưa cập nhật" },
+              { icon: Users, label: "Số sinh viên", value: students },
+              { icon: Globe, label: "Website", value: school.website ? <a href={school.website} target="_blank" rel="noopener noreferrer" className="break-all text-[#bd1e46] hover:underline">{school.website.replace(/^https?:\/\//, "")}</a> : "Chưa cập nhật" },
+            ]} />
+          </SideCard>
+          <SideCard title="Khám phá thêm">
+            <ul className="-mx-2 space-y-1">
+              {EXPLORE_LINKS.map(({ label, href, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={href} className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium text-[#344054] hover:bg-[#f6f7f9] hover:text-[#bd1e46]">
+                    <Icon className="h-4 w-4 text-[#bd1e46]" />{label}<ChevronRight className="ml-auto h-4 w-4 text-[#c0c6d0]" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </SideCard>
+        </>}
+      >
+        <DetailSection title="Giới thiệu" icon={Building2}><DetailText text={school.description} empty="Trường chưa cập nhật phần giới thiệu." /></DetailSection>
 
-      <div className="container mx-auto px-4 pt-14 pb-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="flex-1 min-w-0 space-y-6">
-            <div className="bg-white rounded-2xl border p-6 shadow-sm">
-              <h1 className="text-2xl font-bold font-display mb-2">{school.name}</h1>
-              <div className="flex flex-wrap gap-4 text-sm text-slate-600">
-                <div className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-slate-400" />{school.province}</div>
-                <div className="flex items-center gap-1.5"><Users className="w-4 h-4 text-slate-400" />{Number(id) === HUTECH_SCHOOL_ID ? "Số sinh viên: chưa xác minh" : `${(school.studentCount || 0).toLocaleString()} sinh viên`}</div>
-                {school.website && (
-                  <a href={school.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-primary hover:underline">
-                    <Globe className="w-4 h-4" />{school.website}
-                  </a>
-                )}
-              </div>
+        {isHutech && <HutechOverview />}
+
+        <DetailSection title={`Cơ hội thực tập từ trường${internships.length ? ` (${internships.length})` : ""}`} icon={GraduationCap}>
+          {internships.length === 0 ? (
+            <p className="text-sm text-[#667085]">Trường chưa đăng cơ hội thực tập. <Link href="/thuc-tap" className="font-semibold text-[#bd1e46] hover:underline">Xem tất cả thực tập</Link></p>
+          ) : (
+            <div className="space-y-3">
+              {internships.map((internship) => (
+                <Link key={internship.id} href={`/thuc-tap/${internship.id}`} className="group flex items-start justify-between gap-3 rounded-xl border border-[#e6e8ed] p-4 transition hover:border-[#e3a3b4] hover:bg-[#fff7f9]">
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-semibold text-[#1d2939] group-hover:text-[#bd1e46]">{internship.title}</h3>
+                    {internship.companyName && <p className="mt-0.5 text-sm text-[#667085]">{internship.companyName}</p>}
+                    <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                      {internship.duration && <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f4f7] px-2.5 py-1 text-[#475467]"><Clock className="h-3 w-3" />{internship.duration}</span>}
+                      {internship.stipend ? <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf0f3] px-2.5 py-1 font-semibold text-[#bd1e46]"><Wallet className="h-3 w-3" />{internship.stipend.toLocaleString("vi-VN")} đ/tháng</span> : null}
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold text-[#bd1e46]">Xem chi tiết</span>
+                </Link>
+              ))}
             </div>
-
-            {school.description && (
-              <div className="bg-white rounded-2xl border p-6 shadow-sm">
-                <h2 className="text-lg font-bold mb-4">Giới thiệu</h2>
-                <p className="text-slate-600 text-sm leading-relaxed">{school.description}</p>
-              </div>
-            )}
-
-            {Number(id) === HUTECH_SCHOOL_ID && <HutechOverview />}
-
-            {internships && internships.length > 0 && (
-              <div className="bg-white rounded-2xl border p-6 shadow-sm">
-                <h2 className="text-lg font-bold mb-5">Chương trình thực tập ({internships.length})</h2>
-                <div className="space-y-4">
-                  {internships.map((internship) => (
-                    <Link key={internship.id} href={`/thuc-tap/${internship.id}`} className="block group">
-                      <div className="border rounded-xl p-4 hover:border-blue-300/50 hover:bg-slate-50 transition-all">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <h3 className="font-semibold text-sm group-hover:text-primary mb-1">{internship.title}</h3>
-                            <p className="text-xs text-slate-500 mb-2">{internship.companyName}</p>
-                            <div className="flex flex-wrap gap-2">
-                              <span className="text-xs text-slate-500 flex items-center gap-1"><Clock className="w-3 h-3" />{internship.duration}</span>
-                              {internship.stipend && <span className="text-xs text-green-700 flex items-center gap-1"><DollarSign className="w-3 h-3" />${internship.stipend}/tháng</span>}
-                            </div>
-                          </div>
-                          <Button size="sm" variant="outline" className="shrink-0 rounded-lg text-xs">Ứng tuyển</Button>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="w-full lg:w-72 shrink-0 space-y-5">
-            <div className="bg-white rounded-2xl border p-5 shadow-sm">
-              <h3 className="font-bold mb-4 text-sm">Thông tin trường</h3>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between py-2 border-b">
-                  <span className="text-slate-500">Loại trường</span>
-                  <span className="font-medium">Đại học</span>
-                </div>
-                <div className="flex justify-between py-2 border-b">
-                  <span className="text-slate-500">Địa điểm</span>
-                  <span className="font-medium">{school.province}</span>
-                </div>
-                <div className="flex justify-between py-2">
-                  <span className="text-slate-500">Số sinh viên</span>
-                  <span className="font-medium">{Number(id) === HUTECH_SCHOOL_ID ? "Chưa xác minh" : (school.studentCount || 0).toLocaleString()}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+          )}
+        </DetailSection>
+      </DetailLayout>
     </PublicLayout>
   );
 }
