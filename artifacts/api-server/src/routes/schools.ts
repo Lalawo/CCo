@@ -20,6 +20,7 @@ const schoolPublicSelection = {
   address: schoolsTable.address,
   website: schoolsTable.website,
   logo: schoolsTable.logo,
+  coverImage: schoolsTable.coverImage,
   description: schoolsTable.description,
   type: schoolsTable.type,
   ownership: schoolsTable.ownership,

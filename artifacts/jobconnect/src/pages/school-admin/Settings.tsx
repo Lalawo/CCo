@@ -34,6 +34,7 @@ type ProfileFormValues = {
   address: string;
   website: string;
   logo: string;
+  coverImage: string;
   description: string;
   type: string;
   ownership: string;
@@ -59,6 +60,7 @@ const toFormValues = (profile: SchoolProfile): ProfileFormValues => ({
   address: profile.address ?? "",
   website: profile.website ?? "",
   logo: profile.logo ?? "",
+  coverImage: profile.coverImage ?? "",
   description: profile.description ?? "",
   type: profile.type ?? "",
   ownership: profile.ownership ?? "",
@@ -87,6 +89,7 @@ const DEMO_SCHOOL_PROFILE: SchoolProfile = {
   address: "12 đường Minh Họa, quận Cầu Giấy",
   website: null,
   logo: null,
+  coverImage: null,
   description: "Hồ sơ minh họa để xem giao diện quản lý. Đây không phải thông tin của một trường có thật.",
   type: "Đại học",
   ownership: "Công lập",
@@ -113,6 +116,7 @@ const toPayload = (values: ProfileFormValues): SchoolProfileInput => ({
   address: nullable(values.address),
   website: nullable(values.website),
   logo: nullable(values.logo),
+  coverImage: nullable(values.coverImage),
   description: values.description.trim(),
   type: values.type.trim(),
   ownership: nullable(values.ownership),
@@ -246,7 +250,7 @@ export default function SchoolAdminSettings() {
   const form = useForm<ProfileFormValues>({
     defaultValues: {
       name: "", code: "", region: "", taxCode: "", province: "", address: "",
-      website: "", logo: "", description: "", type: "", ownership: "",
+      website: "", logo: "", coverImage: "", description: "", type: "", ownership: "",
       establishedYear: "", studentCount: "", studentCountNote: "",
       contactName: "", contactPhone: "", faculties: "", businessPartnerships: "",
       verificationSource: "", verificationDate: "", verificationLevel: "", profileVerificationStatus: "unverified",
@@ -463,6 +467,10 @@ export default function SchoolAdminSettings() {
                           </div>
                           <Field label="Website chính thức" name="website" register={register} error={errors.website?.message} placeholder="https://..." inputMode="url" maxLength={300} />
                           <Field label="Đường dẫn logo" name="logo" register={register} error={errors.logo?.message} placeholder="https://..." inputMode="url" maxLength={1000} />
+                          <div className="sm:col-span-2">
+                            <Field label="Ảnh trường (khuôn viên, cổng trường)" name="coverImage" register={register} error={errors.coverImage?.message} placeholder="https://... ảnh ngang, tối thiểu 1200×600" inputMode="url" maxLength={1000} />
+                            <p className="mt-1.5 text-xs text-[#788a8e]">Ảnh hiện dưới logo trên thẻ trường ở trang Trường học. Chưa có ảnh thì hệ thống vẽ hình minh họa theo tên trường.</p>
+                          </div>
                         </div>
                       </section>
 

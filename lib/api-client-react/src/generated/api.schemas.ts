@@ -620,6 +620,11 @@ export interface School {
   website?: string | null;
   /** @nullable */
   logo?: string | null;
+  /**
+     * Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường
+     * @nullable
+     */
+  coverImage?: string | null;
   description: string;
   type: string;
   /** @nullable */
@@ -834,6 +839,11 @@ export interface SchoolProfile {
   website: string | null;
   /** @nullable */
   logo: string | null;
+  /**
+     * Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường
+     * @nullable
+     */
+  coverImage?: string | null;
   description: string;
   type: string;
   /** @nullable */
@@ -912,6 +922,11 @@ export interface SchoolProfileInput {
      * @nullable
      */
   logo: string | null;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  coverImage?: string | null;
   /** @maxLength 4000 */
   description: string;
   /**
@@ -1294,6 +1309,8 @@ export interface SchoolInput {
   address?: string | null;
   website?: string;
   logo?: string;
+  /** @nullable */
+  coverImage?: string | null;
   description: string;
   type: string;
   /** @nullable */

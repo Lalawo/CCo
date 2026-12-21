@@ -23,6 +23,11 @@ export interface SchoolProfile {
   website: string | null;
   /** @nullable */
   logo: string | null;
+  /**
+     * Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường
+     * @nullable
+     */
+  coverImage?: string | null;
   description: string;
   type: string;
   /** @nullable */

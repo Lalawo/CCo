@@ -2503,6 +2503,7 @@ components:
         address: { type: ["string", "null"] }
         website: { type: ["string", "null"] }
         logo: { type: ["string", "null"] }
+        coverImage: { type: ["string", "null"], description: "Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường" }
         description: { type: string }
         type: { type: string }
         ownership: { type: ["string", "null"] }
@@ -2631,6 +2632,7 @@ components:
         address: { type: ["string", "null"] }
         website: { type: ["string", "null"] }
         logo: { type: ["string", "null"] }
+        coverImage: { type: ["string", "null"], description: "Ảnh khuôn viên trường, hiện dưới logo trên thẻ trường" }
         description: { type: string }
         type: { type: string }
         ownership: { type: ["string", "null"] }
@@ -2660,6 +2662,7 @@ components:
         address: { type: ["string", "null"], maxLength: 500 }
         website: { type: ["string", "null"], maxLength: 300 }
         logo: { type: ["string", "null"], maxLength: 1000 }
+        coverImage: { type: ["string", "null"], maxLength: 1000 }
         description: { type: string, maxLength: 4000 }
         type: { type: string, minLength: 1, maxLength: 100 }
         ownership: { type: ["string", "null"], maxLength: 100 }
@@ -2850,6 +2853,7 @@ components:
         address: { type: ["string", "null"] }
         website: { type: string }
         logo: { type: string }
+        coverImage: { type: ["string", "null"] }
         description: { type: string }
         type: { type: string }
         ownership: { type: ["string", "null"] }
