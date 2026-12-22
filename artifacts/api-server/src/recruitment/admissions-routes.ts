@@ -123,6 +123,7 @@ export function admissionsPublicRoutes(auth: ReturnType<typeof createAuth>): Rou
       cycles: sql<number>`(select count(*)::int from admission_cycles c where c.published_at is not null or c.status in ('open', 'published', 'active'))`,
       seasons: sql<number>`(select count(*)::int from admission_seasons where status = 'active')`,
       scores: sql<number>`(select count(*)::int from admission_scores where status = 'PUBLISHED')`,
+      schools: sql<number>`(select count(*)::int from schools)`,
     }).from(sql`(select 1) as one`);
     const total = (row?.cycles ?? 0) + (row?.seasons ?? 0) + (row?.scores ?? 0);
     res.set("Cache-Control", "public, max-age=300").json({ hasPublishedData: total > 0, ...row });

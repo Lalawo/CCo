@@ -282,7 +282,7 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
 
 function Router() {
   const [location] = useLocation();
-  const admissionsDemo = useAdmissionsDemoMode();
+  const admissionsDemo = useAdmissionsDemoMode(location);
   if (admissionsDemo && isAdmissionsDemoPath(location)) {
     return <><HooksCatcher /><AdmissionsDemoPage key={location} /></>;
   }

@@ -2,8 +2,8 @@ import { setAdmissionsDemoMode, useAdmissionsDemoMode } from "@/lib/admissions-d
 import { useLocation } from "wouter";
 
 export default function AdmissionsDataMode() {
-  const demo = useAdmissionsDemoMode();
   const [location, navigate] = useLocation();
+  const demo = useAdmissionsDemoMode(location);
   const showServerData = () => {
     if (location.includes("/demo-")) {
       navigate(location.startsWith("/truong-hoc/") ? "/truong-hoc" : location.startsWith("/tin-tuyen-sinh/") ? "/tin-tuyen-sinh" : "/tuyen-sinh");

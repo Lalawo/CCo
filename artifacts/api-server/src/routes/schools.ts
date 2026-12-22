@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, ilike, and, sql, count } from "drizzle-orm";
-import { db, schoolsTable, companiesTable } from "@workspace/db";
+import { asc, eq, ilike, and, or } from "drizzle-orm";
+import { db, schoolsTable } from "@workspace/db";
 import {
   CreateSchoolBody,
   GetSchoolParams,
@@ -47,14 +47,14 @@ router.get("/schools", async (req, res): Promise<void> => {
   const { search, province } = query.data;
 
   const conditions = [];
-  if (search) conditions.push(ilike(schoolsTable.name, `%${search}%`));
+  if (search) conditions.push(or(ilike(schoolsTable.name, `%${search}%`), ilike(schoolsTable.code, search.trim())));
   if (province) conditions.push(eq(schoolsTable.province, province));
 
   const schools = await db
     .select(schoolPublicSelection)
     .from(schoolsTable)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(schoolsTable.createdAt);
+    .orderBy(asc(schoolsTable.createdAt), asc(schoolsTable.id));
 
   res.json(schools.map(s => ({ ...s, partnerCompanyCount: 0 })));
 });

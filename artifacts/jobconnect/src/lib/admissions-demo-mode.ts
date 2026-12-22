@@ -9,6 +9,8 @@ let memoryOnly = false;
  * cycle, season or score; the demo is only the fallback for an empty database. An explicit choice always wins.
  */
 let defaultDemo = true;
+/** The school list has its own data: real schools can exist long before any cycle or score is published. */
+let hasSchools = false;
 let availability: Promise<void> | null = null;
 
 function storedChoice(): boolean | null {
@@ -21,22 +23,27 @@ function storedChoice(): boolean | null {
   }
 }
 
-export function getAdmissionsDemoMode(): boolean {
-  return storedChoice() ?? defaultDemo;
+function isSchoolListPath(path?: string): boolean {
+  return path?.split(/[?#]/, 1)[0].replace(/\/+$/, "") === "/truong-hoc";
+}
+
+export function getAdmissionsDemoMode(path?: string): boolean {
+  return storedChoice() ?? (defaultDemo && !(hasSchools && isSchoolListPath(path)));
 }
 
 /** Sets the default used when the visitor has not chosen; exported for tests. */
-export function setAdmissionsDefaultFromAvailability(hasPublishedData: boolean): void {
+export function setAdmissionsDefaultFromAvailability(hasPublishedData: boolean, schoolsAvailable = false): void {
   const next = !hasPublishedData;
-  if (next === defaultDemo) return;
+  if (next === defaultDemo && schoolsAvailable === hasSchools) return;
   defaultDemo = next;
+  hasSchools = schoolsAvailable;
   listeners.forEach(listener => listener());
 }
 
 export function loadAdmissionsAvailability(fetcher: typeof fetch = fetch): Promise<void> {
   availability ??= fetcher("/api/v2/admissions/availability")
     .then(response => (response.ok ? response.json() : null))
-    .then((body: { hasPublishedData?: boolean } | null) => { if (body) setAdmissionsDefaultFromAvailability(!!body.hasPublishedData); })
+    .then((body: { hasPublishedData?: boolean; schools?: number } | null) => { if (body) setAdmissionsDefaultFromAvailability(!!body.hasPublishedData, !!body.schools); })
     .catch(() => { availability = null; });
   return availability;
 }
@@ -67,7 +74,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useAdmissionsDemoMode(): boolean {
+export function useAdmissionsDemoMode(path?: string): boolean {
   useEffect(() => { if (storedChoice() === null) void loadAdmissionsAvailability(); }, []);
-  return useSyncExternalStore(subscribe, getAdmissionsDemoMode, () => true);
+  return useSyncExternalStore(subscribe, () => getAdmissionsDemoMode(path), () => true);
 }

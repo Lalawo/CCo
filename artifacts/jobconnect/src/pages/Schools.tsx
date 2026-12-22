@@ -34,13 +34,13 @@ export default function Schools() {
         crumbs={[{ label: "Trang chủ", href: "/" }, { label: "Tuyển sinh", href: "/tuyen-sinh" }, { label: "Trường học" }]}
         eyebrow="Danh mục công khai"
         title="Trường học"
-        description="Tìm trường theo tên hoặc địa điểm. Thông tin hiển thị theo dữ liệu hiện có trong danh mục."
+        description="Tìm trường theo tên, mã trường hoặc địa điểm. Thông tin hiển thị theo dữ liệu hiện có trong danh mục."
       >
         <form onSubmit={event => event.preventDefault()} className="flex max-w-2xl gap-2" role="search">
           <label className="relative flex-1">
             <span className="sr-only">Tên trường</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Tìm tên trường..." className={`${heroField} pl-9`} />
+            <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Tìm tên trường hoặc mã trường..." className={`${heroField} pl-9`} />
           </label>
           <button type="submit" className={heroButton}>Tìm kiếm</button>
         </form>
@@ -94,7 +94,7 @@ export default function Schools() {
                         <div className="flex-1 min-w-0">
                           <h3 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[#141d2f] transition-colors group-hover:text-[#c51e4b]">{school.name}</h3>
                           <div className="flex items-center gap-1 text-xs text-[#667085]">
-                            <MapPin className="w-3 h-3" />{school.province}
+                            <MapPin className="w-3 h-3" />{school.province}{school.code && <span className="ml-1">· Mã {school.code}</span>}
                           </div>
                         </div>
                       </div>

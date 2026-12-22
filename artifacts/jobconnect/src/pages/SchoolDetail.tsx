@@ -36,7 +36,7 @@ export default function SchoolDetail() {
     );
   }
 
-  const isHutech = schoolId === HUTECH_SCHOOL_ID;
+  const isHutech = school.code ? school.code === "DKC" : schoolId === HUTECH_SCHOOL_ID;
   const students = isHutech ? "Chưa xác minh" : school.studentCount ? school.studentCount.toLocaleString("vi-VN") : "Chưa cập nhật";
   const logo = <BrandAvatar name={school.name} src={school.logo} kind="school" className="h-14 w-14" />;
 
