@@ -384,3 +384,27 @@ test("portal workflows: school verifies education, sees outcomes; admin overview
   assert.ok(overview.body.totals.verified_educations >= 1);
   assert.equal(typeof overview.body.totals.pending_postings, "number");
 });
+
+test("sample postings are labelled, refuse applications and can be removed together", { skip: !url }, async () => {
+  const { pool } = await import("@workspace/db");
+  const { rows: [company] } = await pool.query(`insert into companies (name, industry, province, description, size, status, is_sample)
+    values ('[Mẫu] Công ty Minh Họa', 'CNTT (test)', 'Hà Nội', 'Doanh nghiệp giả định', '10-49', 'active', true) returning id`);
+  const { rows: [posting] } = await pool.query(`insert into job_postings (slug, company_id, title, province_id, description, requirements, status, source, published_at)
+    values ('tin-mau-kiem-thu', $1, 'Tin mẫu kiểm thử', 1, 'Mô tả', 'Yêu cầu', 'published', 'sample', now()) returning public_id`, [company.id]);
+
+  const detail = await call("GET", `/v2/job-postings/${posting.public_id}`);
+  assert.equal(detail.body.isSample, true);
+  assert.equal(detail.body.companyVerified, false, "a fictional company is never shown as verified");
+  assert.equal((await call("GET", `/v2/companies/${company.id}/profile`)).body.isSample, true);
+
+  await call("POST", "/v2/me/onboarding", "mau", { accountType: "candidate" });
+  assert.equal((await call("POST", `/v2/job-postings/${posting.public_id}/apply`, "mau", {})).status, 409);
+  assert.equal((await pool.query(`select 1 from job_applications a join job_postings p on p.id = a.job_posting_id where p.company_id = $1`, [company.id])).rowCount, 0);
+
+  const before = (await pool.query(`select count(*)::int as n from job_postings p join companies c on c.id = p.company_id where not c.is_sample`)).rows[0].n;
+  await pool.query(`select * from cc_remove_sample_data()`);
+  assert.equal((await call("GET", `/v2/job-postings/${posting.public_id}`)).status, 404);
+  assert.equal((await pool.query(`select 1 from companies where is_sample`)).rowCount, 0);
+  assert.equal((await pool.query(`select 1 from jobs where company_id = $1`, [company.id])).rowCount, 0);
+  assert.equal((await pool.query(`select count(*)::int as n from job_postings p join companies c on c.id = p.company_id where not c.is_sample`)).rows[0].n, before, "real postings stay");
+});

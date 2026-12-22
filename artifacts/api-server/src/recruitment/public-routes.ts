@@ -121,7 +121,7 @@ export function publicRoutes(auth: ReturnType<typeof createAuth>): Router {
       companyDescription: companiesTable.description,
       companySize: companiesTable.size,
       companyWebsite: companiesTable.website,
-      companyVerified: sql<boolean>`${companiesTable.status} = 'active'`,
+      companyVerified: sql<boolean>`${companiesTable.status} = 'active' and not ${companiesTable.isSample}`,
     }).from(p)
       .leftJoin(companiesTable, eq(companiesTable.id, p.companyId))
       .leftJoin(schoolsTable, eq(schoolsTable.id, p.schoolId))

@@ -74,7 +74,7 @@ function CompanyCard({ company }: { company: Company }) {
       <CompanyCover src={company.coverImage} name={company.name} className="h-32" />
       <div className="relative flex flex-1 flex-col px-5 pb-5 pt-11">
         <CompanyLogo src={company.logo} name={company.name} className="absolute -top-9 left-5 h-[72px] w-[72px]" />
-        {company.status === "active" && <span className="absolute right-4 top-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><BadgeCheck className="h-4 w-4" />Đã xác minh</span>}
+        {company.status === "active" && !company.name.startsWith("[Mẫu]") && <span className="absolute right-4 top-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-700"><BadgeCheck className="h-4 w-4" />Đã xác minh</span>}
         <h3 className="line-clamp-2 min-h-[3rem] font-bold leading-6 text-slate-900 group-hover:text-[#bd1e49]">{company.name}</h3>
         <p className="mt-1 line-clamp-1 text-sm text-slate-500">{company.industry || "Chưa cập nhật ngành nghề"}</p>
         {company.description && <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{company.description}</p>}

@@ -11,7 +11,7 @@ import { DETAIL_CONTAINER, DetailHero, heroPrimary, heroSecondary } from "@/comp
 import { useToast } from "@/hooks/use-toast";
 import { CompanyCover, CompanyLogo } from "@/pages/Companies";
 import { useCandidateActions, useCompanyReviews, useJobSearch, usePublicCompany, useSession } from "./api";
-import { Empty, ErrorNote, Field, PostingCard, Spinner, formatDate, inputClass } from "./shared";
+import { Empty, ErrorNote, Field, PostingCard, SampleNotice, Spinner, formatDate, inputClass } from "./shared";
 
 const STATUS_LABEL: Record<string, string> = { current: "Nhân viên hiện tại", former: "Nhân viên cũ", intern: "Thực tập sinh", interviewed: "Đã phỏng vấn" };
 
@@ -116,6 +116,8 @@ export default function CompanyPage() {
       <div className="bg-[#f6f7f9] pb-16">
         <div className={DETAIL_CONTAINER}>
           {c.coverImage && <CompanyCover src={c.coverImage} className="mt-5 h-40 rounded-2xl md:h-56" />}
+
+          {c.isSample && <div className="mt-5"><SampleNotice><strong>Đây là doanh nghiệp mẫu.</strong> Hồ sơ và các tin đi kèm do C-Co đặt ra để minh họa, không nhận hồ sơ ứng tuyển.</SampleNotice></div>}
 
           <nav aria-label="Các mục của trang doanh nghiệp" className="sticky top-[64px] z-20 mt-4 rounded-2xl border border-slate-200 bg-white/95 backdrop-blur">
             <div className="flex overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

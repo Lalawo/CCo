@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, count, gte, sql } from "drizzle-orm";
+import { and, eq, count, gte, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db, jobsTable, internshipsTable, companiesTable, schoolsTable, candidatesTable, applicationsTable, careerFairsTable } from "@workspace/db";
 import {
   GetRecentJobsQueryParams,
@@ -8,11 +9,13 @@ import {
 import { publicJobCondition } from "../services/job-visibility";
 
 const router: IRouter = Router();
+const notSample = (companyId: AnyPgColumn) => sql`not exists (select 1 from companies sc where sc.id = ${companyId} and sc.is_sample)`;
 
 router.get("/dashboard/stats", async (_req, res): Promise<void> => {
-  const [jobs] = await db.select({ count: count() }).from(jobsTable).where(publicJobCondition);
-  const [internships] = await db.select({ count: count() }).from(internshipsTable).where(eq(internshipsTable.status, "active"));
-  const [companies] = await db.select({ count: count() }).from(companiesTable);
+  // Fictional sample companies and their postings are not counted.
+  const [jobs] = await db.select({ count: count() }).from(jobsTable).where(and(publicJobCondition, notSample(jobsTable.companyId)));
+  const [internships] = await db.select({ count: count() }).from(internshipsTable).where(and(eq(internshipsTable.status, "active"), notSample(internshipsTable.companyId)));
+  const [companies] = await db.select({ count: count() }).from(companiesTable).where(eq(companiesTable.isSample, false));
   const [schools] = await db.select({ count: count() }).from(schoolsTable);
   const [candidates] = await db.select({ count: count() }).from(candidatesTable);
   const [applications] = await db.select({ count: count() }).from(applicationsTable);

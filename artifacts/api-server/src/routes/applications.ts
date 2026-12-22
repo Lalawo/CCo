@@ -65,6 +65,12 @@ router.post("/applications", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  const [sample] = await db.select({ id: jobsTable.id }).from(jobsTable).innerJoin(companiesTable, eq(companiesTable.id, jobsTable.companyId))
+    .where(and(eq(jobsTable.id, parsed.data.jobId), eq(companiesTable.isSample, true)));
+  if (sample) {
+    res.status(409).json({ error: "Đây là tin mẫu để minh họa, không nhận hồ sơ ứng tuyển." });
+    return;
+  }
   const [app] = await db.insert(applicationsTable).values(parsed.data).returning();
   const enriched = await enrichApplication(app);
   res.status(201).json(enriched);

@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { InternshipPostingDetails } from "./InternshipPostingDetails";
 import { BenefitTiles } from "./benefits";
 import { ApiError, api, useCandidateActions, usePosting, useResumes, useSession, type Kind, type PostingDetail } from "./api";
-import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Logo, PostingCard, Spinner, StageBadge, WORK_MODE_LABEL, formatDate, formatSalary, inputClass, postingHref, usePortalHref } from "./shared";
+import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Logo, PostingCard, SampleNotice, Spinner, StageBadge, WORK_MODE_LABEL, formatDate, formatSalary, inputClass, postingHref, usePortalHref } from "./shared";
 
 const SITE = "https://careerconnect.vn";
 
@@ -37,6 +37,14 @@ function useSeo(posting: PostingDetail | undefined) {
     if (!posting) return;
     const previous = document.title;
     document.title = `${posting.title} – ${posting.companyName ?? posting.schoolName ?? "CareerConnect"} | CareerConnect.vn`;
+    if (posting.isSample) {
+      // Sample postings must never reach search engines as real vacancies.
+      const robots = document.createElement("meta");
+      robots.name = "robots";
+      robots.content = "noindex";
+      document.head.append(robots);
+      return () => { document.title = previous; robots.remove(); };
+    }
     const script = document.createElement("script");
     script.type = "application/ld+json";
     script.textContent = JSON.stringify(jobPostingJsonLd(posting));
@@ -114,7 +122,9 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
   ];
 
   const typeLabel = kind === "internship" ? "Thực tập" : "Việc làm";
-  const applyButton = (extra = "") => application
+  const applyButton = (extra = "") => posting.isSample
+    ? <span aria-disabled className={`${heroPrimary} cursor-not-allowed opacity-60 ${extra}`}>Tin mẫu, không nhận hồ sơ</span>
+    : application
     ? <Link href={ph("/candidate/applied-jobs")} className={`${heroPrimary} bg-emerald-600 hover:bg-emerald-700 ${extra}`}><CheckCircle2 className="h-4 w-4" />Đã ứng tuyển · xem trạng thái</Link>
     : <button type="button" onClick={openApply} className={`${heroPrimary} ${extra}`}><Send className="h-4 w-4" />Ứng tuyển ngay</button>;
   const toggleSave = () => (isSignedIn ? actions.toggleSaved.mutate({ publicId: posting.publicId, saved: !saved }) : signIn());
@@ -175,6 +185,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
           )}
         </>}
       >
+        {posting.isSample && <SampleNotice><strong>Đây là tin mẫu.</strong> Doanh nghiệp và vị trí này do C-Co đặt ra để minh họa, không phải cơ hội việc làm thật và không nhận hồ sơ. <Link href={listHref} className="font-semibold underline">Xem các tin khác</Link></SampleNotice>}
         <DetailSection title="Mô tả công việc" icon={Briefcase}><DetailText text={posting.description} /></DetailSection>
         <DetailSection title="Yêu cầu ứng viên" icon={Users}><DetailText text={posting.requirements} /></DetailSection>
         <InternshipPostingDetails posting={posting} />
@@ -195,7 +206,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
           <p className="text-[15px] text-[#344054]">{[posting.address, posting.provinceName].filter(Boolean).join(", ") || "Chưa cập nhật"}</p>
           <p className="mt-1 text-sm text-[#667085]">{EMPLOYMENT_LABEL[posting.employmentType]} · {WORK_MODE_LABEL[posting.workMode]}</p>
         </DetailSection>
-        <DetailSection title="Cách ứng tuyển">
+        {!posting.isSample && <DetailSection title="Cách ứng tuyển">
           <p className="text-[15px] leading-7 text-[#344054]">Bấm “Ứng tuyển ngay”, chọn CV và gửi kèm thư giới thiệu nếu có. Bạn theo dõi trạng thái hồ sơ trong mục Việc đã ứng tuyển.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {application
@@ -203,7 +214,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
               : <Button onClick={openApply} className="bg-[#c51e4b] px-6 font-bold hover:bg-[#a91840]"><Send className="mr-1.5 h-4 w-4" />Ứng tuyển ngay</Button>}
             <Button variant="outline" aria-pressed={saved} onClick={toggleSave}><Bookmark className="mr-1.5 h-4 w-4" fill={saved ? "currentColor" : "none"} />{saved ? "Đã lưu" : "Lưu tin"}</Button>
           </div>
-        </DetailSection>
+        </DetailSection>}
         {posting.source === "crawler" && posting.sourceUrl && (
           <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
             Tin được tổng hợp từ nguồn bên ngoài. <a href={posting.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-semibold underline">Xem tin gốc<ExternalLink className="h-3 w-3" /></a>

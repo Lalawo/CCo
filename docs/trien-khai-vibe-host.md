@@ -78,7 +78,7 @@ Build từ mã nguồn cần khoảng 1,1 GB RAM và 1 đến 2 GB đĩa tạm (
 
 Cơ sở dữ liệu mới chưa có doanh nghiệp, trường hay tin đăng nên trang chủ hiện các con số 0. Có hai cách để có nội dung:
 
-- **Xem thử nhanh bằng dữ liệu mẫu.** Thêm biến môi trường `SEED_SAMPLE_DATA=on` rồi triển khai lại (hoặc khởi động lại). Hệ thống nạp 8 doanh nghiệp, 3 trường, 16 việc làm, 8 tin thực tập và 1 sự kiện, tất cả là hư cấu và có tiền tố `[Mẫu]` trong tên. Dữ liệu mẫu chỉ được nạp một lần và chỉ khi chưa có doanh nghiệp nào. Trước khi mở cho người dùng thật, xóa bằng `psql "$DATABASE_URL" -f deploy/remove-sample-data.sql` và bỏ biến môi trường này.
+- **Tin mẫu khi mới ra mắt.** Lần triển khai đầu tiên tự nạp 30 doanh nghiệp giả định và 121 tin (109 việc làm, 12 thực tập), tên công ty có tiền tố `[Mẫu]`. Các tin này không nhận hồ sơ, không tính vào số liệu trang chủ và tự hết hạn sau 90 ngày. Gỡ sớm hơn ở trang quản trị "Duyệt tin, đánh giá, lương", hoặc chạy `psql "$DATABASE_URL" -f deploy/remove-sample-data.sql`. Không muốn nạp thì đặt `SEED_SAMPLE_DATA=off` trước khi triển khai.
 - **Nhập dữ liệu thật.** Đăng ký tài khoản, tạo hồ sơ doanh nghiệp tại `/employer`, rồi đăng tin tại `/employer/jobs/create`. Tin của doanh nghiệp chưa được xác minh sẽ chờ quản trị viên duyệt.
 
 ## 8. Cập nhật phiên bản

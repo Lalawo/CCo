@@ -95,14 +95,11 @@ async function migrate() {
       await markDone(f);
     }
 
-    // Optional sample content, clearly labelled "[Mẫu]", for a first look at an otherwise empty site.
-    if (process.env.SEED_SAMPLE_DATA === "on" && !(await isDone("sample-data"))) {
-      const companies = Number((await one("select count(*) as n from companies")).n);
-      if (companies === 0) {
-        console.log("migrate: loading sample data");
-        await runFile(path.join(root, "deploy/sample-data.sql"));
-        await markDone("sample-data");
-      }
+    // Sample content, clearly labelled "[Mẫu]", so a new site is not empty. Loaded once; SEED_SAMPLE_DATA=off skips it.
+    if (process.env.SEED_SAMPLE_DATA !== "off" && !(await isDone("sample-postings-1"))) {
+      console.log("migrate: loading sample postings");
+      await runFile(path.join(root, "deploy/sample-data.sql"));
+      await markDone("sample-postings-1");
     }
     console.log("migrate: database is up to date");
   } catch (err) {
