@@ -2,7 +2,7 @@ import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod/v4";
 import {
-  db, jobPostingsTable, skillsTable, provincesTable, jobIndustriesTable, companiesTable, schoolsTable,
+  db, jobPostingsTable, skillsTable, provincesTable, jobIndustriesTable, jobFunctionsTable, companiesTable, schoolsTable,
   companyReviewsTable, salaryReportsTable, savedJobsTable, jobApplicationsTable, candidateProfilesTable,
   JOB_LEVELS, WORK_MODES, EMPLOYMENT_TYPES, APPLICATION_STAGES, JOB_KINDS,
 } from "@workspace/db";
@@ -26,6 +26,32 @@ export function publicRoutes(auth: ReturnType<typeof createAuth>): Router {
     ]);
     res.setHeader("Cache-Control", "public, max-age=300");
     res.json({ provinces, industries, levels: JOB_LEVELS, workModes: WORK_MODES, employmentTypes: EMPLOYMENT_TYPES, kinds: JOB_KINDS, stages: APPLICATION_STAGES });
+  });
+
+  // Ngành nghề tree with live counts of public postings. Counting groups every public posting, so the
+  // answer is kept for a few minutes per kind instead of being recomputed on every page view.
+  const functionCache = new Map<string, { at: number; body: unknown }>();
+  router.get("/job-functions", async (req, res) => {
+    const { kind } = parse(z.object({ kind: z.enum(JOB_KINDS).optional() }), req.query);
+    const key = kind ?? "all";
+    const cached = functionCache.get(key);
+    if (cached && Date.now() - cached.at < 300_000) { res.setHeader("Cache-Control", "public, max-age=300"); res.json(cached.body); return; }
+    const f = jobFunctionsTable;
+    const [rows, counts] = await Promise.all([
+      db.select({ id: f.id, parentId: f.parentId, label: f.label, slug: f.slug }).from(f).where(eq(f.active, true)).orderBy(asc(f.sortOrder), asc(f.label)),
+      db.select({ id: jobPostingsTable.jobFunctionId, n: sql<number>`count(*)::int` }).from(jobPostingsTable)
+        .where(and(publicPostingCondition, kind ? eq(jobPostingsTable.kind, kind) : undefined, sql`${jobPostingsTable.jobFunctionId} is not null`))
+        .groupBy(jobPostingsTable.jobFunctionId),
+    ]);
+    const countOf = new Map(counts.map((c) => [c.id!, Number(c.n)]));
+    const groups = rows.filter((r) => r.parentId == null).map((g) => {
+      const children = rows.filter((r) => r.parentId === g.id).map((c) => ({ id: c.id, label: c.label, slug: c.slug, count: countOf.get(c.id) ?? 0 }));
+      return { id: g.id, label: g.label, slug: g.slug, count: (countOf.get(g.id) ?? 0) + children.reduce((sum, c) => sum + c.count, 0), children };
+    });
+    const body = { groups };
+    functionCache.set(key, { at: Date.now(), body });
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.json(body);
   });
 
   router.get("/skills", async (req, res) => {
@@ -81,6 +107,7 @@ export function publicRoutes(auth: ReturnType<typeof createAuth>): Router {
       description: p.description,
       requirements: p.requirements,
       benefits: p.benefits,
+      jobFunctionName: sql<string | null>`(select label from ${jobFunctionsTable} where ${jobFunctionsTable.id} = ${p.jobFunctionId})`,
       // Internship details (0009). Mentor contact stays private; only name and title are public.
       internshipStartDate: p.internshipStartDate, internshipEndDate: p.internshipEndDate, startFlexible: p.startFlexible, minWeeks: p.minWeeks,
       workSchedule: p.workSchedule, daysPerWeek: p.daysPerWeek, acceptedMajors: p.acceptedMajors, acceptedStudyYears: p.acceptedStudyYears,

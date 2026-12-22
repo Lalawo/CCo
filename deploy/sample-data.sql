@@ -83,4 +83,7 @@ INSERT INTO career_fairs (name, description, start_date, end_date, location, com
 VALUES ('[Mẫu] Ngày hội việc làm sinh viên', 'Sự kiện mẫu để xem thử giao diện, không phải sự kiện thật.',
         current_date + 30, current_date + 31, 'TP.HCM', 0, 0, 'upcoming');
 
+-- Ngành nghề chi tiết và phúc lợi cho tin mẫu (hàm tạo ở migration 0012).
+SELECT cc_enrich_sample_postings();
+
 COMMIT;

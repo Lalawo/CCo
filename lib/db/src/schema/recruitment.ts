@@ -9,8 +9,8 @@
  */
 import { sql } from "drizzle-orm";
 import {
-  bigint, bigserial, boolean, check, customType, date, index, integer, jsonb, numeric,
-  pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
+  type AnyPgColumn, bigint, bigserial, boolean, check, customType, date, index, integer, jsonb, numeric,
+  pgTable, primaryKey, serial, smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { companiesTable } from "./companies";
 import { schoolsTable } from "./schools";
@@ -29,6 +29,8 @@ export const EMPLOYMENT_TYPES = ["full_time", "part_time", "contract", "freelanc
 export const WORK_MODES = ["onsite", "hybrid", "remote"] as const;
 export const JOB_STATUSES = ["draft", "pending_review", "published", "paused", "closed", "expired", "rejected"] as const;
 export const APPLICATION_STAGES = ["new", "screening", "interview", "offer", "hired", "rejected", "withdrawn"] as const;
+/** Company benefits a posting can tick, shown as icon tiles and filterable on job search. */
+export const BENEFIT_CODES = ["award", "bonus", "canteen", "health_check", "childcare", "phone", "leave", "team_activity", "training", "transport", "laptop", "library", "travel", "gift", "other"] as const;
 export const COMPANY_ROLES = ["OWNER", "ADMIN", "RECRUITER", "HIRING_MANAGER", "VIEWER"] as const;
 
 const inList = (values: readonly string[]) => sql.raw(values.map((v) => `'${v}'`).join(", "));
@@ -93,6 +95,17 @@ export const companyMembershipsTable = pgTable("company_memberships", {
   check("company_memberships_status_check", sql`${t.status} in ('invited','active','revoked')`),
 ]);
 
+// ── Job functions: group (parent_id null) → specialisation. 0012. ─────────────
+export const jobFunctionsTable = pgTable("job_functions", {
+  id: serial("id").primaryKey(),
+  parentId: integer("parent_id").references((): AnyPgColumn => jobFunctionsTable.id),
+  label: text("label").notNull(),
+  slug: text("slug").notNull().unique(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+}, (t) => [index("job_functions_parent").on(t.parentId)]);
+
 // ── Job postings (jobs + internships unified) ──────────────────────────────
 export const jobPostingsTable = pgTable("job_postings", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -105,6 +118,8 @@ export const jobPostingsTable = pgTable("job_postings", {
   createdBy: bigint("created_by", { mode: "number" }).references(() => usersTable.id),
   title: text("title").notNull(),
   industryId: integer("industry_id").references(() => jobIndustriesTable.id),
+  /** Group or specialisation; filled from the industry's default group when left empty (0012 trigger). */
+  jobFunctionId: integer("job_function_id").references(() => jobFunctionsTable.id),
   provinceId: smallint("province_id").references(() => provincesTable.id),
   address: text("address"),
   level: text("level"),
@@ -120,6 +135,7 @@ export const jobPostingsTable = pgTable("job_postings", {
   description: text("description").notNull(),
   requirements: text("requirements").notNull(),
   benefits: text("benefits"),
+  benefitCodes: text("benefit_codes").array().notNull().default(sql`'{}'::text[]`),
   status: text("status").notNull().default("draft"),
   source: text("source").notNull().default("direct"),
   sourceUrl: text("source_url"),

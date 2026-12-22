@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Bookmark, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Eye, MapPin, Send, Share2, ShieldAlert, Users, Wallet } from "lucide-react";
+import { BadgeCheck, Gift, Bookmark, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Eye, MapPin, Send, Share2, ShieldAlert, Users, Wallet } from "lucide-react";
 import { DetailHero, DetailLayout, DetailSection, DetailText, FactList, MobileActionBar, SideCard, heroPrimary, heroSecondary } from "@/components/public/Detail";
 import PublicLayout from "@/components/layout/PublicLayout";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { InternshipPostingDetails } from "./InternshipPostingDetails";
+import { BenefitTiles } from "./benefits";
 import { ApiError, api, useCandidateActions, usePosting, useResumes, useSession, type Kind, type PostingDetail } from "./api";
 import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Logo, PostingCard, Spinner, StageBadge, WORK_MODE_LABEL, formatDate, formatSalary, inputClass, postingHref, usePortalHref } from "./shared";
 
@@ -124,7 +125,8 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: typeLabel, href: listHref },
-          ...(posting.industryName ? [{ label: posting.industryName, href: `${listHref}?nganh=${posting.industryId}` }] : []),
+          ...(posting.jobFunctionName && posting.jobFunctionId ? [{ label: posting.jobFunctionName, href: `${listHref}?nganh-nghe=${posting.jobFunctionId}` }]
+            : posting.industryName ? [{ label: posting.industryName, href: `${listHref}?nganh=${posting.industryId}` }] : []),
         ]}
         logo={<Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />}
         title={posting.title}
@@ -177,6 +179,11 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
         <DetailSection title="Yêu cầu ứng viên" icon={Users}><DetailText text={posting.requirements} /></DetailSection>
         <InternshipPostingDetails posting={posting} />
         {posting.benefits && <DetailSection title="Quyền lợi" icon={Wallet}><DetailText text={posting.benefits} /></DetailSection>}
+        {posting.benefitCodes?.length > 0 && (
+          <DetailSection title="Phúc lợi công ty" icon={Gift}>
+            <BenefitTiles selected={posting.benefitCodes} only={posting.benefitCodes} columns={5} />
+          </DetailSection>
+        )}
         {posting.skills.length > 0 && (
           <DetailSection title="Kỹ năng liên quan">
             <div className="flex flex-wrap gap-2">

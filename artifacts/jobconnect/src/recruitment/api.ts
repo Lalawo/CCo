@@ -52,6 +52,10 @@ export type Kind = "job" | "internship";
 export type Stage = "new" | "screening" | "interview" | "offer" | "hired" | "rejected" | "withdrawn";
 export type PostingStatus = "draft" | "pending_review" | "published" | "paused" | "closed" | "expired" | "rejected";
 export type Skill = { id: number; name: string };
+export const BENEFIT_CODES = ["award", "bonus", "canteen", "health_check", "childcare", "phone", "leave", "team_activity", "training", "transport", "laptop", "library", "travel", "gift", "other"] as const;
+export type BenefitCode = (typeof BENEFIT_CODES)[number];
+export type JobFunction = { id: number; label: string; slug: string; count: number };
+export type JobFunctionGroup = JobFunction & { children: JobFunction[] };
 
 export type Meta = {
   provinces: { id: number; code: string; name: string; slug: string; region: string }[];
@@ -67,10 +71,11 @@ export type PostingSummary = {
   salaryMin: number | null; salaryMax: number | null; salaryNegotiable: boolean;
   minYearsExperience: number | null; durationWeeks: number | null;
   publishedAt: string | null; expiresAt: string | null; featured: boolean; applyCount: number; skills: Skill[];
+  jobFunctionId: number | null; benefitCodes: BenefitCode[];
 };
 
 export type PostingDetail = PostingSummary & {
-  address: string | null; headcount: number | null; description: string; requirements: string; benefits: string | null;
+  address: string | null; headcount: number | null; description: string; requirements: string; benefits: string | null; jobFunctionName: string | null;
   viewCount: number; source: string; sourceUrl: string | null;
   companyDescription: string | null; companySize: string | null; companyWebsite: string | null; companyVerified: boolean | null;
   similar: Omit<PostingSummary, "skills">[];
@@ -80,7 +85,7 @@ export type PostingDetail = PostingSummary & {
 export type SearchResult = { items: PostingSummary[]; total: number; totalIsCapped: boolean; page: number; pageSize: number };
 
 export type SearchParams = {
-  q?: string; kind?: Kind; internshipTrack?: string; provinceIds?: number[]; industryIds?: number[]; levels?: Level[];
+  q?: string; kind?: Kind; internshipTrack?: string; provinceIds?: number[]; industryIds?: number[]; functionIds?: number[]; benefits?: BenefitCode[]; levels?: Level[];
   workModes?: WorkMode[]; employmentTypes?: EmploymentType[]; salaryMin?: number; maxExperience?: number;
   postedWithinDays?: number; companyId?: number; sort?: "relevance" | "newest" | "salary_desc"; page?: number; pageSize?: number;
 };
@@ -138,7 +143,7 @@ export type EmployerPosting = {
   expiresAt: string | null; viewCount: number; applyCount: number; createdAt: string; newApplications: number; moderationNote: string | null;
 };
 export type PostingInput = {
-  kind: Kind; internshipTrack?: string | null; title: string; industryId?: number | null; provinceId?: number | null; address?: string | null;
+  kind: Kind; internshipTrack?: string | null; title: string; industryId?: number | null; jobFunctionId?: number | null; benefitCodes?: BenefitCode[]; provinceId?: number | null; address?: string | null;
   level?: Level | null; employmentType: EmploymentType; workMode: WorkMode; headcount?: number | null; salaryMin?: number | null; salaryMax?: number | null;
   salaryNegotiable: boolean; minYearsExperience?: number | null; durationWeeks?: number | null; description: string; requirements: string;
   benefits?: string | null; expiresAt?: string | null; skills: (number | string)[];
@@ -217,6 +222,8 @@ export function useInvalidate() {
 
 // ── Public ───────────────────────────────────────────────────────────────────
 export const useMeta = () => useQuery({ queryKey: ["v2", "meta"], queryFn: () => api<Meta>("/meta"), staleTime: 3_600_000 });
+export const useJobFunctions = (kind?: Kind) =>
+  useQuery({ queryKey: ["v2", "job-functions", kind ?? "all"], queryFn: () => api<{ groups: JobFunctionGroup[] }>(`/job-functions${toQuery({ kind })}`), staleTime: 300_000 });
 export const useJobSearch = (params: SearchParams) =>
   useQuery({ queryKey: ["v2", "postings", params], queryFn: () => api<SearchResult>(`/job-postings${toQuery(params)}`), placeholderData: keepPreviousData });
 export const useSuggest = (q: string) =>

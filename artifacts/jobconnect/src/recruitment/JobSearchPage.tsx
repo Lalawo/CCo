@@ -10,9 +10,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import {
-  useCandidateActions, useJobSearch, useMeta, useSavedIds, useSession, useSuggest,
-  type EmploymentType, type Kind, type Level, type PostingSummary, type SearchParams, type WorkMode,
+  useCandidateActions, useJobFunctions, useJobSearch, useMeta, useSavedIds, useSession, useSuggest,
+  type BenefitCode, type EmploymentType, type Kind, type Level, type PostingSummary, type SearchParams, type WorkMode,
 } from "./api";
+import { BENEFITS, BenefitTiles, isBenefit } from "./benefits";
+import JobFunctionPicker, { functionSummary, toggleGroup } from "./JobFunctionPicker";
 import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Spinner, WORK_MODE_LABEL, formatSalary, postingHref, timeAgo } from "./shared";
 
 /**
@@ -37,6 +39,8 @@ function readParams(search: string, kind: Kind): SearchParams {
     q: s.get("q")?.trim() || undefined,
     provinceIds: ints(s.get("tinh")),
     industryIds: ints(s.get("nganh")),
+    functionIds: ints(s.get("nganh-nghe")),
+    benefits: (s.get("phuc-loi")?.split(",").filter(isBenefit) ?? []) as BenefitCode[],
     levels: (s.get("cap-bac")?.split(",").filter((l) => l in LEVEL_LABEL) ?? []) as Level[],
     workModes: (s.get("hinh-thuc")?.split(",").filter((m) => m in WORK_MODE_LABEL) ?? []) as WorkMode[],
     employmentTypes: (s.get("loai-hinh")?.split(",").filter((t) => t in EMPLOYMENT_LABEL) ?? []) as EmploymentType[],
@@ -91,7 +95,7 @@ function OptionList<T extends string | number>({ options, selected, single, onPi
 }
 
 /** A filter shown as a pill on the filter bar; its options open in a dropdown and apply at once. */
-function FilterPill({ label, summary, active, children, onClear }: { label: string; summary?: string; active: boolean; children: ReactNode; onClear: () => void }) {
+function FilterPill({ label, summary, active, children, onClear, wide }: { label: string; summary?: string; active: boolean; children: ReactNode; onClear: () => void; wide?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -101,8 +105,8 @@ function FilterPill({ label, summary, active, children, onClear }: { label: stri
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 p-2">
-        <div className="mb-1 flex items-center justify-between px-2.5 pt-1">
+      <PopoverContent align="start" className={wide ? "w-[min(680px,calc(100vw-2rem))] p-4" : "w-72 p-2"}>
+        <div className={`mb-1 flex items-center justify-between ${wide ? "pb-1" : "px-2.5 pt-1"}`}>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
           {active && <button type="button" className="text-xs font-semibold text-[#bd1e49] hover:underline" onClick={() => { onClear(); setOpen(false); }}>Bỏ chọn</button>}
         </div>
@@ -155,6 +159,12 @@ function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSum
             {posting.provinceName && <span className="inline-flex items-center gap-1 text-slate-600"><MapPin className="h-3.5 w-3.5 text-slate-400" />{posting.provinceName}</span>}
             {posting.minYearsExperience != null && posting.minYearsExperience > 0 && <span className="inline-flex items-center gap-1 text-slate-600"><Briefcase className="h-3.5 w-3.5 text-slate-400" />Từ {posting.minYearsExperience} năm</span>}
           </div>
+          {posting.benefitCodes?.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+              {posting.benefitCodes.slice(0, 3).map((code) => { const { label, icon: Icon } = BENEFITS[code]; return <span key={code} className="inline-flex items-center gap-1"><Icon className="h-3.5 w-3.5 text-slate-400" />{label}</span>; })}
+              {posting.benefitCodes.length > 3 && <span className="text-slate-400">+{posting.benefitCodes.length - 3} phúc lợi</span>}
+            </div>
+          )}
           <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
             <div className="flex min-w-0 flex-wrap gap-1.5">
               {tags.map((t) => <span key={t} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t}</span>)}
@@ -204,6 +214,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   const [, navigate] = useLocation();
   const params = useMemo(() => readParams(search, kind), [search, kind]);
   const { data: meta } = useMeta();
+  const functions = useJobFunctions(kind).data?.groups;
   const result = useJobSearch(params);
   const { isSignedIn } = useSession();
   const savedIds = useSavedIds();
@@ -250,7 +261,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
     selected?.length ? `${options.find((o) => o.value === selected[0])?.label ?? "…"}${selected.length > 1 ? ` +${selected.length - 1}` : ""}` : undefined;
 
   const salaryM = params.salaryMin ? params.salaryMin / 1_000_000 : undefined;
-  const filterCount = (params.industryIds?.length ?? 0) + (params.levels?.length ?? 0) + (params.workModes?.length ?? 0) + (params.employmentTypes?.length ?? 0)
+  const filterCount = (params.functionIds?.length ?? 0) + (params.benefits?.length ?? 0) + (params.industryIds?.length ?? 0) + (params.levels?.length ?? 0) + (params.workModes?.length ?? 0) + (params.employmentTypes?.length ?? 0)
     + (params.salaryMin ? 1 : 0) + (params.maxExperience != null ? 1 : 0) + (params.postedWithinDays ? 1 : 0) + (params.internshipTrack ? 1 : 0);
   const anyFilter = filterCount + (params.provinceIds?.length ?? 0) > 0;
   const clearAll = () => navigate(`${basePath}${params.q ? `?q=${encodeURIComponent(params.q)}` : ""}`);
@@ -287,9 +298,12 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   }
 
   // ── Filter groups: the same definitions feed the pills and the drawer ──
-  const groups: { key: string; label: string; summary?: string; active: boolean; clear: () => void; body: ReactNode; inBar: boolean }[] = [
-    { key: "nganh", label: "Ngành nghề", summary: nameOf(industries, params.industryIds), active: !!params.industryIds?.length, clear: () => update({ nganh: undefined }), inBar: true,
-      body: <OptionList searchable placeholder="Tìm ngành nghề" options={industries} selected={params.industryIds ?? []} onPick={(v) => toggle("nganh", params.industryIds ?? [], v)} /> },
+  const groups: { key: string; label: string; summary?: string; active: boolean; clear: () => void; body: ReactNode; drawerBody?: ReactNode; inBar: boolean; wide?: boolean }[] = [
+    { key: "nganh-nghe", label: "Ngành nghề", summary: functionSummary(functions, params.functionIds ?? []), active: !!params.functionIds?.length, clear: () => update({ "nganh-nghe": undefined }), inBar: true, wide: true,
+      body: functions ? <JobFunctionPicker groups={functions} selected={params.functionIds ?? []} onChange={(ids) => update({ "nganh-nghe": ids })} /> : <Spinner />,
+      drawerBody: functions ? <JobFunctionPicker layout="stacked" groups={functions} selected={params.functionIds ?? []} onChange={(ids) => update({ "nganh-nghe": ids })} /> : <Spinner /> },
+    { key: "nganh", label: "Lĩnh vực", summary: nameOf(industries, params.industryIds), active: !!params.industryIds?.length, clear: () => update({ nganh: undefined }), inBar: true,
+      body: <OptionList searchable placeholder="Tìm lĩnh vực" options={industries} selected={params.industryIds ?? []} onPick={(v) => toggle("nganh", params.industryIds ?? [], v)} /> },
     { key: "cap-bac", label: "Cấp bậc", summary: nameOf(levels, params.levels), active: !!params.levels?.length, clear: () => update({ "cap-bac": undefined }), inBar: kind === "job",
       body: <OptionList options={levels} selected={params.levels ?? []} onPick={(v) => toggle("cap-bac", params.levels ?? [], v)} /> },
     { key: "luong", label: "Mức lương", summary: SALARY_OPTIONS.find(([m]) => m === salaryM)?.[1], active: !!salaryM, clear: () => update({ luong: undefined }), inBar: true,
@@ -305,6 +319,8 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
       body: <OptionList options={employmentTypes} selected={params.employmentTypes ?? []} onPick={(v) => toggle("loai-hinh", params.employmentTypes ?? [], v)} /> },
     { key: "dang-trong", label: "Ngày đăng", summary: POSTED_OPTIONS.find(([d]) => d === params.postedWithinDays)?.[1], active: !!params.postedWithinDays, clear: () => update({ "dang-trong": undefined }), inBar: false,
       body: <OptionList single options={POSTED_OPTIONS.map(([value, label]) => ({ value, label }))} selected={params.postedWithinDays ? [params.postedWithinDays] : []} onPick={(v) => update({ "dang-trong": params.postedWithinDays === v ? undefined : v })} /> },
+    { key: "phuc-loi", label: "Phúc lợi công ty", summary: params.benefits?.length ? `${BENEFITS[params.benefits[0]!].label}${params.benefits.length > 1 ? ` +${params.benefits.length - 1}` : ""}` : undefined, active: !!params.benefits?.length, clear: () => update({ "phuc-loi": undefined }), inBar: false,
+      body: <BenefitTiles selected={params.benefits ?? []} onToggle={(code) => toggle("phuc-loi", params.benefits ?? [], code)} /> },
   ];
 
   const placeLabel = nameOf(provinces, params.provinceIds) ?? "Tất cả địa điểm";
@@ -376,7 +392,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
           </button>
           <span aria-hidden className="h-6 w-px shrink-0 bg-slate-200" />
           {groups.filter((g) => g.inBar || g.active).map((g) => (
-            <FilterPill key={g.key} label={g.label} summary={g.summary} active={g.active} onClear={g.clear}>{g.body}</FilterPill>
+            <FilterPill key={g.key} label={g.label} summary={g.summary} active={g.active} onClear={g.clear} wide={g.wide}>{g.body}</FilterPill>
           ))}
           {anyFilter && <button type="button" onClick={clearAll} className="shrink-0 px-2 text-sm font-semibold text-slate-500 hover:text-[#bd1e49]">Xóa lọc</button>}
         </div>
@@ -399,7 +415,8 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                   <h3 className="text-sm font-bold text-slate-900">{g.label}</h3>
                   {g.active && <button type="button" className="text-xs font-semibold text-[#bd1e49] hover:underline" onClick={g.clear}>Bỏ chọn</button>}
                 </div>
-                {g.body}
+                {g.drawerBody ?? g.body}
+                {g.key === "phuc-loi" && <p className="mt-2 text-xs text-slate-500">Chỉ hiện tin có đủ mọi phúc lợi bạn chọn.</p>}
               </section>
             ))}
           </div>
@@ -489,13 +506,13 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                 </Link>
               ))}
             </div>
-            {industries.length > 0 && (
+            {functions && functions.some((g) => g.count > 0) && (
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <p className="mb-2 text-sm font-bold text-slate-900">Ngành nghề nổi bật</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {industries.slice(0, 10).map((i) => (
-                    <button key={i.value} type="button" onClick={() => toggle("nganh", params.industryIds ?? [], i.value)}
-                      className={`rounded-full border px-2.5 py-1 text-xs ${params.industryIds?.includes(i.value) ? "border-[#bd1e49] bg-[#fdf1f4] text-[#bd1e49]" : "border-slate-200 text-slate-600 hover:border-slate-400"}`}>{i.label}</button>
+                  {[...functions].filter((g) => g.count > 0).sort((a, b) => b.count - a.count).slice(0, 10).map((g) => (
+                    <button key={g.id} type="button" onClick={() => update({ "nganh-nghe": toggleGroup(g, params.functionIds ?? []) })}
+                      className={`rounded-full border px-2.5 py-1 text-xs ${params.functionIds?.includes(g.id) ? "border-[#bd1e49] bg-[#fdf1f4] text-[#bd1e49]" : "border-slate-200 text-slate-600 hover:border-slate-400"}`}>{g.label} <span className="text-slate-400">{g.count}</span></button>
                   ))}
                 </div>
               </div>

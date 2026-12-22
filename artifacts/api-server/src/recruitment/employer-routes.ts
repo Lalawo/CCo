@@ -5,7 +5,7 @@ import {
   db, usersTable, companiesTable, companyMembershipsTable, jobPostingsTable, jobPostingSkillsTable, skillsTable,
   jobApplicationsTable, applicationEventsTable, interviewsTable, candidateProfilesTable, candidateSkillsTable,
   candidateExperiencesTable, candidateEducationsTable, profileViewsTable, provincesTable, jobIndustriesTable,
-  APPLICATION_STAGES, COMPANY_ROLES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS, JOB_KINDS, JOB_LEVELS, WORK_MODES,
+  APPLICATION_STAGES, BENEFIT_CODES, COMPANY_ROLES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS, JOB_KINDS, JOB_LEVELS, WORK_MODES,
 } from "@workspace/db";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { requireCompanyRole, userOf, type createAuth } from "./identity";
@@ -28,6 +28,7 @@ export const postingBody = z.object({
   internshipTrack: z.enum(INTERNSHIP_TRACKS).nullable().optional(),
   title: text(200).pipe(z.string().min(5, "Tiêu đề tối thiểu 5 ký tự")),
   industryId: z.number().int().positive().nullable().optional(),
+  jobFunctionId: z.number().int().positive().nullable().optional(),
   provinceId: z.number().int().positive().nullable().optional(),
   address: text(300).nullable().optional(),
   level: z.enum(JOB_LEVELS).nullable().optional(),
@@ -42,6 +43,7 @@ export const postingBody = z.object({
   description: text(20000).pipe(z.string().min(30, "Mô tả tối thiểu 30 ký tự")),
   requirements: text(20000).pipe(z.string().min(10, "Yêu cầu tối thiểu 10 ký tự")),
   benefits: text(10000).nullable().optional(),
+  benefitCodes: z.array(z.enum(BENEFIT_CODES)).max(15).default([]).transform((v) => [...new Set(v)]),
   expiresAt: z.iso.datetime().nullable().optional(),
   skills: z.array(z.union([z.number().int().positive(), text(40).pipe(z.string().min(1))])).max(15).default([]),
   // Internship details (INT-11). Required to publish an internship, optional while drafting.
