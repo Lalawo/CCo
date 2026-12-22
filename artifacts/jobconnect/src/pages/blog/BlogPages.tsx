@@ -88,7 +88,7 @@ function PostCard({ post }: { post: BlogPost }) {
 function PostRow({ post }: { post: BlogPost }) {
   return (
     <Link href={`/blog/${post.slug}`} className="group flex gap-3 rounded-lg p-2 hover:bg-[#f7f8fa]">
-      <span className="mt-1 h-12 w-12 shrink-0 rounded-xl" style={{ background: coverArt(post.title, findCategory(post.category)?.accent ?? "#1f5fb4") }} />
+      <span className="mt-1 h-12 w-12 shrink-0 rounded-xl" style={{ background: coverArt(post.title, findCategory(post.category)?.accent ?? "#1459db") }} />
       <span>
         <span className="line-clamp-2 text-[13px] font-semibold leading-5 text-[#172235] group-hover:text-brand-600">{post.title}</span>
         <span className="mt-1 block text-[11px] text-[#7a8495]">{formatBlogDate(post.publishedAt)}</span>

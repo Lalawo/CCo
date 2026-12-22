@@ -211,7 +211,7 @@ function EnneagramResult({ answers }: { answers: Answers }) {
     </Card>
     <Card>
       <h2 className="text-sm font-bold text-[#172235]">Điểm của cả 9 nhóm</h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">{ENNEAGRAM_ORDER.map(t => <Bar key={t} label={`${t}. ${ENNEAGRAM_PROFILES[t].name}`} value={scores[t]} color={t === primary ? "#1f5fb4" : "#2f3d57"} />)}</div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">{ENNEAGRAM_ORDER.map(t => <Bar key={t} label={`${t}. ${ENNEAGRAM_PROFILES[t].name}`} value={scores[t]} color={t === primary ? "#1459db" : "#2f3d57"} />)}</div>
     </Card>
   </>;
 }

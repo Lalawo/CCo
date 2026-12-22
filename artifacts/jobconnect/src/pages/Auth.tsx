@@ -77,7 +77,7 @@ function AuthShell({
     <main className="auth-page min-h-[100dvh] overflow-hidden bg-slate-50 text-[#172235]">
       <div className="auth-grid pointer-events-none fixed inset-0 opacity-60" aria-hidden="true" />
       <div className="relative mx-auto grid min-h-[100dvh] max-w-[1500px] lg:grid-cols-[minmax(360px,0.82fr)_minmax(560px,1.18fr)]">
-        <aside className="auth-aside relative hidden overflow-hidden bg-[linear-gradient(160deg,#1f4f93,#2b6bb8)] px-10 py-10 text-slate-100 lg:flex lg:flex-col lg:justify-between xl:px-16">
+        <aside className="auth-aside relative hidden overflow-hidden bg-[linear-gradient(160deg,#0d2a66,#1a5fe0)] px-10 py-10 text-slate-100 lg:flex lg:flex-col lg:justify-between xl:px-16">
           <div className="auth-orbit absolute -left-44 top-24 h-[470px] w-[470px] rounded-full border border-[#82d2c8]/25" />
           <div className="auth-orbit auth-orbit-delay absolute -bottom-52 -right-48 h-[580px] w-[580px] rounded-full border border-sky-200/25" />
           <div className="relative z-10 flex items-center gap-3">
@@ -167,7 +167,7 @@ function AuthShell({
       </div>
       <style>{`
         .auth-grid {
-          background-image: linear-gradient(rgba(31,95,180,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(31,95,180,.035) 1px, transparent 1px);
+          background-image: linear-gradient(rgba(20,89,219,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,89,219,.035) 1px, transparent 1px);
           background-size: 44px 44px;
           mask-image: linear-gradient(to bottom, black, transparent 78%);
         }
@@ -188,7 +188,7 @@ function AuthShell({
 export function ClerkAppearance() {
   return {
     variables: {
-      colorPrimary: "#1f5fb4",
+      colorPrimary: "#1459db",
       colorForeground: "#163b45",
       colorMutedForeground: "#668087",
       colorBackground: "#fbfbf8",
@@ -201,7 +201,7 @@ export function ClerkAppearance() {
     },
     elements: {
       rootBox: "w-full",
-      cardBox: "w-full overflow-hidden rounded-[22px] border border-slate-200 bg-slate-50 shadow-[0_18px_48px_rgba(31,95,180,.12)]",
+      cardBox: "w-full overflow-hidden rounded-[22px] border border-slate-200 bg-slate-50 shadow-[0_18px_48px_rgba(20,89,219,.12)]",
       card: "clerk-card w-full !bg-transparent p-0 !shadow-none",
       footer: "!bg-transparent !shadow-none",
       footerAction: "!bg-transparent",
@@ -211,7 +211,7 @@ export function ClerkAppearance() {
       socialButtonsBlockButtonText: "font-medium text-[#172235]",
       formFieldLabel: "text-[13px] font-semibold text-[#365962]",
       formFieldInput: "h-12 border-slate-200 bg-slate-50 shadow-none focus:border-brand-600 focus:ring-brand-600/15",
-      formButtonPrimary: "h-12 bg-brand-600 text-[14px] font-semibold shadow-[0_8px_18px_rgba(31,95,180,.16)] transition-all hover:-translate-y-0.5 hover:bg-brand-700",
+      formButtonPrimary: "h-12 bg-brand-600 text-[14px] font-semibold shadow-[0_8px_18px_rgba(20,89,219,.16)] transition-all hover:-translate-y-0.5 hover:bg-brand-700",
       footerActionLink: "font-semibold text-brand-600 hover:text-teal-700",
       footerActionText: "text-[#668087]",
       dividerLine: "bg-slate-200",
@@ -305,7 +305,7 @@ export function SignUpPage() {
                   key={value}
                   type="button"
                   onClick={() => { setAccountType(value); setSchoolId(""); }}
-                  className={`group relative flex min-h-[142px] flex-col items-start rounded-[20px] border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#82bdb8] hover:shadow-[0_14px_28px_rgba(31,95,180,.09)] ${
+                  className={`group relative flex min-h-[142px] flex-col items-start rounded-[20px] border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#82bdb8] hover:shadow-[0_14px_28px_rgba(20,89,219,.09)] ${
                     selected ? "border-brand-600 bg-brand-50 ring-2 ring-brand-600/15" : "border-slate-200 bg-slate-50"
                   }`}
                   data-testid={`button-account-type-${value}`}

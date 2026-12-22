@@ -126,7 +126,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <header ref={headerRef} className="sticky top-0 z-50 border-b border-[#e7e9ee] bg-white shadow-[0_2px_12px_rgba(20,31,52,.04)]">
         <div className="mx-auto flex h-16 max-w-[1500px] items-center gap-4 px-4 sm:px-7">
           <Link href="/" onClick={closeAll} className="group flex shrink-0 items-center gap-2" data-testid="link-public-home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-[0_4px_12px_-4px_rgba(31,95,180,.6)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-[0_4px_12px_-4px_rgba(20,89,219,.6)]">
               <BriefcaseBusiness className="h-[18px] w-[18px]" strokeWidth={2.3} />
             </span>
             <span className="font-display text-[1.08rem] font-extrabold tracking-[-.05em] text-[#172235]">
@@ -184,7 +184,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
               </button>
               {myCareerOpen && <PortalDropdown onNavigate={closeAll} />}
             </div>
-            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(31,95,180,.8)] transition hover:bg-brand-700" data-testid="link-header-sign-up">
+            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(20,89,219,.8)] transition hover:bg-brand-700" data-testid="link-header-sign-up">
               <Sparkles className="h-3.5 w-3.5" /> <span className="hidden 2xl:inline">Bắt đầu miễn phí</span><span className="2xl:hidden">Đăng ký</span>
             </Link>
           </div>

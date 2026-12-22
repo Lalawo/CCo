@@ -1008,7 +1008,7 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
 
     {group === "admissions" && admissionsView === "inbox" && <AdmissionsDemoInbox />}
 
-    <section className="grid gap-4 rounded-2xl border border-slate-200 bg-[#f5f7fa] p-4 md:grid-cols-3 md:p-5">
+    <section className="grid gap-4 rounded-2xl border border-slate-200 bg-[#f4f6fa] p-4 md:grid-cols-3 md:p-5">
       <div className="md:col-span-3"><p className="text-xs font-bold uppercase tracking-[.15em] text-slate-500">Điểm quản lý liên quan</p></div>
       {(group === "admissions" ? [
         ["Quản lý trường", "/super-admin/schools", "Thông tin đơn vị trường học"],

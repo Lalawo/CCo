@@ -174,7 +174,7 @@ export default function PortalShell(props: PortalShellProps) {
             {identity.extra && <div className="mt-2">{identity.extra}</div>}
           </div>
           {primaryAction && (
-            <Link href={primaryAction.href} className="mt-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[13px] font-semibold text-white shadow-[0_6px_20px_-8px_rgba(31,95,180,.8)] transition-colors hover:bg-brand-700">
+            <Link href={primaryAction.href} className="mt-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[13px] font-semibold text-white shadow-[0_6px_20px_-8px_rgba(20,89,219,.8)] transition-colors hover:bg-brand-700">
               <primaryAction.icon className="h-4 w-4" aria-hidden />{primaryAction.label}
             </Link>
           )}

@@ -23,7 +23,7 @@ import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Spinner, WORK_MODE_LAB
  * list and a right-hand column with alerts and tools. The URL stays the single source of truth.
  */
 
-const BRAND = "#1f5fb4";
+const BRAND = "#1459db";
 const PAGE_SIZE = 20;
 const SALARY_OPTIONS: [number, string][] = [[5, "Từ 5 triệu"], [10, "Từ 10 triệu"], [15, "Từ 15 triệu"], [20, "Từ 20 triệu"], [30, "Từ 30 triệu"], [50, "Từ 50 triệu"]];
 const EXPERIENCE_OPTIONS: [number, string][] = [[0, "Chưa có kinh nghiệm"], [1, "Đến 1 năm"], [2, "Đến 2 năm"], [3, "Đến 3 năm"], [5, "Đến 5 năm"], [10, "Đến 10 năm"]];
