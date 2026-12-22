@@ -2,8 +2,8 @@ import { and, desc, eq, gt, gte, inArray, isNull, lte, or, sql, type SQL } from 
 import { z } from "zod/v4";
 import {
   db, jobPostingsTable, jobPostingSkillsTable, skillsTable, companiesTable, schoolsTable,
-  provincesTable, jobIndustriesTable,
-  JOB_KINDS, JOB_LEVELS, WORK_MODES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS,
+  provincesTable, jobIndustriesTable, jobFunctionsTable,
+  JOB_KINDS, BENEFIT_CODES, JOB_LEVELS, WORK_MODES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS,
 } from "@workspace/db";
 
 /** Deep pages are useless to people and expensive for the DB; scrapers get stopped here. */
@@ -19,6 +19,10 @@ export const jobSearchQuery = z.object({
   provinceIds: csvInts.optional(),
   industryIds: csvInts.optional(),
   skillIds: csvInts.optional(),
+  /** Ngành nghề: group ids match every specialisation under them. */
+  functionIds: csvInts.optional(),
+  /** Phúc lợi: a posting must offer every benefit picked. */
+  benefits: z.string().transform((v) => v.split(",")).pipe(z.array(z.enum(BENEFIT_CODES)).max(15)).optional(),
   levels: z.string().transform((v) => v.split(",")).pipe(z.array(z.enum(JOB_LEVELS)).max(8)).optional(),
   workModes: z.string().transform((v) => v.split(",")).pipe(z.array(z.enum(WORK_MODES)).max(3)).optional(),
   employmentTypes: z.string().transform((v) => v.split(",")).pipe(z.array(z.enum(EMPLOYMENT_TYPES)).max(6)).optional(),
@@ -69,6 +73,8 @@ export const postingListColumns = {
   expiresAt: p.expiresAt,
   featured: sql<boolean>`coalesce(${p.featuredUntil} > now(), false)`,
   applyCount: p.applyCount,
+  jobFunctionId: p.jobFunctionId,
+  benefitCodes: p.benefitCodes,
 };
 
 export function postingListQuery() {
@@ -123,6 +129,11 @@ export function searchConditions(query: JobSearchQuery, options: { walkFeed?: bo
   if (query.internshipTrack) conditions.push(eq(p.internshipTrack, query.internshipTrack));
   if (query.provinceIds) conditions.push(inArray(p.provinceId, query.provinceIds));
   if (query.industryIds) conditions.push(inArray(p.industryId, query.industryIds));
+  if (query.functionIds) {
+    const f = jobFunctionsTable;
+    conditions.push(inArray(p.jobFunctionId, db.select({ id: f.id }).from(f).where(or(inArray(f.id, query.functionIds), inArray(f.parentId, query.functionIds)))));
+  }
+  if (query.benefits) conditions.push(sql`${p.benefitCodes} @> ${sql.raw(`array[${query.benefits.map((b) => `'${b}'`).join(",")}]::text[]`)}`);
   if (query.levels) conditions.push(inArray(p.level, query.levels));
   if (query.workModes) conditions.push(inArray(p.workMode, query.workModes));
   if (query.employmentTypes) conditions.push(inArray(p.employmentType, query.employmentTypes));

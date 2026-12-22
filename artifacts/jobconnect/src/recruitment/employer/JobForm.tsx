@@ -5,23 +5,24 @@ import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useEmployerActions, useEmployerPosting, useMeta, useSkillSearch, type EmploymentType, type EmployerPostingDetail, type Kind, type Level, type PostingInput, type WorkMode } from "../api";
+import { useEmployerActions, useEmployerPosting, useJobFunctions, useMeta, useSkillSearch, type BenefitCode, type EmploymentType, type EmployerPostingDetail, type Kind, type Level, type PostingInput, type WorkMode } from "../api";
 import { EMPLOYMENT_LABEL, Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, Spinner, WORK_MODE_LABEL, formatSalary, inputClass } from "../shared";
 import { usePostingOwner } from "./company";
+import { BenefitTiles } from "../benefits";
 import { InternshipPostingSection, blankInternship, internshipFromDetail, internshipPayload, missingInternship, type InternshipForm } from "./InternshipPostingSection";
 
 type Form = {
-  kind: Kind; internshipTrack: string; title: string; industryId: string; provinceId: string; address: string; level: string; employmentType: EmploymentType; workMode: WorkMode;
+  kind: Kind; internshipTrack: string; title: string; industryId: string; jobFunctionId: string; benefitCodes: BenefitCode[]; provinceId: string; address: string; level: string; employmentType: EmploymentType; workMode: WorkMode;
   headcount: string; salaryMin: string; salaryMax: string; salaryNegotiable: boolean; minYearsExperience: string; durationWeeks: string;
   description: string; requirements: string; benefits: string; expiresAt: string; skills: { id?: number; name: string }[];
   intern: InternshipForm;
 };
 const blank = (kind: Kind): Form => ({
-  kind, internshipTrack: "employment", title: "", industryId: "", provinceId: "", address: "", level: kind === "internship" ? "intern" : "", employmentType: kind === "internship" ? "internship" : "full_time",
+  kind, internshipTrack: "employment", title: "", industryId: "", jobFunctionId: "", benefitCodes: [], provinceId: "", address: "", level: kind === "internship" ? "intern" : "", employmentType: kind === "internship" ? "internship" : "full_time",
   workMode: "onsite", headcount: "1", salaryMin: "", salaryMax: "", salaryNegotiable: false, minYearsExperience: "", durationWeeks: "", description: "", requirements: "", benefits: "", expiresAt: "", skills: [], intern: blankInternship(),
 });
 const fromDetail = (d: EmployerPostingDetail): Form => ({
-  kind: d.kind, internshipTrack: d.internshipTrack ?? "employment", title: d.title, industryId: d.industryId ? String(d.industryId) : "", provinceId: d.provinceId ? String(d.provinceId) : "",
+  kind: d.kind, internshipTrack: d.internshipTrack ?? "employment", title: d.title, industryId: d.industryId ? String(d.industryId) : "", jobFunctionId: d.jobFunctionId ? String(d.jobFunctionId) : "", benefitCodes: d.benefitCodes ?? [], provinceId: d.provinceId ? String(d.provinceId) : "",
   address: d.address ?? "", level: d.level ?? "", employmentType: d.employmentType, workMode: d.workMode, headcount: d.headcount ? String(d.headcount) : "",
   salaryMin: d.salaryMin ? String(d.salaryMin / 1_000_000) : "", salaryMax: d.salaryMax ? String(d.salaryMax / 1_000_000) : "", salaryNegotiable: d.salaryNegotiable,
   minYearsExperience: d.minYearsExperience != null ? String(d.minYearsExperience) : "", durationWeeks: d.durationWeeks ? String(d.durationWeeks) : "",
@@ -48,6 +49,7 @@ function Content() {
   const initialKind: Kind = new URLSearchParams(useSearch()).get("kind") === "internship" ? "internship" : "job";
   const existing = useEmployerPosting(publicId ?? null);
   const { data: meta } = useMeta();
+  const functions = useJobFunctions();
   const actions = useEmployerActions(owner.id, owner);
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -76,7 +78,7 @@ function Content() {
     const problems: Record<string, string> = {};
     if (f.title.trim().length < 5) problems.title = "Tiêu đề tối thiểu 5 ký tự.";
     if (!f.provinceId) problems.provinceId = "Chọn nơi làm việc.";
-    if (!f.industryId) problems.industryId = "Chọn ngành nghề.";
+    if (!f.industryId) problems.industryId = "Chọn lĩnh vực.";
     if (f.description.trim().length < 30) problems.description = "Mô tả tối thiểu 30 ký tự.";
     if (f.requirements.trim().length < 10) problems.requirements = "Yêu cầu tối thiểu 10 ký tự.";
     const min = num(f.salaryMin), max = num(f.salaryMax);
@@ -89,7 +91,7 @@ function Content() {
     setErrors(problems);
     if (Object.keys(problems).length) { toast({ title: "Vui lòng kiểm tra các trường được đánh dấu", variant: "destructive" }); window.scrollTo({ top: 0, behavior: "smooth" }); return null; }
     return {
-      kind: f.kind, internshipTrack: f.kind === "internship" ? f.internshipTrack : null, title: f.title.trim(), industryId: Number(f.industryId), provinceId: Number(f.provinceId), address: f.address || null,
+      kind: f.kind, internshipTrack: f.kind === "internship" ? f.internshipTrack : null, title: f.title.trim(), industryId: Number(f.industryId), jobFunctionId: num(f.jobFunctionId), benefitCodes: f.benefitCodes, provinceId: Number(f.provinceId), address: f.address || null,
       level: (f.level || null) as Level | null, employmentType: f.employmentType, workMode: f.workMode, headcount: num(f.headcount),
       salaryMin: min != null ? Math.round(min * 1_000_000) : null, salaryMax: max != null ? Math.round(max * 1_000_000) : null, salaryNegotiable: f.salaryNegotiable,
       minYearsExperience: num(f.minYearsExperience), durationWeeks: f.kind === "internship" ? num(f.durationWeeks) : null,
@@ -154,7 +156,18 @@ function Content() {
           {!publicId && <Field label="Loại tin" required><select className={inputClass} value={form.kind} onChange={(e) => setForm({ ...blank(e.target.value as Kind), title: form.title, description: form.description, requirements: form.requirements })}><option value="job">Việc làm</option><option value="internship">Thực tập</option></select></Field>}
           {isInternship && <Field label="Loại thực tập" required hint="Thực tập tốt nghiệp cần sự phối hợp của nhà trường."><select className={inputClass} {...input("internshipTrack")}><option value="employment">Thực tập trải nghiệm</option><option value="graduation_project">Thực tập tốt nghiệp</option></select></Field>}
           <div className="sm:col-span-2"><Field label="Tiêu đề" required error={errors.title} hint="Ghi rõ chức danh, tránh viết hoa toàn bộ hoặc ký tự đặc biệt."><input className={inputClass} maxLength={200} {...input("title")} placeholder="VD: Kế toán tổng hợp" /></Field></div>
-          <Field label="Ngành nghề" required error={errors.industryId}><select className={inputClass} {...input("industryId")}><option value="">Chọn ngành</option>{meta?.industries.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}</select></Field>
+          <Field label="Ngành nghề" hint="Chọn chuyên môn cụ thể để ứng viên lọc đúng. Để trống thì lấy theo lĩnh vực.">
+            <select className={inputClass} {...input("jobFunctionId")}>
+              <option value="">Chọn ngành nghề</option>
+              {functions.data?.groups.map((g) => (
+                <optgroup key={g.id} label={g.label}>
+                  <option value={g.id}>{g.label} (chung)</option>
+                  {g.children.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </Field>
+          <Field label="Lĩnh vực" required error={errors.industryId}><select className={inputClass} {...input("industryId")}><option value="">Chọn lĩnh vực</option>{meta?.industries.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}</select></Field>
           <Field label="Nơi làm việc" required error={errors.provinceId}><select className={inputClass} {...input("provinceId")}><option value="">Chọn tỉnh thành</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
           <div className="sm:col-span-2"><Field label="Địa chỉ làm việc"><input className={inputClass} maxLength={300} {...input("address")} /></Field></div>
           {!isInternship && <Field label="Cấp bậc"><select className={inputClass} {...input("level")}><option value="">Không yêu cầu</option>{Object.entries(LEVEL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>}
@@ -184,6 +197,11 @@ function Content() {
         <Field label="Mô tả công việc" required error={errors.description} hint={`${form.description.length}/20000`}><textarea rows={8} maxLength={20000} className={inputClass} {...input("description")} placeholder="Mỗi ý một dòng: nhiệm vụ chính, nhóm làm việc, mục tiêu…" /></Field>
         <Field label="Yêu cầu ứng viên" required error={errors.requirements}><textarea rows={6} maxLength={20000} className={inputClass} {...input("requirements")} /></Field>
         <Field label="Quyền lợi"><textarea rows={4} maxLength={10000} className={inputClass} {...input("benefits")} placeholder="Lương tháng 13, bảo hiểm, đào tạo…" /></Field>
+        <div>
+          <p className="mb-1 text-sm font-medium text-slate-700">Phúc lợi công ty</p>
+          <p className="mb-2 text-xs text-slate-500">Ứng viên lọc tin theo các phúc lợi này ở trang tìm việc.</p>
+          <BenefitTiles columns={5} selected={form.benefitCodes} onToggle={(code) => set("benefitCodes", form.benefitCodes.includes(code) ? form.benefitCodes.filter((c) => c !== code) : [...form.benefitCodes, code])} />
+        </div>
         <Field label="Kỹ năng yêu cầu (tối đa 15)" hint="Kỹ năng dùng để gợi ý tin cho ứng viên phù hợp. Nhấn Enter để thêm.">
           <div className="relative max-w-md">
             <input className={inputClass} value={skillText} maxLength={40} onChange={(e) => setSkillText(e.target.value)}
