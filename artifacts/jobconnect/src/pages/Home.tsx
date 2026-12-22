@@ -9,6 +9,8 @@ import {
 import { Link, useLocation } from "wouter";
 import { useQueries } from "@tanstack/react-query";
 import PublicLayout from "@/components/layout/PublicLayout";
+import PromoBanner from "@/components/public/PromoBanner";
+import { PROMO_BANNERS, type PromoBanner as PromoBannerData } from "@/data/promo-banners";
 import {
   useGetPublishedWebsite,
   useGetDashboardStats,
@@ -54,12 +56,14 @@ export default function Home() {
         <HeroSection heroContent={getHomepageHeroContent(website.data?.document.home)} heroImages={website.data?.document.home.heroImages} statValue={statValue} />
         <RolePathsSection />
         <FeaturedPostingsSection />
+        <PromoBannerSection banner={PROMO_BANNERS.employer} />
         <IndustriesSection />
         <CareerJourneySection />
         <ToolsSection />
         <AdmissionsSection schoolCount={statValue("totalSchools")} />
         <CompanyTourSection enabled={features?.companyTourVisible === true} />
         <CompaniesSection companies={companies.data ?? []} loading={companies.isLoading} error={companies.isError} retry={() => void companies.refetch()} />
+        <PromoBannerSection banner={PROMO_BANNERS.quiz} />
         <BlogSection />
         <SuccessStoriesSection testimonials={website.data?.document.testimonials} />
         <PartnerCtaSection />
@@ -773,6 +777,18 @@ function CompaniesSection({ companies, loading, error, retry }: { companies: Com
           </div>
         )}
       </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Promo banners                                                       */
+/* ------------------------------------------------------------------ */
+
+function PromoBannerSection({ banner }: { banner: PromoBannerData }) {
+  return (
+    <section className="bg-white py-6 sm:py-8" aria-label={banner.tag} data-testid={`section-home-promo-${banner.id}`}>
+      <div className={CONTAINER}><PromoBanner banner={banner} /></div>
     </section>
   );
 }

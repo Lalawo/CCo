@@ -169,3 +169,18 @@ test("Website Management tells admins the picture size, format and layout before
   assert.match(source, /text-home-hero-image-info-/);
   assert.match(source, /heroImageWarnings/);
 });
+
+test("promo banners link to real routes and stop moving for reduced motion", async () => {
+  const { PROMO_BANNERS } = await import("../data/promo-banners.ts");
+  const router = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+  for (const banner of Object.values(PROMO_BANNERS)) {
+    const path = banner.cta.href.split("?")[0];
+    const routes = [...router.matchAll(/path="([^"]+)"/g)].map((match) => new RegExp(`^${match[1].replace(/:[a-zA-Z]+/g, "[^/]+")}$`));
+    assert.ok(routes.some((route) => route.test(path)), `${banner.id}: ${path} is not a route`);
+    assert.ok(banner.rotating.length >= 2, `${banner.id} needs words to rotate`);
+  }
+  const css = readFileSync(new URL("../components/public/PromoBanner.css", import.meta.url), "utf8");
+  assert.match(css, /\.cc-promo, \.cc-promo-word, \.cc-promo-orb, \.cc-promo-cta::after \{ animation: none; \}/);
+  const component = readFileSync(new URL("../components/public/PromoBanner.tsx", import.meta.url), "utf8");
+  assert.match(component, /prefers-reduced-motion: reduce/);
+});

@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
 import BrandAvatar from "@/components/public/BrandAvatar";
+import PromoBanner from "@/components/public/PromoBanner";
+import { PROMO_BANNERS } from "@/data/promo-banners";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
@@ -482,7 +484,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
           </main>
 
           {/* ── Right column ── */}
-          <aside className="space-y-4 lg:sticky lg:top-[132px] lg:self-start">
+          <aside className="space-y-4 lg:sticky lg:top-[132px] lg:max-h-[calc(100vh-148px)] lg:self-start lg:overflow-y-auto lg:pb-2 lg:[scrollbar-width:thin]">
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="bg-gradient-to-br from-[#0b1220] to-[#3a0d1d] px-5 py-4 text-white">
                 <BellPlus className="h-6 w-6 text-[#ff8aa2]" />
@@ -493,6 +495,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                 <button type="button" onClick={createAlert} disabled={actions.createAlert.isPending} className="h-10 w-full rounded-lg text-sm font-semibold text-white disabled:opacity-60" style={{ background: BRAND }}>Tạo thông báo việc làm</button>
               </div>
             </div>
+            <PromoBanner banner={PROMO_BANNERS.salary} layout="tall" />
             <div className="rounded-xl border border-slate-200 bg-white p-2">
               {[
                 { href: "/candidate/cv", icon: FileText, title: "Tạo CV online", hint: "Mẫu CV chuẩn, in ra PDF" },

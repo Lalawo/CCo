@@ -1,0 +1,19 @@
+/* Promo banners: drifting gradient, rotating words, floating orbs and a light sweep on the button. */
+.cc-promo {
+  background: linear-gradient(120deg, var(--cc-promo-a), var(--cc-promo-b), var(--cc-promo-c), var(--cc-promo-a));
+  background-size: 300% 300%;
+  animation: cc-promo-bg 14s ease-in-out infinite;
+}
+@keyframes cc-promo-bg { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.cc-promo-word { animation: cc-promo-word .55s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes cc-promo-word { from { opacity: 0; transform: translateY(.45em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.cc-promo-orb { animation: cc-float 9s ease-in-out infinite; }
+.cc-promo-cta::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.85) 50%, transparent 80%);
+  animation: cc-promo-shine 3.2s ease-in-out infinite;
+}
+@keyframes cc-promo-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cc-promo, .cc-promo-word, .cc-promo-orb, .cc-promo-cta::after { animation: none; }
+}
