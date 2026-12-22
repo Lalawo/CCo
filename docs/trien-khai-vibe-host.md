@@ -49,6 +49,17 @@ Kho `Lalawo/CCo` để ở chế độ riêng tư (private). Vibe Host chỉ t�
 3. **Chỉ có ô "Git URL" hoặc "repo công khai".** Ô này không dùng được với kho riêng tư. Dùng cách 1, hoặc tải mã nguồn dạng zip (trên GitHub: nút Code, rồi Download ZIP; tệp nhỏ hơn 50 MB). Không nên chuyển kho sang công khai chỉ để triển khai.
 4. **Build xong nhưng không chạy.** Thư mục gốc có cả `package.json` lẫn `main.py`, nên nếu để Vibe Host tự nhận diện, nó có thể chọn sai kiểu ứng dụng. Hãy chọn rõ kiểu build Dockerfile.
 
+5. **Nhật ký có `/app/artifacts/api-server/src/index.ts`, `Node.js v24` hoặc `PORT environment variable is required`.** Vibe Host đang ở chế độ tự nhận diện: tự cài thư viện, tự build và tự chạy mã nguồn, không dùng `Dockerfile` hay image. Từ bản này repo chạy được cả ở chế độ đó. Nếu bảng điều khiển có ô lệnh, điền như sau (nếu không có ô thì Vibe Host tự dùng đúng các lệnh này):
+
+   | Ô | Giá trị |
+   | --- | --- |
+   | Lệnh cài đặt (install) | `pnpm install --frozen-lockfile` |
+   | Lệnh build | `pnpm run build` |
+   | Lệnh chạy (start) | `pnpm start` |
+   | Cổng | `8080` |
+
+   Biến môi trường giống bước 3. Lệnh `pnpm start` tự dùng cổng 8080 nếu thiếu `PORT`, tự tạo và cập nhật bảng trong cơ sở dữ liệu (không cần `psql`), rồi phục vụ cả giao diện lẫn API. Khi chạy đúng, nhật ký có `migrate: database is up to date` rồi `Server listening`. Chế độ này tốn đĩa hơn image (khoảng 1 GB cho thư viện và bản build), vẫn vừa gói 5 GB.
+
 ## 5. Nếu build bị lỗi hết bộ nhớ hoặc hết dung lượng
 
 Build từ mã nguồn cần khoảng 1,1 GB RAM và 1 đến 2 GB đĩa tạm (thư viện Node và bộ nhớ đệm build). Gói Builder đủ RAM, nhưng 5 GB đĩa dùng chung với cơ sở dữ liệu nên vẫn có thể đầy. Nếu build thất bại, chuyển sang dùng Docker image như bước 2a, các biến môi trường giữ nguyên. Image được cập nhật mỗi lần đẩy mã lên `main`; theo dõi ở tab Actions của kho.

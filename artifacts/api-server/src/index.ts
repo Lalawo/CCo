@@ -2,13 +2,9 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { startJobAlertWorker } from "./recruitment/alert-worker";
 
-const rawPort = process.env["PORT"];
-
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
+// Hosts that start the container without PORT (some PaaS panels) fall back to 8080, the port the
+// Docker image exposes.
+const rawPort = process.env["PORT"] || "8080";
 
 const port = Number(rawPort);
 
