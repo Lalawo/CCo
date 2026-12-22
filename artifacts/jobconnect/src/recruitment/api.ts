@@ -72,6 +72,8 @@ export type PostingSummary = {
   minYearsExperience: number | null; durationWeeks: number | null;
   publishedAt: string | null; expiresAt: string | null; featured: boolean; applyCount: number; skills: Skill[];
   jobFunctionId: number | null; benefitCodes: BenefitCode[];
+  /** Fictional posting shown while the site is new; it cannot receive applications. */
+  isSample: boolean;
 };
 
 export type PostingDetail = PostingSummary & {
@@ -170,7 +172,7 @@ export type CompanyProfile = {
 export type CompanyProfileInput = Omit<CompanyProfile, "id" | "taxCode" | "status" | "reviewDecision" | "reviewNote" | "reviewedAt" | "role" | "followers" | "reviews">;
 export type PublicCompany = {
   id: number; name: string; industry: string; province: string; address: string | null; website: string | null; logo: string | null; coverImage: string | null;
-  description: string; size: string; establishedYear: string | null; verified: boolean; openPostings: number; followers: number;
+  description: string; size: string; establishedYear: string | null; verified: boolean; isSample: boolean; openPostings: number; followers: number;
   reviewCount: number; reviewAverage: number | null; responseRate: { percent: number; sample: number; windowDays: number } | null;
   viewer: { following: boolean; reviewStatus: "pending" | "approved" | "rejected" | null } | null;
 };
@@ -339,6 +341,12 @@ async function adminApi<T>(path: string, body?: unknown): Promise<T> {
   return (await response.json()) as T;
 }
 export const useModerationQueue = () => useQuery({ queryKey: ["v2", "moderation"], queryFn: () => adminApi<ModerationQueue>("/moderation"), retry: false });
+export type SampleData = { companies: number; postings: number };
+export const useSampleData = () => useQuery({ queryKey: ["v2", "sample-data"], queryFn: () => adminApi<SampleData>("/sample-data"), retry: false });
+export function useRemoveSampleData() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: () => adminApi<SampleData>("/sample-data/remove", {}), onSuccess: () => client.invalidateQueries() });
+}
 export function useModerationActions() {
   const invalidate = useInvalidate();
   const m = <V,>(fn: (v: V) => Promise<unknown>) => useMutation({ mutationFn: fn, onSuccess: () => invalidate("moderation") });

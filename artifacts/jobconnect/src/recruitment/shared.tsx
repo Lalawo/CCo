@@ -78,6 +78,11 @@ export function StageBadge({ stage }: { stage: Stage }) {
   return <Badge variant="outline" className={`${STAGE_STYLE[stage]} font-medium`}>{STAGE_LABEL[stage]}</Badge>;
 }
 
+/** Shown on every page of a fictional company or posting. */
+export function SampleNotice({ children }: { children: ReactNode }) {
+  return <p role="note" data-testid="sample-notice" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-900">{children}</p>;
+}
+
 export function PostingCard({ posting, saved, onToggleSave, footer }: {
   posting: Omit<PostingSummary, "skills"> & { skills?: PostingSummary["skills"] }; saved?: boolean; onToggleSave?: () => void; footer?: ReactNode;
 }) {

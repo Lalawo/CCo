@@ -255,8 +255,10 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const user = userOf(res);
     const { publicId } = parse(uuidParam, req.params);
     const body = parse(z.object({ resumeId: z.number().int().positive().nullable().optional(), coverLetter: text(4000).nullable().optional() }), req.body ?? {});
-    const [posting] = await db.select({ id: p.id, title: p.title, companyId: p.companyId }).from(p).where(and(eq(p.publicId, publicId), publicPostingCondition));
+    const [posting] = await db.select({ id: p.id, title: p.title, companyId: p.companyId, isSample: companiesTable.isSample }).from(p)
+      .leftJoin(companiesTable, eq(companiesTable.id, p.companyId)).where(and(eq(p.publicId, publicId), publicPostingCondition));
     if (!posting) throw new HttpError(404, "Tin tuyển dụng không tồn tại hoặc đã hết hạn.");
+    if (posting.isSample) throw new HttpError(409, "Đây là tin mẫu để minh họa, không nhận hồ sơ ứng tuyển.");
     const profile = await getOrCreateProfile(user);
 
     let resume: typeof resumesTable.$inferSelect | undefined;

@@ -52,13 +52,13 @@ router.get("/companies", async (req, res): Promise<void> => {
       contactEmail: companiesTable.contactEmail,
       status: companiesTable.status,
       createdAt: companiesTable.createdAt,
-      openJobCount: sql<number>`(SELECT COUNT(*) FROM jobs WHERE company_id = ${companiesTable.id} AND status = 'active')`,
+      openJobCount: sql<number>`(SELECT COUNT(*) FROM jobs WHERE company_id = companies.id AND status = 'active')`,
     })
     .from(companiesTable)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .limit(limit ?? 20)
     .offset(offset ?? 0)
-    .orderBy(companiesTable.createdAt);
+    .orderBy(companiesTable.isSample, companiesTable.createdAt); // real companies first
 
   res.json(companies.map(c => ({ ...c, openJobCount: Number(c.openJobCount) })));
 });
@@ -101,7 +101,7 @@ router.get("/companies/meta", async (req, res): Promise<void> => {
       and (jp.expires_at is null or jp.expires_at > now())
     where c.status = 'active'
     group by c.id
-    order by open_postings desc, c.name
+    order by c.is_sample, open_postings desc, c.name
     limit 8`).then(r => r.rows);
 
   res.json({

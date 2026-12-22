@@ -33,14 +33,13 @@ for f in $(ls "$DIR" | grep -E '^[0-9]{4}_.*\.sql$' | sort); do
     q -c "insert into cc_schema_migrations (name) values ('$f')"
   fi
 done
-# Optional sample content, clearly labelled "[Mẫu]", for a first look at an otherwise empty site.
-if [ "${SEED_SAMPLE_DATA:-off}" = "on" ]; then
-  seeded=$(q -Atc "select count(*) from cc_schema_migrations where name = 'sample-data'")
-  companies=$(q -Atc "select count(*) from companies")
-  if [ "$seeded" = "0" ] && [ "$companies" = "0" ]; then
-    echo "migrate: loading sample data"
+# Optional sample content, clearly labelled "[Mẫu]", so a new site is not empty. Loaded once; SEED_SAMPLE_DATA=off skips it.
+if [ "${SEED_SAMPLE_DATA:-on}" != "off" ]; then
+  seeded=$(q -Atc "select count(*) from cc_schema_migrations where name = 'sample-postings-1'")
+  if [ "$seeded" = "0" ]; then
+    echo "migrate: loading sample postings"
     q -f "$(dirname "$0")/sample-data.sql"
-    q -c "insert into cc_schema_migrations (name) values ('sample-data')"
+    q -c "insert into cc_schema_migrations (name) values ('sample-postings-1')"
   fi
 fi
 echo "migrate: database is up to date"

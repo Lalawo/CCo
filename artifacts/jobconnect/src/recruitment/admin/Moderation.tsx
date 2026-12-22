@@ -4,7 +4,7 @@ import { Check, X } from "lucide-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useModerationActions, useModerationQueue, type ModerationQueue } from "../api";
+import { useModerationActions, useModerationQueue, useRemoveSampleData, useSampleData, type ModerationQueue } from "../api";
 import { Empty, ErrorNote, LEVEL_LABEL, PageTitle, Spinner, formatSalary, inputClass, timeAgo } from "../shared";
 
 const REASONS = ["Thiếu mức lương hoặc địa chỉ làm việc", "Mô tả công việc chưa rõ ràng", "Nội dung trùng lặp với tin khác", "Có dấu hiệu thu phí hoặc đặt cọc ứng viên", "Tiêu đề không đúng với nội dung"];
@@ -21,6 +21,7 @@ export default function RecruitmentModeration() {
       <div className="mx-auto max-w-5xl">
         <PageTitle title="Duyệt nội dung tuyển dụng" subtitle="Tin của doanh nghiệp, trường chưa xác minh và nội dung do cộng đồng gửi chỉ hiển thị sau khi được duyệt."
           actions={<Button asChild variant="outline" size="sm"><Link href="/super-admin/companies">Duyệt hồ sơ doanh nghiệp</Link></Button>} />
+        <SampleDataCard />
         <div className="mb-4 flex flex-wrap gap-2" role="tablist">
           {tabs.map(([key, label]) => (
             <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
@@ -35,6 +36,32 @@ export default function RecruitmentModeration() {
           : <Salaries items={queue.data!.salaries} />}
       </div>
     </SuperAdminLayout>
+  );
+}
+
+/** Fictional postings that fill a new site. Hidden once there are none left. */
+function SampleDataCard() {
+  const sample = useSampleData();
+  const remove = useRemoveSampleData();
+  const { toast } = useToast();
+  const [confirming, setConfirming] = useState(false);
+  if (!sample.data?.companies) return null;
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" data-testid="sample-data-card">
+      <p className="min-w-0 flex-1">
+        <strong>Đang hiển thị {sample.data.postings} tin mẫu của {sample.data.companies} doanh nghiệp giả định.</strong>{" "}
+        {confirming ? "Gỡ rồi thì không nạp lại được từ trang này." : "Các tin này không nhận hồ sơ. Hãy gỡ khi đã có đủ tin thật."}
+      </p>
+      {confirming
+        ? <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => setConfirming(false)}>Hủy</Button>
+            <Button size="sm" variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate(undefined, {
+              onSuccess: (r) => toast({ title: `Đã gỡ ${r.postings} tin mẫu` }),
+              onError: (e) => toast({ title: "Chưa gỡ được tin mẫu", description: e.message, variant: "destructive" }),
+            })}>Gỡ toàn bộ</Button>
+          </div>
+        : <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>Gỡ tin mẫu</Button>}
+    </div>
   );
 }
 

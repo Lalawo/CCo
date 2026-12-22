@@ -1,6 +1,6 @@
 import { and, gt, sql } from "drizzle-orm";
 import { db, jobPostingsTable, notificationsTable, type JobAlertCriteria } from "@workspace/db";
-import { searchConditions, type JobSearchQuery } from "./job-search";
+import { notSamplePosting, searchConditions, type JobSearchQuery } from "./job-search";
 import { notifyPostingOwners } from "./access";
 import { runInternshipReminders } from "./internship-ops-routes";
 
@@ -50,7 +50,7 @@ export async function runJobAlerts(): Promise<number> {
   for (const alert of due.rows) {
     const { where } = searchConditions(toQuery(alert.criteria));
     const fresh = await db.select({ title: jobPostingsTable.title }).from(jobPostingsTable)
-      .where(and(where, gt(jobPostingsTable.publishedAt, new Date(alert.since))))
+      .where(and(where, notSamplePosting, gt(jobPostingsTable.publishedAt, new Date(alert.since))))
       .orderBy(sql`${jobPostingsTable.publishedAt} desc nulls last`).limit(21);
     if (fresh.length === 0) continue;
     const count = fresh.length > 20 ? "Hơn 20" : String(fresh.length);

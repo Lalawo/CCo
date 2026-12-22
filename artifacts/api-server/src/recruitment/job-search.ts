@@ -45,6 +45,9 @@ export const publicPostingCondition = and(
 
 const p = jobPostingsTable;
 
+/** Leaves out postings of fictional sample companies. */
+export const notSamplePosting = sql`not exists (select 1 from companies sc where sc.id = ${p.companyId} and sc.is_sample)`;
+
 export const postingListColumns = {
   publicId: p.publicId,
   slug: p.slug,
@@ -54,6 +57,7 @@ export const postingListColumns = {
   companyId: p.companyId,
   companyName: companiesTable.name,
   companyLogo: companiesTable.logo,
+  isSample: sql<boolean>`coalesce(${companiesTable.isSample}, false)`,
   schoolId: p.schoolId,
   schoolName: schoolsTable.name,
   schoolLogo: schoolsTable.logo,

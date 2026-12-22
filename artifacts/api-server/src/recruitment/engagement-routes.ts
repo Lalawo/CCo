@@ -45,7 +45,7 @@ export function engagementPublicRoutes(auth: ReturnType<typeof createAuth>): Rou
     const [company] = await db.select({
       id: companiesTable.id, name: companiesTable.name, industry: companiesTable.industry, province: companiesTable.province, address: companiesTable.address,
       website: companiesTable.website, logo: companiesTable.logo, coverImage: companiesTable.coverImage, description: companiesTable.description,
-      size: companiesTable.size, establishedYear: companiesTable.establishedYear, status: companiesTable.status,
+      size: companiesTable.size, establishedYear: companiesTable.establishedYear, status: companiesTable.status, isSample: companiesTable.isSample,
     }).from(companiesTable).where(eq(companiesTable.id, id));
     if (!company || company.status === "inactive") throw new HttpError(404, "Không tìm thấy doanh nghiệp.");
     const viewer = await auth.currentUser(req, res);
@@ -68,7 +68,7 @@ export function engagementPublicRoutes(auth: ReturnType<typeof createAuth>): Rou
     const total = Number(response?.total ?? 0);
     const { status, ...publicCompany } = company;
     res.json({
-      ...publicCompany, verified: status === "active",
+      ...publicCompany, verified: status === "active" && !company.isSample,
       openPostings: open?.n ?? 0, followers: followers?.n ?? 0,
       reviewCount: reviews?.count ?? 0, reviewAverage: reviews?.average ?? null,
       responseRate: total >= MIN_RESPONSE_SAMPLE ? { percent: Math.round((100 * Number(response!.viewed)) / total), sample: total, windowDays: 7 } : null,

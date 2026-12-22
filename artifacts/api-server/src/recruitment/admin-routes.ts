@@ -3,6 +3,7 @@ import { Router } from "express";
 import { z } from "zod/v4";
 import { db, jobPostingsTable, companiesTable, schoolsTable, companyReviewsTable, salaryReportsTable } from "@workspace/db";
 import { notifyFollowers, notifyPostingOwners } from "./access";
+import { notSamplePosting } from "./job-search";
 import { HttpError, idParam, parse, uuidParam } from "./http";
 
 /**
@@ -26,6 +27,19 @@ export function adminRecruitmentRoutes(): Router {
     res.json({ postings, reviews, salaries });
   });
 
+  /** Fictional companies and postings from deploy/sample-data.sql: how many are left, and one switch to remove them all. */
+  router.get("/sample-data", async (_req, res) => {
+    const { rows: [row] } = await db.execute<{ companies: number; postings: number } & Record<string, unknown>>(sql`select
+      (select count(*)::int from companies where is_sample and status <> 'inactive') as companies,
+      (select count(*)::int from job_postings p join companies c on c.id = p.company_id where c.is_sample and p.status = 'published' and p.deleted_at is null) as postings`);
+    res.json(row);
+  });
+  router.post("/sample-data/remove", async (_req, res) => {
+    const { rows: [row] } = await db.execute<{ companies: number; postings: number } & Record<string, unknown>>(sql`
+      select removed_companies as companies, removed_postings as postings from cc_remove_sample_data()`);
+    res.json(row);
+  });
+
   /** Operations overview for the platform admin home: real queue sizes, marketplace health and trends. */
   router.get("/overview", async (_req, res) => {
     const [totals, daily, slow, expiring] = await Promise.all([
@@ -34,8 +48,8 @@ export function adminRecruitmentRoutes(): Router {
         (select count(*)::int from companies where status = 'pending') as pending_companies,
         (select count(*)::int from company_reviews where moderation_status = 'pending') as pending_reviews,
         (select count(*)::int from salary_reports where moderation_status = 'pending') as pending_salaries,
-        (select count(*)::int from job_postings where status = 'published' and deleted_at is null) as live_postings,
-        (select count(*)::int from job_postings where status = 'published' and deleted_at is null and published_at > now() - interval '7 days') as new_postings_7d,
+        (select count(*)::int from job_postings where status = 'published' and deleted_at is null and ${notSamplePosting}) as live_postings,
+        (select count(*)::int from job_postings where status = 'published' and deleted_at is null and ${notSamplePosting} and published_at > now() - interval '7 days') as new_postings_7d,
         (select count(*)::int from job_applications) as applications_total,
         (select count(*)::int from job_applications where applied_at > now() - interval '7 days') as applications_7d,
         (select count(*)::int from job_applications where stage = 'hired') as hires_total,
@@ -48,7 +62,7 @@ export function adminRecruitmentRoutes(): Router {
       db.execute<{ day: string; applications: number; postings: number } & Record<string, unknown>>(sql`
         select to_char(d.day, 'YYYY-MM-DD') as day,
           (select count(*)::int from job_applications where applied_at >= d.day and applied_at < d.day + interval '1 day') as applications,
-          (select count(*)::int from job_postings where published_at >= d.day and published_at < d.day + interval '1 day') as postings
+          (select count(*)::int from job_postings where ${notSamplePosting} and published_at >= d.day and published_at < d.day + interval '1 day') as postings
         from generate_series(current_date - 13, current_date, interval '1 day') as d(day) order by d.day`),
       db.execute<{ company_id: number; name: string; waiting: number } & Record<string, unknown>>(sql`
         select c.id as company_id, c.name, count(*)::int as waiting
@@ -56,7 +70,7 @@ export function adminRecruitmentRoutes(): Router {
         where ja.stage = 'new' and ja.employer_viewed_at is null and ja.applied_at < now() - interval '7 days'
         group by c.id, c.name order by waiting desc limit 5`),
       db.execute<{ n: number } & Record<string, unknown>>(sql`
-        select count(*)::int as n from job_postings where status = 'published' and deleted_at is null and expires_at between now() and now() + interval '7 days'`),
+        select count(*)::int as n from job_postings where status = 'published' and deleted_at is null and ${notSamplePosting} and expires_at between now() and now() + interval '7 days'`),
     ]);
     res.json({
       totals: { ...totals.rows[0], expiring_7d: expiring.rows[0]?.n ?? 0 },
