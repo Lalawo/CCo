@@ -160,3 +160,12 @@ test("each hero slide has a picture, and saved pictures replace the defaults onl
   assert.equal(custom[3].image, "data:image/png;base64,iVBORw0KGgo=");
   assert.equal(custom[4].image, defaults[4].image);
 });
+
+test("Website Management tells admins the picture size, format and layout before they upload", () => {
+  const source = readFileSync(new URL("./super-admin/WebsiteManagement/HeroImagesEditor.tsx", import.meta.url), "utf8");
+  assert.match(source, /1600 × 900 px/);
+  assert.match(source, /JPG, PNG hoặc WebP/);
+  assert.match(source, /10 MB/);
+  assert.match(source, /text-home-hero-image-info-/);
+  assert.match(source, /heroImageWarnings/);
+});
