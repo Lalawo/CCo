@@ -53,11 +53,11 @@ function Content() {
             <ol className="grid gap-3 md:grid-cols-5">
               {funnel.map(([label, value, Icon], i) => (
                 <li key={label} className="relative rounded-xl bg-[#f5f6f8] p-4">
-                  <Icon className="h-5 w-5 text-[#bd1e46]" aria-hidden />
+                  <Icon className="h-5 w-5 text-brand-600" aria-hidden />
                   <p className="mt-2 font-display text-2xl font-bold">{value}</p>
                   <p className="text-xs text-[#667085]">{label}</p>
                   {i > 0 && <p className="mt-2 text-xs font-semibold text-[#141d2f]">{pct(value, funnel[i - 1]![1])}% từ bước trước</p>}
-                  <div className="mt-2 h-1.5 rounded-full bg-white"><div className="h-full rounded-full bg-[#bd1e46]" style={{ width: `${pct(value, s.students)}%` }} /></div>
+                  <div className="mt-2 h-1.5 rounded-full bg-white"><div className="h-full rounded-full bg-brand-600" style={{ width: `${pct(value, s.students)}%` }} /></div>
                 </li>
               ))}
             </ol>
@@ -91,7 +91,7 @@ function Content() {
                   <thead><tr className="text-left text-xs text-[#667085]"><th className="pb-2 font-medium">Doanh nghiệp</th><th className="pb-2 text-right font-medium">Đơn</th><th className="pb-2 text-right font-medium">Trúng tuyển</th></tr></thead>
                   <tbody className="divide-y divide-[#eef0f3]">
                     {data.data.topEmployers.map((c) => (
-                      <tr key={c.companyId}><td className="py-2"><Link href={`/doanh-nghiep/${c.companyId}`} className="font-medium hover:text-[#bd1e46]">{c.name}</Link></td><td className="py-2 text-right">{c.applications}</td><td className="py-2 text-right font-semibold">{c.hired}</td></tr>
+                      <tr key={c.companyId}><td className="py-2"><Link href={`/doanh-nghiep/${c.companyId}`} className="font-medium hover:text-brand-600">{c.name}</Link></td><td className="py-2 text-right">{c.applications}</td><td className="py-2 text-right font-semibold">{c.hired}</td></tr>
                     ))}
                   </tbody>
                 </table>

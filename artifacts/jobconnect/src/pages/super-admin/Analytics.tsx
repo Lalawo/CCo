@@ -56,7 +56,7 @@ export default function SuperAdminAnalytics() {
           {[
             { label:"User Growth Rate", value:"+18.3%", sub:"so với Q1", icon:TrendingUp, color:"text-green-600 bg-green-50 border-green-100" },
             { label:"Job Match Rate (AI)", value:"71.4%", sub:"CV ↔ JD match", icon:Briefcase, color:"text-blue-600 bg-blue-50 border-blue-100" },
-            { label:"Avg Time-to-Hire", value:"18 ngày", sub:"-3 ngày so với Q1", icon:TrendingDown, color:"text-violet-600 bg-violet-50 border-violet-100" },
+            { label:"Avg Time-to-Hire", value:"18 ngày", sub:"-3 ngày so với Q1", icon:TrendingDown, color:"text-cyan-700 bg-cyan-50 border-cyan-100" },
             { label:"NPS Score", value:"68", sub:"Xuất sắc (>50)", icon:Users, color:"text-orange-600 bg-orange-50 border-orange-100" },
           ].map((k) => {
             const Icon = k.icon;
@@ -96,7 +96,7 @@ export default function SuperAdminAnalytics() {
                     <span className="font-medium text-slate-700">{g.city}</span>
                     <span className="text-slate-500">{g.users.toLocaleString("vi-VN")} users · {g.pct}%</span>
                   </div>
-                  <div className="h-2 bg-slate-100 rounded-full"><div className="h-full bg-rose-500 rounded-full" style={{ width: `${g.pct * 2}%` }} /></div>
+                  <div className="h-2 bg-slate-100 rounded-full"><div className="h-full bg-brand-500 rounded-full" style={{ width: `${g.pct * 2}%` }} /></div>
                   <div className="text-xs text-slate-400 mt-0.5">{g.companies} công ty · {g.jobs.toLocaleString("vi-VN")} tin</div>
                 </div>
               ))}
@@ -121,7 +121,7 @@ export default function SuperAdminAnalytics() {
                   <td className="px-4 py-3 text-slate-600">{d.applications.toLocaleString("vi-VN")}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1.5 bg-slate-100 rounded-full max-w-20"><div className="h-full bg-rose-500 rounded-full" style={{ width: `${Math.round(d.applications / d.jobs / 1.2)}%` }} /></div>
+                      <div className="flex-1 h-1.5 bg-slate-100 rounded-full max-w-20"><div className="h-full bg-brand-500 rounded-full" style={{ width: `${Math.round(d.applications / d.jobs / 1.2)}%` }} /></div>
                       <span className="text-xs text-slate-600">{Math.round(d.applications / d.jobs)} CV/tin</span>
                     </div>
                   </td>

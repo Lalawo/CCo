@@ -40,7 +40,7 @@ const roles = [
 const colorMap = {
   emerald: { bg: "bg-emerald-50", icon: "bg-emerald-600", border: "border-emerald-200", text: "text-emerald-700" },
   blue: { bg: "bg-blue-50", icon: "bg-blue-600", border: "border-blue-200", text: "text-blue-700" },
-  violet: { bg: "bg-violet-50", icon: "bg-violet-600", border: "border-violet-200", text: "text-violet-700" },
+  violet: { bg: "bg-cyan-50", icon: "bg-cyan-700", border: "border-cyan-200", text: "text-cyan-800" },
 };
 
 const steps = [

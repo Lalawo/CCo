@@ -11,7 +11,7 @@ export const LEVEL_LABEL: Record<Level, string> = { intern: "Thực tập sinh",
 export const WORK_MODE_LABEL: Record<WorkMode, string> = { onsite: "Tại văn phòng", hybrid: "Linh hoạt (hybrid)", remote: "Từ xa" };
 export const EMPLOYMENT_LABEL: Record<EmploymentType, string> = { full_time: "Toàn thời gian", part_time: "Bán thời gian", contract: "Hợp đồng", freelance: "Freelance", internship: "Thực tập", seasonal: "Thời vụ" };
 export const STAGE_LABEL: Record<Stage, string> = { new: "Mới nộp", screening: "Đang xem xét", interview: "Phỏng vấn", offer: "Đề nghị", hired: "Trúng tuyển", rejected: "Không phù hợp", withdrawn: "Đã rút đơn" };
-export const STAGE_STYLE: Record<Stage, string> = { new: "bg-blue-50 text-blue-700 border-blue-200", screening: "bg-amber-50 text-amber-700 border-amber-200", interview: "bg-violet-50 text-violet-700 border-violet-200", offer: "bg-emerald-50 text-emerald-700 border-emerald-200", hired: "bg-emerald-600 text-white border-emerald-600", rejected: "bg-slate-100 text-slate-600 border-slate-200", withdrawn: "bg-slate-100 text-slate-500 border-slate-200" };
+export const STAGE_STYLE: Record<Stage, string> = { new: "bg-blue-50 text-blue-700 border-blue-200", screening: "bg-amber-50 text-amber-700 border-amber-200", interview: "bg-cyan-50 text-cyan-800 border-cyan-200", offer: "bg-emerald-50 text-emerald-700 border-emerald-200", hired: "bg-emerald-600 text-white border-emerald-600", rejected: "bg-slate-100 text-slate-600 border-slate-200", withdrawn: "bg-slate-100 text-slate-500 border-slate-200" };
 export const POSTING_STATUS_LABEL: Record<PostingStatus, string> = { draft: "Bản nháp", pending_review: "Chờ duyệt", published: "Đang hiển thị", paused: "Tạm ẩn", closed: "Đã đóng", expired: "Hết hạn", rejected: "Bị từ chối" };
 export const POSTING_STATUS_STYLE: Record<PostingStatus, string> = { draft: "bg-slate-100 text-slate-600", pending_review: "bg-amber-50 text-amber-700", published: "bg-emerald-50 text-emerald-700", paused: "bg-orange-50 text-orange-700", closed: "bg-slate-100 text-slate-500", expired: "bg-slate-100 text-slate-500", rejected: "bg-red-50 text-red-700" };
 
@@ -89,15 +89,15 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
   const owner = posting.companyName ?? posting.schoolName ?? "Đơn vị tuyển dụng";
   return (
     <article className={`cc-card cc-card-hover group relative overflow-hidden p-5 ${posting.featured ? "!border-amber-300 ring-1 ring-amber-100" : ""}`}>
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-[#bd1e46] via-[#ff7a59] to-[#ffa93e] transition-transform duration-500 group-hover:scale-y-100" />
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-brand-600 via-teal-500 to-emerald-400 transition-transform duration-500 group-hover:scale-y-100" />
       <div className="flex gap-3">
         <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <Link href={postingHref(posting)} className="line-clamp-2 font-bold text-slate-900 hover:text-[#bd1e49]">{posting.title}</Link>
+            <Link href={postingHref(posting)} className="line-clamp-2 font-bold text-slate-900 hover:text-brand-600">{posting.title}</Link>
             {onToggleSave && (
               <button type="button" onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? "Bỏ lưu việc làm" : "Lưu việc làm"}
-                className={`shrink-0 rounded-lg p-1.5 transition-colors ${saved ? "text-[#bd1e49]" : "text-slate-400 hover:text-slate-700"}`}>
+                className={`shrink-0 rounded-lg p-1.5 transition-colors ${saved ? "text-brand-600" : "text-slate-400 hover:text-slate-700"}`}>
                 <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
               </button>
             )}
@@ -106,7 +106,7 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
             ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="text-sm text-slate-600 hover:underline">{owner}</Link>
             : <span className="text-sm text-slate-600">{owner}</span>}
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-            <span className="flex items-center gap-1 font-semibold text-[#bd1e49]"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
+            <span className="flex items-center gap-1 font-semibold text-brand-600"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
             {posting.provinceName && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{posting.provinceName}</span>}
             {posting.level && <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{LEVEL_LABEL[posting.level]}</span>}
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{timeAgo(posting.publishedAt)}</span>
@@ -152,7 +152,7 @@ export function Field({ label, hint, error, children, required }: { label: strin
   );
 }
 
-export const inputClass = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/20";
+export const inputClass = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20";
 
 
 /**

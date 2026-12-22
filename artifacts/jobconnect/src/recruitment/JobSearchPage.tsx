@@ -23,7 +23,7 @@ import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Spinner, WORK_MODE_LAB
  * list and a right-hand column with alerts and tools. The URL stays the single source of truth.
  */
 
-const BRAND = "#bd1e49";
+const BRAND = "#1668dc";
 const PAGE_SIZE = 20;
 const SALARY_OPTIONS: [number, string][] = [[5, "Từ 5 triệu"], [10, "Từ 10 triệu"], [15, "Từ 15 triệu"], [20, "Từ 20 triệu"], [30, "Từ 30 triệu"], [50, "Từ 50 triệu"]];
 const EXPERIENCE_OPTIONS: [number, string][] = [[0, "Chưa có kinh nghiệm"], [1, "Đến 1 năm"], [2, "Đến 2 năm"], [3, "Đến 3 năm"], [5, "Đến 5 năm"], [10, "Đến 10 năm"]];
@@ -62,7 +62,7 @@ function OptionRow({ selected, single, label, onClick }: { selected: boolean; si
   return (
     <button type="button" role={single ? "menuitemradio" : "menuitemcheckbox"} aria-checked={selected} onClick={onClick}
       className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-slate-50 ${selected ? "font-semibold text-slate-900" : "text-slate-700"}`}>
-      <span aria-hidden className={`grid h-4 w-4 shrink-0 place-items-center border ${single ? "rounded-full" : "rounded"} ${selected ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-300 bg-white"}`}>
+      <span aria-hidden className={`grid h-4 w-4 shrink-0 place-items-center border ${single ? "rounded-full" : "rounded"} ${selected ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white"}`}>
         {selected && (single ? <span className="h-1.5 w-1.5 rounded-full bg-white" /> : <Check className="h-3 w-3" strokeWidth={3} />)}
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -83,7 +83,7 @@ function OptionList<T extends string | number>({ options, selected, single, onPi
         <div className="relative mb-1.5">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-            className="h-9 w-full rounded-md border border-slate-200 bg-white pl-8 pr-2 text-sm outline-none focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/15" />
+            className="h-9 w-full rounded-md border border-slate-200 bg-white pl-8 pr-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15" />
         </div>
       )}
       <div role="menu" className="max-h-72 overflow-y-auto">
@@ -100,7 +100,7 @@ function FilterPill({ label, summary, active, children, onClear, wide }: { label
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors ${active ? "border-[#bd1e49] bg-[#fdf1f4] font-semibold text-[#bd1e49]" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`}>
+        <button type="button" className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors ${active ? "border-brand-600 bg-brand-50 font-semibold text-brand-600" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`}>
           <span className="max-w-[180px] truncate">{active && summary ? summary : label}</span>
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
@@ -108,7 +108,7 @@ function FilterPill({ label, summary, active, children, onClear, wide }: { label
       <PopoverContent align="start" className={wide ? "w-[min(680px,calc(100vw-2rem))] p-4" : "w-72 p-2"}>
         <div className={`mb-1 flex items-center justify-between ${wide ? "pb-1" : "px-2.5 pt-1"}`}>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
-          {active && <button type="button" className="text-xs font-semibold text-[#bd1e49] hover:underline" onClick={() => { onClear(); setOpen(false); }}>Bỏ chọn</button>}
+          {active && <button type="button" className="text-xs font-semibold text-brand-600 hover:underline" onClick={() => { onClear(); setOpen(false); }}>Bỏ chọn</button>}
         </div>
         {children}
       </PopoverContent>
@@ -129,7 +129,7 @@ function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSum
     posting.kind === "internship" ? (posting.internshipTrack === "graduation_project" ? "Thực tập tốt nghiệp" : "Thực tập") : null,
   ].filter(Boolean) as string[];
   return (
-    <article className={`group relative rounded-xl border bg-white p-4 transition-all hover:border-[#bd1e49]/40 hover:shadow-[0_6px_24px_rgba(20,31,52,.08)] sm:p-5 ${posting.featured ? "border-amber-300 bg-gradient-to-r from-amber-50/70 to-white" : "border-slate-200"}`}
+    <article className={`group relative rounded-xl border bg-white p-4 transition-all hover:border-brand-600/40 hover:shadow-[0_6px_24px_rgba(20,31,52,.08)] sm:p-5 ${posting.featured ? "border-amber-300 bg-gradient-to-r from-emerald-50/70 to-white" : "border-slate-200"}`}
       data-testid="job-row">
       <div className="flex gap-3 sm:gap-4">
         <Link href={href} className="shrink-0" tabIndex={-1} aria-hidden>
@@ -143,19 +143,19 @@ function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSum
               <div className="flex flex-wrap items-center gap-1.5">
                 {posting.featured && <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Nổi bật</span>}
                 {isNew(posting.publishedAt) && <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Mới</span>}
-                <Link href={href} title={posting.title} className="line-clamp-2 text-[15px] font-bold sm:line-clamp-1 text-slate-900 group-hover:text-[#bd1e49] sm:text-base">{posting.title}</Link>
+                <Link href={href} title={posting.title} className="line-clamp-2 text-[15px] font-bold sm:line-clamp-1 text-slate-900 group-hover:text-brand-600 sm:text-base">{posting.title}</Link>
               </div>
               {posting.companyId
                 ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="mt-0.5 line-clamp-1 text-sm text-slate-500 hover:text-slate-800 hover:underline">{owner}</Link>
                 : <p className="mt-0.5 line-clamp-1 text-sm text-slate-500">{owner}</p>}
             </div>
             <button type="button" onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? "Bỏ lưu việc làm" : "Lưu việc làm"} title={saved ? "Bỏ lưu" : "Lưu việc làm"}
-              className={`shrink-0 rounded-full p-2 transition-colors ${saved ? "text-[#bd1e49]" : "text-slate-400 hover:bg-[#fdf1f4] hover:text-[#bd1e49]"}`}>
+              className={`shrink-0 rounded-full p-2 transition-colors ${saved ? "text-brand-600" : "text-slate-400 hover:bg-brand-50 hover:text-brand-600"}`}>
               <Heart className="h-[18px] w-[18px]" fill={saved ? "currentColor" : "none"} />
             </button>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <span className="font-semibold text-[#bd1e49]">{formatSalary(posting) === "Thỏa thuận" ? "Thương lượng" : `${formatSalary(posting)}/tháng`}</span>
+            <span className="font-semibold text-brand-600">{formatSalary(posting) === "Thỏa thuận" ? "Thương lượng" : `${formatSalary(posting)}/tháng`}</span>
             {posting.provinceName && <span className="inline-flex items-center gap-1 text-slate-600"><MapPin className="h-3.5 w-3.5 text-slate-400" />{posting.provinceName}</span>}
             {posting.minYearsExperience != null && posting.minYearsExperience > 0 && <span className="inline-flex items-center gap-1 text-slate-600"><Briefcase className="h-3.5 w-3.5 text-slate-400" />Từ {posting.minYearsExperience} năm</span>}
           </div>
@@ -170,7 +170,7 @@ function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSum
               {tags.map((t) => <span key={t} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t}</span>)}
               {posting.skills.slice(0, 4).map((s) => (
                 <button key={s.id} type="button" onClick={() => onSkill(s.name)} title={`Tìm việc “${s.name}”`}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-600 hover:border-[#bd1e49]/50 hover:text-[#bd1e49]">{s.name}</button>
+                  className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-600 hover:border-brand-600/50 hover:text-brand-600">{s.name}</button>
               ))}
             </div>
             <div className="flex shrink-0 items-center gap-3 text-xs text-slate-500">
@@ -201,7 +201,7 @@ function Pager({ page, pageCount, onGo }: { page: number; pageCount: number; onG
       {pages.map((n, i) => n === "…"
         ? <span key={`gap-${i}`} className="px-1 text-slate-400">…</span>
         : <button key={n} type="button" onClick={() => onGo(n)} aria-current={n === page ? "page" : undefined}
-            className={`${cell} border ${n === page ? "border-[#bd1e49] bg-[#bd1e49] font-semibold text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>{n}</button>)}
+            className={`${cell} border ${n === page ? "border-brand-600 bg-brand-600 font-semibold text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>{n}</button>)}
       <button type="button" className={`${cell} border border-slate-200 bg-white text-slate-600 enabled:hover:border-slate-400 disabled:opacity-40`} disabled={page >= pageCount} onClick={() => onGo(page + 1)} aria-label="Trang sau"><ChevronRight className="h-4 w-4" /></button>
     </nav>
   );
@@ -328,13 +328,13 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   return (
     <PublicLayout>
       {/* ── Search band ── */}
-      <section className="relative isolate bg-[#0b1220] text-white" data-testid="job-search-band">
+      <section className="cc-hero-bg relative isolate text-white" data-testid="job-search-band">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(46rem_18rem_at_95%_-30%,rgba(197,30,75,.5),transparent),radial-gradient(30rem_16rem_at_-5%_150%,rgba(255,106,94,.22),transparent)]" />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#e0264f]/60 to-[#ffa93e]/60" />
+          <div className="absolute inset-0 bg-[radial-gradient(46rem_18rem_at_95%_-30%,rgba(45,212,191,.45),transparent),radial-gradient(30rem_16rem_at_-5%_150%,rgba(20,184,166,.22),transparent)]" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-500/60 to-emerald-400/60" />
         </div>
         <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
-          <nav aria-label="Đường dẫn" className="mb-3 flex items-center gap-1 text-xs text-white/55">
+          <nav aria-label="Đường dẫn" className="mb-3 flex items-center gap-1 text-xs text-white/75">
             <Link href="/" className="hover:text-white">Trang chủ</Link><Arrow className="h-3 w-3 opacity-60" />
             <Link href={basePath} className="hover:text-white">{kind === "internship" ? "Thực tập" : "Việc làm"}</Link><Arrow className="h-3 w-3 opacity-60" />
             <span className="text-white/80">{params.q ? `“${params.q}”` : kind === "internship" ? "Tất cả vị trí thực tập" : "Tất cả việc làm"}</span>
@@ -372,7 +372,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                 </button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-72 p-2">
-                <button type="button" onClick={() => { update({ tinh: undefined }); setPlaceOpen(false); }} className={`mb-1 w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-slate-50 ${params.provinceIds?.length ? "text-slate-700" : "font-semibold text-[#bd1e49]"}`}>Tất cả địa điểm</button>
+                <button type="button" onClick={() => { update({ tinh: undefined }); setPlaceOpen(false); }} className={`mb-1 w-full rounded-md px-2.5 py-2 text-left text-sm hover:bg-slate-50 ${params.provinceIds?.length ? "text-slate-700" : "font-semibold text-brand-600"}`}>Tất cả địa điểm</button>
                 <OptionList searchable placeholder="Tìm tỉnh, thành phố" options={provinces} selected={params.provinceIds ?? []} onPick={(v) => toggle("tinh", params.provinceIds ?? [], v)} />
               </PopoverContent>
             </Popover>
@@ -387,14 +387,14 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
       <div className="sticky top-16 z-30 border-b border-slate-200 bg-white/95 backdrop-blur" data-testid="job-filter-bar">
         <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] sm:px-6">
           <button type="button" onClick={() => setDrawerOpen(true)}
-            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${filterCount ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-300 bg-white text-slate-800 hover:border-slate-400"}`}>
-            <SlidersHorizontal className="h-4 w-4" />Tất cả bộ lọc{filterCount ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-xs text-[#bd1e49]">{filterCount}</span> : null}
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${filterCount ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white text-slate-800 hover:border-slate-400"}`}>
+            <SlidersHorizontal className="h-4 w-4" />Tất cả bộ lọc{filterCount ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-xs text-brand-600">{filterCount}</span> : null}
           </button>
           <span aria-hidden className="h-6 w-px shrink-0 bg-slate-200" />
           {groups.filter((g) => g.inBar || g.active).map((g) => (
             <FilterPill key={g.key} label={g.label} summary={g.summary} active={g.active} onClear={g.clear} wide={g.wide}>{g.body}</FilterPill>
           ))}
-          {anyFilter && <button type="button" onClick={clearAll} className="shrink-0 px-2 text-sm font-semibold text-slate-500 hover:text-[#bd1e49]">Xóa lọc</button>}
+          {anyFilter && <button type="button" onClick={clearAll} className="shrink-0 px-2 text-sm font-semibold text-slate-500 hover:text-brand-600">Xóa lọc</button>}
         </div>
       </div>
 
@@ -413,7 +413,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
               <section key={g.key} className="border-t border-slate-100 pt-4">
                 <div className="mb-1.5 flex items-center justify-between">
                   <h3 className="text-sm font-bold text-slate-900">{g.label}</h3>
-                  {g.active && <button type="button" className="text-xs font-semibold text-[#bd1e49] hover:underline" onClick={g.clear}>Bỏ chọn</button>}
+                  {g.active && <button type="button" className="text-xs font-semibold text-brand-600 hover:underline" onClick={g.clear}>Bỏ chọn</button>}
                 </div>
                 {g.drawerBody ?? g.body}
                 {g.key === "phuc-loi" && <p className="mt-2 text-xs text-slate-500">Chỉ hiện tin có đủ mọi phúc lợi bạn chọn.</p>}
@@ -443,7 +443,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 <span className="mr-1 text-sm text-slate-500">Gợi ý:</span>
                 {related.map((name) => (
-                  <button key={name} type="button" onClick={() => searchFor(name)} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:border-[#bd1e49]/50 hover:text-[#bd1e49]">{name}</button>
+                  <button key={name} type="button" onClick={() => searchFor(name)} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:border-brand-600/50 hover:text-brand-600">{name}</button>
                 ))}
               </div>
             )}
@@ -453,7 +453,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                 <span className="text-slate-500">Sắp xếp theo:</span>
                 {SORTS.filter(([value]) => value !== "relevance" || params.q).map(([value, label]) => (
                   <label key={value} className="inline-flex cursor-pointer items-center gap-1.5">
-                    <input type="radio" name="sort" className="h-4 w-4 accent-[#bd1e49]" checked={sort === value} onChange={() => update({ "sap-xep": value })} />
+                    <input type="radio" name="sort" className="h-4 w-4 accent-brand-600" checked={sort === value} onChange={() => update({ "sap-xep": value })} />
                     <span className={sort === value ? "font-semibold text-slate-900" : "text-slate-600"}>{label}</span>
                   </label>
                 ))}
@@ -484,8 +484,8 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
           {/* ── Right column ── */}
           <aside className="space-y-4 lg:sticky lg:top-[132px] lg:self-start">
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-              <div className="bg-gradient-to-br from-[#0b1220] to-[#3a0d1d] px-5 py-4 text-white">
-                <BellPlus className="h-6 w-6 text-[#ff8aa2]" />
+              <div className="bg-gradient-to-br from-brand-950 to-brand-950 px-5 py-4 text-white">
+                <BellPlus className="h-6 w-6 text-cyan-300" />
                 <p className="mt-2 font-bold">Nhận việc làm mới qua thông báo</p>
                 <p className="mt-1 text-sm text-white/70">Lưu tìm kiếm này, chúng tôi báo ngay khi có tin phù hợp.</p>
               </div>
@@ -500,7 +500,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                 { href: "/doanh-nghiep", icon: Briefcase, title: "Khám phá doanh nghiệp", hint: "Đánh giá, phúc lợi, tin đang tuyển" },
               ].map(({ href, icon: Icon, title, hint }) => (
                 <Link key={href} href={href} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-50">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#fdf1f4] text-[#bd1e49]"><Icon className="h-[18px] w-[18px]" /></span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600"><Icon className="h-[18px] w-[18px]" /></span>
                   <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{title}</span><span className="block truncate text-xs text-slate-500">{hint}</span></span>
                   <ChevronRight className="h-4 w-4 text-slate-400" />
                 </Link>
@@ -512,7 +512,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
                 <div className="flex flex-wrap gap-1.5">
                   {[...functions].filter((g) => g.count > 0).sort((a, b) => b.count - a.count).slice(0, 10).map((g) => (
                     <button key={g.id} type="button" onClick={() => update({ "nganh-nghe": toggleGroup(g, params.functionIds ?? []) })}
-                      className={`rounded-full border px-2.5 py-1 text-xs ${params.functionIds?.includes(g.id) ? "border-[#bd1e49] bg-[#fdf1f4] text-[#bd1e49]" : "border-slate-200 text-slate-600 hover:border-slate-400"}`}>{g.label} <span className="text-slate-400">{g.count}</span></button>
+                      className={`rounded-full border px-2.5 py-1 text-xs ${params.functionIds?.includes(g.id) ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-200 text-slate-600 hover:border-slate-400"}`}>{g.label} <span className="text-slate-400">{g.count}</span></button>
                   ))}
                 </div>
               </div>

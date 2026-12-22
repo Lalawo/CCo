@@ -114,7 +114,7 @@ export default function JobDetail() {
             {/* Header card */}
             <div className="bg-white rounded-2xl border p-6 shadow-sm">
               <div className="flex items-start gap-4 mb-5">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/10 to-rose-50 border flex items-center justify-center shrink-0 text-2xl font-extrabold text-primary">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/10 to-brand-50 border flex items-center justify-center shrink-0 text-2xl font-extrabold text-primary">
                    {authorName[0]}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -142,7 +142,7 @@ export default function JobDetail() {
                   </span>
                 )}
                 {job.industry && (
-                  <span className="px-3 py-1.5 bg-violet-50 border border-violet-200 rounded-xl text-sm text-violet-700 font-medium">
+                  <span className="px-3 py-1.5 bg-cyan-50 border border-cyan-200 rounded-xl text-sm text-cyan-800 font-medium">
                     {job.industry}
                   </span>
                 )}
@@ -236,7 +236,7 @@ export default function JobDetail() {
             </div>}
 
             {/* Application tips */}
-            <div className="bg-gradient-to-br from-primary/5 to-rose-50 rounded-2xl border border-primary/20 p-5">
+            <div className="bg-gradient-to-br from-primary/5 to-brand-50 rounded-2xl border border-primary/20 p-5">
               <h3 className="font-bold mb-2 text-sm">💡 Mẹo ứng tuyển</h3>
               <ul className="text-xs text-slate-600 space-y-1.5">
                 <li>✓ Đọc kỹ mô tả công việc trước khi nộp</li>

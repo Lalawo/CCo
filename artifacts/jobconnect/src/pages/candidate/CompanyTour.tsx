@@ -12,7 +12,7 @@ const UPCOMING = [
   { id:"ct1", company:"Bosch Vietnam",   logo:"BSH",color:"from-slate-600 to-slate-800", date:"21/06/2026",time:"08:30–12:00",loc:"KCN Thăng Long, Hà Nội",   spots:45,total:80, tags:["Engineering","Manufacturing"],registered:false, desc:"Khám phá nhà máy sản xuất linh kiện ô tô hiện đại nhất Đông Nam Á. Gặp gỡ kỹ sư và HR." },
   { id:"ct2", company:"Samsung Vietnam", logo:"SAM",color:"from-blue-700 to-blue-900",   date:"25/06/2026",time:"09:00–15:00",loc:"KCN Yên Bình, Thái Nguyên",  spots:12,total:50, tags:["Technology","Electronics"],registered:false, desc:"Tham quan dây chuyền sản xuất điện thoại Galaxy. Nói chuyện với kỹ sư senior." },
   { id:"ct3", company:"Vingroup IT",     logo:"VIN",color:"from-blue-600 to-blue-800",   date:"28/06/2026",time:"14:00–17:00",loc:"Vinhomes Smart City, HN",     spots:30,total:60, tags:["Technology","Startup"],registered:true,  desc:"Khám phá hệ sinh thái công nghệ Vingroup: VinAI, VinBigData, VinBrain." },
-  { id:"ct4", company:"FPT Software",   logo:"FPT",color:"from-orange-500 to-orange-700",date:"05/07/2026",time:"08:00–12:00",loc:"Tòa FPT, Duy Tân, Hà Nội",   spots:60,total:100,tags:["Software","IT Services"],registered:false, desc:"Gặp gỡ team Product & Engineering. Demo các sản phẩm công nghệ FPT đang phát triển." },
+  { id:"ct4", company:"FPT Software",   logo:"FPT",color:"from-teal-500 to-teal-700",date:"05/07/2026",time:"08:00–12:00",loc:"Tòa FPT, Duy Tân, Hà Nội",   spots:60,total:100,tags:["Software","IT Services"],registered:false, desc:"Gặp gỡ team Product & Engineering. Demo các sản phẩm công nghệ FPT đang phát triển." },
 ];
 
 const REGISTERED = UPCOMING.filter(e => e.registered);
@@ -46,13 +46,13 @@ export default function CandidateCompanyTour() {
     <CandidateLayout>
       <div className="max-w-4xl mx-auto space-y-5">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2"><Camera className="w-6 h-6 text-violet-600" />Company Tour</h1>
+          <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2"><Camera className="w-6 h-6 text-cyan-700" />Company Tour</h1>
           <p className="text-slate-500 text-sm mt-0.5">Tham quan doanh nghiệp, gặp gỡ kỹ sư và nhận chứng nhận</p>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-4 gap-3">
-          {[["Sắp diễn ra","4","🗓️","bg-blue-50 border-blue-100 text-blue-700"],["Đã đăng ký","1","✅","bg-violet-50 border-violet-100 text-violet-700"],["Đã tham gia","3","🏭","bg-teal-50 border-teal-100 text-teal-700"],["Chứng nhận","2","🏆","bg-amber-50 border-amber-100 text-amber-700"]].map(([l,v,icon,cls]) => (
+          {[["Sắp diễn ra","4","🗓️","bg-blue-50 border-blue-100 text-blue-700"],["Đã đăng ký","1","✅","bg-cyan-50 border-cyan-100 text-cyan-800"],["Đã tham gia","3","🏭","bg-teal-50 border-teal-100 text-teal-700"],["Chứng nhận","2","🏆","bg-amber-50 border-amber-100 text-amber-700"]].map(([l,v,icon,cls]) => (
             <div key={l as string} className={`rounded-2xl border p-4 ${(cls as string).split(" ").slice(0,3).join(" ")}`}>
               <div className="text-2xl mb-1">{icon}</div>
               <div className={`text-2xl font-extrabold ${(cls as string).split(" ")[3]}`}>{v}</div>
@@ -64,7 +64,7 @@ export default function CandidateCompanyTour() {
         <div className="flex gap-1 bg-white border border-slate-100 rounded-2xl p-1 shadow-sm overflow-x-auto">
           {TABS.map((t, i) => (
             <button key={t} onClick={() => setTab(i)}
-              className={`flex-1 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-violet-600 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>{t}</button>
+              className={`flex-1 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-cyan-700 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>{t}</button>
           ))}
         </div>
 
@@ -75,7 +75,7 @@ export default function CandidateCompanyTour() {
               const spotsPercent = ((e.total-e.spots)/e.total)*100;
               const almostFull = e.spots < 20;
               return (
-                <div key={e.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-shadow ${e.registered?"border-violet-200 ring-2 ring-violet-100":"border-slate-100"}`}>
+                <div key={e.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-shadow ${e.registered?"border-cyan-200 ring-2 ring-cyan-100":"border-slate-100"}`}>
                   <div className="p-5">
                     <div className="flex items-start gap-4">
                       <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${e.color} flex items-center justify-center text-white text-sm font-extrabold shrink-0`}>{e.logo.slice(0,2)}</div>
@@ -83,7 +83,7 @@ export default function CandidateCompanyTour() {
                         <div className="flex items-start justify-between gap-2 flex-wrap mb-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h3 className="font-extrabold text-slate-800">Company Tour · {e.company}</h3>
-                            {e.registered && <Badge className="bg-violet-100 text-violet-700 border-violet-200 text-xs">✅ Đã đăng ký</Badge>}
+                            {e.registered && <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 text-xs">✅ Đã đăng ký</Badge>}
                             {almostFull && <Badge className="bg-red-100 text-red-700 border-red-200 text-xs">🔥 Gần đầy</Badge>}
                           </div>
                         </div>
@@ -105,7 +105,7 @@ export default function CandidateCompanyTour() {
                           </div>
                           {e.registered
                             ? <Button size="sm" variant="outline" onClick={() => cancel(e.id)} className="rounded-xl h-8 text-xs gap-1 text-red-600 border-red-200 hover:bg-red-50 shrink-0"><X className="w-3 h-3" />Hủy</Button>
-                            : <Button size="sm" onClick={() => register(e.id)} className="bg-violet-600 hover:bg-violet-500 rounded-xl h-8 text-xs gap-1 shrink-0"><Check className="w-3 h-3" />Đăng ký</Button>
+                            : <Button size="sm" onClick={() => register(e.id)} className="bg-cyan-700 hover:bg-cyan-600 rounded-xl h-8 text-xs gap-1 shrink-0"><Check className="w-3 h-3" />Đăng ký</Button>
                           }
                         </div>
                       </div>
@@ -123,7 +123,7 @@ export default function CandidateCompanyTour() {
             {events.filter(e => e.registered).length === 0
               ? <div className="bg-white rounded-2xl border border-slate-100 p-12 text-center text-slate-400"><Camera className="w-10 h-10 mx-auto mb-3 opacity-30" /><p>Chưa đăng ký tour nào</p></div>
               : events.filter(e => e.registered).map(e => (
-                <div key={e.id} className="bg-white rounded-2xl border border-violet-200 ring-2 ring-violet-100 shadow-sm p-5">
+                <div key={e.id} className="bg-white rounded-2xl border border-cyan-200 ring-2 ring-cyan-100 shadow-sm p-5">
                   <div className="flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${e.color} flex items-center justify-center text-white text-sm font-extrabold`}>{e.logo.slice(0,2)}</div>
                     <div className="flex-1">
@@ -167,7 +167,7 @@ export default function CandidateCompanyTour() {
         {tab === 3 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {CERTS.map(c => (
-              <div key={c.id} className="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-2xl p-5 text-center">
+              <div key={c.id} className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-amber-200 rounded-2xl p-5 text-center">
                 <Award className="w-12 h-12 text-amber-500 mx-auto mb-3" />
                 <p className="font-extrabold text-slate-800">Chứng nhận Tham gia</p>
                 <p className="text-lg font-extrabold text-amber-700 mt-1">Company Tour · {c.company}</p>

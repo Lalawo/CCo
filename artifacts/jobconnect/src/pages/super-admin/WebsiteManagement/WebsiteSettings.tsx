@@ -244,8 +244,8 @@ export default function WebsiteSettings() {
     <div className="mx-auto max-w-[1180px] space-y-5 px-4 pb-10 pt-5 md:px-7">
       <header className="flex flex-col gap-4 border-b border-[#dfe5ed] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.15em] text-[#b5323e]">
-            <span className="h-px w-6 bg-[#b5323e]" /> Website CMS
+          <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.15em] text-brand-600">
+            <span className="h-px w-6 bg-brand-600" /> Website CMS
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-[#14243d] md:text-[28px]">Cài đặt website</h1>
           <p className="mt-1 max-w-xl text-sm text-[#69788d]">Quản lý điều hướng, nội dung trang chủ và những module đang hiển thị.</p>
@@ -258,10 +258,10 @@ export default function WebsiteSettings() {
           <Button variant="outline" size="sm" data-testid="button-reload-website" onClick={() => editor.dirty ? setConfirmReload(true) : editor.replaceFromServer()} disabled={!document} className="gap-2 border-[#d7dee8] text-[#394b63]">
             <RefreshCw className="h-4 w-4" /> Tải lại
           </Button>
-          <Button size="sm" data-testid="button-save-website" onClick={save} disabled={!editor.canManage || !editor.dirty || editor.isBusy || editor.stale || Boolean(unsafeDestination) || invalidHomeSearchSuggestions || invalidHeroImages} className="gap-2 bg-[#14243d] text-white hover:bg-[#223958]">
+          <Button size="sm" data-testid="button-save-website" onClick={save} disabled={!editor.canManage || !editor.dirty || editor.isBusy || editor.stale || Boolean(unsafeDestination) || invalidHomeSearchSuggestions || invalidHeroImages} className="gap-2 bg-brand-950 text-white hover:bg-[#223958]">
             {editor.saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Lưu nháp
           </Button>
-          <Button size="sm" data-testid="button-publish-website" onClick={publish} disabled={!editor.canManage || editor.isBusy || editor.stale || Boolean(unsafeDestination) || invalidHomeSearchSuggestions || invalidHeroImages || (!editor.dirty && editor.adminQuery.data?.publishedRevision === editor.adminQuery.data?.revision)} className="gap-2 bg-[#b5323e] text-white hover:bg-[#982a35]">
+          <Button size="sm" data-testid="button-publish-website" onClick={publish} disabled={!editor.canManage || editor.isBusy || editor.stale || Boolean(unsafeDestination) || invalidHomeSearchSuggestions || invalidHeroImages || (!editor.dirty && editor.adminQuery.data?.publishedRevision === editor.adminQuery.data?.revision)} className="gap-2 bg-brand-600 text-white hover:bg-brand-700">
             <Globe2 className="h-4 w-4" /> Xuất bản
           </Button>
         </div>
@@ -271,9 +271,9 @@ export default function WebsiteSettings() {
         <div className="flex flex-col gap-3 rounded-xl border border-[#ead5b8] bg-[#fff8ed] px-4 py-3.5 text-sm sm:flex-row sm:items-center sm:justify-between" data-testid="status-admin-access">
           <div>
             <p className="font-semibold text-[#745126]">{editor.adminQuery.isLoading ? "Đang kiểm tra quyền quản trị" : "Chế độ xem trước — chưa được lưu"}</p>
-            <p className="mt-0.5 text-[#846f53]">{editor.adminQuery.isLoading ? "Bản nháp riêng tư chỉ hiển thị sau khi máy chủ xác nhận quyền Super Admin." : "Bạn có thể thử chỉnh sửa, nhưng chỉ Super Admin đã được xác thực mới lưu hoặc xuất bản được."}</p>
+            <p className="mt-0.5 text-amber-800">{editor.adminQuery.isLoading ? "Bản nháp riêng tư chỉ hiển thị sau khi máy chủ xác nhận quyền Super Admin." : "Bạn có thể thử chỉnh sửa, nhưng chỉ Super Admin đã được xác thực mới lưu hoặc xuất bản được."}</p>
           </div>
-          <Link href="/sign-in" className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#9b3b36] underline decoration-[#dfb2a7] underline-offset-4" data-testid="link-super-admin-signin">Đăng nhập Super Admin <ChevronRight className="h-4 w-4" /></Link>
+          <Link href="/sign-in" className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-brand-700 underline decoration-slate-300 underline-offset-4" data-testid="link-super-admin-signin">Đăng nhập Super Admin <ChevronRight className="h-4 w-4" /></Link>
         </div>
       )}
       {editor.adminQuery.isError && (
@@ -285,7 +285,7 @@ export default function WebsiteSettings() {
       {(editor.stale || unsafeDestination) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#efd5d2] bg-[#fff7f6] p-3 text-sm text-[#8b3d39]" data-testid="status-website-blocked">
           <span>{editor.stale ? "Bản nháp trên máy chủ đã thay đổi. Nội dung đang sửa được giữ lại; hãy tải lại trước khi tiếp tục để tránh ghi đè." : "Địa chỉ chưa được hỗ trợ. Chỉ dùng tuyến công khai trong danh sách, trang CMS hoặc URL HTTPS."}</span>
-          {editor.stale && <Button variant="outline" size="sm" onClick={() => setConfirmReload(true)} className="border-[#dbb5b2]">Tải bản mới và bỏ chỉnh sửa</Button>}
+          {editor.stale && <Button variant="outline" size="sm" onClick={() => setConfirmReload(true)} className="border-slate-300">Tải bản mới và bỏ chỉnh sửa</Button>}
         </div>
       )}
       {invalidHomeSearchSuggestions && (
@@ -301,7 +301,7 @@ export default function WebsiteSettings() {
       {(editor.saveError || editor.publishError) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#efd5d2] bg-[#fff7f6] p-3 text-sm text-[#8b3d39]" data-testid="status-save-error">
           <span>{getErrorMessage(editor.saveError ?? editor.publishError)}</span>
-          <Button variant="outline" size="sm" onClick={() => editor.adminQuery.refetch()} className="border-[#dbb5b2]">Kiểm tra phiên bản mới</Button>
+          <Button variant="outline" size="sm" onClick={() => editor.adminQuery.refetch()} className="border-slate-300">Kiểm tra phiên bản mới</Button>
         </div>
       )}
       {successMessage && <p className="rounded-lg border border-[#cfe5d9] bg-[#f1faf5] px-3 py-2 text-sm font-medium text-[#28664c]" role="status" data-testid="status-website-saved">{successMessage}</p>}
@@ -336,7 +336,7 @@ export default function WebsiteSettings() {
                     const fresh: WebsiteMenu = { id: idForMenu(), parentId: null, label: "Mục mới", href: destinations[0]?.[1] ?? null, visible: true, feature: null };
                     editor.setDoc((current) => ({ ...current, menus: [...current.menus, fresh] }));
                     setMenuEditorId(fresh.id);
-                  }} className="gap-2 bg-[#14243d] hover:bg-[#243a59]"><Plus className="h-4 w-4" /> Thêm mục</Button>
+                  }} className="gap-2 bg-brand-950 hover:bg-[#243a59]"><Plus className="h-4 w-4" /> Thêm mục</Button>
                 </div>
                 <div className="divide-y divide-[#edf0f4]">
                   {menus.length === 0 ? <div className="px-6 py-12 text-center"><MenuIcon className="mx-auto mb-3 h-8 w-8 text-[#aab4c0]" /><p className="font-semibold text-[#33445b]">Menu đang trống</p><p className="mt-1 text-sm text-[#8490a0]">Tạo mục đầu tiên để bắt đầu điều hướng.</p></div> :
@@ -348,7 +348,7 @@ export default function WebsiteSettings() {
                         <div key={item.id} className="group flex min-h-[68px] items-center gap-2 px-3 py-2.5 hover:bg-[#fafbfc] sm:gap-3 sm:px-5" style={{ paddingLeft: `${20 + depth * 24}px` }} data-testid={`row-menu-${item.id}`}>
                           {depth > 0 && <span className="h-7 w-px bg-[#d8e0e8]" />}
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2"><span className={`truncate text-sm font-semibold ${item.visible ? "text-[#293b53]" : "text-[#939eab]"}`}>{item.label}</span>{item.href === null && <span className="rounded bg-[#eef1f5] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#69788d]">Nhóm</span>}{item.feature && <span className="rounded bg-[#f9e8e8] px-1.5 py-0.5 text-[10px] font-semibold text-[#a03a43]">{featureOptions.find((f) => f.value === item.feature)?.label}</span>}</div>
+                            <div className="flex items-center gap-2"><span className={`truncate text-sm font-semibold ${item.visible ? "text-[#293b53]" : "text-[#939eab]"}`}>{item.label}</span>{item.href === null && <span className="rounded bg-[#eef1f5] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#69788d]">Nhóm</span>}{item.feature && <span className="rounded bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-600">{featureOptions.find((f) => f.value === item.feature)?.label}</span>}</div>
                             <p className="mt-0.5 truncate font-mono text-[11px] text-[#8a96a5]">{item.href ?? "Chỉ nhóm mục con"}</p>
                           </div>
                           <span className={`hidden rounded-full px-2 py-1 text-[10px] font-semibold sm:inline-flex ${item.visible ? "bg-[#edf6f1] text-[#39775b]" : "bg-[#f0f1f3] text-[#8490a0]"}`}>{item.visible ? "Hiện" : "Ẩn"}</span>
@@ -372,7 +372,7 @@ export default function WebsiteSettings() {
                 <div className="mt-4 rounded-lg border border-[#dfe5ed] bg-white p-3 text-xs leading-5 text-[#718095]">
                   <p className="font-bold text-[#3d506a]">Quản lý trang nội dung</p>
                   <p className="mt-1">Tạo trang giới thiệu, chính sách hoặc nội dung riêng rồi liên kết trực tiếp vào menu.</p>
-                  <Link href="/super-admin/website-content" className="mt-2 inline-flex items-center gap-1 font-semibold text-[#a43640] hover:underline" data-testid="link-website-pages">Mở CMS trang <ExternalLink className="h-3.5 w-3.5" /></Link>
+                  <Link href="/super-admin/website-content" className="mt-2 inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline" data-testid="link-website-pages">Mở CMS trang <ExternalLink className="h-3.5 w-3.5" /></Link>
                 </div>
               </aside>
             </section>
@@ -381,7 +381,7 @@ export default function WebsiteSettings() {
           {activeTab === "home" && (
             <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="rounded-xl border border-[#dfe5ed] bg-white p-5 sm:p-6">
-                <div className="mb-5 border-b border-[#e8edf2] pb-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#b5323e]">Trang chủ · Hero</p><h2 className="mt-1 text-lg font-bold text-[#1c2e48]">Thông điệp mở đầu</h2></div>
+                <div className="mb-5 border-b border-[#e8edf2] pb-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand-600">Trang chủ · Hero</p><h2 className="mt-1 text-lg font-bold text-[#1c2e48]">Thông điệp mở đầu</h2></div>
                 <div className="space-y-5">
                   <Field label="Tiêu đề chính"><Input data-testid="input-home-title" maxLength={200} value={document.home.title} onChange={(e) => editor.setDoc((current) => ({ ...current, home: { ...current.home, title: e.target.value } }))} /></Field>
                   <Field label="Cụm từ nhấn mạnh" hint="Được lưu cùng tiêu đề để giao diện công khai có thể tô điểm cụm từ này."><Input data-testid="input-home-accent" maxLength={200} value={document.home.accent} onChange={(e) => editor.setDoc((current) => ({ ...current, home: { ...current.home, accent: e.target.value } }))} /></Field>
@@ -435,8 +435,8 @@ export default function WebsiteSettings() {
                 </div>
               </div>
               <aside className="h-fit rounded-xl bg-[#172944] p-5 text-white">
-                <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#e6a3a3]">Xem nhanh · bản nháp</p>
-                <div className="mt-6 border-l-2 border-[#c14a54] pl-4"><h3 className="text-xl font-bold leading-tight">{document.home.title || "Tiêu đề trang chủ"}</h3><p className="mt-1 font-semibold text-[#edb2ae]">{document.home.accent}</p></div>
+                <p className="text-[10px] font-bold uppercase tracking-[.15em] text-brand-300">Xem nhanh · bản nháp</p>
+                <div className="mt-6 border-l-2 border-brand-600 pl-4"><h3 className="text-xl font-bold leading-tight">{document.home.title || "Tiêu đề trang chủ"}</h3><p className="mt-1 font-semibold text-[#edb2ae]">{document.home.accent}</p></div>
                 {document.home.subtitle && <p className="mt-4 whitespace-pre-line text-sm leading-6 text-[#c3cedb]">{document.home.subtitle}</p>}
                 <div className="mt-4" data-testid="preview-home-search-suggestions">
                   <p className="text-[10px] font-semibold text-[#aab9ca]">Từ khóa gợi ý</p>
@@ -445,7 +445,7 @@ export default function WebsiteSettings() {
                     {document.home.searchSuggestions.every((term) => !term.trim()) && <span className="text-[10px] text-[#97a8bd]">Chưa có từ khóa</span>}
                   </div>
                 </div>
-                <span className="mt-5 inline-flex rounded-md bg-[#b5323e] px-4 py-2 text-sm font-bold">{document.home.ctaText || "Nút hành động"}</span>
+                <span className="mt-5 inline-flex rounded-md bg-brand-600 px-4 py-2 text-sm font-bold">{document.home.ctaText || "Nút hành động"}</span>
                 <p className="mt-3 break-all font-mono text-[10px] text-[#97a8bd]">{document.home.ctaHref}</p>
               </aside>
             </section>
@@ -463,7 +463,7 @@ export default function WebsiteSettings() {
                   data-testid="button-add-testimonial"
                   disabled={testimonials.length >= 50}
                   onClick={addTestimonial}
-                  className="shrink-0 gap-2 bg-[#14243d] hover:bg-[#243a59]"
+                  className="shrink-0 gap-2 bg-brand-950 hover:bg-[#243a59]"
                 >
                   <Plus className="h-4 w-4" /> Thêm lời chứng thực
                 </Button>
@@ -503,7 +503,7 @@ export default function WebsiteSettings() {
                             <WandSparkles className="h-3.5 w-3.5" /> Chỉnh sửa
                           </Button>
                           {testimonial.status === "approved" ? (
-                            <Button size="sm" variant="outline" data-testid={`button-hide-testimonial-${testimonial.id}`} onClick={() => updateTestimonialStatus(testimonial, "hidden")} className="border-[#e4caca] text-[#a34646] hover:bg-[#fff5f4]">
+                            <Button size="sm" variant="outline" data-testid={`button-hide-testimonial-${testimonial.id}`} onClick={() => updateTestimonialStatus(testimonial, "hidden")} className="border-brand-200 text-brand-600 hover:bg-slate-50">
                               Ẩn khỏi trang chủ
                             </Button>
                           ) : (
@@ -532,7 +532,7 @@ export default function WebsiteSettings() {
           {activeTab === "footer" && (
             <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="rounded-xl border border-[#dfe5ed] bg-white p-5 sm:p-6">
-                <div className="mb-5 border-b border-[#e8edf2] pb-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#b5323e]">Chân trang</p><h2 className="mt-1 text-lg font-bold text-[#1c2e48]">Thông tin cuối trang</h2></div>
+                <div className="mb-5 border-b border-[#e8edf2] pb-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand-600">Chân trang</p><h2 className="mt-1 text-lg font-bold text-[#1c2e48]">Thông tin cuối trang</h2></div>
                 <div className="space-y-5">
                   <Field label="Giới thiệu"><textarea data-testid="input-footer-intro" maxLength={1000} rows={5} value={document.footer.intro} onChange={(e) => editor.setDoc((current) => ({ ...current, footer: { ...current.footer, intro: e.target.value } }))} className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring" /></Field>
                   <Field label="Copyright"><Input data-testid="input-footer-copyright" maxLength={200} value={document.footer.copyright} onChange={(e) => editor.setDoc((current) => ({ ...current, footer: { ...current.footer, copyright: e.target.value } }))} /></Field>
@@ -555,7 +555,7 @@ export default function WebsiteSettings() {
                 <h2 className="font-bold text-[#1c2e48]">Trạng thái module website</h2>
                 <p className="mt-1 text-sm text-[#748196]">{editor.canManage ? "Các công tắc cập nhật ngay trên máy chủ và đồng bộ tới website, các portal." : "Bật hoặc tắt để thử giao diện các module. Bản xem trước được giữ trong phiên trình duyệt; chưa thay đổi website công khai."}</p>
               </div>
-              {!editor.canManage && <div className="rounded-lg border border-[#eadcae] bg-[#fff9e8] px-4 py-3 text-sm text-[#745a19]" data-testid="status-module-preview-only">Chế độ xem trước: các công tắc bên dưới chỉ thay đổi giao diện trong phiên này. Đăng nhập Super Admin để cập nhật trạng thái thật.</div>}
+              {!editor.canManage && <div className="rounded-lg border border-slate-300 bg-[#fff9e8] px-4 py-3 text-sm text-[#745a19]" data-testid="status-module-preview-only">Chế độ xem trước: các công tắc bên dưới chỉ thay đổi giao diện trong phiên này. Đăng nhập Super Admin để cập nhật trạng thái thật.</div>}
               {!editor.canManage && previewOverridesActive && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#d9e3f0] bg-[#f6f9fc] px-4 py-3 text-sm text-[#465b73]" data-testid="status-module-preview-changed"><span>Đang xem cấu hình thử nghiệm; trạng thái website thật chưa thay đổi.</span><Button size="sm" variant="outline" onClick={() => { clearSiteFeaturePreview(); setPreviewOverridesActive(false); void queryClient.invalidateQueries({ queryKey: ["site-features"] }); }}>Khôi phục cấu hình thật</Button></div>}
               {featuresError && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#efd5d2] bg-[#fff7f6] p-3 text-sm text-[#8b3d39]" data-testid="status-feature-load-error"><span>Không tải được trạng thái module; công tắc đang bị khoá để tránh ghi đè trạng thái chưa biết.</span><Button size="sm" variant="outline" onClick={() => refetchFeatures()}>Thử lại</Button></div>}
               <FeatureToggle title="Company Tour" description="Ẩn/hiện điểm đến Company Tour trên website và các portal liên quan." enabled={features?.companyTourVisible === true} loaded={Boolean(features)} loading={featuresLoading || featuresError} pending={featureMutation.isPending} onToggle={(enabled) => toggleFeature({ endpoint: "company-tour", enabled, label: "Company Tour", key: "companyTourVisible" })} testId="toggle-company-tour" />
@@ -584,7 +584,7 @@ export default function WebsiteSettings() {
             <Field label="Liên kết module"><select data-testid="select-menu-feature" value={editableMenu.feature ?? "none"} onChange={(e) => updateMenu(editableMenu.id, { feature: e.target.value === "none" ? null : e.target.value as WebsiteMenuFeature })} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">{featureOptions.map((feature) => <option key={feature.value ?? "none"} value={feature.value ?? "none"}>{feature.label}</option>)}</select></Field>
             <div className="flex items-center justify-between rounded-lg border border-[#e3e8ee] bg-[#f7f9fb] px-3 py-2.5"><div><p className="text-sm font-semibold text-[#33445b]">Hiển thị mục này</p><p className="text-xs text-[#7a8797]">Ẩn khỏi điều hướng công khai</p></div><Switch data-testid="toggle-menu-visible" checked={editableMenu.visible} onCheckedChange={(visible) => updateMenu(editableMenu.id, { visible })} /></div>
           </div>}
-          <DialogFooter><Button variant="outline" onClick={() => setMenuEditorId(null)}>Đóng</Button><Button onClick={() => setMenuEditorId(null)} className="bg-[#14243d] hover:bg-[#243a59]"><Check className="mr-2 h-4 w-4" /> Xong</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setMenuEditorId(null)}>Đóng</Button><Button onClick={() => setMenuEditorId(null)} className="bg-brand-950 hover:bg-[#243a59]"><Check className="mr-2 h-4 w-4" /> Xong</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -660,7 +660,7 @@ export default function WebsiteSettings() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setTestimonialEditCapture(null)}>Huỷ</Button>
-            <Button data-testid="button-save-testimonial-editor" onClick={saveTestimonialEditor} disabled={!testimonialEditor || (testimonialEditor.status === "approved" && !canApproveTestimonial(testimonialEditor))} className="bg-[#14243d] hover:bg-[#243a59]">
+            <Button data-testid="button-save-testimonial-editor" onClick={saveTestimonialEditor} disabled={!testimonialEditor || (testimonialEditor.status === "approved" && !canApproveTestimonial(testimonialEditor))} className="bg-brand-950 hover:bg-[#243a59]">
               <Check className="mr-2 h-4 w-4" /> Ghi vào biểu mẫu
             </Button>
           </DialogFooter>

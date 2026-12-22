@@ -20,7 +20,7 @@ type Stage = "applied" | "screening" | "interview" | "offer" | "hired" | "reject
 const STAGES: { id: Stage; label: string; color: string; bg: string; border: string }[] = [
   { id: "applied",   label: "Đã nộp",    color: "text-slate-700",   bg: "bg-slate-100",  border: "border-slate-200" },
   { id: "screening", label: "Sàng lọc",  color: "text-blue-700",    bg: "bg-blue-50",    border: "border-blue-200" },
-  { id: "interview", label: "Phỏng vấn", color: "text-violet-700",  bg: "bg-violet-50",  border: "border-violet-200" },
+  { id: "interview", label: "Phỏng vấn", color: "text-cyan-800",  bg: "bg-cyan-50",  border: "border-cyan-200" },
   { id: "offer",     label: "Offer",     color: "text-amber-700",   bg: "bg-amber-50",   border: "border-amber-200" },
   { id: "hired",     label: "Đã tuyển",  color: "text-emerald-700", bg: "bg-emerald-50", border: "border-emerald-200" },
 ];
@@ -109,7 +109,7 @@ export default function EmployerApplications() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
               <div className="text-center mb-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white font-bold text-xl mx-auto mb-2">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-brand-600 flex items-center justify-center text-white font-bold text-xl mx-auto mb-2">
                   {selected.name[0]}
                 </div>
                 <h2 className="font-bold text-slate-800">{selected.name}</h2>
@@ -259,7 +259,7 @@ export default function EmployerApplications() {
                       onClick={() => { setSelected(c); setNoteText(c.note); }}
                     >
                       <div className="flex items-start gap-2 mb-2">
-                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
+                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-brand-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
                           {c.name[0]}
                         </div>
                         <div className="flex-1 min-w-0">

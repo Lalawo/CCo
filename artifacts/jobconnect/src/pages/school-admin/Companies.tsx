@@ -46,7 +46,7 @@ export default function SchoolAdminCompanies() {
                   <div className="flex items-center gap-2 mb-1">
                     <h2 className="text-xl font-bold text-slate-800">{selected.name}</h2>
                     <Badge className={STATUS_BADGE[selected.status]}>{selected.status}</Badge>
-                    {selected.mou && <Badge className="bg-violet-100 text-violet-700 border-violet-200 flex items-center gap-1"><CheckCircle className="w-3 h-3" />MOU</Badge>}
+                    {selected.mou && <Badge className="bg-brand-100 text-brand-700 border-brand-200 flex items-center gap-1"><CheckCircle className="w-3 h-3" />MOU</Badge>}
                   </div>
                   <p className="text-slate-500 text-sm">{selected.industry} · {selected.size} nhân viên · Hợp tác từ {selected.since}</p>
                   <div className="flex items-center gap-1 mt-0.5"><Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" /><span className="text-sm font-semibold">{selected.rating}</span><span className="text-xs text-slate-400">đánh giá sinh viên</span></div>
@@ -85,7 +85,7 @@ export default function SchoolAdminCompanies() {
                   { date:"20/07/2025", event:"Tiếp nhận đợt thực tập hè 2025 (15 SV)", type:"intern" },
                 ].map((h, i) => (
                   <div key={i} className="flex gap-3 py-2 border-b border-slate-50 last:border-0">
-                    <div className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${h.type === "mou" ? "bg-violet-500" : h.type === "event" ? "bg-blue-500" : h.type === "intern" ? "bg-emerald-500" : "bg-slate-400"}`} />
+                    <div className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${h.type === "mou" ? "bg-brand-500" : h.type === "event" ? "bg-blue-500" : h.type === "intern" ? "bg-emerald-500" : "bg-slate-400"}`} />
                     <div><p className="text-sm text-slate-700">{h.event}</p><p className="text-xs text-slate-400">{h.date}</p></div>
                   </div>
                 ))}
@@ -105,7 +105,7 @@ export default function SchoolAdminCompanies() {
             <h1 className="text-2xl font-bold text-slate-800">Doanh nghiệp CRM</h1>
             <p className="text-slate-500 text-sm mt-0.5">{COMPANIES.length} doanh nghiệp đối tác · {COMPANIES.filter((c) => c.mou).length} đã ký MOU</p>
           </div>
-          <Button size="sm" className="bg-violet-600 hover:bg-violet-500 gap-1.5" onClick={() => toast({ title: "Thêm doanh nghiệp đối tác", description: "Mở form thêm doanh nghiệp mới vào CRM." })}><Plus className="w-4 h-4" />Thêm doanh nghiệp</Button>
+          <Button size="sm" className="bg-brand-600 hover:bg-brand-500 gap-1.5" onClick={() => toast({ title: "Thêm doanh nghiệp đối tác", description: "Mở form thêm doanh nghiệp mới vào CRM." })}><Plus className="w-4 h-4" />Thêm doanh nghiệp</Button>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-5 flex flex-wrap gap-3">
@@ -122,8 +122,8 @@ export default function SchoolAdminCompanies() {
                 <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-700 font-bold text-xs shrink-0">{c.logo}</div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-1">
-                    <h3 className="font-bold text-slate-800 group-hover:text-violet-700 transition-colors">{c.name}</h3>
-                    {c.mou && <CheckCircle className="w-4 h-4 text-violet-500 shrink-0" />}
+                    <h3 className="font-bold text-slate-800 group-hover:text-brand-700 transition-colors">{c.name}</h3>
+                    {c.mou && <CheckCircle className="w-4 h-4 text-brand-500 shrink-0" />}
                   </div>
                   <Badge className={`mt-1 ${STATUS_BADGE[c.status]}`}>{c.status}</Badge>
                 </div>
@@ -136,7 +136,7 @@ export default function SchoolAdminCompanies() {
               </div>
               <div className="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-50">
                 <span>Liên hệ lần cuối: {c.lastContact}</span>
-                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-violet-500 transition-colors" />
+                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-500 transition-colors" />
               </div>
             </div>
           ))}

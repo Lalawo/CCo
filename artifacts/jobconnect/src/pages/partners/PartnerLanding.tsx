@@ -117,7 +117,7 @@ function Landing({ config }: { config: Config }) {
     <PublicLayout>
       <PageHero crumbs={[{ label: "Trang chủ", href: "/" }, { label: config.crumb }]} eyebrow={config.eyebrow} title={config.title} description={config.description}>
         <div className="flex flex-wrap gap-3">
-          <Link href={config.primary.href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#bd1e46] px-6 text-sm font-bold text-white hover:bg-[#a91840]">{config.primary.label}<ArrowRight className="h-4 w-4" /></Link>
+          <Link href={config.primary.href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-brand-800 transition hover:bg-brand-50">{config.primary.label}<ArrowRight className="h-4 w-4" /></Link>
           <Link href={config.secondary.href} className="inline-flex h-12 items-center rounded-xl border border-white/20 px-6 text-sm font-semibold text-white hover:bg-white/10">{config.secondary.label}</Link>
         </div>
         <dl className="mt-8 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
@@ -133,7 +133,7 @@ function Landing({ config }: { config: Config }) {
           <ol className="mt-6 grid gap-4 md:grid-cols-4">
             {config.steps.map((step, i) => (
               <li key={step.title} className="relative rounded-2xl border border-[#e6e8ed] bg-white p-5">
-                <span className="font-display text-sm font-bold text-[#bd1e46]">Bước {i + 1}</span>
+                <span className="font-display text-sm font-bold text-brand-600">Bước {i + 1}</span>
                 <step.icon className="mt-3 h-6 w-6 text-[#141d2f]" aria-hidden />
                 <h3 className="mt-3 font-semibold text-[#141d2f]">{step.title}</h3>
                 <p className="mt-1 text-sm leading-6 text-[#667085]">{step.text}</p>
@@ -148,8 +148,8 @@ function Landing({ config }: { config: Config }) {
             {config.features.map((f) => (
               <article key={f.title} className="rounded-2xl border border-[#e6e8ed] bg-white p-5 transition-shadow hover:shadow-md">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46]"><f.icon className="h-5 w-5" aria-hidden /></span>
-                  {f.tag && <span className="rounded-full bg-[#141d2f] px-2 py-0.5 text-[11px] font-semibold text-white">{f.tag}</span>}
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><f.icon className="h-5 w-5" aria-hidden /></span>
+                  {f.tag && <span className="rounded-full bg-brand-950 px-2 py-0.5 text-[11px] font-semibold text-white">{f.tag}</span>}
                 </div>
                 <h3 className="mt-3 font-semibold text-[#141d2f]">{f.title}</h3>
                 <p className="mt-1 text-sm leading-6 text-[#667085]">{f.text}</p>
@@ -158,9 +158,9 @@ function Landing({ config }: { config: Config }) {
           </div>
         </section>
 
-        <section className="grid gap-8 rounded-3xl bg-[#0b1220] p-8 text-white md:grid-cols-2">
+        <section className="grid gap-8 rounded-3xl bg-brand-950 p-8 text-white md:grid-cols-2">
           <div>
-            <ShieldCheck className="h-8 w-8 text-[#ff8aa2]" aria-hidden />
+            <ShieldCheck className="h-8 w-8 text-cyan-300" aria-hidden />
             <h2 className="mt-3 font-display text-2xl font-bold">{config.promiseTitle}</h2>
           </div>
           <ul className="space-y-3">
@@ -173,19 +173,19 @@ function Landing({ config }: { config: Config }) {
           <div className="mt-4 divide-y divide-[#e6e8ed] rounded-2xl border border-[#e6e8ed] bg-white">
             {config.faqs.map(([q, a]) => (
               <details key={q} className="group p-5">
-                <summary className="cursor-pointer list-none font-semibold text-[#141d2f] marker:hidden">{q}<span className="float-right text-[#bd1e46] group-open:rotate-45">+</span></summary>
+                <summary className="cursor-pointer list-none font-semibold text-[#141d2f] marker:hidden">{q}<span className="float-right text-brand-600 group-open:rotate-45">+</span></summary>
                 <p className="mt-2 text-sm leading-6 text-[#667085]">{a}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <section className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-[#f3c4d1] bg-[#fdf0f3] p-8 sm:flex-row sm:items-center">
+        <section className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-brand-200 bg-brand-50 p-8 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-display text-2xl font-bold text-[#141d2f]">{config.closing}</h2>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-[#667085]"><BellRing className="h-4 w-4" />Cần hỗ trợ? Viết cho chúng tôi: <a className="font-semibold text-[#bd1e46] hover:underline" href="mailto:lienhe@careerconnect.vn">lienhe@careerconnect.vn</a></p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-[#667085]"><BellRing className="h-4 w-4" />Cần hỗ trợ? Viết cho chúng tôi: <a className="font-semibold text-brand-600 hover:underline" href="mailto:lienhe@careerconnect.vn">lienhe@careerconnect.vn</a></p>
           </div>
-          <Link href={config.primary.href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#bd1e46] px-6 text-sm font-bold text-white hover:bg-[#a91840]">{config.primary.label}<ArrowRight className="h-4 w-4" /></Link>
+          <Link href={config.primary.href} className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-bold text-white hover:bg-brand-700">{config.primary.label}<ArrowRight className="h-4 w-4" /></Link>
         </section>
       </div>
     </PublicLayout>

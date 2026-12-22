@@ -36,7 +36,7 @@ function Content() {
             : i.candidateConfirmedAt ? <Badge className="border-0 bg-emerald-100 text-emerald-800">Bạn đã xác nhận</Badge>
             : isUpcoming ? <Badge className="border-0 bg-amber-100 text-amber-800">Chờ bạn xác nhận</Badge> : null}
         </div>
-        <p className="mt-2 text-sm font-semibold text-violet-700">{formatDateTime(i.scheduledStart)} – {new Date(i.scheduledEnd).toLocaleTimeString("vi-VN", { timeStyle: "short" })}</p>
+        <p className="mt-2 text-sm font-semibold text-cyan-800">{formatDateTime(i.scheduledStart)} – {new Date(i.scheduledEnd).toLocaleTimeString("vi-VN", { timeStyle: "short" })}</p>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><Icon className="h-4 w-4" />{label}{i.locationOrLink && !isLink ? ` · ${i.locationOrLink}` : ""}</p>
         {i.note && <p className="mt-2 rounded-lg bg-slate-50 p-2 text-sm text-slate-600">{i.note}</p>}
         {isUpcoming && (

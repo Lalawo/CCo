@@ -70,7 +70,7 @@ function Content() {
                   <td className="p-3"><p className="font-semibold text-[#141d2f]">{r.fullName}</p><p className="text-xs text-[#667085]">{r.studentCode ?? "—"}{r.advisorName ? ` · GV: ${r.advisorName}` : " · chưa có GVHD"}</p></td>
                   <td className="p-3"><p>{r.companyName}</p><p className="text-xs text-[#667085]">{formatDay(r.startDate)} – {formatDay(r.endDate)}</p></td>
                   <td className="p-3"><p>{r.weeks.completed - r.weeks.missing.length}/{r.weeks.completed} tuần đã qua</p>{r.weeks.late.length > 0 && <p className="text-xs text-red-700">Trễ tuần {r.weeks.late.join(", ")}</p>}</td>
-                  <td className="p-3">{r.reportUrl ? <a className="text-[#bd1e46] underline" href={r.reportUrl} target="_blank" rel="noopener noreferrer">Đã nộp</a> : <span className="text-[#98a2b3]">Chưa nộp</span>}</td>
+                  <td className="p-3">{r.reportUrl ? <a className="text-brand-600 underline" href={r.reportUrl} target="_blank" rel="noopener noreferrer">Đã nộp</a> : <span className="text-[#98a2b3]">Chưa nộp</span>}</td>
                   <td className="p-3">{r.evaluationScore != null ? <><p className="font-semibold">{r.evaluationScore}/10</p>{r.hireRecommendation && <p className="text-xs text-[#667085]">Tuyển: {HIRE_LABEL[r.hireRecommendation]}</p>}</> : <span className="text-[#98a2b3]">{r.evaluationLinkSentAt ? `Đã gửi phiếu ${formatDay(r.evaluationLinkSentAt)}` : "Chưa có"}</span>}</td>
                   <td className="p-3">{r.grade ? <><p className="font-semibold">{r.grade.finalScore} ({r.grade.letterGrade})</p><p className="text-xs text-[#667085]">{r.grade.publishedAt ? "Đã công bố" : "Chưa công bố"}</p></> : <span className="text-[#98a2b3]">—</span>}</td>
                   <td className="p-3 text-right"><Button size="sm" variant="outline" onClick={() => setOpen(r)}><ClipboardCheck className="mr-1 h-3.5 w-3.5" />Chi tiết, chấm điểm</Button></td>
@@ -123,7 +123,7 @@ function GradeSheet({ schoolId, row, onLink }: { schoolId: number; row: Gradeboo
           </section>
           <section>
             <h3 className="mb-1 text-sm font-semibold text-[#141d2f]">Báo cáo</h3>
-            {w.report ? <p className="text-sm"><a className="font-semibold text-[#bd1e46] underline" href={w.report.url ?? "#"} target="_blank" rel="noopener noreferrer">Mở báo cáo</a> · nộp {formatDay(w.report.submittedAt)}<br /><span className="text-[#475467]">{w.report.summary}</span></p> : <p className="text-sm text-[#667085]">Sinh viên chưa nộp.</p>}
+            {w.report ? <p className="text-sm"><a className="font-semibold text-brand-600 underline" href={w.report.url ?? "#"} target="_blank" rel="noopener noreferrer">Mở báo cáo</a> · nộp {formatDay(w.report.submittedAt)}<br /><span className="text-[#475467]">{w.report.summary}</span></p> : <p className="text-sm text-[#667085]">Sinh viên chưa nộp.</p>}
           </section>
           <section>
             <div className="mb-1 flex items-center justify-between gap-2">

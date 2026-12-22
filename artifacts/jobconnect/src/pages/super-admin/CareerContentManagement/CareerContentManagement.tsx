@@ -176,7 +176,7 @@ export default function CareerContentManagement() {
   const retryIds = Object.keys(currentFeedback?.failed ?? {});
 
   return <section className="mx-auto max-w-7xl space-y-5 pb-8" aria-labelledby="career-library-title">
-    <header className="rounded-3xl bg-[#172235] p-6 text-white shadow-[0_18px_42px_rgba(23,34,53,.14)] md:p-8">
+    <header className="rounded-3xl bg-brand-950 p-6 text-white shadow-[0_18px_42px_rgba(23,34,53,.14)] md:p-8">
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="max-w-3xl">
           <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-rose-200"><BookOpen className="h-4 w-4" />Nội dung hướng nghiệp</div>
@@ -193,7 +193,7 @@ export default function CareerContentManagement() {
       <div className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold text-slate-500">Thư viện gốc · tham khảo</p><p className="mt-1 text-2xl font-extrabold text-[#172235]">{careerLibraryArticles.length}</p><p className="text-xs text-slate-500">Bài viết tĩnh, không phải CMS</p></div>
       <div className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold text-slate-500">CMS · bản nháp</p><p className="mt-1 text-2xl font-extrabold text-amber-800">{cmsDraftCount ?? "—"}</p><p className="text-xs text-slate-500">{canManageShared ? "Bản dùng chung chờ xử lý" : "Chỉ hiển thị cho quản trị viên được máy chủ xác nhận"}</p></div>
       <div className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold text-slate-500">{canManageShared ? "CMS · đã xuất bản" : "CMS · công khai"}</p><p className="mt-1 text-2xl font-extrabold text-emerald-800">{cmsPublishedCount}</p><p className="text-xs text-slate-500">{canManageShared ? "Bản dùng chung đang được xuất bản" : "Khách chỉ xem được nội dung công khai"}</p></div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold text-slate-500">Thư viện đã có bản CMS</p><p className="mt-1 text-2xl font-extrabold text-indigo-800">{duplicateCount ?? "—"}</p><p className="text-xs text-slate-500">{canManageShared ? "Đối chiếu metadata.libraryId trong CMS" : "Chỉ quản trị viên được ủy quyền mới xem được"}</p></div>
+      <div className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold text-slate-500">Thư viện đã có bản CMS</p><p className="mt-1 text-2xl font-extrabold text-brand-800">{duplicateCount ?? "—"}</p><p className="text-xs text-slate-500">{canManageShared ? "Đối chiếu metadata.libraryId trong CMS" : "Chỉ quản trị viên được ủy quyền mới xem được"}</p></div>
     </div>
 
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -204,12 +204,12 @@ export default function CareerContentManagement() {
             return <button key={section.id} type="button" role="tab" aria-selected={activeSection === section.id}
               onClick={() => { setActiveSection(section.id); setSelectedArticleId(careerLibraryArticles.find(article => article.section === section.id)?.id ?? ""); setSelectedIds(new Set()); }}
               data-testid={`tab-career-library-${section.id}`}
-              className={`rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${activeSection === section.id ? "bg-[#ba1c36] text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+              className={`rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${activeSection === section.id ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
               {section.label}<span className="ml-2 rounded-full bg-black/10 px-2 py-0.5 text-xs">{count}</span>
             </button>;
           })}
         </div>
-        <label className="relative block lg:w-80"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={event => setSearch(event.target.value)} data-testid="input-career-library-search" placeholder="Tìm bài viết, nội dung, thẻ…" className="w-full rounded-xl border border-slate-200 bg-[#fffdfa] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#ba1c36] focus:ring-2 focus:ring-rose-100" /></label>
+        <label className="relative block lg:w-80"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={event => setSearch(event.target.value)} data-testid="input-career-library-search" placeholder="Tìm bài viết, nội dung, thẻ…" className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" /></label>
       </div>
       <p className="mt-3 text-sm text-slate-500">{CAREER_SECTIONS.find(section => section.id === activeSection)?.description}</p>
     </div>
@@ -234,7 +234,7 @@ export default function CareerContentManagement() {
             <button type="button" disabled={!canManageShared || isLoading || !!adminError || importing || !selectedIds.size}
               onClick={() => void importArticles([...selectedIds])}
               data-testid="button-import-selected-career-articles"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#172235] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#243754] disabled:opacity-40">
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-[#243754] disabled:opacity-40">
               <FilePlus2 className="h-4 w-4" />{importing ? "Đang nhập tuần tự…" : `Nhập lựa chọn · ${selectedIds.size}`}
             </button>
             {retryIds.length > 0 && canManageShared && !importing && <button type="button" disabled={isLoading || !!adminError}
@@ -245,7 +245,7 @@ export default function CareerContentManagement() {
         </div>
         {isLoading && <p role="status" className="rounded-xl bg-slate-100 p-3 text-sm text-slate-600">Đang tải danh sách CMS và xác nhận quyền truy cập…</p>}
         {adminError && canManageShared && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">Không tải được danh sách quản trị mới nhất; tạm khóa nhập để tránh tạo bản trùng. {adminError}</p>}
-        {currentFeedback && <div role="status" data-testid="status-career-import-progress" className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">
+        {currentFeedback && <div role="status" data-testid="status-career-import-progress" className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-950">
           <p className="font-bold">Đã nhập {currentFeedback.completed}/{currentFeedback.total} bản nháp · {Object.keys(currentFeedback.failed).length} mục lỗi.</p>
           <p className="mt-1 text-xs leading-5">Các bài được tạo qua CMS dùng chung và không tự động duyệt hay xuất bản.</p>
           {Object.entries(currentFeedback.failed).map(([id, message]) => <p key={id} className="mt-1 text-xs text-rose-800">{careerLibraryArticles.find(article => article.id === id)?.title}: {message}</p>)}
@@ -254,7 +254,7 @@ export default function CareerContentManagement() {
         <div className="space-y-2">
           {sectionArticles.map(article => {
             const duplicate = importedLibraryIds.has(article.id);
-            return <article key={article.id} className={`rounded-2xl border bg-white p-4 transition ${selectedArticleId === article.id ? "border-[#ba1c36] shadow-sm" : "border-slate-200 hover:border-slate-300"}`}>
+            return <article key={article.id} className={`rounded-2xl border bg-white p-4 transition ${selectedArticleId === article.id ? "border-brand-600 shadow-sm" : "border-slate-200 hover:border-slate-300"}`}>
               <div className="flex items-start gap-3">
                 {canManageShared && <input type="checkbox" aria-label={`Chọn ${article.title} để nhập`} checked={selectedIds.has(article.id)} disabled={duplicate || importing || isLoading || !!adminError}
                   onChange={() => setSelectedIds(current => {
@@ -264,7 +264,7 @@ export default function CareerContentManagement() {
                     return next;
                   })}
                   data-testid={`checkbox-career-article-${article.id}`}
-                  className="mt-1 h-4 w-4 accent-[#ba1c36] disabled:opacity-40" />}
+                  className="mt-1 h-4 w-4 accent-brand-600 disabled:opacity-40" />}
                 <button type="button" onClick={() => setSelectedArticleId(article.id)} className="min-w-0 flex-1 text-left" aria-pressed={selectedArticleId === article.id}>
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-[#172235]">{article.title}</span>
@@ -283,10 +283,10 @@ export default function CareerContentManagement() {
       <div className="min-w-0 space-y-5">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-label="Xem trước toàn văn">
           {articleForPreview ? <>
-            <div className="flex items-center justify-between gap-3"><span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-[#a31932]">Bài gốc · {articleForPreview.readingMinutes} phút</span><span className="text-xs text-slate-500">{articleForPreview.audience}</span></div>
+            <div className="flex items-center justify-between gap-3"><span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-brand-700">Bài gốc · {articleForPreview.readingMinutes} phút</span><span className="text-xs text-slate-500">{articleForPreview.audience}</span></div>
             <h2 className="mt-4 text-xl font-extrabold leading-7 text-[#172235]">{articleForPreview.title}</h2>
             <p className="mt-2 text-sm font-medium leading-6 text-slate-600">{articleForPreview.summary}</p>
-            <div className="mt-4 max-h-[480px] overflow-y-auto whitespace-pre-wrap rounded-xl bg-[#fffdfa] p-4 text-sm leading-7 text-slate-700">{articleForPreview.body}</div>
+            <div className="mt-4 max-h-[480px] overflow-y-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-sm leading-7 text-slate-700">{articleForPreview.body}</div>
           </> : <p className="text-sm text-slate-500">Chọn một bài viết để xem toàn văn.</p>}
         </section>
 
@@ -295,7 +295,7 @@ export default function CareerContentManagement() {
             <div><h2 className="font-extrabold text-[#172235]">Phiên bản CMS riêng</h2><p className="mt-1 text-xs leading-5 text-slate-500">{canManageShared ? `${privateCmsRecords.length} nội dung hướng nghiệp dùng chung` : `${publicCmsRecords.length} nội dung đã xuất bản công khai`}</p></div>
             <span className="rounded-xl bg-slate-100 p-2 text-slate-700"><ShieldCheck className="h-4 w-4" /></span>
           </div>
-          {!canManageShared && <p className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs leading-5 text-indigo-950">Chế độ xem công khai: bản nháp và lịch sử CMS không được gửi hoặc hiển thị. Đăng nhập bằng Clerk để yêu cầu máy chủ xác nhận membership SUPER_ADMIN.</p>}
+          {!canManageShared && <p className="mt-3 rounded-xl border border-brand-100 bg-brand-50 p-3 text-xs leading-5 text-brand-950">Chế độ xem công khai: bản nháp và lịch sử CMS không được gửi hoặc hiển thị. Đăng nhập bằng Clerk để yêu cầu máy chủ xác nhận membership SUPER_ADMIN.</p>}
           <div className="mt-3 space-y-2">
             {visibleCmsRecords.slice(0, 8).map(record => <article key={record.id} className="rounded-xl border border-slate-200 p-3">
               <div className="flex flex-wrap items-center gap-2"><p className="min-w-0 flex-1 text-sm font-bold text-[#172235]">{record.title}</p><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${record.status === "published" ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900"}`}>{record.status === "published" ? "Đã xuất bản" : "Bản nháp"}</span></div>
@@ -309,14 +309,14 @@ export default function CareerContentManagement() {
       </div>
     </div>
 
-    <section className="rounded-2xl border border-indigo-200 bg-indigo-50 p-5 text-sm leading-6 text-indigo-950">
+    <section className="rounded-2xl border border-brand-200 bg-brand-50 p-5 text-sm leading-6 text-brand-950">
       <h2 className="flex items-center gap-2 font-extrabold"><CircleHelp className="h-4 w-4" />Hai nguồn, một quy trình biên tập được kiểm soát</h2>
       <div className="mt-3 grid gap-4 md:grid-cols-3">
         <p><strong>Thư viện gốc:</strong> 30 bài viết tham khảo tĩnh, khách có thể đọc. Nhập CMS sẽ tạo một bản riêng, không sửa hay xóa bài gốc.</p>
         <p><strong>Bản CMS:</strong> Chỉ quản trị viên SUPER_ADMIN do API xác nhận mới nhập nội dung. Mỗi bài được tạo thành bản nháp; nhập không đồng nghĩa với duyệt hoặc xuất bản.</p>
         <p><strong>Tiếp tục quy trình:</strong> Chỉnh sửa, xem lịch sử, xóa, duyệt và xuất bản qua CMS hướng nghiệp bên dưới. Rút bản CMS khỏi xuất bản không ảnh hưởng bài gốc trong thư viện.</p>
       </div>
-      {canManageShared && <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-indigo-900"><Check className="h-4 w-4" />Đã được API xác nhận quyền quản trị cho phiên hiện tại.</p>}
+      {canManageShared && <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-brand-900"><Check className="h-4 w-4" />Đã được API xác nhận quyền quản trị cho phiên hiện tại.</p>}
     </section>
   </section>;
 }

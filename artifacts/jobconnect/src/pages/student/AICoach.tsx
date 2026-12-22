@@ -103,7 +103,7 @@ export default function StudentAICoach() {
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-100 p-4">
-              <h3 className="font-extrabold text-slate-800 mb-3 flex items-center gap-2"><Target className="w-4 h-4 text-violet-600" />Câu hỏi gợi ý</h3>
+              <h3 className="font-extrabold text-slate-800 mb-3 flex items-center gap-2"><Target className="w-4 h-4 text-cyan-700" />Câu hỏi gợi ý</h3>
               <div className="space-y-2">
                 {SUGGESTIONS.map(s => (
                   <button key={s} onClick={() => setInput(s)} className="w-full text-left text-xs text-slate-600 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 p-2.5 rounded-xl transition-colors flex items-center gap-2">

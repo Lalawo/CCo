@@ -93,7 +93,7 @@ export function InternshipPostingSection({ value, onChange }: { value: Internshi
           {TYPES.map(([k, label, hint]) => {
             const on = value.acceptedInternshipTypes.includes(k);
             return (
-              <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${on ? "border-[#bd1e46] bg-[#fdf0f3]" : "border-slate-200"}`}>
+              <label key={k} className={`cursor-pointer rounded-xl border p-3 text-sm ${on ? "border-brand-600 bg-brand-50" : "border-slate-200"}`}>
                 <span className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={on} onChange={(e) => set("acceptedInternshipTypes", e.target.checked ? [...value.acceptedInternshipTypes, k] : value.acceptedInternshipTypes.filter((x) => x !== k))} />{label}</span>
                 <span className="mt-0.5 block text-xs text-slate-500">{hint}</span>
               </label>

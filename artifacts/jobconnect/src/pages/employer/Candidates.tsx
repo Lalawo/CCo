@@ -50,7 +50,7 @@ export default function EmployerCandidates() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
               <div className="text-center mb-5">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white font-bold text-2xl mx-auto mb-3">{selected.name[0]}</div>
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-brand-600 flex items-center justify-center text-white font-bold text-2xl mx-auto mb-3">{selected.name[0]}</div>
                 <h2 className="font-bold text-slate-800">{selected.name}</h2>
                 <p className="text-sm text-slate-500 mt-0.5">{selected.title}</p>
                 <Badge className={`mt-2 ${STATUS_COLORS[selected.status]}`}>{selected.status}</Badge>
@@ -149,7 +149,7 @@ export default function EmployerCandidates() {
             <div key={c.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md transition-all cursor-pointer group" onClick={() => setSelected(c)}>
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white font-bold shrink-0">{c.name[0]}</div>
+                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-400 to-brand-600 flex items-center justify-center text-white font-bold shrink-0">{c.name[0]}</div>
                   <div>
                     <p className="font-bold text-slate-800 group-hover:text-blue-700 transition-colors">{c.name}</p>
                     <p className="text-xs text-slate-400">{c.title}</p>

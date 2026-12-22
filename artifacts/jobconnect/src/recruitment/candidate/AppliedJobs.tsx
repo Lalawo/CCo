@@ -42,7 +42,7 @@ function Content({ initialTab }: { initialTab: string }) {
       <div className="mb-4 flex flex-wrap gap-1.5" role="tablist">
         {TABS.map(([key, label, st]) => {
           const count = (applications.data ?? []).filter((a) => st.length === 0 || st.includes(a.stage)).length;
-          return <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${tab === key ? "border-violet-600 bg-violet-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>{label} ({count})</button>;
+          return <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${tab === key ? "border-cyan-700 bg-cyan-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}>{label} ({count})</button>;
         })}
       </div>
       {applications.isLoading ? <Spinner /> : applications.isError ? <ErrorNote error={applications.error} onRetry={() => applications.refetch()} /> : rows.length === 0 ? (
@@ -79,10 +79,10 @@ function Content({ initialTab }: { initialTab: string }) {
                 <section>
                   <h3 className="mb-2 font-bold text-slate-900">Lịch phỏng vấn</h3>
                   {detail.data.interviews.map((i) => (
-                    <div key={i.id} className="rounded-xl border border-violet-200 bg-violet-50 p-3">
-                      <p className="font-semibold text-violet-800">{formatDateTime(i.scheduledStart)}</p>
+                    <div key={i.id} className="rounded-xl border border-cyan-200 bg-cyan-50 p-3">
+                      <p className="font-semibold text-cyan-900">{formatDateTime(i.scheduledStart)}</p>
                       <p className="text-xs text-slate-600">{i.mode === "video" ? "Trực tuyến" : i.mode === "phone" ? "Điện thoại" : "Trực tiếp"}{i.locationOrLink ? ` · ${i.locationOrLink}` : ""}</p>
-                      <Link href={ph("/candidate/interviews")} className="mt-1 inline-block text-xs font-semibold text-violet-700 underline">Xác nhận tại Lịch phỏng vấn</Link>
+                      <Link href={ph("/candidate/interviews")} className="mt-1 inline-block text-xs font-semibold text-cyan-800 underline">Xác nhận tại Lịch phỏng vấn</Link>
                     </div>
                   ))}
                 </section>

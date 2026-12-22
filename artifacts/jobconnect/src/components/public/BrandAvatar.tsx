@@ -5,8 +5,8 @@ import { useState } from "react";
  * company and school card has a recognisable picture instead of a bare letter.
  */
 const PALETTE: [string, string][] = [
-  ["#bd1e46", "#ff7a59"], ["#1d4ed8", "#38bdf8"], ["#047857", "#34d399"], ["#7c3aed", "#c084fc"],
-  ["#b45309", "#fbbf24"], ["#0f766e", "#2dd4bf"], ["#be185d", "#f472b6"], ["#334155", "#94a3b8"],
+  ["#1668dc", "#56a8fb"], ["#0369a1", "#38bdf8"], ["#047857", "#34d399"], ["#0e7490", "#22d3ee"],
+  ["#15803d", "#4ade80"], ["#0f766e", "#2dd4bf"], ["#114592", "#2a86f0"], ["#155e75", "#5eead4"],
 ];
 
 const hash = (text: string) => [...text.replace(/^\[Mẫu\]\s*/, "")].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);

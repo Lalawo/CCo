@@ -77,13 +77,13 @@ export default function SchoolAdminReports() {
       <div className="mx-auto max-w-[1040px]">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.19em] text-[#806d8c]">
+            <p className="text-[10px] font-bold uppercase tracking-[.19em] text-slate-500">
               Báo cáo & Kết quả
             </p>
-            <h1 className="mt-1 text-[28px] font-semibold tracking-[-.035em] text-[#302440] md:text-[34px]">
+            <h1 className="mt-1 text-[28px] font-semibold tracking-[-.035em] text-brand-950 md:text-[34px]">
               Báo cáo trường
             </h1>
-            <p className="mt-1 text-sm text-[#797284]" data-testid="text-report-school">
+            <p className="mt-1 text-sm text-slate-500" data-testid="text-report-school">
               {user?.tenantName ?? "Không gian quản trị trường"}
             </p>
           </div>
@@ -93,7 +93,7 @@ export default function SchoolAdminReports() {
             disabled
             aria-describedby="report-export-unavailable"
             data-testid="button-export-school-report"
-            className="cursor-not-allowed border-[#e4dfe8] bg-[#f4f2f6] text-[#898291] opacity-100"
+            className="cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500 opacity-100"
           >
             <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
             Xuất báo cáo
@@ -101,48 +101,48 @@ export default function SchoolAdminReports() {
         </header>
 
         <section
-          className="overflow-hidden rounded-2xl border border-[#e7dfcf] bg-[#fffdf8]"
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"
           aria-labelledby="publication-gate-title"
           data-testid="status-school-reports-unavailable"
         >
-          <div className="relative overflow-hidden bg-[#413453] px-5 py-6 text-white sm:px-8 sm:py-8">
+          <div className="relative overflow-hidden bg-brand-950 px-5 py-6 text-white sm:px-8 sm:py-8">
             <div className="pointer-events-none absolute -right-10 -top-24 h-64 w-64 rounded-full border border-white/[.12]" aria-hidden="true" />
             <div className="pointer-events-none absolute -right-1 -top-16 h-48 w-48 rounded-full border border-white/[.12]" aria-hidden="true" />
             <div className="relative flex flex-wrap items-start justify-between gap-5">
               <div className="flex max-w-2xl items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1e8cb] text-[#735a2d]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                   <LockKeyhole className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[.17em] text-[#d9d0e0]">
+                  <p className="text-[10px] font-bold uppercase tracking-[.17em] text-slate-200">
                     Cổng kiểm soát công bố
                   </p>
                   <h2 id="publication-gate-title" className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
                     Chưa đủ căn cứ để xuất bản kết quả
                   </h2>
-                  <p className="mt-2 text-sm leading-6 text-[#e0d9e7]">
+                  <p className="mt-2 text-sm leading-6 text-slate-200">
                     Báo cáo việc làm, thu nhập thực tế và kết quả hợp tác đã xác minh đang tạm dừng.
                     Kỳ báo cáo, nguồn dữ liệu và phương pháp tính chưa được xác minh; vì vậy trang
                     không hiển thị chỉ số hoặc tệp xuất.
                   </p>
                 </div>
               </div>
-              <span className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#f1e8cb]/30 bg-[#f1e8cb]/10 px-3 py-1.5 text-[11px] font-semibold text-[#f1e8cb]">
+              <span className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full border border-teal-50/30 bg-teal-50/10 px-3 py-1.5 text-[11px] font-semibold text-teal-50">
                 <CircleAlert className="h-3.5 w-3.5" aria-hidden="true" />
                 Chưa sẵn sàng công bố
               </span>
             </div>
           </div>
 
-          <div className="grid gap-0 divide-y divide-[#eee7d9] md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="grid gap-0 divide-y divide-slate-200 md:grid-cols-3 md:divide-x md:divide-y-0">
             {PUBLICATION_REQUIREMENTS.map(({ title, detail }) => (
               <div key={title} className="flex gap-3 px-5 py-4 sm:px-6">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f6eee0] text-[#896b44]">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
                   <CircleAlert className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold text-[#443b4f]">{title}</p>
-                  <p className="mt-1 text-[11px] leading-5 text-[#797284]">{detail}</p>
+                  <p className="text-xs font-semibold text-brand-950">{title}</p>
+                  <p className="mt-1 text-[11px] leading-5 text-slate-500">{detail}</p>
                 </div>
               </div>
             ))}
@@ -152,35 +152,35 @@ export default function SchoolAdminReports() {
         <section className="mt-7" aria-labelledby="report-coverage-title">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#85758f]">
+              <p className="text-[10px] font-bold uppercase tracking-[.16em] text-slate-500">
                 Phạm vi báo cáo
               </p>
-              <h2 id="report-coverage-title" className="mt-1 text-base font-semibold text-[#393046]">
+              <h2 id="report-coverage-title" className="mt-1 text-base font-semibold text-brand-950">
                 Chưa có kết quả được duyệt
               </h2>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2d9e9] bg-[#f5f0f7] px-2.5 py-1 text-[10px] font-semibold text-[#776284]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500">
               <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Chờ xác minh
             </span>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-[#e7e1eb] bg-white">
+          <div className="overflow-hidden rounded-2xl border border-brand-100 bg-white">
             {REPORT_AREAS.map(({ title, detail, icon: Icon }, index) => (
               <article
                 key={title}
                 className={`flex items-start gap-3.5 px-4 py-4 sm:px-5 ${
-                  index < REPORT_AREAS.length - 1 ? "border-b border-[#f0edf2]" : ""
+                  index < REPORT_AREAS.length - 1 ? "border-b border-slate-100" : ""
                 }`}
                 data-testid={`report-area-${index + 1}`}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f2eef5] text-[#715d80]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-[#43394e]">{title}</h3>
-                  <p className="mt-1 text-xs leading-5 text-[#827b8a]">{detail}</p>
+                  <h3 className="text-sm font-semibold text-brand-950">{title}</h3>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">{detail}</p>
                 </div>
-                <span className="mt-0.5 shrink-0 rounded-full border border-[#e8dfce] bg-[#faf5e9] px-2 py-1 text-[9px] font-semibold text-[#806b45]">
+                <span className="mt-0.5 shrink-0 rounded-full border border-[#e8dfce] bg-[#faf5e9] px-2 py-1 text-[9px] font-semibold text-amber-800">
                   Chưa công bố
                 </span>
               </article>
@@ -216,13 +216,13 @@ export default function SchoolAdminReports() {
 
         <section className="mt-8" aria-labelledby="operational-management-title">
           <div className="mb-3">
-            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#85758f]">
+            <p className="text-[10px] font-bold uppercase tracking-[.16em] text-slate-500">
               Quản lý vận hành
             </p>
-            <h2 id="operational-management-title" className="mt-1 text-base font-semibold text-[#393046]">
+            <h2 id="operational-management-title" className="mt-1 text-base font-semibold text-brand-950">
               Mở danh mục trong cổng trường
             </h2>
-            <p className="mt-1 text-xs leading-5 text-[#817989]">
+            <p className="mt-1 text-xs leading-5 text-slate-500">
               Các khu vực dưới đây phục vụ quản lý hồ sơ, không phải nguồn số liệu kết quả báo cáo.
             </p>
           </div>
@@ -232,22 +232,22 @@ export default function SchoolAdminReports() {
                 key={href}
                 href={href}
                 data-testid={`link-report-source-${href.split("/").filter(Boolean).at(-1)}`}
-                className="group flex items-center gap-3 rounded-xl border border-[#e7e1eb] bg-white p-4 transition-colors hover:border-[#d8cde1] hover:bg-[#fbf9fc]"
+                className="group flex items-center gap-3 rounded-xl border border-brand-100 bg-white p-4 transition-colors hover:border-slate-200 hover:bg-[#fbf9fc]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f2eef5] text-[#715d80]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-[#43394e]">{label}</span>
-                  <span className="mt-0.5 block text-[11px] leading-4 text-[#817989]">{detail}</span>
+                  <span className="block text-sm font-semibold text-brand-950">{label}</span>
+                  <span className="mt-0.5 block text-[11px] leading-4 text-slate-500">{detail}</span>
                 </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[#9c91a5] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             ))}
           </div>
         </section>
 
-        <footer className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[#e7e1eb] px-1 pt-4 text-[10px] text-[#928a98]">
+        <footer className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-brand-100 px-1 pt-4 text-[10px] text-slate-400">
           <span>CareerConnect.vn · Quản trị trường</span>
           <span>Chỉ công bố khi kỳ, nguồn và phương pháp đã được xác minh</span>
         </footer>

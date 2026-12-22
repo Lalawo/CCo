@@ -35,10 +35,10 @@ export default function Internships() {
     <PublicLayout>
       <div className="bg-[#e9ede3] py-12 text-[#243d36]">
         <div className="container mx-auto px-4">
-          <Badge className="mb-4 border-[#c9d5c7] bg-[#f5f6ef] text-[#486d60]">Danh mục công khai</Badge>
+          <Badge className="mb-4 border-[#c9d5c7] bg-slate-100 text-[#486d60]">Danh mục công khai</Badge>
           <h1 className="mb-2 font-display text-4xl font-bold tracking-tight">Thực tập việc làm</h1>
           <p className="mb-8 max-w-2xl text-[#617168]">Các vị trí thực tập hiện có trong danh mục, dành cho người muốn khám phá trải nghiệm công việc.</p>
-          <form onSubmit={event => event.preventDefault()} className="flex max-w-3xl flex-col items-center gap-2 rounded-2xl border border-[#d9d6ca] bg-[#fbfaf6] p-2 shadow-[0_18px_45px_-30px_rgba(22,57,52,.42)] sm:flex-row">
+          <form onSubmit={event => event.preventDefault()} className="flex max-w-3xl flex-col items-center gap-2 rounded-2xl border border-slate-300 bg-slate-50 p-2 shadow-[0_18px_45px_-30px_rgba(22,57,52,.42)] sm:flex-row">
             <div className="flex-1 flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-50 w-full">
               <Search className="w-4 h-4 shrink-0 text-[#728078]" />
               <input
@@ -71,13 +71,13 @@ export default function Internships() {
             <div className="flex items-start gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#176b60] text-white"><Briefcase className="h-5 w-5" /></div>
               <div>
-                <Badge className="mb-2 border-[#c6d8c8] bg-[#f7f7ef] text-[#486d60]">Danh mục hiện tại</Badge>
+                <Badge className="mb-2 border-[#c6d8c8] bg-slate-100 text-[#486d60]">Danh mục hiện tại</Badge>
                 <h2 className="text-lg font-bold text-[#293f38]">Thực tập việc làm</h2>
                 <p className="text-sm text-slate-600 mt-1">Sinh viên ứng tuyển vào vị trí thực tế tại doanh nghiệp để tích lũy kinh nghiệm, nhận trợ cấp và phát triển thành nhân sự chính thức.</p>
               </div>
             </div>
           </div>
-          <Link href="/thuc-tap/tot-nghiep" className="group rounded-2xl border border-[#e3e0d7] bg-[#fbfaf6] p-5 transition-all hover:border-[#9bbba7] hover:shadow-md">
+          <Link href="/thuc-tap/tot-nghiep" className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition-all hover:border-[#9bbba7] hover:shadow-md">
             <div className="flex items-start gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e8eee5] text-[#397468]"><GraduationCap className="h-5 w-5" /></div>
               <div className="flex-1">
@@ -132,7 +132,7 @@ export default function Internships() {
                 </div>
               </div>
             </div>
-            <div className="rounded-2xl border border-[#d9d6ca] bg-[#f2f0e8] p-5">
+            <div className="rounded-2xl border border-slate-300 bg-slate-100 p-5">
               <BookOpen className="mb-3 h-8 w-8 text-[#548174]" />
               <h4 className="font-bold text-sm text-slate-800 mb-2">Chuẩn bị cho thực tập</h4>
               <p className="text-xs text-slate-600 leading-relaxed">Hoàn thiện CV, viết thư xin việc chuyên nghiệp với sự hỗ trợ của CareerConnect.</p>
@@ -159,7 +159,7 @@ export default function Internships() {
             <div className="space-y-4">
               {filteredInternships.map((internship) => (
                 <Link key={internship.id} href={`/thuc-tap/${internship.id}`} className="block group">
-                  <div className="rounded-2xl border border-[#e3e0d7] bg-[#fbfaf6] p-5 transition-all duration-200 hover:border-[#a9c0b0] hover:shadow-md">
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 transition-all duration-200 hover:border-[#a9c0b0] hover:shadow-md">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[#d6e0d5] bg-[#e8eee5]">
                         <GraduationCap className="h-7 w-7 text-[#397468]" />
@@ -196,7 +196,7 @@ export default function Internships() {
                 </Link>
               ))}
               {filteredInternships.length === 0 && (
-                <div className="rounded-2xl border border-[#e3e0d7] bg-[#fbfaf6] py-24 text-center">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 py-24 text-center">
                   <GraduationCap className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                   <h3 className="font-semibold text-slate-700 mb-2">Không có vị trí thực tập nào</h3>
                   <p className="text-slate-400 text-sm">Thử thay đổi từ khóa hoặc bộ lọc.</p>

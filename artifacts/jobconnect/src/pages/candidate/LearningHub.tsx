@@ -39,14 +39,14 @@ export default function CandidateLearningHub() {
       <div className="max-w-5xl mx-auto space-y-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2"><BookOpen className="w-6 h-6 text-violet-600" />Learning Hub</h1>
+            <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2"><BookOpen className="w-6 h-6 text-cyan-700" />Learning Hub</h1>
             <p className="text-slate-500 text-sm mt-0.5">Khóa học, workshop và webinar phát triển kỹ năng nghề nghiệp</p>
           </div>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-4 gap-3">
-          {[["Đang học",enrolledCourses.length,"📚","bg-blue-50 border-blue-100 text-blue-700"],["Hoàn thành",completedCourses.length,"✅","bg-emerald-50 border-emerald-100 text-emerald-700"],["Chứng chỉ","2","🏆","bg-amber-50 border-amber-100 text-amber-700"],["Giờ học","24h","⏱️","bg-violet-50 border-violet-100 text-violet-700"]].map(([l,v,icon,cls]) => (
+          {[["Đang học",enrolledCourses.length,"📚","bg-blue-50 border-blue-100 text-blue-700"],["Hoàn thành",completedCourses.length,"✅","bg-emerald-50 border-emerald-100 text-emerald-700"],["Chứng chỉ","2","🏆","bg-amber-50 border-amber-100 text-amber-700"],["Giờ học","24h","⏱️","bg-cyan-50 border-cyan-100 text-cyan-800"]].map(([l,v,icon,cls]) => (
             <div key={l as string} className={`rounded-2xl border p-4 ${(cls as string).split(" ").slice(0,3).join(" ")}`}>
               <div className="text-2xl mb-1">{icon}</div>
               <div className={`text-2xl font-extrabold ${(cls as string).split(" ")[3]}`}>{v}</div>
@@ -58,16 +58,16 @@ export default function CandidateLearningHub() {
         <div className="flex gap-1 bg-white border border-slate-100 rounded-2xl p-1 shadow-sm overflow-x-auto">
           {TABS.map((t, i) => (
             <button key={t} onClick={() => setTab(i)}
-              className={`flex-1 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-violet-600 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>{t}</button>
+              className={`flex-1 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-cyan-700 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>{t}</button>
           ))}
         </div>
 
         {/* Courses */}
         {tab === 0 && (
           <div>
-            <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 mb-4 flex items-center gap-3">
-              <Sparkles className="w-5 h-5 text-violet-600 shrink-0" />
-              <p className="text-sm text-violet-700">AI Coach đề xuất: <strong>Advanced React Patterns</strong> và <strong>TypeScript in Depth</strong> giúp tăng match score cho các vị trí Frontend đang theo dõi.</p>
+            <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 mb-4 flex items-center gap-3">
+              <Sparkles className="w-5 h-5 text-cyan-700 shrink-0" />
+              <p className="text-sm text-cyan-800">AI Coach đề xuất: <strong>Advanced React Patterns</strong> và <strong>TypeScript in Depth</strong> giúp tăng match score cho các vị trí Frontend đang theo dõi.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {courses.map(c => (
@@ -76,7 +76,7 @@ export default function CandidateLearningHub() {
                     {c.img}
                     {c.new && <Badge className="absolute top-2 right-2 bg-blue-500 text-white border-0 text-xs">Mới</Badge>}
                     {c.enrolled && c.progress > 0 && c.progress < 100 && (
-                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-200"><div className="h-full bg-violet-500" style={{width:`${c.progress}%`}} /></div>
+                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-200"><div className="h-full bg-cyan-600" style={{width:`${c.progress}%`}} /></div>
                     )}
                   </div>
                   <div className="p-4">
@@ -96,17 +96,17 @@ export default function CandidateLearningHub() {
                       <div>
                         <div className="flex justify-between text-xs mb-1">
                           <span className="text-slate-500">Tiến độ</span>
-                          <span className={`font-bold ${c.progress===100?"text-emerald-600":"text-violet-600"}`}>{c.progress}%</span>
+                          <span className={`font-bold ${c.progress===100?"text-emerald-600":"text-cyan-700"}`}>{c.progress}%</span>
                         </div>
-                        <div className="h-1.5 bg-slate-100 rounded-full mb-3"><div className={`h-full rounded-full ${c.progress===100?"bg-emerald-500":"bg-violet-500"}`} style={{width:`${c.progress}%`}} /></div>
-                        <Button size="sm" className={`w-full rounded-xl gap-1.5 ${c.progress===100?"bg-emerald-500 hover:bg-emerald-400":"bg-violet-600 hover:bg-violet-500"}`} onClick={() => toast({ title:c.progress===100?"🏆 Xem chứng chỉ":"▶️ Tiếp tục học..." })}>
+                        <div className="h-1.5 bg-slate-100 rounded-full mb-3"><div className={`h-full rounded-full ${c.progress===100?"bg-emerald-500":"bg-cyan-600"}`} style={{width:`${c.progress}%`}} /></div>
+                        <Button size="sm" className={`w-full rounded-xl gap-1.5 ${c.progress===100?"bg-emerald-500 hover:bg-emerald-400":"bg-cyan-700 hover:bg-cyan-600"}`} onClick={() => toast({ title:c.progress===100?"🏆 Xem chứng chỉ":"▶️ Tiếp tục học..." })}>
                           {c.progress===100 ? <><Award className="w-3.5 h-3.5" />Xem chứng chỉ</> : <><Play className="w-3.5 h-3.5" />Tiếp tục học</>}
                         </Button>
                       </div>
                     ) : (
                       <div className="flex items-center justify-between">
-                        <span className={`text-sm font-bold ${c.price==="Miễn phí"?"text-emerald-600":"text-violet-700"}`}>{c.price}</span>
-                        <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5" onClick={() => { setCourses(p => p.map(x => x.id===c.id ? {...x, enrolled:true, progress:1} : x)); toast({ title:`✅ Đã đăng ký khóa học!` }); }}>
+                        <span className={`text-sm font-bold ${c.price==="Miễn phí"?"text-emerald-600":"text-cyan-800"}`}>{c.price}</span>
+                        <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5" onClick={() => { setCourses(p => p.map(x => x.id===c.id ? {...x, enrolled:true, progress:1} : x)); toast({ title:`✅ Đã đăng ký khóa học!` }); }}>
                           <Play className="w-3.5 h-3.5" />Bắt đầu
                         </Button>
                       </div>
@@ -122,18 +122,18 @@ export default function CandidateLearningHub() {
         {tab === 1 && (
           <div className="space-y-4">
             {WORKSHOPS.map(w => (
-              <div key={w.title} className={`bg-white rounded-2xl border shadow-sm p-5 hover:shadow-md transition-shadow ${w.registered?"border-violet-200 ring-2 ring-violet-100":"border-slate-100"}`}>
+              <div key={w.title} className={`bg-white rounded-2xl border shadow-sm p-5 hover:shadow-md transition-shadow ${w.registered?"border-cyan-200 ring-2 ring-cyan-100":"border-slate-100"}`}>
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <h3 className="font-extrabold text-slate-800">{w.title}</h3>
-                      {w.registered && <Badge className="bg-violet-100 text-violet-700 border-violet-200 text-xs">✅ Đã đăng ký</Badge>}
+                      {w.registered && <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 text-xs">✅ Đã đăng ký</Badge>}
                       {w.spots < 5 && <Badge className="bg-red-100 text-red-700 border-red-200 text-xs">🔥 Còn {w.spots} chỗ</Badge>}
                     </div>
                     <p className="text-sm text-slate-500">{w.date} · {w.time} · {w.loc}</p>
                     <div className="flex gap-1.5 mt-2">{w.tags.map(t => <span key={t} className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg">{t}</span>)}</div>
                   </div>
-                  {!w.registered && <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5 shrink-0" onClick={() => toast({ title:`✅ Đã đăng ký ${w.title}` })}><ChevronRight className="w-3.5 h-3.5" />Đăng ký</Button>}
+                  {!w.registered && <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5 shrink-0" onClick={() => toast({ title:`✅ Đã đăng ký ${w.title}` })}><ChevronRight className="w-3.5 h-3.5" />Đăng ký</Button>}
                 </div>
               </div>
             ))}
@@ -154,7 +154,7 @@ export default function CandidateLearningHub() {
                   <p className="text-sm text-slate-500">{w.speaker}</p>
                   <p className="text-xs text-slate-400">{w.date} · {w.time} · {w.participants} đăng ký</p>
                 </div>
-                <Button size="sm" className={`rounded-xl gap-1.5 shrink-0 ${w.live?"bg-red-600 hover:bg-red-500":"bg-violet-600 hover:bg-violet-500"}`} onClick={() => toast({ title:w.live?"🔴 Đang vào live session...":"✅ Đã đăng ký webinar!" })}>
+                <Button size="sm" className={`rounded-xl gap-1.5 shrink-0 ${w.live?"bg-red-600 hover:bg-red-500":"bg-cyan-700 hover:bg-cyan-600"}`} onClick={() => toast({ title:w.live?"🔴 Đang vào live session...":"✅ Đã đăng ký webinar!" })}>
                   {w.live ? "Vào ngay" : "Đăng ký"}
                 </Button>
               </div>
@@ -169,7 +169,7 @@ export default function CandidateLearningHub() {
               { title:"Phỏng vấn xin việc IT",    date:"10/06/2026", hours:6,  score:"95%" },
               { title:"Git & GitHub Foundations",  date:"01/05/2026", hours:5,  score:"100%" },
             ].map(cert => (
-              <div key={cert.title} className="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 rounded-2xl p-5 text-center">
+              <div key={cert.title} className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-amber-200 rounded-2xl p-5 text-center">
                 <Award className="w-12 h-12 text-amber-500 mx-auto mb-3" />
                 <p className="font-extrabold text-slate-800">{cert.title}</p>
                 <p className="text-sm text-slate-500 mt-1">Cấp: {cert.date} · {cert.hours} giờ</p>

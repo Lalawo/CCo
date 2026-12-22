@@ -27,7 +27,7 @@ function InfoShell({ page, children }: { page: InfoPage; children: ReactNode }) 
                 <p className="px-3 text-[11px] font-bold uppercase tracking-wide text-[#98a1b2]">{GROUP_LABELS[group]}</p>
                 <ul className="mt-1.5 flex flex-wrap gap-1 lg:block lg:space-y-0.5">
                   {INFO_PAGES.filter(p => p.group === group).map(p => (
-                    <li key={p.slug}><Link href={p.path} className={`block rounded-md px-3 py-1.5 text-[13px] font-semibold transition ${location === p.path ? "bg-white text-[#bd1e46] shadow-sm" : "text-[#4a556b] hover:bg-white hover:text-[#bd1e46]"}`}>{p.menuLabel}</Link></li>
+                    <li key={p.slug}><Link href={p.path} className={`block rounded-md px-3 py-1.5 text-[13px] font-semibold transition ${location === p.path ? "bg-white text-brand-600 shadow-sm" : "text-[#4a556b] hover:bg-white hover:text-brand-600"}`}>{p.menuLabel}</Link></li>
                   ))}
                 </ul>
               </div>
@@ -84,7 +84,7 @@ export function InfoArticlePage({ slug }: { slug: string }) {
         <div className="grid gap-3 sm:grid-cols-3">
           {[["Tìm việc làm", "/viec-lam", UserRound], ["Dành cho nhà tuyển dụng", "/nha-tuyen-dung", Building2], ["Dành cho nhà trường", "/nha-truong", GraduationCap]].map(([label, href, Icon]) => {
             const I = Icon as typeof UserRound;
-            return <Link key={href as string} href={href as string} className="cc-card cc-card-hover flex items-center gap-3 p-5 text-sm font-bold text-[#172235] hover:text-[#bd1e46]"><I className="h-5 w-5 text-[#bd1e46]" />{label as string}</Link>;
+            return <Link key={href as string} href={href as string} className="cc-card cc-card-hover flex items-center gap-3 p-5 text-sm font-bold text-[#172235] hover:text-brand-600"><I className="h-5 w-5 text-brand-600" />{label as string}</Link>;
           })}
         </div>
       )}
@@ -95,8 +95,8 @@ export function InfoArticlePage({ slug }: { slug: string }) {
 function ReportCta() {
   return (
     <Panel className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex gap-3"><MessageSquareWarning className="h-5 w-5 shrink-0 text-[#bd1e46]" /><div><p className="text-sm font-bold text-[#172235]">Gặp tin tuyển dụng đáng ngờ?</p><p className="text-[13px] text-[#4a556b]">Báo cho chúng tôi để gỡ tin và cảnh báo người dùng khác.</p></div></div>
-      <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Báo cáo tin tuyển dụng đáng ngờ")}`} className="rounded-md bg-[#bd1e46] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#a91840]">Báo cáo ngay</a>
+      <div className="flex gap-3"><MessageSquareWarning className="h-5 w-5 shrink-0 text-brand-600" /><div><p className="text-sm font-bold text-[#172235]">Gặp tin tuyển dụng đáng ngờ?</p><p className="text-[13px] text-[#4a556b]">Báo cho chúng tôi để gỡ tin và cảnh báo người dùng khác.</p></div></div>
+      <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Báo cáo tin tuyển dụng đáng ngờ")}`} className="rounded-md bg-brand-600 px-4 py-2 text-center text-sm font-bold text-white hover:bg-brand-700">Báo cáo ngay</a>
     </Panel>
   );
 }
@@ -116,19 +116,19 @@ export function ContactPage() {
   return (
     <InfoShell page={page}>
       <Panel className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#fdeef2] text-[#bd1e46]"><Mail className="h-5 w-5" /></span>
-        <div className="flex-1"><p className="text-xs font-semibold text-[#7a8495]">Email chung</p><a href={`mailto:${CONTACT_EMAIL}`} className="font-display text-xl font-extrabold text-[#172235] hover:text-[#bd1e46]">{CONTACT_EMAIL}</a><p className="mt-1 text-[13px] text-[#4a556b]">Phản hồi trong 1–2 ngày làm việc. Ghi rõ chủ đề để chúng tôi chuyển đúng bộ phận.</p></div>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600"><Mail className="h-5 w-5" /></span>
+        <div className="flex-1"><p className="text-xs font-semibold text-[#7a8495]">Email chung</p><a href={`mailto:${CONTACT_EMAIL}`} className="font-display text-xl font-extrabold text-[#172235] hover:text-brand-600">{CONTACT_EMAIL}</a><p className="mt-1 text-[13px] text-[#4a556b]">Phản hồi trong 1–2 ngày làm việc. Ghi rõ chủ đề để chúng tôi chuyển đúng bộ phận.</p></div>
       </Panel>
       <div className="grid gap-3 sm:grid-cols-2" data-testid="contact-topics">
         {CONTACT_TOPICS.map(t => (
           <a key={t.title} href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[${t.subject}] `)}`} className="cc-card cc-card-hover p-5">
             <p className="text-sm font-bold text-[#172235]">{t.title}</p>
             <p className="mt-1 text-[13px] leading-6 text-[#4a556b]">{t.text}</p>
-            <p className="mt-2 text-xs font-semibold text-[#bd1e46]">Gửi email →</p>
+            <p className="mt-2 text-xs font-semibold text-brand-600">Gửi email →</p>
           </a>
         ))}
       </div>
-      <p className="text-[13px] text-[#4a556b]">Trước khi gửi, bạn có thể xem nhanh <Link href="/hoi-dap" className="font-semibold text-[#bd1e46] hover:underline">câu hỏi thường gặp</Link>.</p>
+      <p className="text-[13px] text-[#4a556b]">Trước khi gửi, bạn có thể xem nhanh <Link href="/hoi-dap" className="font-semibold text-brand-600 hover:underline">câu hỏi thường gặp</Link>.</p>
     </InfoShell>
   );
 }
@@ -151,7 +151,7 @@ export function FaqPage() {
           </div>
         </Panel>
       ))}
-      <p className="text-[13px] text-[#4a556b]">Không thấy câu trả lời? <Link href="/lien-he" className="font-semibold text-[#bd1e46] hover:underline">Liên hệ với chúng tôi</Link>.</p>
+      <p className="text-[13px] text-[#4a556b]">Không thấy câu trả lời? <Link href="/lien-he" className="font-semibold text-brand-600 hover:underline">Liên hệ với chúng tôi</Link>.</p>
     </InfoShell>
   );
 }

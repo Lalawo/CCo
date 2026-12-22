@@ -24,7 +24,7 @@ const INTERVIEWS: Interview[] = [
 const MODE_CFG: Record<Mode,{label:string;icon:React.ElementType;color:string}> = {
   online:  { label:"Online",  icon:Video,   color:"bg-blue-50 text-blue-700 border-blue-200" },
   offline: { label:"Offline", icon:MapPin,  color:"bg-teal-50 text-teal-700 border-teal-200" },
-  hybrid:  { label:"Hybrid",  icon:Phone,   color:"bg-purple-50 text-purple-700 border-purple-200" },
+  hybrid:  { label:"Hybrid",  icon:Phone,   color:"bg-cyan-50 text-cyan-800 border-cyan-200" },
 };
 
 const STATUS_CFG: Record<IStatus,{label:string;color:string;dot:string}> = {
@@ -47,9 +47,9 @@ export default function CandidateInterviews() {
     <CandidateLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-r from-violet-600 to-blue-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-brand-600 to-blue-600 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1 flex items-center gap-2"><Calendar className="w-6 h-6" />Lịch phỏng vấn</h1>
-          <p className="text-violet-200 text-sm">Quản lý tất cả buổi phỏng vấn của bạn</p>
+          <p className="text-cyan-200 text-sm">Quản lý tất cả buổi phỏng vấn của bạn</p>
           <div className="flex gap-3 mt-4">
             {[["3","Sắp tới"],["2","Đã hoàn thành"],["0","Đã hủy"]].map(([v,l]) => (
               <div key={l} className="bg-white/15 backdrop-blur rounded-xl px-3 py-2"><p className="text-2xl font-extrabold">{v}</p><p className="text-xs text-white/70">{l}</p></div>
@@ -59,7 +59,7 @@ export default function CandidateInterviews() {
 
         {/* Next interview reminder */}
         {upcoming[0] && (
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-4">
+          <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-4">
             <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center shrink-0"><AlertCircle className="w-6 h-6 text-white" /></div>
             <div className="flex-1 min-w-0">
               <p className="font-extrabold text-slate-800 text-sm">Phỏng vấn sắp tới: {upcoming[0].company}</p>
@@ -77,7 +77,7 @@ export default function CandidateInterviews() {
         <div className="flex gap-1 bg-white rounded-2xl border border-slate-100 p-1.5">
           {["Sắp diễn ra","Đã qua"].map((t, i) => (
             <button key={t} onClick={() => setTab(i)}
-              className={`flex-1 py-2 rounded-xl text-sm font-semibold transition-all ${tab===i ? "bg-violet-600 text-white" : "text-slate-500 hover:text-slate-800"}`}>{t}</button>
+              className={`flex-1 py-2 rounded-xl text-sm font-semibold transition-all ${tab===i ? "bg-cyan-700 text-white" : "text-slate-500 hover:text-slate-800"}`}>{t}</button>
           ))}
         </div>
 
@@ -91,11 +91,11 @@ export default function CandidateInterviews() {
               const ModeIcon = modeCfg.icon;
               const isExpanded = expanded === iv.id;
               return (
-                <div key={iv.id} className={`bg-white border rounded-2xl transition-all ${iv.status==="scheduled" ? "border-violet-200 shadow-sm" : "border-slate-100"}`}>
+                <div key={iv.id} className={`bg-white border rounded-2xl transition-all ${iv.status==="scheduled" ? "border-cyan-200 shadow-sm" : "border-slate-100"}`}>
                   <div className="p-5 cursor-pointer" onClick={() => setExpanded(isExpanded ? null : iv.id)}>
                     <div className="flex items-start gap-4">
                       {/* Date block */}
-                      <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-blue-600 rounded-xl flex flex-col items-center justify-center shrink-0">
+                      <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-blue-600 rounded-xl flex flex-col items-center justify-center shrink-0">
                         <span className="text-white text-xs font-semibold leading-none">{iv.date.split("/")[1]}/{iv.date.split("/")[2]}</span>
                         <span className="text-white text-xl font-extrabold leading-none">{iv.date.split("/")[0]}</span>
                       </div>
@@ -127,7 +127,7 @@ export default function CandidateInterviews() {
                       </div>
                       {iv.status === "scheduled" && (
                         <div className="flex gap-2 mt-4">
-                          {iv.link && <a href={`https://${iv.link}`} target="_blank" rel="noreferrer"><Button size="sm" className="rounded-xl text-xs bg-violet-600 hover:bg-violet-700 gap-1.5"><Video className="w-3.5 h-3.5" />Tham gia phỏng vấn</Button></a>}
+                          {iv.link && <a href={`https://${iv.link}`} target="_blank" rel="noreferrer"><Button size="sm" className="rounded-xl text-xs bg-cyan-700 hover:bg-cyan-800 gap-1.5"><Video className="w-3.5 h-3.5" />Tham gia phỏng vấn</Button></a>}
                           <Button size="sm" variant="outline" className="rounded-xl text-xs">Thêm vào lịch</Button>
                           <Button size="sm" variant="outline" className="rounded-xl text-xs text-red-400 hover:border-red-300">Xin dời lịch</Button>
                         </div>

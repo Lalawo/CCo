@@ -31,7 +31,7 @@ export default function InternshipEvaluationPage() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#bd1e46]"><ClipboardCheck className="h-4 w-4" />Phiếu đánh giá thực tập</p>
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-600"><ClipboardCheck className="h-4 w-4" />Phiếu đánh giá thực tập</p>
         <h1 className="mt-1 font-display text-2xl font-bold text-[#141d2f]">Đánh giá {r.studentName}</h1>
         <p className="mt-2 text-sm text-[#667085]">{r.schoolName} · {TERM_KIND_LABEL[r.termKind]} · {r.termName}. {r.position} tại {r.companyName}, {formatDay(r.startDate)} – {formatDay(r.endDate)}. Link hết hạn {formatDay(r.expiresAt)}.</p>
         <section className="mt-6 rounded-2xl border border-[#e6e8ed] bg-white p-5">

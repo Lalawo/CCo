@@ -20,35 +20,35 @@ const VIEWED_EMP = [
   { name:"Bosch Vietnam",   logo:"BSH",color:"from-slate-600 to-slate-800", pos:"Engineer Intern",     viewer:"Nguyễn Thị Lan · HR",  viewedAt:"2 giờ trước",  hiringFor:["Mechanical Engineer","Software Intern"] },
   { name:"VinFast",         logo:"VIN",color:"from-blue-600 to-blue-800",   pos:"Product Engineer",    viewer:"Trần Văn Hùng · TA",   viewedAt:"8 giờ trước",  hiringFor:["Product Engineer","IT Specialist"] },
   { name:"Unilever VN",     logo:"UNI",color:"from-sky-500 to-sky-700",     pos:"Marketing Intern",    viewer:"Phạm Thị Mai · HR",    viewedAt:"1 ngày trước", hiringFor:["Brand Marketing","Trade Marketing"] },
-  { name:"Nestlé Vietnam",  logo:"NES",color:"from-amber-600 to-amber-800", pos:"Supply Chain",        viewer:"Vũ Văn Đức · TA",      viewedAt:"2 ngày trước", hiringFor:["Supply Chain","Logistics"] },
+  { name:"Nestlé Vietnam",  logo:"NES",color:"from-emerald-600 to-emerald-800", pos:"Supply Chain",        viewer:"Vũ Văn Đức · TA",      viewedAt:"2 ngày trước", hiringFor:["Supply Chain","Logistics"] },
   { name:"Samsung Vietnam", logo:"SAM",color:"from-blue-700 to-blue-900",   pos:"SW Developer",        viewer:"Hoàng Thị Hoa · HR",   viewedAt:"3 ngày trước", hiringFor:["Software Developer","QA Engineer"] },
 ];
 
 const FOLLOWING_EMP = [
-  { name:"FPT Software",  logo:"FPT",color:"from-orange-500 to-orange-700", industry:"IT Services",   followers:"12.4K", newJobs:3 },
+  { name:"FPT Software",  logo:"FPT",color:"from-teal-500 to-teal-700", industry:"IT Services",   followers:"12.4K", newJobs:3 },
   { name:"Grab Vietnam",  logo:"GRB",color:"from-green-500 to-teal-600",    industry:"Technology",    followers:"8.2K",  newJobs:7 },
   { name:"KMS Technology",logo:"KMS",color:"from-teal-500 to-teal-700",     industry:"Software",      followers:"5.6K",  newJobs:2 },
   { name:"Bosch Vietnam", logo:"BSH",color:"from-slate-600 to-slate-800",   industry:"Manufacturing", followers:"9.1K",  newJobs:1 },
 ];
 
 const CONTACTED = [
-  { company:"FPT Software",  logo:"FPT",color:"from-orange-500 to-orange-700", type:"Lời mời phỏng vấn", contact:"Nguyễn Thị Lan",  date:"14/06/2026", pos:"Junior Frontend Developer", read:false },
+  { company:"FPT Software",  logo:"FPT",color:"from-teal-500 to-teal-700", type:"Lời mời phỏng vấn", contact:"Nguyễn Thị Lan",  date:"14/06/2026", pos:"Junior Frontend Developer", read:false },
   { company:"Bosch Vietnam", logo:"BSH",color:"from-slate-600 to-slate-800",   type:"Tin nhắn",           contact:"Trần Văn Hùng",   date:"12/06/2026", pos:"Engineer Intern",           read:true  },
   { company:"KMS Technology",logo:"KMS",color:"from-teal-500 to-teal-700",     type:"Email Offer",        contact:"Phạm Thị Mai",    date:"10/06/2026", pos:"React Developer",           read:true  },
 ];
 
 const FEEDBACKS = [
   { company:"KMS Technology",  logo:"KMS",color:"from-teal-500 to-teal-700",    pos:"React Developer",       type:"offer",     result:"✅ Offer Letter",       date:"10/06/2026" },
-  { company:"FPT Software",    logo:"FPT",color:"from-orange-500 to-orange-700",pos:"Frontend Developer",    type:"interview", result:"💬 Mời phỏng vấn R2",  date:"14/06/2026" },
+  { company:"FPT Software",    logo:"FPT",color:"from-teal-500 to-teal-700",pos:"Frontend Developer",    type:"interview", result:"💬 Mời phỏng vấn R2",  date:"14/06/2026" },
   { company:"TMA Solutions",   logo:"TMA",color:"from-blue-500 to-blue-700",    pos:"Software Eng Intern",   type:"screening", result:"🔍 CV đang xét",       date:"08/06/2026" },
-  { company:"VNG Corporation", logo:"VNG",color:"from-violet-500 to-violet-700",pos:"Product Engineer",      type:"rejected",  result:"❌ CV không phù hợp",  date:"05/06/2026" },
-  { company:"Techcombank",     logo:"TCB",color:"from-red-500 to-red-700",      pos:"IT Business Analyst",   type:"applied",   result:"📝 Đã nhận đơn",       date:"20/05/2026" },
+  { company:"VNG Corporation", logo:"VNG",color:"from-brand-500 to-teal-800",pos:"Product Engineer",      type:"rejected",  result:"❌ CV không phù hợp",  date:"05/06/2026" },
+  { company:"Techcombank",     logo:"TCB",color:"from-brand-500 to-brand-700",      pos:"IT Business Analyst",   type:"applied",   result:"📝 Đã nhận đơn",       date:"20/05/2026" },
 ];
 
 const FAVORITES = [
-  { name:"Shopee",       logo:"SHP",color:"from-orange-500 to-red-500",  industry:"E-commerce",   size:"10,000+",  newJobs:12 },
+  { name:"Shopee",       logo:"SHP",color:"from-teal-500 to-brand-500",  industry:"E-commerce",   size:"10,000+",  newJobs:12 },
   { name:"Grab Vietnam", logo:"GRB",color:"from-green-500 to-teal-600",  industry:"Technology",   size:"5,000+",   newJobs:7  },
-  { name:"VNG",          logo:"VNG",color:"from-violet-500 to-violet-700",industry:"Technology",  size:"3,000+",   newJobs:4  },
+  { name:"VNG",          logo:"VNG",color:"from-brand-500 to-teal-800",industry:"Technology",  size:"3,000+",   newJobs:4  },
 ];
 
 export default function CandidateEmployers() {
@@ -67,8 +67,8 @@ export default function CandidateEmployers() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
             ["Lượt xem hồ sơ","47","tuần này","👁","bg-blue-50 border-blue-100 text-blue-700"],
-            ["NTD theo dõi bạn","8","công ty","❤️","bg-pink-50 border-pink-100 text-pink-700"],
-            ["Liên hệ trực tiếp","5","tin nhắn","💬","bg-violet-50 border-violet-100 text-violet-700"],
+            ["NTD theo dõi bạn","8","công ty","❤️","bg-brand-50 border-brand-100 text-brand-700"],
+            ["Liên hệ trực tiếp","5","tin nhắn","💬","bg-cyan-50 border-cyan-100 text-cyan-800"],
             ["Phản hồi CV","12","đợt xét","📊","bg-amber-50 border-amber-100 text-amber-700"],
           ].map(([l,v,sub,icon,cls]) => (
             <div key={l as string} className={`rounded-2xl border p-4 ${(cls as string).split(" ").slice(0,3).join(" ")}`}>
@@ -84,7 +84,7 @@ export default function CandidateEmployers() {
         <div className="flex gap-1 overflow-x-auto bg-white border border-slate-100 rounded-2xl p-1 shadow-sm">
           {TABS.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${tab===t.key?"bg-violet-600 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${tab===t.key?"bg-cyan-700 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>
               <span>{t.icon}</span>
               <span className="hidden sm:inline">{t.label}</span>
               <span className={`text-xs px-1.5 py-0.5 rounded-full ${tab===t.key?"bg-white/20 text-white":"bg-slate-100 text-slate-500"}`}>{t.count}</span>
@@ -114,7 +114,7 @@ export default function CandidateEmployers() {
                     </div>
                     <div className="flex gap-2 mt-3">
                       <Button size="sm" variant="outline" className="rounded-xl gap-1.5 h-8 text-xs" onClick={() => toast({ title:`Đang xem trang tuyển dụng ${e.name}` })}><ExternalLink className="w-3 h-3" />Xem JD</Button>
-                      <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5 h-8 text-xs"><MessageSquare className="w-3 h-3" />Liên hệ</Button>
+                      <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5 h-8 text-xs"><MessageSquare className="w-3 h-3" />Liên hệ</Button>
                     </div>
                   </div>
                 </div>
@@ -165,7 +165,7 @@ export default function CandidateEmployers() {
                       <Badge className={c.type==="Email Offer"?"bg-emerald-100 text-emerald-700 border-emerald-200":c.type==="Lời mời phỏng vấn"?"bg-blue-100 text-blue-700 border-blue-200":"bg-slate-100 text-slate-600 border-slate-200"}>{c.type}</Badge>
                     </div>
                     <div className="flex gap-2 mt-3">
-                      <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5 h-8 text-xs"><MessageSquare className="w-3 h-3" />Trả lời</Button>
+                      <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5 h-8 text-xs"><MessageSquare className="w-3 h-3" />Trả lời</Button>
                       {c.type === "Lời mời phỏng vấn" && <Button size="sm" variant="outline" className="rounded-xl h-8 text-xs gap-1.5 text-emerald-600 border-emerald-200" onClick={() => toast({ title:"✅ Đã xác nhận tham gia phỏng vấn!" })}><Check className="w-3 h-3" />Xác nhận</Button>}
                     </div>
                   </div>

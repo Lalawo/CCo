@@ -46,13 +46,13 @@ const SECTIONS = ["Nghề nghiệp", "Điều kiện", "Địa lý", "Doanh nghi
 const CATEGORY_GROUPS: CategoryGroup[] = [
   // Nghề nghiệp
   { id: "industry",        label: "Ngành nghề",          description: "Phân loại ngành kinh tế - kỹ thuật",      icon: "🏭", color: "text-blue-700",   bg: "bg-blue-50",    section: "Nghề nghiệp", hasSlug: true },
-  { id: "major",           label: "Chuyên ngành",         description: "Chuyên ngành học thuật từ các trường",    icon: "🎓", color: "text-indigo-700", bg: "bg-indigo-50",  section: "Nghề nghiệp", hasSlug: true, hasMeta: true, metaLabel: "Ngành cha", metaPlaceholder: "VD: Công nghệ thông tin" },
-  { id: "skill",           label: "Kỹ năng",              description: "Kỹ năng chuyên môn, ngoại ngữ, công cụ", icon: "⚡", color: "text-violet-700", bg: "bg-violet-50",  section: "Nghề nghiệp", hasSlug: true },
-  { id: "certificate",     label: "Chứng chỉ",            description: "Bằng cấp, chứng chỉ được yêu cầu",       icon: "🏅", color: "text-purple-700", bg: "bg-purple-50",  section: "Nghề nghiệp", hasSlug: true, hasMeta: true, metaLabel: "Tổ chức cấp", metaPlaceholder: "VD: Microsoft, Google, IELTS..." },
-  { id: "benefit",         label: "Phúc lợi",             description: "Các loại phúc lợi doanh nghiệp cung cấp", icon: "🎁", color: "text-pink-700",   bg: "bg-pink-50",    section: "Nghề nghiệp", hasSlug: true },
+  { id: "major",           label: "Chuyên ngành",         description: "Chuyên ngành học thuật từ các trường",    icon: "🎓", color: "text-brand-700", bg: "bg-brand-50",  section: "Nghề nghiệp", hasSlug: true, hasMeta: true, metaLabel: "Ngành cha", metaPlaceholder: "VD: Công nghệ thông tin" },
+  { id: "skill",           label: "Kỹ năng",              description: "Kỹ năng chuyên môn, ngoại ngữ, công cụ", icon: "⚡", color: "text-cyan-800", bg: "bg-cyan-50",  section: "Nghề nghiệp", hasSlug: true },
+  { id: "certificate",     label: "Chứng chỉ",            description: "Bằng cấp, chứng chỉ được yêu cầu",       icon: "🏅", color: "text-cyan-800", bg: "bg-cyan-50",  section: "Nghề nghiệp", hasSlug: true, hasMeta: true, metaLabel: "Tổ chức cấp", metaPlaceholder: "VD: Microsoft, Google, IELTS..." },
+  { id: "benefit",         label: "Phúc lợi",             description: "Các loại phúc lợi doanh nghiệp cung cấp", icon: "🎁", color: "text-brand-700",   bg: "bg-brand-50",    section: "Nghề nghiệp", hasSlug: true },
 
   // Điều kiện
-  { id: "level",           label: "Cấp bậc",              description: "Cấp độ kinh nghiệm, vị trí trong tổ chức",icon: "📊", color: "text-rose-700",   bg: "bg-rose-50",    section: "Điều kiện", hasSlug: true, hasMeta: true, metaLabel: "Năm KN tối thiểu", metaPlaceholder: "VD: 0, 1, 3, 5..." },
+  { id: "level",           label: "Cấp bậc",              description: "Cấp độ kinh nghiệm, vị trí trong tổ chức",icon: "📊", color: "text-brand-700",   bg: "bg-brand-50",    section: "Điều kiện", hasSlug: true, hasMeta: true, metaLabel: "Năm KN tối thiểu", metaPlaceholder: "VD: 0, 1, 3, 5..." },
   { id: "experience",      label: "Kinh nghiệm",          description: "Khoảng năm kinh nghiệm yêu cầu",         icon: "⏳", color: "text-orange-700", bg: "bg-orange-50",  section: "Điều kiện", hasSlug: true, hasMeta: true, metaLabel: "Khoảng (năm)", metaPlaceholder: "VD: 0-1, 2-3, 5+" },
   { id: "job-type",        label: "Loại hình việc làm",   description: "Full-time, part-time, remote, contract...",icon: "💼", color: "text-red-700",    bg: "bg-red-50",     section: "Điều kiện", hasSlug: true },
   { id: "internship-type", label: "Loại hình thực tập",   description: "Học thuật, tốt nghiệp, nghiên cứu...",   icon: "📚", color: "text-amber-700",  bg: "bg-amber-50",   section: "Điều kiện", hasSlug: true },

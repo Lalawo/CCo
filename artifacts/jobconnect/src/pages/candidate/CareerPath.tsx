@@ -22,7 +22,7 @@ const PATHS = [
   },
   {
     id:"fs", label:"Fullstack Engineer",
-    color:"from-violet-500 to-purple-600",
+    color:"from-brand-500 to-teal-700",
     current:false,
     match:78,
     steps:[
@@ -52,7 +52,7 @@ export default function CandidateCareerPath() {
       <div className="max-w-4xl mx-auto space-y-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2"><TrendingUp className="w-6 h-6 text-violet-600" />Career Path</h1>
+            <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2"><TrendingUp className="w-6 h-6 text-cyan-700" />Career Path</h1>
             <p className="text-slate-500 text-sm mt-0.5">Lộ trình phát triển nghề nghiệp được AI phân tích riêng cho bạn</p>
           </div>
           <Button variant="outline" className="rounded-xl gap-1.5" onClick={() => toast({ title:"🤖 AI đang phân tích lại hồ sơ..." })}>
@@ -64,7 +64,7 @@ export default function CandidateCareerPath() {
         <div className="flex gap-3 overflow-x-auto">
           {PATHS.map(p => (
             <button key={p.id} onClick={() => setSelectedPath(p.id)}
-              className={`flex-shrink-0 rounded-2xl border px-4 py-3 text-left transition-all ${selectedPath===p.id?"border-violet-400 ring-2 ring-violet-100 bg-violet-50":"border-slate-200 bg-white hover:border-violet-300"}`}>
+              className={`flex-shrink-0 rounded-2xl border px-4 py-3 text-left transition-all ${selectedPath===p.id?"border-cyan-400 ring-2 ring-cyan-100 bg-cyan-50":"border-slate-200 bg-white hover:border-cyan-300"}`}>
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-extrabold text-slate-800 text-sm">{p.label}</span>
                 {p.current && <Badge className="bg-blue-100 text-blue-700 border-blue-200 text-xs">Đang theo</Badge>}
@@ -88,7 +88,7 @@ export default function CandidateCareerPath() {
                 {/* Timeline */}
                 <div className="flex flex-col items-center w-10 shrink-0">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0 z-10 ${
-                    step.done ? "bg-emerald-500 text-white" : step.current ? `bg-gradient-to-br ${path.color} text-white ring-4 ring-violet-200` : "bg-white border-2 border-slate-200 text-slate-400"
+                    step.done ? "bg-emerald-500 text-white" : step.current ? `bg-gradient-to-br ${path.color} text-white ring-4 ring-cyan-200` : "bg-white border-2 border-slate-200 text-slate-400"
                   }`}>
                     {step.done ? <Check className="w-4 h-4" /> : step.current ? "📍" : <span className="text-xs">{i+1}</span>}
                   </div>
@@ -97,12 +97,12 @@ export default function CandidateCareerPath() {
 
                 {/* Content */}
                 <div className={`flex-1 pb-6 ${i===path.steps.length-1?"pb-0":""}`}>
-                  <div className={`rounded-2xl border p-4 mb-1 ${step.current?"border-violet-200 bg-violet-50/50":step.done?"border-emerald-100 bg-emerald-50/30":"border-slate-100"}`}>
+                  <div className={`rounded-2xl border p-4 mb-1 ${step.current?"border-cyan-200 bg-cyan-50/50":step.done?"border-emerald-100 bg-emerald-50/30":"border-slate-100"}`}>
                     <div className="flex items-start justify-between gap-2 flex-wrap mb-2">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className={`font-extrabold ${step.current?"text-violet-800":step.done?"text-emerald-800":"text-slate-700"}`}>{step.role}</h3>
-                          {step.current && <Badge className="bg-violet-100 text-violet-700 border-violet-200 text-xs">📍 Vị trí hiện tại</Badge>}
+                          <h3 className={`font-extrabold ${step.current?"text-cyan-900":step.done?"text-emerald-800":"text-slate-700"}`}>{step.role}</h3>
+                          {step.current && <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 text-xs">📍 Vị trí hiện tại</Badge>}
                           {step.done && <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 text-xs">✅ Hoàn thành</Badge>}
                         </div>
                         <div className="flex items-center gap-3 mt-1">
@@ -113,7 +113,7 @@ export default function CandidateCareerPath() {
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {step.skills.map(s => (
-                        <span key={s} className={`text-xs px-2 py-0.5 rounded-lg font-medium ${step.done?"bg-emerald-100 text-emerald-700":step.current?"bg-violet-100 text-violet-700":"bg-slate-100 text-slate-500"}`}>{s}</span>
+                        <span key={s} className={`text-xs px-2 py-0.5 rounded-lg font-medium ${step.done?"bg-emerald-100 text-emerald-700":step.current?"bg-cyan-100 text-cyan-800":"bg-slate-100 text-slate-500"}`}>{s}</span>
                       ))}
                     </div>
                   </div>

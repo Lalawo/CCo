@@ -77,7 +77,7 @@ export default function TalentPool() {
         <div className="grid grid-cols-3 gap-4">
           {[
             { icon: Users, label: "Tổng ứng viên", value: candidates?.length ?? 0, color: "text-blue-600 bg-blue-50" },
-            { icon: GraduationCap, label: "Sinh viên", value: candidates?.filter(c => (c.experienceYears ?? 0) === 0).length ?? 0, color: "text-violet-600 bg-violet-50" },
+            { icon: GraduationCap, label: "Sinh viên", value: candidates?.filter(c => (c.experienceYears ?? 0) === 0).length ?? 0, color: "text-cyan-700 bg-cyan-50" },
             { icon: Briefcase, label: "Đã có việc", value: candidates?.filter(c => (c.experienceYears ?? 0) > 0).length ?? 0, color: "text-emerald-600 bg-emerald-50" },
           ].map((stat, i) => {
             const Icon = stat.icon;
@@ -109,7 +109,7 @@ export default function TalentPool() {
               {filtered?.map((candidate) => (
                 <div key={candidate.id} className="bg-white rounded-2xl border shadow-sm p-5 hover:shadow-md transition-shadow group">
                   <div className="flex items-start gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-rose-100 flex items-center justify-center shrink-0 text-primary font-bold text-lg">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-brand-100 flex items-center justify-center shrink-0 text-primary font-bold text-lg">
                       {candidate.fullName?.[0] ?? "?"}
                     </div>
                     <div className="flex-1 min-w-0">

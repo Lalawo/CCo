@@ -18,7 +18,7 @@ const TEAM_MEMBERS = [
 const ROLE_BADGE: Record<string,string> = {
   EMPLOYER_ADMIN: "bg-blue-100 text-blue-700 border-blue-200",
   RECRUITER: "bg-cyan-100 text-cyan-700 border-cyan-200",
-  HIRING_MANAGER: "bg-violet-100 text-violet-700 border-violet-200",
+  HIRING_MANAGER: "bg-cyan-100 text-cyan-800 border-cyan-200",
 };
 
 const ROLE_PERMISSIONS: Record<string,string[]> = {
@@ -46,7 +46,7 @@ export default function EmployerTeam() {
           <button onClick={() => setSelectedMember(null)} className="text-slate-500 hover:text-slate-800 text-sm mb-4 transition-colors">← Quay lại nhóm</button>
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-5">
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shrink-0">{selectedMember.avatar}</div>
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-brand-600 flex items-center justify-center text-white font-bold text-xl shrink-0">{selectedMember.avatar}</div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <h2 className="text-xl font-bold text-slate-800">{selectedMember.name}</h2>
@@ -105,7 +105,7 @@ export default function EmployerTeam() {
 
         {/* Role summary */}
         <div className="grid grid-cols-3 gap-4 mb-6">
-          {[["EMPLOYER_ADMIN","Employer Admin","bg-blue-50 border-blue-100"],["RECRUITER","Recruiter","bg-cyan-50 border-cyan-100"],["HIRING_MANAGER","Hiring Manager","bg-violet-50 border-violet-100"]].map(([role,label,color]) => (
+          {[["EMPLOYER_ADMIN","Employer Admin","bg-blue-50 border-blue-100"],["RECRUITER","Recruiter","bg-cyan-50 border-cyan-100"],["HIRING_MANAGER","Hiring Manager","bg-cyan-50 border-cyan-100"]].map(([role,label,color]) => (
             <div key={role as string} className={`rounded-2xl border p-4 ${color}`}>
               <div className="text-xl font-bold text-slate-800">{members.filter((m) => m.role === role).length}</div>
               <div className="text-sm text-slate-600">{label as string}</div>
@@ -131,7 +131,7 @@ export default function EmployerTeam() {
                 <tr key={m.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => setSelectedMember(m)}>
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shrink-0">{m.avatar}</div>
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-brand-600 flex items-center justify-center text-white font-bold text-xs shrink-0">{m.avatar}</div>
                       <div><p className="font-medium text-slate-800">{m.name}</p><p className="text-xs text-slate-400">{m.email}</p></div>
                     </div>
                   </td>

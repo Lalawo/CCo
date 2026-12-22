@@ -7,7 +7,7 @@ import { Briefcase, LogIn, AlertCircle, ChevronRight } from "lucide-react";
 
 const DEMO_ACCOUNTS = [
   { email: "superadmin@careerconnect.vn", label: "Super Admin", color: "bg-red-100 text-red-700 border-red-200" },
-  { email: "schooladmin@dhbk.edu.vn", label: "School Admin", color: "bg-violet-100 text-violet-700 border-violet-200" },
+  { email: "schooladmin@dhbk.edu.vn", label: "School Admin", color: "bg-cyan-100 text-cyan-800 border-cyan-200" },
   { email: "admin@fpt.com", label: "Employer Admin", color: "bg-blue-100 text-blue-700 border-blue-200" },
   { email: "recruiter@fpt.com", label: "Recruiter", color: "bg-cyan-100 text-cyan-700 border-cyan-200" },
   { email: "support@careerconnect.vn", label: "Support", color: "bg-amber-100 text-amber-700 border-amber-200" },
@@ -42,10 +42,10 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex">
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-slate-900 via-primary/90 to-rose-900 flex-col justify-between p-12 text-white relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-brand-900 via-primary to-teal-600 flex-col justify-between p-12 text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-1/4 left-1/3 w-96 h-96 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-rose-300 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-brand-300 rounded-full blur-3xl" />
         </div>
         <div className="relative z-10 flex items-center gap-2.5">
           <div className="w-10 h-10 bg-white/20 border border-white/30 rounded-xl flex items-center justify-center">
@@ -105,7 +105,7 @@ export default function Login() {
             </div>
           </div>
           {import.meta.env.DEV && (
-            <Link href="/portal-preview" className="mt-5 flex items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-800 transition hover:bg-violet-100">
+            <Link href="/portal-preview" className="mt-5 flex items-center justify-center rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm font-semibold text-cyan-900 transition hover:bg-cyan-100">
               Xem portal trường không cần mật khẩu
             </Link>
           )}

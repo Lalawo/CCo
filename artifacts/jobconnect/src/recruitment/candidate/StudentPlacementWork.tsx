@@ -48,7 +48,7 @@ export function StudentPlacementWork({ publicId }: { publicId: string }) {
 
       <section>
         <h3 className="mb-2 text-sm font-semibold text-[#141d2f]">Báo cáo cuối kỳ {w.report && <span className="font-normal text-emerald-700">· đã nộp {formatDay(w.report.submittedAt)}</span>}</h3>
-        {locked ? (w.report?.url ? <a className="text-sm font-semibold text-[#bd1e46] underline" href={w.report.url} target="_blank" rel="noopener noreferrer">Mở báo cáo</a> : <p className="text-sm text-[#667085]">Không có báo cáo.</p>) : (
+        {locked ? (w.report?.url ? <a className="text-sm font-semibold text-brand-600 underline" href={w.report.url} target="_blank" rel="noopener noreferrer">Mở báo cáo</a> : <p className="text-sm text-[#667085]">Không có báo cáo.</p>) : (
           <div className="grid gap-3">
             <Field label="Link báo cáo (PDF trên Google Drive, OneDrive...)" required hint="Mở quyền xem cho người có link."><input className={inputClass} type="url" value={r.url} placeholder="https://" onChange={(e) => setReport({ ...r, url: e.target.value })} /></Field>
             <Field label="Tóm tắt và tự đánh giá" required hint="Tối thiểu 50 ký tự."><textarea className={inputClass} rows={3} maxLength={3000} value={r.summary} onChange={(e) => setReport({ ...r, summary: e.target.value })} /></Field>

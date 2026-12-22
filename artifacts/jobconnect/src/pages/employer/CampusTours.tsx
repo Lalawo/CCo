@@ -147,7 +147,7 @@ export default function EmployerCampusTours() {
               {[
                 ["Tổng tour", MY_TOURS.length, Camera, "text-teal-600"],
                 ["Đang mở", MY_TOURS.filter(t=>t.status==="Published").length, Bell, "text-blue-600"],
-                ["Sinh viên tham gia", MY_TOURS.reduce((a,t)=>a+t.approved,0), Users, "text-violet-600"],
+                ["Sinh viên tham gia", MY_TOURS.reduce((a,t)=>a+t.approved,0), Users, "text-cyan-700"],
                 ["Tuyển dụng từ Tour", MY_TOURS.reduce((a,t)=>a+t.hiredAfter,0), Briefcase, "text-emerald-600"],
               ].map(([label, value, Icon, color]) => {
                 const Ic = Icon as any;
@@ -319,7 +319,7 @@ export default function EmployerCampusTours() {
                     <h3 className="font-bold text-slate-700 mb-3 text-sm">Trường học tham gia</h3>
                     {selectedTour.schools.map(s => (
                       <div key={s} className="flex items-center gap-2 py-1.5">
-                        <GraduationCap className="w-3.5 h-3.5 text-violet-500 shrink-0" />
+                        <GraduationCap className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
                         <span className="text-sm text-slate-700">{s}</span>
                       </div>
                     ))}
@@ -359,7 +359,7 @@ export default function EmployerCampusTours() {
               ← Quay lại chi tiết tour
             </button>
             <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-700 to-indigo-700 p-5 text-white flex items-center justify-between">
+              <div className="bg-gradient-to-r from-blue-700 to-brand-700 p-5 text-white flex items-center justify-between">
                 <div>
                   <h2 className="text-lg font-extrabold">Xác nhận Danh sách Sinh viên</h2>
                   <p className="text-blue-200 text-sm">Bước 8 — {selectedTour.name}</p>
@@ -514,19 +514,19 @@ export default function EmployerCampusTours() {
                       <div className="flex flex-wrap gap-2">
                         {SCHOOL_OPTIONS.map(s => (
                           <button type="button" key={s} onClick={() => toggleSchool(s)}
-                            className={`px-3.5 py-2 rounded-xl text-sm font-medium border-2 transition-all ${formData.schools.includes(s) ? "bg-violet-600 border-violet-600 text-white" : "border-slate-200 text-slate-600 hover:border-violet-300"}`}>
+                            className={`px-3.5 py-2 rounded-xl text-sm font-medium border-2 transition-all ${formData.schools.includes(s) ? "bg-cyan-700 border-cyan-700 text-white" : "border-slate-200 text-slate-600 hover:border-cyan-300"}`}>
                             {s}
                           </button>
                         ))}
                       </div>
                     </div>
                     {formData.majors.length > 0 && (
-                      <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4 text-sm text-purple-700">
+                      <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 text-sm text-cyan-800">
                         <div className="flex items-center gap-2 font-bold mb-2"><Zap className="w-4 h-4" />AI Engine Preview</div>
                         <p>Dựa trên ngành <strong>{formData.majors.join(", ")}</strong>, hệ thống sẽ tự động phân phối tới:</p>
                         <ul className="mt-2 space-y-1 ml-4">
                           {["ĐH Bách Khoa TP.HCM","ĐH SPKT TP.HCM","ĐH Công Nghiệp TP.HCM","ĐH Việt Đức"].map(s => (
-                            <li key={s} className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-purple-500" />{s}</li>
+                            <li key={s} className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-cyan-600" />{s}</li>
                           ))}
                         </ul>
                       </div>

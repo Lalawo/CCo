@@ -8,7 +8,7 @@ export const fmtScore = (r: AdmissionScore) => (r.score === null || r.score === 
 export function Provenance({ r }: { r: AdmissionScore }) {
   return (
     <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-[#6f7889] sm:grid-cols-3">
-      <div className="col-span-2 min-w-0 break-words sm:col-span-3"><dt className="inline font-semibold">Nguồn: </dt><dd className="inline">{r.sourceUrl ? <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-[#b21e45] underline">{r.sourceTitle || r.sourceUrl}<ExternalLink className="ml-1 inline h-3 w-3" /></a> : "Chưa có nguồn chính thức"}</dd></div>
+      <div className="col-span-2 min-w-0 break-words sm:col-span-3"><dt className="inline font-semibold">Nguồn: </dt><dd className="inline">{r.sourceUrl ? <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand-600 underline">{r.sourceTitle || r.sourceUrl}<ExternalLink className="ml-1 inline h-3 w-3" /></a> : "Chưa có nguồn chính thức"}</dd></div>
       <div><dt className="inline font-semibold">Ngày nguồn: </dt><dd className="inline">{fmtDate(r.sourceDate)}</dd></div>
       <div><dt className="inline font-semibold">Xác minh: </dt><dd className="inline">{fmtDate(r.verifiedAt)}</dd></div>
       <div><dt className="inline font-semibold">Cập nhật: </dt><dd className="inline">{fmtDate(r.updatedAt)}</dd></div>

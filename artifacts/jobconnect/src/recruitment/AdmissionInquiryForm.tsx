@@ -44,22 +44,22 @@ export default function AdmissionInquiryForm({ schoolId, programs, methods, sour
 
   const year = new Date().getFullYear();
   return (
-    <form onSubmit={submit} noValidate className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm" data-testid="admission-inquiry-form">
-      <h2 className="flex items-center gap-2 font-bold"><MessageSquare className="h-5 w-5 text-violet-600" />Hỏi tư vấn tuyển sinh</h2>
+    <form onSubmit={submit} noValidate className="rounded-2xl border border-cyan-200 bg-white p-6 shadow-sm" data-testid="admission-inquiry-form">
+      <h2 className="flex items-center gap-2 font-bold"><MessageSquare className="h-5 w-5 text-cyan-700" />Hỏi tư vấn tuyển sinh</h2>
       <p className="mb-4 mt-1 text-xs text-slate-500">Câu hỏi chuyển thẳng tới phòng tuyển sinh của trường.{userId ? " Trả lời sẽ hiện ở “Tư vấn của tôi”." : " Đăng nhập trước khi gửi để xem trả lời ngay trong tài khoản."}</p>
       {done ? (
         <div className="py-6 text-center">
           <CheckCircle className="mx-auto mb-3 h-12 w-12 text-green-500" />
           <p className="font-semibold">Đã gửi câu hỏi</p>
           <p className="mt-1 text-sm text-slate-500">Trường sẽ gọi lại hoặc trả lời qua email.</p>
-          {done.signedIn && <Link href="/candidate/admission-inquiries" className="mt-3 inline-block text-sm font-semibold text-violet-700 hover:underline">Xem ở “Tư vấn của tôi”</Link>}
+          {done.signedIn && <Link href="/candidate/admission-inquiries" className="mt-3 inline-block text-sm font-semibold text-cyan-800 hover:underline">Xem ở “Tư vấn của tôi”</Link>}
         </div>
       ) : (
         <div className="space-y-3">
           <div className="flex gap-2" role="radiogroup" aria-label="Bạn là">
             {(Object.keys(ASKER_ROLE_LABEL) as AskerRole[]).map((r) => (
               <button key={r} type="button" role="radio" aria-checked={form.askerRole === r} onClick={() => set("askerRole", r)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${form.askerRole === r ? "border-violet-600 bg-violet-600 text-white" : "border-slate-200 text-slate-600"}`}>{ASKER_ROLE_LABEL[r]}</button>
+                className={`rounded-full border px-3 py-1 text-xs font-semibold ${form.askerRole === r ? "border-cyan-700 bg-cyan-700 text-white" : "border-slate-200 text-slate-600"}`}>{ASKER_ROLE_LABEL[r]}</button>
             ))}
           </div>
           <Field label="Họ và tên" required error={errors.name}><input className={inputClass} value={form.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" /></Field>
@@ -92,7 +92,7 @@ export default function AdmissionInquiryForm({ schoolId, programs, methods, sour
             <input type="checkbox" className="mt-0.5" checked={form.consent} onChange={(e) => set("consent", e.target.checked)} />
             <span>Tôi đồng ý để trường dùng thông tin này liên hệ tư vấn tuyển sinh.{errors.consent && <span className="block text-red-600">{errors.consent}</span>}</span>
           </label>
-          <Button type="submit" className="w-full bg-violet-600 hover:bg-violet-500" disabled={send.isPending}>{send.isPending ? "Đang gửi..." : "Gửi câu hỏi"}</Button>
+          <Button type="submit" className="w-full bg-cyan-700 hover:bg-cyan-600" disabled={send.isPending}>{send.isPending ? "Đang gửi..." : "Gửi câu hỏi"}</Button>
         </div>
       )}
     </form>

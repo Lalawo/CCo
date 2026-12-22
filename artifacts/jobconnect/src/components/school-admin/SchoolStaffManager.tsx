@@ -226,7 +226,7 @@ export default function SchoolStaffManager({
     >
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-[#dce7e5] pb-4">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e3d9eb] bg-[#f4eff7] px-3 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-[#705a81]">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-brand-50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-brand-600">
             <Shield className="h-3.5 w-3.5" aria-hidden="true" />
             Quyền theo membership của trường
           </div>
@@ -245,7 +245,7 @@ export default function SchoolStaffManager({
 
       {demoPreview && (
         <div
-          className="rounded-xl border border-[#ead9b1] bg-[#fffaf0] px-4 py-3 text-xs leading-5 text-[#735c2e]"
+          className="rounded-xl border border-[#ead9b1] bg-[#fffaf0] px-4 py-3 text-xs leading-5 text-amber-800"
           role="note"
           data-testid="status-school-staff-demo"
         >
@@ -326,7 +326,7 @@ export default function SchoolStaffManager({
       )}
 
       {!canManage && !demoPreview && (
-        <p className="rounded-xl border border-[#e8dfce] bg-[#faf5e9] px-4 py-3 text-xs leading-5 text-[#806b45]" role="note">
+        <p className="rounded-xl border border-[#e8dfce] bg-[#faf5e9] px-4 py-3 text-xs leading-5 text-amber-800" role="note">
           Bạn có thể xem danh sách và phạm vi quyền; chỉ quản trị viên trường mới được thay đổi nhân sự.
         </p>
       )}
@@ -342,7 +342,7 @@ export default function SchoolStaffManager({
                 variant="outline"
                 size="sm"
                 onClick={() => staffQuery.refetch()}
-                className="mt-2 border-[#dfc3b6] bg-white text-[#754b3e]"
+                className="mt-2 border-slate-300 bg-white text-teal-700"
                 data-testid="button-retry-school-staff"
               >
                 Thử tải lại
@@ -389,7 +389,7 @@ export default function SchoolStaffManager({
                 data-testid={`row-school-staff-${index + 1}`}
               >
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f0eaf5] text-sm font-semibold text-[#725783]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-sm font-semibold text-brand-700">
                     {(member.fullName || member.email || "?").slice(0, 1).toLocaleUpperCase("vi-VN")}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -399,7 +399,7 @@ export default function SchoolStaffManager({
                     <p className="mt-0.5 break-all text-xs text-[#819198]">{member.email || "Email không còn khả dụng"}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {member.roles.map(role => (
-                        <span key={role} className="rounded-full border border-[#e3d9eb] bg-[#f4eff7] px-2 py-0.5 text-[10px] font-semibold text-[#705a81]">
+                        <span key={role} className="rounded-full border border-slate-200 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600">
                           {ROLE_LABELS[role]}
                         </span>
                       ))}

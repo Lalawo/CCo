@@ -28,7 +28,7 @@ function Content() {
       <PageTitle title="Thực tập sinh" subtitle="Nhà trường gửi đề nghị khi sinh viên khai nơi thực tập tại công ty bạn, hoặc khi bạn chọn sinh viên qua tin thực tập. Xác nhận để thỏa thuận ba bên có hiệu lực." />
       <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e6e8ed]">
         {tabs.map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${view === k ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#667085]"}`}>
+          <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${view === k ? "border-brand-600 text-brand-600" : "border-transparent text-[#667085]"}`}>
             {label}{k !== "offers" && counts[k] ? <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{counts[k]}</span> : null}
           </button>
         ))}

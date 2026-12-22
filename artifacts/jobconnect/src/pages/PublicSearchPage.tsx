@@ -146,7 +146,7 @@ export default function PublicSearchPage() {
                     {SEARCH_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
                   </select>
                 </label>
-                <Button type="submit" data-testid="button-public-search-submit" className="min-h-12 rounded-xl bg-[#c51e4b] px-6 font-bold text-white hover:bg-[#a91840]">
+                <Button type="submit" data-testid="button-public-search-submit" className="min-h-12 rounded-xl bg-brand-600 px-6 font-bold text-white hover:bg-brand-700">
                   Tìm kiếm
                 </Button>
               </form>
@@ -161,7 +161,7 @@ export default function PublicSearchPage() {
               <p className="mt-1 text-sm text-slate-500">{hasSearch ? `Xem trước cho “${keyword}” từ danh mục hiện có.` : "Nhập từ khóa để xem các kết quả phù hợp."}</p>
             </div>
             {hasSearch && (
-              <Link href={`${SEARCH_OPTIONS.find(option => option.value === kind)?.path}?q=${encodeURIComponent(keyword)}`} className="inline-flex items-center gap-1 text-sm font-semibold text-[#bd1e46] hover:underline">
+              <Link href={`${SEARCH_OPTIONS.find(option => option.value === kind)?.path}?q=${encodeURIComponent(keyword)}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline">
                 Xem toàn bộ danh mục <ArrowRight className="h-4 w-4" />
               </Link>
             )}

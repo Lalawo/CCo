@@ -12,9 +12,9 @@ import {
 const FEATURES = [
   { id:"cv",        icon:"📄", title:"Review CV",              badge:"Phổ biến",  badgeColor:"bg-amber-100 text-amber-700 border-amber-200", desc:"AI phân tích CV của bạn, chấm ATS score và gợi ý cải thiện từng phần", action:"Review ngay", color:"from-blue-500 to-cyan-500" },
   { id:"linkedin",  icon:"💼", title:"Review LinkedIn",        badge:null,        badgeColor:"",  desc:"Tối ưu hóa hồ sơ LinkedIn để nhà tuyển dụng tìm thấy bạn nhiều hơn", action:"Kết nối LinkedIn", color:"from-blue-600 to-blue-800" },
-  { id:"career",    icon:"🗺️", title:"Tư vấn nghề nghiệp",     badge:"AI",       badgeColor:"bg-violet-100 text-violet-700 border-violet-200", desc:"Hỏi đáp về định hướng nghề nghiệp, chọn ngành, học gì tiếp theo", action:"Bắt đầu chat", color:"from-violet-500 to-purple-600" },
+  { id:"career",    icon:"🗺️", title:"Tư vấn nghề nghiệp",     badge:"AI",       badgeColor:"bg-cyan-100 text-cyan-800 border-cyan-200", desc:"Hỏi đáp về định hướng nghề nghiệp, chọn ngành, học gì tiếp theo", action:"Bắt đầu chat", color:"from-brand-500 to-teal-700" },
   { id:"salary",    icon:"💰", title:"Tư vấn lương",           badge:"Dữ liệu thị trường", badgeColor:"bg-emerald-100 text-emerald-700 border-emerald-200", desc:"So sánh mức lương hiện tại với thị trường, biết lúc nào nên thương lượng", action:"Xem phân tích", color:"from-emerald-500 to-teal-600" },
-  { id:"interview", icon:"🎙️", title:"Mô phỏng phỏng vấn",    badge:"Hot",       badgeColor:"bg-red-100 text-red-700 border-red-200", desc:"Luyện phỏng vấn với AI đóng vai HR. Nhận phản hồi chi tiết về câu trả lời", action:"Bắt đầu luyện", color:"from-pink-500 to-rose-600" },
+  { id:"interview", icon:"🎙️", title:"Mô phỏng phỏng vấn",    badge:"Hot",       badgeColor:"bg-red-100 text-red-700 border-red-200", desc:"Luyện phỏng vấn với AI đóng vai HR. Nhận phản hồi chi tiết về câu trả lời", action:"Bắt đầu luyện", color:"from-brand-500 to-brand-600" },
   { id:"roadmap",   icon:"📈", title:"Roadmap nghề nghiệp",    badge:"Mới",       badgeColor:"bg-teal-100 text-teal-700 border-teal-200", desc:"AI tạo lộ trình học tập và phát triển career 1–5 năm dựa trên mục tiêu của bạn", action:"Tạo roadmap", color:"from-teal-500 to-green-600" },
 ];
 
@@ -55,7 +55,7 @@ export default function CandidateAICoach() {
             <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setActiveFeature(null)}>← Quay lại</Button>
             <h2 className="font-extrabold text-slate-800">🎙️ Mô phỏng phỏng vấn — FPT Software</h2>
           </div>
-          <div className="bg-gradient-to-r from-pink-600 to-rose-600 rounded-2xl p-5 text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-brand-600 rounded-2xl p-5 text-white">
             <p className="text-xs font-semibold text-white/70 mb-2">Câu hỏi {interviewIdx+1}/{INTERVIEW_QA.length}</p>
             <p className="text-xl font-extrabold">{qa.q}</p>
           </div>
@@ -65,11 +65,11 @@ export default function CandidateAICoach() {
           </div>
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-2">Câu trả lời của bạn</label>
-            <textarea value={answer} onChange={e => setAnswer(e.target.value)} rows={5} placeholder="Viết câu trả lời của bạn ở đây..." className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-pink-500" />
+            <textarea value={answer} onChange={e => setAnswer(e.target.value)} rows={5} placeholder="Viết câu trả lời của bạn ở đây..." className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
           <div className="flex gap-3">
             <Button variant="outline" className="rounded-xl gap-1.5 flex-1" onClick={() => toast({ title:"🎤 Tính năng ghi âm đang phát triển..." })}><Mic className="w-4 h-4" />Trả lời bằng giọng nói</Button>
-            <Button className="bg-pink-600 hover:bg-pink-500 rounded-xl gap-1.5 flex-1" onClick={() => { toast({ title:"🤖 AI đang đánh giá câu trả lời..." }); setAnswer(""); setInterviewIdx(p => (p+1)%INTERVIEW_QA.length); }}>
+            <Button className="bg-brand-600 hover:bg-brand-500 rounded-xl gap-1.5 flex-1" onClick={() => { toast({ title:"🤖 AI đang đánh giá câu trả lời..." }); setAnswer(""); setInterviewIdx(p => (p+1)%INTERVIEW_QA.length); }}>
               <Zap className="w-4 h-4" />Nhận nhận xét AI
             </Button>
           </div>
@@ -84,12 +84,12 @@ export default function CandidateAICoach() {
         <div className="max-w-2xl mx-auto h-[calc(100vh-8rem)] flex flex-col">
           <div className="flex items-center gap-3 mb-4">
             <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setActiveFeature(null)}>← Quay lại</Button>
-            <h2 className="font-extrabold text-slate-800 flex items-center gap-2"><Bot className="w-5 h-5 text-violet-600" />Tư vấn nghề nghiệp AI</h2>
+            <h2 className="font-extrabold text-slate-800 flex items-center gap-2"><Bot className="w-5 h-5 text-cyan-700" />Tư vấn nghề nghiệp AI</h2>
           </div>
           <div className="flex-1 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-y-auto p-4 space-y-3 mb-3">
             {chat.map((c, i) => (
               <div key={i} className={`flex ${c.role==="user"?"justify-end":"justify-start"}`}>
-                <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${c.role==="user"?"bg-violet-600 text-white rounded-tr-sm":"bg-slate-100 text-slate-800 rounded-tl-sm"}`}>
+                <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${c.role==="user"?"bg-cyan-700 text-white rounded-tr-sm":"bg-slate-100 text-slate-800 rounded-tl-sm"}`}>
                   {c.text}
                 </div>
               </div>
@@ -97,8 +97,8 @@ export default function CandidateAICoach() {
           </div>
           <div className="flex gap-2">
             <input value={msg} onChange={e => setMsg(e.target.value)} onKeyDown={e => e.key==="Enter" && sendMsg()}
-              placeholder="Hỏi về nghề nghiệp, lương, kỹ năng..." className="flex-1 text-sm border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500" />
-            <Button onClick={sendMsg} disabled={!msg.trim()} className="bg-violet-600 hover:bg-violet-500 rounded-xl"><Send className="w-4 h-4" /></Button>
+              placeholder="Hỏi về nghề nghiệp, lương, kỹ năng..." className="flex-1 text-sm border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-cyan-600" />
+            <Button onClick={sendMsg} disabled={!msg.trim()} className="bg-cyan-700 hover:bg-cyan-600 rounded-xl"><Send className="w-4 h-4" /></Button>
           </div>
         </div>
       </CandidateLayout>
@@ -109,7 +109,7 @@ export default function CandidateAICoach() {
     <CandidateLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Hero */}
-        <div className="bg-gradient-to-br from-violet-600 via-blue-600 to-teal-500 rounded-2xl p-7 text-white text-center overflow-hidden relative">
+        <div className="bg-gradient-to-br from-brand-600 via-blue-600 to-teal-500 rounded-2xl p-7 text-white text-center overflow-hidden relative">
           <div className="absolute inset-0 opacity-10" style={{backgroundImage:"radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)",backgroundSize:"40px 40px"}} />
           <div className="relative">
             <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center mx-auto mb-4">

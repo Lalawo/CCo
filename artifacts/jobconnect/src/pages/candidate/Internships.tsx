@@ -56,12 +56,12 @@ export default function CandidateInternships() {
             <p className="text-slate-500 text-sm mt-0.5">Quản lý quá trình thực tập, nhật ký và báo cáo</p>
           </div>
           <Link href="/student/internships">
-            <a><Button className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5"><Plus className="w-4 h-4" />Xin thực tập mới</Button></a>
+            <a><Button className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5"><Plus className="w-4 h-4" />Xin thực tập mới</Button></a>
           </Link>
         </div>
 
         {/* Active internship card */}
-        <div className="bg-gradient-to-r from-violet-600 to-blue-600 rounded-2xl p-5 text-white">
+        <div className="bg-gradient-to-r from-brand-600 to-blue-600 rounded-2xl p-5 text-white">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div className="flex items-start gap-4">
               <div className="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center text-2xl font-extrabold shrink-0">FP</div>
@@ -93,7 +93,7 @@ export default function CandidateInternships() {
         {/* Supervisors */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {[
-            { role:"Doanh nghiệp hướng dẫn", name:"Nguyễn Văn Bình", title:"Senior Frontend Developer", org:"FPT Software", email:"binh.nv@fpt.com.vn", avatar:"NB", color:"from-orange-500 to-orange-700" },
+            { role:"Doanh nghiệp hướng dẫn", name:"Nguyễn Văn Bình", title:"Senior Frontend Developer", org:"FPT Software", email:"binh.nv@fpt.com.vn", avatar:"NB", color:"from-teal-500 to-teal-700" },
             { role:"Giảng viên hướng dẫn",   name:"PGS.TS Lê Hoài Nam", title:"Giảng viên Bộ môn CNPM", org:"HUST · Khoa CNTT", email:"namle@hust.edu.vn", avatar:"LN", color:"from-blue-500 to-blue-700" },
           ].map(s => (
             <div key={s.role} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3">
@@ -112,7 +112,7 @@ export default function CandidateInternships() {
         <div className="flex gap-1 bg-white border border-slate-100 rounded-2xl p-1 shadow-sm overflow-x-auto">
           {TABS.map((t, i) => (
             <button key={t} onClick={() => setTab(i)}
-              className={`flex-1 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-violet-600 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>{t}</button>
+              className={`flex-1 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-cyan-700 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>{t}</button>
           ))}
         </div>
 
@@ -120,10 +120,10 @@ export default function CandidateInternships() {
         {tab === 0 && (
           <div className="space-y-3">
             {/* Current */}
-            <div className="bg-white rounded-2xl border border-violet-200 ring-2 ring-violet-100 shadow-sm p-5">
+            <div className="bg-white rounded-2xl border border-cyan-200 ring-2 ring-cyan-100 shadow-sm p-5">
               <div className="flex justify-between items-start flex-wrap gap-3">
                 <div>
-                  <Badge className="bg-violet-100 text-violet-700 border-violet-200 mb-2">Đang diễn ra</Badge>
+                  <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 mb-2">Đang diễn ra</Badge>
                   <h3 className="font-extrabold text-slate-800">Kỳ thực tập tốt nghiệp – Hè 2026</h3>
                   <p className="text-sm text-slate-500 mt-0.5">FPT Software · Frontend Developer Intern</p>
                   <p className="text-xs text-slate-400 mt-1">06/06/2026 → 29/08/2026 · 12 tuần</p>
@@ -131,7 +131,7 @@ export default function CandidateInternships() {
                 <div className="grid grid-cols-3 gap-2 text-center">
                   {[["Ngày làm","8"],["Báo cáo","2/5"],["Điểm TB","–"]].map(([l,v]) => (
                     <div key={l as string} className="bg-slate-50 rounded-xl p-2">
-                      <div className="text-lg font-extrabold text-violet-700">{v}</div>
+                      <div className="text-lg font-extrabold text-cyan-800">{v}</div>
                       <div className="text-xs text-slate-500">{l}</div>
                     </div>
                   ))}
@@ -166,18 +166,18 @@ export default function CandidateInternships() {
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
               <p className="text-sm font-bold text-slate-700 mb-2">📝 Ghi nhật ký hôm nay</p>
               <textarea value={newEntry} onChange={e => setNewEntry(e.target.value)}
-                className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-violet-400" rows={3} placeholder="Hôm nay bạn đã làm gì? Học được gì?..." />
+                className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400" rows={3} placeholder="Hôm nay bạn đã làm gì? Học được gì?..." />
               <div className="flex justify-end mt-2">
-                <Button size="sm" disabled={!newEntry.trim()} onClick={() => { toast({ title:"✅ Đã lưu nhật ký hôm nay!" }); setNewEntry(""); }} className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5"><Check className="w-4 h-4" />Lưu nhật ký</Button>
+                <Button size="sm" disabled={!newEntry.trim()} onClick={() => { toast({ title:"✅ Đã lưu nhật ký hôm nay!" }); setNewEntry(""); }} className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5"><Check className="w-4 h-4" />Lưu nhật ký</Button>
               </div>
             </div>
             {DIARY.map(d => (
               <div key={d.date} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center text-xl shrink-0">{d.mood}</div>
+                  <div className="w-10 h-10 bg-cyan-100 rounded-xl flex items-center justify-center text-xl shrink-0">{d.mood}</div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="text-xs font-bold text-violet-600">{d.day}</span>
+                      <span className="text-xs font-bold text-cyan-700">{d.day}</span>
                       <span className="text-xs text-slate-400">{d.date}</span>
                     </div>
                     <h3 className="font-extrabold text-slate-800 mb-1">{d.title}</h3>
@@ -207,7 +207,7 @@ export default function CandidateInternships() {
                 </div>
                 <div className="flex gap-2 shrink-0">
                   {r.status === "submitted" && <Button size="sm" variant="outline" className="rounded-xl h-8 text-xs gap-1"><Download className="w-3 h-3" />Tải về</Button>}
-                  {r.status === "draft" && <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl h-8 text-xs gap-1"><Send className="w-3 h-3" />Nộp báo cáo</Button>}
+                  {r.status === "draft" && <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl h-8 text-xs gap-1"><Send className="w-3 h-3" />Nộp báo cáo</Button>}
                   {r.status === "pending" && <Button size="sm" variant="outline" className="rounded-xl h-8 text-xs gap-1"><Plus className="w-3 h-3" />Tạo báo cáo</Button>}
                 </div>
               </div>
@@ -227,7 +227,7 @@ export default function CandidateInternships() {
                     <p className="text-xs text-slate-400">{r.date}</p>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-extrabold text-violet-700">{avgScore(r.scores)}</div>
+                    <div className="text-3xl font-extrabold text-cyan-800">{avgScore(r.scores)}</div>
                     <div className="text-xs text-slate-400">Điểm TB</div>
                     <div className="flex gap-0.5 justify-center mt-1">
                       {[1,2,3,4,5].map(i => <Star key={i} className={`w-3 h-3 ${i<=Math.round(Number(avgScore(r.scores)))?"text-amber-400 fill-amber-400":"text-slate-200"}`} />)}
@@ -239,7 +239,7 @@ export default function CandidateInternships() {
                     <div key={k} className="text-center">
                       <div className={`text-xl font-extrabold ${r.scores[k as keyof typeof r.scores]>=5?"text-emerald-600":"text-blue-600"}`}>{r.scores[k as keyof typeof r.scores]}</div>
                       <div className="text-xs text-slate-400 leading-tight mt-0.5">{label}</div>
-                      <div className="h-1 bg-slate-100 rounded-full mt-1"><div className="h-full bg-violet-400 rounded-full" style={{width:`${(r.scores[k as keyof typeof r.scores]/5)*100}%`}} /></div>
+                      <div className="h-1 bg-slate-100 rounded-full mt-1"><div className="h-full bg-cyan-400 rounded-full" style={{width:`${(r.scores[k as keyof typeof r.scores]/5)*100}%`}} /></div>
                     </div>
                   ))}
                 </div>

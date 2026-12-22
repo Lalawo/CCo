@@ -30,7 +30,7 @@ const CONTACT_TYPE_CFG: Record<string, { label: string; color: string }> = {
   CEO:               { label: "CEO / Giám đốc",      color: "bg-red-100 text-red-700" },
   HR_MANAGER:        { label: "HR Manager",           color: "bg-blue-100 text-blue-700" },
   RECRUITER:         { label: "Recruiter",            color: "bg-teal-100 text-teal-700" },
-  EMPLOYER_BRANDING: { label: "Employer Branding",    color: "bg-violet-100 text-violet-700" },
+  EMPLOYER_BRANDING: { label: "Employer Branding",    color: "bg-cyan-100 text-cyan-800" },
   TRAINING_MANAGER:  { label: "Training Manager",     color: "bg-amber-100 text-amber-700" },
   PLANT_MANAGER:     { label: "Plant Manager",        color: "bg-slate-100 text-slate-700" },
 };
@@ -265,7 +265,7 @@ const PLAN_BADGE: Record<string, string> = {
 
 const CRM_TYPE_CFG: Record<string, { icon: string; color: string }> = {
   COMPANY_TOUR: { icon: "🏭", color: "text-teal-700" },
-  CAREER_FAIR:  { icon: "🎪", color: "text-violet-700" },
+  CAREER_FAIR:  { icon: "🎪", color: "text-cyan-800" },
   MOU:          { icon: "📝", color: "text-blue-700" },
   MEETING:      { icon: "🤝", color: "text-amber-700" },
   EMAIL:        { icon: "📧", color: "text-slate-600" },
@@ -275,8 +275,8 @@ const PARTNERSHIP_BADGE: Record<string, string> = {
   Strategic:  "bg-red-100 text-red-700",
   MOU:        "bg-blue-100 text-blue-700",
   Internship: "bg-teal-100 text-teal-700",
-  "MOU + Internship": "bg-violet-100 text-violet-700",
-  Research:   "bg-purple-100 text-purple-700",
+  "MOU + Internship": "bg-cyan-100 text-cyan-800",
+  Research:   "bg-cyan-100 text-cyan-800",
 };
 
 const IMPORT_HISTORY = [
@@ -583,7 +583,7 @@ export default function SuperAdminCompanies() {
 
           {/* Header */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
-            <div className="bg-gradient-to-r from-blue-700 to-indigo-700 h-20" />
+            <div className="bg-gradient-to-r from-blue-700 to-brand-700 h-20" />
             <div className="px-6 pb-5">
               <div className="flex items-end justify-between -mt-8 mb-4">
                 <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-blue-700 font-extrabold text-lg">{selected.short}</div>
@@ -613,7 +613,7 @@ export default function SuperAdminCompanies() {
                     <Badge className={selected.status === "active"
                       ? "bg-emerald-100 text-emerald-700 border-emerald-200"
                       : selected.status === "inactive"
-                        ? "bg-rose-100 text-rose-700 border-rose-200"
+                        ? "bg-brand-100 text-brand-700 border-brand-200"
                         : "bg-amber-100 text-amber-700 border-amber-200"}>
                       {selected.status === "active" ? "Hoạt động" : selected.status === "inactive" ? "Đã từ chối" : selected.reviewDecision === "changes_requested" ? "Cần bổ sung" : "Chờ duyệt"}
                     </Badge>
@@ -633,7 +633,7 @@ export default function SuperAdminCompanies() {
                   )}
                 </div>
                 <div className="grid grid-cols-3 gap-3">
-                  {[["Recruiters", selected.recruiters, "text-blue-600"], ["Tin tuyển dụng", selected.jobs, "text-teal-600"], ["CV nhận", selected.cvReceived.toLocaleString("vi-VN"), "text-violet-600"]].map(([l,v,c]) => (
+                  {[["Recruiters", selected.recruiters, "text-blue-600"], ["Tin tuyển dụng", selected.jobs, "text-teal-600"], ["CV nhận", selected.cvReceived.toLocaleString("vi-VN"), "text-cyan-700"]].map(([l,v,c]) => (
                     <div key={l as string} className="bg-slate-50 rounded-2xl p-3 text-center">
                       <div className={`text-xl font-extrabold ${c}`}>{v}</div>
                       <div className="text-xs text-slate-400 mt-0.5">{l}</div>
@@ -786,7 +786,7 @@ export default function SuperAdminCompanies() {
                     {[
                       ["Tuyển dụng / năm", `${selected.recruitmentInfo.annualHiring.toLocaleString("vi-VN")} người`, "text-blue-600 bg-blue-50 border-blue-200"],
                       ["Thực tập / năm", `${selected.recruitmentInfo.internshipHiring} suất`, "text-teal-600 bg-teal-50 border-teal-200"],
-                      ["Ngành phù hợp", `${selected.recruitmentInfo.majorsRequired.length} ngành`, "text-violet-600 bg-violet-50 border-violet-200"],
+                      ["Ngành phù hợp", `${selected.recruitmentInfo.majorsRequired.length} ngành`, "text-cyan-700 bg-cyan-50 border-cyan-200"],
                     ].map(([l, v, c]) => (
                       <div key={l as string} className={`border rounded-2xl p-4 text-center ${c}`}>
                         <div className="text-2xl font-extrabold">{v}</div>
@@ -814,7 +814,7 @@ export default function SuperAdminCompanies() {
                   </div>
                   {selected.partnerships.length > 0 ? selected.partnerships.map((p, i) => (
                     <div key={i} className="flex items-center gap-4 bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3">
-                      <div className="w-8 h-8 bg-violet-100 rounded-xl flex items-center justify-center text-violet-700 font-bold text-xs shrink-0">🎓</div>
+                      <div className="w-8 h-8 bg-cyan-100 rounded-xl flex items-center justify-center text-cyan-800 font-bold text-xs shrink-0">🎓</div>
                       <div className="flex-1">
                         <div className="font-bold text-slate-800">{p.school}</div>
                         <div className="text-xs text-slate-500">Từ {p.since}</div>
@@ -1757,7 +1757,7 @@ export default function SuperAdminCompanies() {
               <h2 className="text-lg font-extrabold text-slate-800">Import Quan hệ Trường ↔ DN</h2>
               <button onClick={() => setShowImportRelations(false)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
-            <div className="bg-violet-50 border border-violet-100 rounded-xl p-3 mb-4 text-xs text-violet-700">
+            <div className="bg-cyan-50 border border-cyan-100 rounded-xl p-3 mb-4 text-xs text-cyan-800">
               <div className="font-bold mb-1">💡 Tài sản dữ liệu chiến lược</div>
               Quan hệ trường↔doanh nghiệp (MOU, Internship, Company Tour, Career Fair) là lợi thế cạnh tranh dài hạn của CareerConnect.
             </div>
@@ -1769,13 +1769,13 @@ export default function SuperAdminCompanies() {
                 ))}
               </div>
             </div>
-            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center mb-4 hover:border-violet-400 cursor-pointer transition-all">
+            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center mb-4 hover:border-cyan-400 cursor-pointer transition-all">
               <Link2 className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-              <p className="text-sm text-slate-500">Kéo file vào đây hoặc <span className="text-violet-600 font-medium">chọn file</span></p>
+              <p className="text-sm text-slate-500">Kéo file vào đây hoặc <span className="text-cyan-700 font-medium">chọn file</span></p>
             </div>
             <div className="flex gap-3">
               <Button variant="outline" className="flex-1 rounded-xl" onClick={() => setShowImportRelations(false)}>Huỷ</Button>
-              <Button className="flex-1 bg-violet-600 hover:bg-violet-500 rounded-xl" onClick={() => { setShowImportRelations(false); toast({ title: "✅ Import 380 quan hệ Trường↔DN thành công" }); }}>Import</Button>
+              <Button className="flex-1 bg-cyan-700 hover:bg-cyan-600 rounded-xl" onClick={() => { setShowImportRelations(false); toast({ title: "✅ Import 380 quan hệ Trường↔DN thành công" }); }}>Import</Button>
             </div>
           </div>
         </div>

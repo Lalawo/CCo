@@ -7,7 +7,7 @@ import {
 import { formatVnd } from "@/lib/tools/salary";
 import { Article, Card, Notice, ToolPage } from "./ToolLayout";
 
-const inputClass = "w-full rounded-md border border-[#dfe2e9] bg-white px-2 py-1.5 text-sm text-[#172235] outline-none focus:border-[#bd1e46]";
+const inputClass = "w-full rounded-md border border-[#dfe2e9] bg-white px-2 py-1.5 text-sm text-[#172235] outline-none focus:border-brand-600";
 const parseMoney = (value: string) => Number(value.replace(/[^\d]/g, "")) || 0;
 const showMoney = (value: number) => (value ? new Intl.NumberFormat("vi-VN").format(value) : "");
 const YEARS = Array.from({ length: LAST_YEAR - FIRST_YEAR + 1 }, (_, i) => LAST_YEAR - i);
@@ -49,7 +49,7 @@ export default function BhxhCalculatorPage() {
           <Card>
             <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#f2f4f7] p-1" role="tablist">
               {([["compulsory", "BHXH bắt buộc"], ["voluntary", "BHXH tự nguyện"], ["both", "Cả hai"]] as const).map(([id, label]) => (
-                <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => switchMode(id)} className={`rounded-md py-2 text-xs font-bold transition ${mode === id ? "bg-white text-[#bd1e46] shadow-sm" : "text-[#5b6577]"}`} data-testid={`button-bhxh-${id}`}>{label}</button>
+                <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => switchMode(id)} className={`rounded-md py-2 text-xs font-bold transition ${mode === id ? "bg-white text-brand-600 shadow-sm" : "text-[#5b6577]"}`} data-testid={`button-bhxh-${id}`}>{label}</button>
               ))}
             </div>
 
@@ -59,7 +59,7 @@ export default function BhxhCalculatorPage() {
                 <div key={i} className="rounded-lg border border-[#e7e9ee] p-3">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold text-[#29364e]">Giai đoạn {i + 1}</p>
-                    {periods.length > 1 && <button type="button" onClick={() => setPeriods(list => list.filter((_, j) => j !== i))} className="inline-flex items-center gap-1 text-[11px] text-[#8b94a3] hover:text-[#bd1e46]" aria-label={`Xóa giai đoạn ${i + 1}`}><Trash2 className="h-3.5 w-3.5" />Xóa</button>}
+                    {periods.length > 1 && <button type="button" onClick={() => setPeriods(list => list.filter((_, j) => j !== i))} className="inline-flex items-center gap-1 text-[11px] text-[#8b94a3] hover:text-brand-600" aria-label={`Xóa giai đoạn ${i + 1}`}><Trash2 className="h-3.5 w-3.5" />Xóa</button>}
                   </div>
                   <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_1fr_1.2fr]">
                     <MonthYear label="Từ tháng" month={p.fromMonth} year={p.fromYear} onChange={(m, y) => update(i, { fromMonth: m, fromYear: y })} />
@@ -77,7 +77,7 @@ export default function BhxhCalculatorPage() {
                 </div>
               ))}
             </div>
-            <button type="button" onClick={add} className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-dashed border-[#bd1e46] px-3 py-2 text-xs font-semibold text-[#bd1e46] hover:bg-[#f8f0f2]" data-testid="button-add-period"><Plus className="h-3.5 w-3.5" />Thêm giai đoạn</button>
+            <button type="button" onClick={add} className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-dashed border-brand-600 px-3 py-2 text-xs font-semibold text-brand-600 hover:bg-brand-50" data-testid="button-add-period"><Plus className="h-3.5 w-3.5" />Thêm giai đoạn</button>
 
             {mode !== "compulsory" && (
               <label className="mt-4 block text-xs font-semibold text-[#39445a]">Số tiền Nhà nước đã hỗ trợ đóng BHXH tự nguyện (nếu có)
@@ -112,9 +112,9 @@ export default function BhxhCalculatorPage() {
         </div>
 
         <div className="space-y-6">
-          <Card className="bg-[#10182c] text-white lg:sticky lg:top-24">
+          <Card className="bg-brand-950 text-white lg:sticky lg:top-24">
             <p className="text-xs font-semibold text-white/70">Tiền BHXH một lần ước tính</p>
-            <p className="mt-1 font-display text-3xl font-extrabold text-[#ff7a96]" data-testid="bhxh-result">{formatVnd(result.benefit)}</p>
+            <p className="mt-1 font-display text-3xl font-extrabold text-cyan-300" data-testid="bhxh-result">{formatVnd(result.benefit)}</p>
             <p className="mt-2 text-[11px] leading-5 text-white/60">Kết quả là ước tính tham khảo. Số tiền chính thức do cơ quan BHXH xác định khi giải quyết hồ sơ.</p>
           </Card>
           <Card>

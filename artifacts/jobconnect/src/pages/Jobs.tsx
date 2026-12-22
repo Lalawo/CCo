@@ -183,7 +183,7 @@ function SectionTitle({ icon, title, badge }: { icon: React.ReactNode; title: st
     <div className="flex items-center gap-2 mb-4">
       {icon}
       <h3 className="font-bold text-sm text-slate-800">{title}</h3>
-      {badge && <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-semibold">{badge}</span>}
+      {badge && <span className="text-xs bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full font-semibold">{badge}</span>}
     </div>
   );
 }
@@ -303,14 +303,14 @@ export default function Jobs() {
       {/* ── Hero / Primary search ─────────────────────────────────────────── */}
       <div className="bg-[#e9ede3] py-12 text-[#243d36]">
         <div className="container mx-auto px-4">
-          <Badge className="mb-3 border-[#c9d5c7] bg-[#f5f6ef] text-[#486d60]">Danh mục công khai</Badge>
+          <Badge className="mb-3 border-[#c9d5c7] bg-slate-100 text-[#486d60]">Danh mục công khai</Badge>
           <h1 className="mb-1 font-display text-4xl font-bold tracking-tight">Việc làm</h1>
           <p className="mb-7 max-w-2xl text-sm text-[#617168]">Tin tuyển dụng hiển thị theo dữ liệu hiện có trong danh mục. Số lượng và thông tin có thể thay đổi.</p>
 
           {/* Primary search bar */}
-          <div className="flex max-w-5xl flex-wrap gap-1.5 rounded-2xl border border-[#d9d6ca] bg-[#fbfaf6] p-2 shadow-[0_18px_45px_-30px_rgba(22,57,52,.42)]">
+          <div className="flex max-w-5xl flex-wrap gap-1.5 rounded-2xl border border-slate-300 bg-slate-50 p-2 shadow-[0_18px_45px_-30px_rgba(22,57,52,.42)]">
             {/* Keyword */}
-            <div className="flex min-w-48 flex-1 items-center gap-2 rounded-xl bg-[#f2f0e8] px-3 py-2.5">
+            <div className="flex min-w-48 flex-1 items-center gap-2 rounded-xl bg-slate-100 px-3 py-2.5">
               <Search className="w-4 h-4 shrink-0 text-[#728078]" />
               <input value={filters.keyword} onChange={e => set("keyword", e.target.value)}
                 placeholder="Vị trí, kỹ năng, mã tuyển dụng, công ty..."
@@ -332,7 +332,7 @@ export default function Jobs() {
 
             {/* Advanced filter button */}
             <button onClick={openPanel}
-              className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all ${activeCount > 0 ? "border-[#176b60] bg-[#176b60] text-white" : "border-[#deddd3] bg-[#fbfaf6] text-[#52675d] hover:border-[#8fb5a7] hover:text-[#176b60]"}`}>
+              className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all ${activeCount > 0 ? "border-[#176b60] bg-[#176b60] text-white" : "border-slate-200 bg-slate-50 text-[#52675d] hover:border-[#8fb5a7] hover:text-[#176b60]"}`}>
               <Filter className="w-4 h-4" />
               Bộ lọc nâng cao
               {activeCount > 0 && <span className="bg-white text-primary rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">{activeCount}</span>}
@@ -425,7 +425,7 @@ export default function Jobs() {
               <div className="flex gap-1">
                 {SORT_OPTIONS.map(opt => (
                   <button key={opt} onClick={() => setSortBy(opt)}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${sortBy === opt ? "bg-[#176b60] text-white shadow-sm" : "border border-[#deddd3] bg-[#fbfaf6] text-[#617168] hover:border-[#8fb5a7] hover:text-[#176b60]"}`}>
+                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${sortBy === opt ? "bg-[#176b60] text-white shadow-sm" : "border border-slate-200 bg-slate-50 text-[#617168] hover:border-[#8fb5a7] hover:text-[#176b60]"}`}>
                     {opt}
                   </button>
                 ))}
@@ -457,7 +457,7 @@ export default function Jobs() {
               {displayJobs.map(job => {
                 const saved = savedItems.some(item => item.kind === "job" && item.id === String(job.id));
                 return (
-                  <div key={job.id} className="group rounded-2xl border border-[#e3e0d7] bg-[#fbfaf6] p-5 transition-all hover:border-[#a9c0b0] hover:shadow-md">
+                  <div key={job.id} className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition-all hover:border-[#a9c0b0] hover:shadow-md">
                     <div className="flex items-start gap-4">
                       {/* Logo */}
                       <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 group-hover:border-primary/20 transition-colors">
@@ -507,7 +507,7 @@ export default function Jobs() {
                               subtitle: job.companyName || undefined,
                               href: `/viec-lam/${job.id}`,
                             })}
-                            className={`rounded-xl border p-2 transition-all ${saved ? "border-[#b4cbbb] bg-[#edf2eb] text-[#397468]" : "border-[#deddd3] text-slate-400 hover:border-[#b4cbbb] hover:text-[#397468]"}`}>
+                            className={`rounded-xl border p-2 transition-all ${saved ? "border-[#b4cbbb] bg-[#edf2eb] text-[#397468]" : "border-slate-200 text-slate-400 hover:border-[#b4cbbb] hover:text-[#397468]"}`}>
                             <Bookmark className={`w-4 h-4 ${saved ? "fill-current" : ""}`} />
                           </button>
                         </div>
@@ -542,7 +542,7 @@ export default function Jobs() {
           {/* Panel */}
           <div ref={panelRef} className="w-full max-w-xl bg-white shadow-2xl flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-primary/5 to-violet-50 shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-primary/5 to-teal-50 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
                   <SlidersHorizontal className="w-5 h-5 text-white" />
@@ -594,7 +594,7 @@ export default function Jobs() {
                       <div className="flex flex-wrap gap-1.5">
                         {(MAJORS[ind] ?? []).map(m => (
                           <button key={m} onClick={() => setD("majors", toggle(draft.majors, m))}
-                            className={`text-xs px-3 py-1.5 rounded-xl border transition-all font-medium ${draft.majors.includes(m) ? "bg-violet-600 text-white border-violet-600" : "border-slate-200 text-slate-600 hover:border-violet-300 hover:text-violet-700"}`}>{m}</button>
+                            className={`text-xs px-3 py-1.5 rounded-xl border transition-all font-medium ${draft.majors.includes(m) ? "bg-cyan-700 text-white border-cyan-700" : "border-slate-200 text-slate-600 hover:border-cyan-300 hover:text-cyan-800"}`}>{m}</button>
                         ))}
                       </div>
                     </div>
@@ -770,7 +770,7 @@ export default function Jobs() {
                 <div className="flex flex-wrap gap-2">
                   {BENEFITS.map(b => (
                     <button key={b} onClick={() => setD("benefits", toggle(draft.benefits, b))}
-                      className={`text-xs px-3 py-1.5 rounded-xl border font-semibold transition-all ${draft.benefits.includes(b) ? "bg-pink-500 text-white border-pink-500" : "border-slate-200 text-slate-600 hover:border-pink-300"}`}>{b}</button>
+                      className={`text-xs px-3 py-1.5 rounded-xl border font-semibold transition-all ${draft.benefits.includes(b) ? "bg-brand-500 text-white border-brand-500" : "border-slate-200 text-slate-600 hover:border-brand-300"}`}>{b}</button>
                   ))}
                 </div>
               </Section>
@@ -829,7 +829,7 @@ function Section({ icon, title, desc, badge, children, last = false }: {
       <div className="flex items-center gap-2 mb-3">
         {icon}
         <h4 className="font-extrabold text-sm text-slate-800">{title}</h4>
-        {badge && <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-bold">{badge}</span>}
+        {badge && <span className="text-xs bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full font-bold">{badge}</span>}
       </div>
       {desc && <p className="text-xs text-slate-400 mb-3">{desc}</p>}
       {children}

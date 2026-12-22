@@ -45,8 +45,8 @@ export default function SignInGate() {
   return (
     <Dialog open onOpenChange={(open) => { if (!open) setPending(null); }}>
       <DialogContent className="max-h-[92dvh] max-w-[440px] overflow-y-auto rounded-[24px] border-0 p-0 [&>button]:text-white [&>button]:opacity-80" data-testid="dialog-sign-in-gate">
-        <div className="relative overflow-hidden rounded-t-[24px] bg-[#0b1220] px-6 pb-5 pt-6 text-white">
-          <div aria-hidden className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-[#bd1e46]/40 blur-2xl" />
+        <div className="relative overflow-hidden rounded-t-[24px] bg-brand-950 px-6 pb-5 pt-6 text-white">
+          <div aria-hidden className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-brand-600/40 blur-2xl" />
           <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15"><Icon className="h-5 w-5" /></span>
           <DialogTitle className="relative mt-3 font-display text-xl font-bold">{pending.gate.title}</DialogTitle>
           <DialogDescription className="relative mt-1 text-[13px] leading-6 text-white/70">{pending.gate.hint}</DialogDescription>
@@ -55,7 +55,7 @@ export default function SignInGate() {
           <SignIn routing="hash" forceRedirectUrl={`/auth/complete?next=${next}`} signUpUrl={signUpUrl} appearance={ClerkAppearance()} />
           <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-[#667085]">
             <LockKeyhole className="h-3.5 w-3.5" />Chưa có tài khoản?
-            <Link href={signUpUrl} onClick={() => setPending(null)} className="font-semibold text-[#bd1e46] hover:underline" data-testid="link-gate-sign-up">Đăng ký miễn phí</Link>
+            <Link href={signUpUrl} onClick={() => setPending(null)} className="font-semibold text-brand-600 hover:underline" data-testid="link-gate-sign-up">Đăng ký miễn phí</Link>
           </p>
         </div>
       </DialogContent>

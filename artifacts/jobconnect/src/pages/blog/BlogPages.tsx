@@ -22,7 +22,7 @@ function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
       {items.map((item, i) => (
         <span key={i} className="inline-flex items-center gap-1">
           {i > 0 && <ChevronRight className="h-3 w-3" />}
-          {item.href ? <Link href={item.href} className="hover:text-[#bd1e46]">{item.label}</Link> : <span className="text-[#39445a]">{item.label}</span>}
+          {item.href ? <Link href={item.href} className="hover:text-brand-600">{item.label}</Link> : <span className="text-[#39445a]">{item.label}</span>}
         </span>
       ))}
     </nav>
@@ -41,7 +41,7 @@ function BlogTabs({ active }: { active?: string }) {
 }
 
 function TabLink({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
-  return <Link href={href} className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-semibold transition ${active ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#4a556b] hover:text-[#bd1e46]"}`}>{children}</Link>;
+  return <Link href={href} className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-semibold transition ${active ? "border-brand-600 text-brand-600" : "border-transparent text-[#4a556b] hover:text-brand-600"}`}>{children}</Link>;
 }
 
 function Cover({ post, tall = false }: { post: BlogPost; tall?: boolean }) {
@@ -59,7 +59,7 @@ function Cover({ post, tall = false }: { post: BlogPost; tall?: boolean }) {
 /** Each post gets its own light spot on the category hue, so covers feel hand-made without stock photos. */
 function coverArt(title: string, accent: string) {
   const seed = [...title].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  return `radial-gradient(circle at ${20 + (seed % 60)}% ${10 + ((seed >> 3) % 50)}%, rgba(255,255,255,.35), transparent 42%), radial-gradient(circle at 100% 100%, #ff6a5e44, transparent 45%), linear-gradient(135deg, ${accent} 0%, #0f1a33 100%)`;
+  return `radial-gradient(circle at ${20 + (seed % 60)}% ${10 + ((seed >> 3) % 50)}%, rgba(255,255,255,.35), transparent 42%), radial-gradient(circle at 100% 100%, #14b8a666, transparent 45%), linear-gradient(135deg, ${accent} 0%, #0a3d91 100%)`;
 }
 
 function PostMeta({ post }: { post: BlogPost }) {
@@ -76,8 +76,8 @@ function PostCard({ post }: { post: BlogPost }) {
     <Link href={`/blog/${post.slug}`} className="group flex flex-col gap-3" data-testid={`blog-card-${post.slug}`}>
       <Cover post={post} />
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#bd1e46]">{findCategory(post.category)?.name}</p>
-        <h3 className="mt-1 text-[15px] font-bold leading-snug text-[#172235] group-hover:text-[#bd1e46]">{post.title}</h3>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-brand-600">{findCategory(post.category)?.name}</p>
+        <h3 className="mt-1 text-[15px] font-bold leading-snug text-[#172235] group-hover:text-brand-600">{post.title}</h3>
         <p className="mt-1.5 line-clamp-2 text-[13px] leading-6 text-[#5b6577]">{post.excerpt}</p>
         <div className="mt-2"><PostMeta post={post} /></div>
       </div>
@@ -88,9 +88,9 @@ function PostCard({ post }: { post: BlogPost }) {
 function PostRow({ post }: { post: BlogPost }) {
   return (
     <Link href={`/blog/${post.slug}`} className="group flex gap-3 rounded-lg p-2 hover:bg-[#f7f8fa]">
-      <span className="mt-1 h-12 w-12 shrink-0 rounded-xl" style={{ background: coverArt(post.title, findCategory(post.category)?.accent ?? "#bd1e46") }} />
+      <span className="mt-1 h-12 w-12 shrink-0 rounded-xl" style={{ background: coverArt(post.title, findCategory(post.category)?.accent ?? "#1668dc") }} />
       <span>
-        <span className="line-clamp-2 text-[13px] font-semibold leading-5 text-[#172235] group-hover:text-[#bd1e46]">{post.title}</span>
+        <span className="line-clamp-2 text-[13px] font-semibold leading-5 text-[#172235] group-hover:text-brand-600">{post.title}</span>
         <span className="mt-1 block text-[11px] text-[#7a8495]">{formatBlogDate(post.publishedAt)}</span>
       </span>
     </Link>
@@ -106,11 +106,11 @@ function Sidebar({ exclude }: { exclude?: string }) {
         <ul className="space-y-3">
           {BLOG_CATEGORIES.map(c => (
             <li key={c.slug}>
-              <Link href={`/blog/chuyen-muc/${c.slug}`} className="flex items-center justify-between text-[13px] font-semibold text-[#29364e] hover:text-[#bd1e46]">
+              <Link href={`/blog/chuyen-muc/${c.slug}`} className="flex items-center justify-between text-[13px] font-semibold text-[#29364e] hover:text-brand-600">
                 {c.name}<span className="text-[11px] font-normal text-[#8b94a3]">{sortedPosts().filter(p => p.category === c.slug).length}</span>
               </Link>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {c.children.map(s => <Link key={s.slug} href={`/blog/chuyen-muc/${c.slug}/${s.slug}`} className="rounded-full bg-[#f5f6f8] px-2.5 py-1 text-[11px] text-[#4a556b] hover:bg-[#f8f0f2] hover:text-[#bd1e46]">{s.name}</Link>)}
+                {c.children.map(s => <Link key={s.slug} href={`/blog/chuyen-muc/${c.slug}/${s.slug}`} className="rounded-full bg-[#f5f6f8] px-2.5 py-1 text-[11px] text-[#4a556b] hover:bg-brand-50 hover:text-brand-600">{s.name}</Link>)}
               </div>
             </li>
           ))}
@@ -120,10 +120,10 @@ function Sidebar({ exclude }: { exclude?: string }) {
         <h2 className="mb-2 text-sm font-bold text-[#172235]">Bài viết mới</h2>
         <div className="space-y-1">{latest.map(p => <PostRow key={p.slug} post={p} />)}</div>
       </section>
-      <section className="rounded-xl bg-[#10182c] p-5 text-white">
+      <section className="rounded-xl bg-brand-950 p-5 text-white">
         <p className="text-sm font-bold">Sẵn sàng ứng tuyển?</p>
         <p className="mt-1 text-xs leading-5 text-white/70">Hàng nghìn việc làm và cơ hội thực tập đang chờ bạn trên CareerConnect.</p>
-        <Link href="/viec-lam" className="mt-3 inline-flex items-center gap-1 rounded-md bg-[#c51e4b] px-3 py-2 text-xs font-semibold">Tìm việc ngay <ArrowRight className="h-3.5 w-3.5" /></Link>
+        <Link href="/viec-lam" className="mt-3 inline-flex items-center gap-1 rounded-md bg-brand-600 px-3 py-2 text-xs font-semibold">Tìm việc ngay <ArrowRight className="h-3.5 w-3.5" /></Link>
       </section>
     </aside>
   );
@@ -170,8 +170,8 @@ export function BlogHome() {
                 <section className="grid gap-6 md:grid-cols-[1.3fr_1fr]">
                   <Link href={`/blog/${lead.slug}`} className="group">
                     <Cover post={lead} tall />
-                    <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-[#bd1e46]">Nổi bật</p>
-                    <h2 className="mt-1 text-xl font-extrabold leading-snug text-[#172235] group-hover:text-[#bd1e46]">{lead.title}</h2>
+                    <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-brand-600">Nổi bật</p>
+                    <h2 className="mt-1 text-xl font-extrabold leading-snug text-[#172235] group-hover:text-brand-600">{lead.title}</h2>
                     <p className="mt-2 text-sm leading-6 text-[#5b6577]">{lead.excerpt}</p>
                     <div className="mt-2"><PostMeta post={lead} /></div>
                   </Link>
@@ -196,10 +196,10 @@ function CategorySection({ category }: { category: BlogCategory }) {
         <div>
           <h2 className="text-lg font-extrabold text-[#172235]"><span className="mr-2 inline-block h-4 w-1 rounded" style={{ background: category.accent }} />{category.name}</h2>
           <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-[#7a8495]">
-            {category.children.map(s => <Link key={s.slug} href={`/blog/chuyen-muc/${category.slug}/${s.slug}`} className="hover:text-[#bd1e46]">{s.name}</Link>)}
+            {category.children.map(s => <Link key={s.slug} href={`/blog/chuyen-muc/${category.slug}/${s.slug}`} className="hover:text-brand-600">{s.name}</Link>)}
           </div>
         </div>
-        <Link href={`/blog/chuyen-muc/${category.slug}`} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#bd1e46]">Xem tất cả <ArrowRight className="h-3.5 w-3.5" /></Link>
+        <Link href={`/blog/chuyen-muc/${category.slug}`} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-600">Xem tất cả <ArrowRight className="h-3.5 w-3.5" /></Link>
       </div>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{posts.map(p => <PostCard key={p.slug} post={p} />)}</div>
     </section>
@@ -219,9 +219,9 @@ export function BlogCategoryPage() {
     <PublicLayout>
       <Hero title={sub?.name ?? category.name} description={sub?.description ?? category.description} crumbs={crumbs}>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={`/blog/chuyen-muc/${category.slug}`} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${!sub ? "bg-[#bd1e46] text-white" : "bg-white text-[#4a556b] ring-1 ring-[#e2e5eb]"}`}>Tất cả</Link>
+          <Link href={`/blog/chuyen-muc/${category.slug}`} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${!sub ? "bg-brand-600 text-white" : "bg-white text-[#4a556b] ring-1 ring-[#e2e5eb]"}`}>Tất cả</Link>
           {category.children.map(s => (
-            <Link key={s.slug} href={`/blog/chuyen-muc/${category.slug}/${s.slug}`} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${sub?.slug === s.slug ? "bg-[#bd1e46] text-white" : "bg-white text-[#4a556b] ring-1 ring-[#e2e5eb] hover:text-[#bd1e46]"}`}>{s.name}</Link>
+            <Link key={s.slug} href={`/blog/chuyen-muc/${category.slug}/${s.slug}`} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${sub?.slug === s.slug ? "bg-brand-600 text-white" : "bg-white text-[#4a556b] ring-1 ring-[#e2e5eb] hover:text-brand-600"}`}>{s.name}</Link>
           ))}
         </div>
       </Hero>
@@ -262,11 +262,11 @@ export function BlogPostPage() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_320px]">
         <article data-testid="blog-article">
           <Cover post={post} tall />
-          <p className="mt-6 border-l-4 border-[#bd1e46] pl-4 text-[15px] font-medium leading-7 text-[#29364e]">{post.excerpt}</p>
+          <p className="mt-6 border-l-4 border-brand-600 pl-4 text-[15px] font-medium leading-7 text-[#29364e]">{post.excerpt}</p>
           <nav className="mt-6 rounded-xl bg-[#f7f8fa] p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-[#7a8495]">Nội dung bài viết</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-[#29364e]">
-              {post.sections.map((s, i) => <li key={i}><a href={`#muc-${i + 1}`} className="hover:text-[#bd1e46]">{s.heading}</a></li>)}
+              {post.sections.map((s, i) => <li key={i}><a href={`#muc-${i + 1}`} className="hover:text-brand-600">{s.heading}</a></li>)}
             </ol>
           </nav>
           {post.sections.map((s, i) => (
@@ -280,9 +280,9 @@ export function BlogPostPage() {
             <Tag className="h-4 w-4 text-[#8b94a3]" />
             {post.tags.map(t => <span key={t} className="rounded-full bg-[#f5f6f8] px-2.5 py-1 text-[11px] text-[#4a556b]">{t}</span>)}
           </div>
-          <div className="mt-6 flex flex-col gap-3 rounded-xl bg-[#f8f0f2] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-3 rounded-xl bg-brand-50 p-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-semibold text-[#29364e]">Áp dụng ngay: tìm việc làm và thực tập phù hợp trên CareerConnect.</p>
-            <Link href="/viec-lam" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#c51e4b] px-3 py-2 text-xs font-semibold text-white">Xem việc làm <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href="/viec-lam" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-brand-600 px-3 py-2 text-xs font-semibold text-white">Xem việc làm <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
           {related.length > 0 && (
             <section className="mt-10">
@@ -303,7 +303,7 @@ function BlogNotFound({ what }: { what: string }) {
       <div className="mx-auto max-w-xl px-5 py-20 text-center">
         <h1 className="text-2xl font-extrabold text-[#172235]">Không tìm thấy {what}</h1>
         <p className="mt-2 text-sm text-[#5b6577]">Đường dẫn có thể đã thay đổi hoặc nội dung đã được gỡ.</p>
-        <Link href="/blog" className="mt-5 inline-flex items-center gap-1 rounded-md bg-[#c51e4b] px-4 py-2 text-sm font-semibold text-white">Về trang Blog <ArrowRight className="h-4 w-4" /></Link>
+        <Link href="/blog" className="mt-5 inline-flex items-center gap-1 rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Về trang Blog <ArrowRight className="h-4 w-4" /></Link>
       </div>
     </PublicLayout>
   );

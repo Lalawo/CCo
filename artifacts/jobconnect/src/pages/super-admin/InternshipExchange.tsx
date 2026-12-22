@@ -48,7 +48,7 @@ const STUDENT_APPS = [
 const SA_STATUS: Record<string,{label:string;color:string}> = {
   new:       { label:"Mới nộp",      color:"bg-blue-100 text-blue-700 border-blue-200" },
   reviewing: { label:"Đang xét",     color:"bg-amber-100 text-amber-700 border-amber-200" },
-  forwarded: { label:"Đã gửi DN",    color:"bg-violet-100 text-violet-700 border-violet-200" },
+  forwarded: { label:"Đã gửi DN",    color:"bg-cyan-100 text-cyan-800 border-cyan-200" },
   accepted:  { label:"Đã được nhận", color:"bg-emerald-100 text-emerald-700 border-emerald-200" },
 };
 
@@ -62,7 +62,7 @@ const PLACEMENTS = [
 ];
 
 const TYPE_BADGE: Record<string,string> = {
-  academic:    "bg-violet-100 text-violet-700 border-violet-200",
+  academic:    "bg-cyan-100 text-cyan-800 border-cyan-200",
   recruitment: "bg-blue-100 text-blue-700 border-blue-200",
 };
 const STATUS_CFG: Record<string,{label:string;color:string}> = {
@@ -92,7 +92,7 @@ export default function SuperAdminInternshipExchange() {
         <div className="flex items-start justify-between mb-5 gap-3 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <div className="w-8 h-8 bg-gradient-to-br from-violet-600 to-blue-600 rounded-xl flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-brand-600 to-blue-600 rounded-xl flex items-center justify-center">
                 <Zap className="w-4 h-4 text-white" />
               </div>
               <h1 className="text-2xl font-extrabold text-slate-800">Internship Exchange</h1>
@@ -103,7 +103,7 @@ export default function SuperAdminInternshipExchange() {
             <Button variant="outline" size="sm" className="rounded-xl gap-1.5">
               <RefreshCw className="w-4 h-4" />Chạy Matching Engine
             </Button>
-            <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5">
+            <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5">
               <Download className="w-4 h-4" />Xuất báo cáo
             </Button>
           </div>
@@ -112,11 +112,11 @@ export default function SuperAdminInternshipExchange() {
         {/* KPI Strip */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
           {[
-            ["Trường đăng ký",  DEMANDS.length + " trường",        "from-violet-500 to-purple-600"],
+            ["Trường đăng ký",  DEMANDS.length + " trường",        "from-brand-500 to-teal-700"],
             ["Tổng nhu cầu",    totalDemand.toLocaleString("vi-VN") + " sv", "from-blue-500 to-blue-700"],
             ["Đã phân bổ",      totalAlloc.toLocaleString("vi-VN") + " sv",  "from-teal-500 to-emerald-600"],
-            ["Doanh nghiệp",    OFFERS.length + " đơn vị",         "from-amber-500 to-orange-500"],
-            ["Tỷ lệ đáp ứng",   Math.round((totalAlloc/totalDemand)*100)+"%","from-rose-500 to-red-600"],
+            ["Doanh nghiệp",    OFFERS.length + " đơn vị",         "from-emerald-500 to-teal-500"],
+            ["Tỷ lệ đáp ứng",   Math.round((totalAlloc/totalDemand)*100)+"%","from-brand-500 to-brand-600"],
           ].map(([l,v,g]) => (
             <div key={l as string} className={`bg-gradient-to-br ${g} rounded-2xl p-4 text-white`}>
               <div className="text-2xl font-extrabold">{v}</div>
@@ -137,7 +137,7 @@ export default function SuperAdminInternshipExchange() {
             ["students",    "Đơn sinh viên (" + STUDENT_APPS.length + ")"],
           ].map(([id, label]) => (
             <button key={id as string} onClick={() => setTab(id as any)}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${tab === id ? "bg-violet-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}>
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${tab === id ? "bg-cyan-700 text-white" : "text-slate-500 hover:bg-slate-50"}`}>
               {label}
             </button>
           ))}
@@ -148,10 +148,10 @@ export default function SuperAdminInternshipExchange() {
           <div className="space-y-5">
             {/* Flow diagram */}
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-              <h3 className="font-extrabold text-slate-800 mb-5 flex items-center gap-2"><Zap className="w-4 h-4 text-violet-600" />Luồng hoạt động Internship Exchange</h3>
+              <h3 className="font-extrabold text-slate-800 mb-5 flex items-center gap-2"><Zap className="w-4 h-4 text-cyan-700" />Luồng hoạt động Internship Exchange</h3>
               <div className="flex items-stretch gap-4 overflow-x-auto pb-2">
                 {[
-                  { icon:"🎓", title:"Trường tạo\nnhu cầu", desc:"Career Center khai báo: ngành, số lượng, thời gian, mục tiêu", color:"bg-violet-50 border-violet-200", count: DEMANDS.length + " chương trình" },
+                  { icon:"🎓", title:"Trường tạo\nnhu cầu", desc:"Career Center khai báo: ngành, số lượng, thời gian, mục tiêu", color:"bg-cyan-50 border-cyan-200", count: DEMANDS.length + " chương trình" },
                   { icon:"⚡", title:"CareerConnect\nMatching Engine", desc:"Tự động khớp theo ngành, tỉnh, thời gian, số lượng, lịch sử hợp tác", color:"bg-blue-50 border-blue-200", count: "AI-powered" },
                   { icon:"🏭", title:"DN nhận &\nphản hồi", desc:"Doanh nghiệp xem yêu cầu và xác nhận số lượng có thể tiếp nhận", color:"bg-teal-50 border-teal-200", count: OFFERS.length + " đề xuất" },
                   { icon:"📊", title:"Phân bổ\nslot tự động", desc:"CareerConnect phân bổ sinh viên vào từng doanh nghiệp theo slot đã nhận", color:"bg-amber-50 border-amber-200", count: totalAlloc + " sv" },
@@ -188,7 +188,7 @@ export default function SuperAdminInternshipExchange() {
                     </div>
                     <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-xs">Chưa có DN</Badge>
                     <button onClick={() => toast({ title: `📨 Đã gửi matching cho ${d.school}` })}
-                      className="text-xs text-violet-600 hover:underline flex items-center gap-1">
+                      className="text-xs text-cyan-700 hover:underline flex items-center gap-1">
                       <Send className="w-3 h-3" />Gửi ngay
                     </button>
                   </div>
@@ -212,7 +212,7 @@ export default function SuperAdminInternshipExchange() {
                 <div key={d.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md transition-all">
                   <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center text-violet-700 font-extrabold text-xs shrink-0">{d.schoolShort}</div>
+                      <div className="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-cyan-800 font-extrabold text-xs shrink-0">{d.schoolShort}</div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap mb-0.5">
                           <span className="font-extrabold text-slate-800">{d.school}</span>
@@ -234,19 +234,19 @@ export default function SuperAdminInternshipExchange() {
                         <div className="text-xs text-slate-400">đã phân bổ</div>
                       </div>
                       <div className="text-center">
-                        <div className="font-extrabold text-violet-600 text-lg">{d.offersCount}</div>
+                        <div className="font-extrabold text-cyan-700 text-lg">{d.offersCount}</div>
                         <div className="text-xs text-slate-400">DN đề xuất</div>
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="flex-1 h-2 bg-slate-100 rounded-full">
-                      <div className="h-full bg-gradient-to-r from-violet-500 to-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-gradient-to-r from-brand-500 to-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="text-xs font-bold text-slate-600">{pct}%</span>
                     {d.status === "seeking" && (
                       <button onClick={() => toast({ title: "📨 Matching Engine đang tìm DN phù hợp..." })}
-                        className="flex items-center gap-1.5 text-xs bg-violet-600 hover:bg-violet-500 text-white px-3 py-1.5 rounded-xl font-semibold">
+                        className="flex items-center gap-1.5 text-xs bg-cyan-700 hover:bg-cyan-600 text-white px-3 py-1.5 rounded-xl font-semibold">
                         <Zap className="w-3 h-3" />Auto Match
                       </button>
                     )}
@@ -316,11 +316,11 @@ export default function SuperAdminInternshipExchange() {
         {/* ── TAB: MATCHING ── */}
         {tab === "matching" && (
           <div className="space-y-5">
-            <div className="bg-gradient-to-br from-violet-600 to-blue-700 rounded-2xl p-5 text-white">
+            <div className="bg-gradient-to-br from-brand-600 to-blue-700 rounded-2xl p-5 text-white">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                   <div className="font-extrabold text-xl mb-1">Internship Matching Engine</div>
-                  <div className="text-violet-200 text-sm">Thuật toán khớp nhu cầu trường ↔ năng lực doanh nghiệp theo: Ngành · Địa điểm · Thời gian · Số lượng · Lịch sử hợp tác</div>
+                  <div className="text-cyan-200 text-sm">Thuật toán khớp nhu cầu trường ↔ năng lực doanh nghiệp theo: Ngành · Địa điểm · Thời gian · Số lượng · Lịch sử hợp tác</div>
                 </div>
                 <Button className="bg-white/20 hover:bg-white/30 text-white border-0 rounded-xl gap-1.5" onClick={() => toast({ title: "⚡ Matching Engine đang chạy...", description: "Tìm thấy 12 cặp phù hợp mới" })}>
                   <Zap className="w-4 h-4" />Chạy lại Matching
@@ -331,13 +331,13 @@ export default function SuperAdminInternshipExchange() {
             {MATCH_PAIRS.map(({ demand, offers }) => (
               <div key={demand.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-center gap-3 mb-4 pb-4 border-b border-slate-100">
-                  <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center text-violet-700 font-bold text-xs">{demand.schoolShort}</div>
+                  <div className="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-cyan-800 font-bold text-xs">{demand.schoolShort}</div>
                   <div className="flex-1">
                     <div className="font-extrabold text-slate-800">{demand.school} — {demand.faculty}</div>
                     <div className="text-xs text-slate-500">Cần {demand.qty} sv · {demand.major} · {demand.startDate} → {demand.endDate}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-extrabold text-violet-600">{demand.allocated}/{demand.qty}</div>
+                    <div className="text-2xl font-extrabold text-cyan-700">{demand.allocated}/{demand.qty}</div>
                     <div className="text-xs text-slate-400">sv đã phân bổ</div>
                   </div>
                 </div>
@@ -371,7 +371,7 @@ export default function SuperAdminInternshipExchange() {
                   <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
                     <span className="text-sm text-amber-600 font-semibold">⚠️ Còn thiếu {demand.qty - demand.allocated} chỗ</span>
                     <button onClick={() => toast({ title: "📨 Đang tìm thêm doanh nghiệp phù hợp..." })}
-                      className="text-xs text-violet-600 hover:text-violet-700 font-semibold flex items-center gap-1 border border-violet-200 px-3 py-1.5 rounded-xl hover:bg-violet-50 transition-all">
+                      className="text-xs text-cyan-700 hover:text-cyan-800 font-semibold flex items-center gap-1 border border-cyan-200 px-3 py-1.5 rounded-xl hover:bg-cyan-50 transition-all">
                       <Send className="w-3 h-3" />Mở rộng tìm kiếm
                     </button>
                   </div>
@@ -405,11 +405,11 @@ export default function SuperAdminInternshipExchange() {
                   <tr key={p.id} className="hover:bg-slate-50/50">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-violet-100 flex items-center justify-center text-violet-700 font-bold text-xs">{p.student[0]}</div>
+                        <div className="w-7 h-7 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-800 font-bold text-xs">{p.student[0]}</div>
                         <span className="font-semibold text-slate-800">{p.student}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-violet-700">{p.school}</td>
+                    <td className="px-4 py-3 text-xs font-medium text-cyan-800">{p.school}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{p.major}</td>
                     <td className="px-4 py-3 text-xs font-medium text-slate-700">{p.company}</td>
                     <td className="px-4 py-3 text-xs text-slate-400">{p.startDate}</td>
@@ -433,10 +433,10 @@ export default function SuperAdminInternshipExchange() {
         {tab === "analytics" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-              <h3 className="font-bold text-slate-700 mb-4 flex items-center gap-2"><BarChart3 className="w-4 h-4 text-violet-500" />Nhu cầu theo Ngành</h3>
+              <h3 className="font-bold text-slate-700 mb-4 flex items-center gap-2"><BarChart3 className="w-4 h-4 text-cyan-600" />Nhu cầu theo Ngành</h3>
               {[
                 ["Công nghệ thông tin", 500, "bg-blue-500"],
-                ["Cơ khí",             180, "bg-violet-500"],
+                ["Cơ khí",             180, "bg-cyan-600"],
                 ["Quản trị KD",        150, "bg-emerald-500"],
                 ["Điện-Điện tử",        80, "bg-amber-500"],
                 ["Nông nghiệp",         80, "bg-teal-500"],
@@ -457,7 +457,7 @@ export default function SuperAdminInternshipExchange() {
               <h3 className="font-bold text-slate-700 mb-4">Top Doanh nghiệp tiếp nhận</h3>
               {[
                 ["FPT Software",       50, "FPT", "bg-blue-100 text-blue-700"],
-                ["Vingroup",           60, "VIC", "bg-violet-100 text-violet-700"],
+                ["Vingroup",           60, "VIC", "bg-cyan-100 text-cyan-800"],
                 ["THACO Industries",   30, "THC", "bg-emerald-100 text-emerald-700"],
                 ["Bosch Vietnam",      20, "BSH", "bg-red-100 text-red-700"],
                 ["KMS Technology",     40, "KMS", "bg-amber-100 text-amber-700"],
@@ -477,7 +477,7 @@ export default function SuperAdminInternshipExchange() {
               <h3 className="font-bold text-slate-700 mb-4">Phân bổ theo Tỉnh/Thành</h3>
               {[
                 ["Hà Nội",     "375", 75, "bg-blue-500"],
-                ["TP.HCM",    "150", 30, "bg-violet-500"],
+                ["TP.HCM",    "150", 30, "bg-cyan-600"],
                 ["Bình Dương", "80",  16, "bg-emerald-500"],
                 ["Đà Nẵng",   "45",  9,  "bg-amber-500"],
                 ["Cần Thơ",   "20",  4,  "bg-teal-500"],
@@ -492,7 +492,7 @@ export default function SuperAdminInternshipExchange() {
               ))}
             </div>
 
-            <div className="bg-gradient-to-br from-violet-600 to-blue-700 rounded-2xl p-5 text-white">
+            <div className="bg-gradient-to-br from-brand-600 to-blue-700 rounded-2xl p-5 text-white">
               <h3 className="font-bold mb-4 flex items-center gap-2"><TrendingUp className="w-4 h-4" />Tổng kết Internship Exchange</h3>
               <div className="grid grid-cols-2 gap-4">
                 {[
@@ -505,7 +505,7 @@ export default function SuperAdminInternshipExchange() {
                 ].map(([l,v]) => (
                   <div key={l as string} className="bg-white/10 rounded-xl p-3">
                     <div className="text-2xl font-extrabold">{v}</div>
-                    <div className="text-violet-200 text-xs mt-0.5">{l}</div>
+                    <div className="text-cyan-200 text-xs mt-0.5">{l}</div>
                   </div>
                 ))}
               </div>
@@ -519,7 +519,7 @@ export default function SuperAdminInternshipExchange() {
             {/* Summary strip */}
             <div className="grid grid-cols-4 gap-3">
               {[
-                ["Tổng đơn", STUDENT_APPS.length, "from-violet-500 to-purple-600"],
+                ["Tổng đơn", STUDENT_APPS.length, "from-brand-500 to-teal-700"],
                 ["Mới nộp", STUDENT_APPS.filter(s=>s.status==="new").length, "from-blue-500 to-blue-700"],
                 ["Đã gửi DN", STUDENT_APPS.filter(s=>s.status==="forwarded").length, "from-teal-500 to-emerald-600"],
                 ["Được nhận", STUDENT_APPS.filter(s=>s.status==="accepted").length, "from-emerald-500 to-green-600"],
@@ -535,7 +535,7 @@ export default function SuperAdminInternshipExchange() {
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input className="w-full pl-9 pr-3 h-9 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-violet-400" placeholder="Tìm tên sinh viên, trường, ngành..." />
+                <input className="w-full pl-9 pr-3 h-9 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-cyan-400" placeholder="Tìm tên sinh viên, trường, ngành..." />
               </div>
               <select className="border border-slate-200 rounded-xl px-3 py-2 text-sm">
                 <option>Tất cả loại</option>
@@ -550,7 +550,7 @@ export default function SuperAdminInternshipExchange() {
                 <option>Đã gửi DN</option>
                 <option>Đã được nhận</option>
               </select>
-              <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5">
+              <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5">
                 <Zap className="w-4 h-4" />Matching hàng loạt
               </Button>
             </div>
@@ -559,13 +559,13 @@ export default function SuperAdminInternshipExchange() {
             <div className="space-y-3">
               {STUDENT_APPS.map(sa => {
                 const sc = SA_STATUS[sa.status];
-                const typeColor = sa.internType === "graduation" ? "bg-violet-100 text-violet-700 border-violet-200" : sa.internType === "academic" ? "bg-blue-100 text-blue-700 border-blue-200" : "bg-teal-100 text-teal-700 border-teal-200";
+                const typeColor = sa.internType === "graduation" ? "bg-cyan-100 text-cyan-800 border-cyan-200" : sa.internType === "academic" ? "bg-blue-100 text-blue-700 border-blue-200" : "bg-teal-100 text-teal-700 border-teal-200";
                 const typeLabel = sa.internType === "graduation" ? "Tốt nghiệp" : sa.internType === "academic" ? "Học phần" : "Tuyển dụng";
                 return (
                   <div key={sa.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                     <div className="flex items-start gap-4">
                       {/* Avatar */}
-                      <div className="w-12 h-12 bg-gradient-to-br from-violet-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0">
+                      <div className="w-12 h-12 bg-gradient-to-br from-brand-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0">
                         {sa.name.split(" ").slice(-1)[0].slice(0,2).toUpperCase()}
                       </div>
 
@@ -592,20 +592,20 @@ export default function SuperAdminInternshipExchange() {
                       <div className="flex flex-col gap-2 items-end shrink-0">
                         <span className="text-xs text-slate-400">Nộp: {sa.submittedAt}</span>
                         {sa.forwardedTo > 0 && (
-                          <span className="text-xs text-violet-600 font-semibold">📨 Đã gửi {sa.forwardedTo} DN</span>
+                          <span className="text-xs text-cyan-700 font-semibold">📨 Đã gửi {sa.forwardedTo} DN</span>
                         )}
                         <div className="flex gap-2 mt-1">
                           <Button variant="outline" size="sm" className="rounded-xl gap-1.5 h-8">
                             <Eye className="w-3.5 h-3.5" />Xem
                           </Button>
                           {(sa.status === "new" || sa.status === "reviewing") && (
-                            <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5 h-8"
+                            <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5 h-8"
                               onClick={() => { setForwardModal(sa); setForwardSelected([]); }}>
                               <Send className="w-3.5 h-3.5" />Gửi đến DN
                             </Button>
                           )}
                           {sa.status === "forwarded" && (
-                            <Button size="sm" variant="outline" className="rounded-xl gap-1.5 h-8 text-violet-600 border-violet-200"
+                            <Button size="sm" variant="outline" className="rounded-xl gap-1.5 h-8 text-cyan-700 border-cyan-200"
                               onClick={() => { setForwardModal(sa); setForwardSelected([]); }}>
                               <Send className="w-3.5 h-3.5" />Gửi thêm
                             </Button>
@@ -633,9 +633,9 @@ export default function SuperAdminInternshipExchange() {
               <button onClick={() => setForwardModal(null)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
 
-            <div className="bg-violet-50 border border-violet-200 rounded-xl p-3 mb-4 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-violet-600 shrink-0" />
-              <p className="text-xs text-violet-700">AI đã phân tích và gợi ý các doanh nghiệp phù hợp nhất bên dưới</p>
+            <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-3 mb-4 flex items-center gap-2">
+              <Zap className="w-4 h-4 text-cyan-700 shrink-0" />
+              <p className="text-xs text-cyan-800">AI đã phân tích và gợi ý các doanh nghiệp phù hợp nhất bên dưới</p>
             </div>
 
             <p className="text-sm font-bold text-slate-700 mb-2">Chọn doanh nghiệp để gửi hồ sơ:</p>
@@ -650,8 +650,8 @@ export default function SuperAdminInternshipExchange() {
                 const sel = forwardSelected.includes(co.name);
                 return (
                   <button key={co.name} onClick={() => setForwardSelected(p => sel ? p.filter(x=>x!==co.name) : [...p, co.name])}
-                    className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${sel ? "bg-violet-50 border-violet-400" : "border-slate-200 hover:border-violet-200"}`}>
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold ${sel ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-600"}`}>
+                    className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${sel ? "bg-cyan-50 border-cyan-400" : "border-slate-200 hover:border-cyan-200"}`}>
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold ${sel ? "bg-cyan-700 text-white" : "bg-slate-100 text-slate-600"}`}>
                       {sel ? <Check className="w-4 h-4" /> : co.name.slice(0,2).toUpperCase()}
                     </div>
                     <div className="flex-1">
@@ -669,7 +669,7 @@ export default function SuperAdminInternshipExchange() {
             <div className="flex gap-3 mt-5">
               <Button variant="outline" className="flex-1 rounded-xl" onClick={() => setForwardModal(null)}>Huỷ</Button>
               <Button disabled={forwardSelected.length === 0}
-                className="flex-1 bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5"
+                className="flex-1 bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5"
                 onClick={() => {
                   setForwardModal(null);
                   toast({ title: `📨 Đã gửi hồ sơ ${forwardModal.name} đến ${forwardSelected.length} doanh nghiệp`, description: forwardSelected.join(" · ") });

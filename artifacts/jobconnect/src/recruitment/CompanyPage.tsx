@@ -69,7 +69,7 @@ export default function CompanyPage() {
 
   if (!companyId) return <PublicLayout><div className="container mx-auto px-4 py-16"><Empty title="Không tìm thấy doanh nghiệp" action={<Button asChild size="sm"><Link href="/doanh-nghiep">Xem danh sách doanh nghiệp</Link></Button>} /></div></PublicLayout>;
   if (company.isLoading) return <PublicLayout><div className="container mx-auto px-4 py-16"><Spinner /></div></PublicLayout>;
-  if (company.isError || !company.data) return <PublicLayout><div className="container mx-auto px-4 py-16"><ErrorNote error={company.error} onRetry={() => company.refetch()} /><p className="mt-4 text-center"><Link href="/doanh-nghiep" className="text-sm font-semibold text-[#c51e4b] underline">Về danh sách doanh nghiệp</Link></p></div></PublicLayout>;
+  if (company.isError || !company.data) return <PublicLayout><div className="container mx-auto px-4 py-16"><ErrorNote error={company.error} onRetry={() => company.refetch()} /><p className="mt-4 text-center"><Link href="/doanh-nghiep" className="text-sm font-semibold text-brand-600 underline">Về danh sách doanh nghiệp</Link></p></div></PublicLayout>;
   const c = company.data;
   const signIn = () => navigate(`/sign-in?redirect_url=${encodeURIComponent(location)}`);
   const following = c.viewer?.following ?? false;
@@ -122,7 +122,7 @@ export default function CompanyPage() {
           <nav aria-label="Các mục của trang doanh nghiệp" className="sticky top-[64px] z-20 mt-4 rounded-2xl border border-slate-200 bg-white/95 backdrop-blur">
             <div className="flex overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {SECTIONS.map((section) => <a key={section.id} href={`#${section.id}`} aria-current={activeSection === section.id ? "true" : undefined}
-                className={`shrink-0 border-b-2 px-4 py-3.5 text-sm font-semibold transition-colors ${activeSection === section.id ? "border-[#c51e4b] text-[#c51e4b]" : "border-transparent text-slate-600 hover:text-slate-900"}`}>
+                className={`shrink-0 border-b-2 px-4 py-3.5 text-sm font-semibold transition-colors ${activeSection === section.id ? "border-brand-600 text-brand-600" : "border-transparent text-slate-600 hover:text-slate-900"}`}>
                 {section.label}{sectionCount[section.id] != null && <span className="ml-1 text-slate-400">({sectionCount[section.id]})</span>}
               </a>)}
             </div>
@@ -131,13 +131,13 @@ export default function CompanyPage() {
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-5">
               <section id="viec-lam" className="scroll-mt-32 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
-                <h2 className="mb-4 text-lg font-extrabold text-slate-900 md:text-xl">{c.openPostings > 0 ? <>Có <span className="text-[#c51e4b]">{c.openPostings.toLocaleString("vi-VN")}</span> việc đang tuyển</> : "Việc đang tuyển"}</h2>
+                <h2 className="mb-4 text-lg font-extrabold text-slate-900 md:text-xl">{c.openPostings > 0 ? <>Có <span className="text-brand-600">{c.openPostings.toLocaleString("vi-VN")}</span> việc đang tuyển</> : "Việc đang tuyển"}</h2>
                 {postings.isLoading ? <Spinner /> : postings.isError ? <ErrorNote error={postings.error} onRetry={() => postings.refetch()} /> : !jobs.length
                   ? <Empty title="Doanh nghiệp chưa có tin đang tuyển" hint="Bấm Theo dõi để nhận thông báo ngay khi có tin mới." />
                   : <>
                     <div className="space-y-3">{visibleJobs.map((p) => <PostingCard key={p.publicId} posting={p} />)}</div>
-                    {jobs.length > JOBS_PREVIEW && <div className="mt-4 text-center"><Button variant="ghost" onClick={() => setShowAllJobs(!showAllJobs)} className="text-[#c51e4b] hover:bg-[#fdecef] hover:text-[#c51e4b]">{showAllJobs ? "Thu gọn" : `Xem thêm ${jobs.length - JOBS_PREVIEW} việc làm`}<ChevronDown className={`ml-1 h-4 w-4 transition-transform ${showAllJobs ? "rotate-180" : ""}`} /></Button></div>}
-                    {c.openPostings > jobs.length && <p className="mt-3 text-center text-sm"><Link href={`/viec-lam?cong-ty=${c.id}`} className="font-semibold text-[#c51e4b] hover:underline">Xem toàn bộ {c.openPostings} việc làm</Link></p>}
+                    {jobs.length > JOBS_PREVIEW && <div className="mt-4 text-center"><Button variant="ghost" onClick={() => setShowAllJobs(!showAllJobs)} className="text-brand-600 hover:bg-brand-50 hover:text-brand-600">{showAllJobs ? "Thu gọn" : `Xem thêm ${jobs.length - JOBS_PREVIEW} việc làm`}<ChevronDown className={`ml-1 h-4 w-4 transition-transform ${showAllJobs ? "rotate-180" : ""}`} /></Button></div>}
+                    {c.openPostings > jobs.length && <p className="mt-3 text-center text-sm"><Link href={`/viec-lam?cong-ty=${c.id}`} className="font-semibold text-brand-600 hover:underline">Xem toàn bộ {c.openPostings} việc làm</Link></p>}
                   </>}
               </section>
 
@@ -150,10 +150,10 @@ export default function CompanyPage() {
                 <h2 className="mb-4 text-lg font-extrabold text-slate-900 md:text-xl">Văn phòng</h2>
                 <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4">
                   <div className="flex min-w-0 gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdecef] text-[#c51e4b]"><MapPin className="h-5 w-5" /></span>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600"><MapPin className="h-5 w-5" /></span>
                     <div className="min-w-0"><p className="font-semibold text-slate-900">{c.province}</p><p className="text-sm text-slate-600">{c.address || "Doanh nghiệp chưa cập nhật địa chỉ chi tiết."}</p></div>
                   </div>
-                  <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-[#c51e4b] hover:text-[#c51e4b]"><Navigation className="h-4 w-4" />Xem bản đồ</a>
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-brand-600 hover:text-brand-600"><Navigation className="h-4 w-4" />Xem bản đồ</a>
                 </div>
               </section>
 
@@ -191,7 +191,7 @@ export default function CompanyPage() {
                   <InfoRow icon={Users} label="Quy mô" value={c.size ? `${c.size} nhân sự` : null} />
                   <InfoRow icon={CalendarDays} label="Năm thành lập" value={c.establishedYear} />
                   <InfoRow icon={MapPin} label="Trụ sở" value={c.address || c.province} />
-                  <InfoRow icon={Globe} label="Website" value={c.website ? <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-[#c51e4b] hover:underline">{websiteLabel(c.website)}<ExternalLink className="h-3.5 w-3.5" /></a> : null} />
+                  <InfoRow icon={Globe} label="Website" value={c.website ? <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-brand-600 hover:underline">{websiteLabel(c.website)}<ExternalLink className="h-3.5 w-3.5" /></a> : null} />
                 </dl>
                 <div className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4 text-center">
                   <Stat label="Việc đang tuyển" value={c.openPostings.toLocaleString("vi-VN")} />
@@ -206,7 +206,7 @@ export default function CompanyPage() {
                 <div className="flex flex-wrap gap-2">
                   <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-[#1877f2] hover:text-[#1877f2]">Facebook</a>
                   <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-[#0a66c2] hover:text-[#0a66c2]">LinkedIn</a>
-                  <button type="button" onClick={copyLink} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-[#c51e4b] hover:text-[#c51e4b]">{copied ? <><Check className="h-4 w-4" />Đã sao chép</> : <><Link2 className="h-4 w-4" />Sao chép liên kết</>}</button>
+                  <button type="button" onClick={copyLink} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-brand-600 hover:text-brand-600">{copied ? <><Check className="h-4 w-4" />Đã sao chép</> : <><Link2 className="h-4 w-4" />Sao chép liên kết</>}</button>
                 </div>
               </section>
 
@@ -216,11 +216,11 @@ export default function CompanyPage() {
                   {relatedCompanies.map((item) => <li key={item.id}>
                     <Link href={`/doanh-nghiep/${item.id}`} className="group flex items-center gap-3">
                       <CompanyLogo src={item.logo} name={item.name} className="h-12 w-12" />
-                      <span className="min-w-0"><span className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-[#c51e4b]">{item.name}</span><span className="flex items-center gap-1 text-xs text-slate-500"><Briefcase className="h-3 w-3" />{item.openJobCount ? `${item.openJobCount} việc làm` : item.province}</span></span>
+                      <span className="min-w-0"><span className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-brand-600">{item.name}</span><span className="flex items-center gap-1 text-xs text-slate-500"><Briefcase className="h-3 w-3" />{item.openJobCount ? `${item.openJobCount} việc làm` : item.province}</span></span>
                     </Link>
                   </li>)}
                 </ul>
-                <Link href={`/doanh-nghiep?industry=${encodeURIComponent(c.industry)}`} className="mt-4 block text-sm font-semibold text-[#c51e4b] hover:underline">Xem thêm doanh nghiệp {c.industry}</Link>
+                <Link href={`/doanh-nghiep?industry=${encodeURIComponent(c.industry)}`} className="mt-4 block text-sm font-semibold text-brand-600 hover:underline">Xem thêm doanh nghiệp {c.industry}</Link>
               </section>}
             </aside>
           </div>

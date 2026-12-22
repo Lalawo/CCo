@@ -61,7 +61,7 @@ export default function PortalPreview() {
     <PublicLayout>
       <section className="min-h-[65vh] bg-[#f7f8fa] px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-5xl">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#ba1c36]">Chế độ thiết kế</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-brand-600">Chế độ thiết kế</p>
           <h1 className="mt-3 font-display text-3xl font-bold text-[#172235] sm:text-4xl">Xem giao diện các portal</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#596477]">
             Chọn portal để mở trực tiếp bằng đường dẫn riêng. Không cần username hoặc password để xem giao diện.
@@ -73,14 +73,14 @@ export default function PortalPreview() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {PORTAL_PREVIEWS.map(({ href, label, description, icon: Icon }) => (
               <Link key={href} href={href} data-testid={`link-preview-${href.slice(1)}`}
-                className="group rounded-xl border border-[#e2e5eb] bg-white p-6 transition hover:border-[#ba1c36] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ba1c36]">
+                className="group rounded-xl border border-[#e2e5eb] bg-white p-6 transition hover:border-brand-600 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#f9edf0] text-[#ba1c36]"><Icon className="h-5 w-5" /></span>
-                  <ArrowUpRight className="h-5 w-5 text-[#8b94a3] group-hover:text-[#ba1c36]" />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Icon className="h-5 w-5" /></span>
+                  <ArrowUpRight className="h-5 w-5 text-[#8b94a3] group-hover:text-brand-600" />
                 </div>
                 <h2 className="mt-4 text-lg font-bold text-[#172235]">{label}</h2>
                 <p className="mt-2 text-sm leading-6 text-[#596477]">{description}</p>
-                <p className="mt-4 font-mono text-xs text-[#ba1c36]">{href}</p>
+                <p className="mt-4 font-mono text-xs text-brand-600">{href}</p>
                 <p className="mt-2 text-xs text-[#8b94a3]">Mở giao diện · Không cần đăng nhập</p>
               </Link>
             ))}
@@ -88,7 +88,7 @@ export default function PortalPreview() {
           <section id="school-previews" className="mt-12 scroll-mt-8" aria-busy={schoolsLoading}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[#ba1c36]">Không cần mật khẩu</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-brand-600">Không cần mật khẩu</p>
                 <h2 className="mt-2 text-2xl font-bold text-[#172235]">Xem portal của từng trường</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-[#596477]">
                   Mở giao diện School Admin theo trường đã chọn. Đây là bản xem thử, không đăng nhập và không đọc/ghi dữ liệu thật.
@@ -101,7 +101,7 @@ export default function PortalPreview() {
                   disabled={schoolsLoading}
                   data-testid="button-school-preview-refresh"
                   aria-label={schoolsLoading ? "Đang làm mới danh sách trường" : "Làm mới danh sách trường"}
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-[#dce2e9] bg-white px-3 py-2 text-sm font-semibold text-[#172235] transition hover:border-[#ba1c36] hover:text-[#ba1c36] disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
+                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-[#dce2e9] bg-white px-3 py-2 text-sm font-semibold text-[#172235] transition hover:border-brand-600 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
                 >
                   <RefreshCw className={`h-4 w-4 ${schoolsLoading ? "animate-spin" : ""}`} />
                   <span aria-live="polite">{schoolsLoading ? "Đang làm mới…" : "Làm mới danh sách"}</span>
@@ -128,7 +128,7 @@ export default function PortalPreview() {
               <p className="mt-5 rounded-xl border border-dashed border-[#d2d7df] bg-white p-5 text-sm text-[#596477]">Chưa có trường để xem thử.</p>
             ) : (
               <>
-                <label className="mt-5 flex h-11 max-w-xl items-center gap-2 rounded-xl border border-[#dfe3ea] bg-white px-3 text-sm text-[#596477] focus-within:border-[#ba1c36]">
+                <label className="mt-5 flex h-11 max-w-xl items-center gap-2 rounded-xl border border-[#dfe3ea] bg-white px-3 text-sm text-[#596477] focus-within:border-brand-600">
                   <Search className="h-4 w-4 shrink-0 text-[#8b94a3]" />
                   <span className="sr-only">Tìm trường</span>
                   <input
@@ -154,16 +154,16 @@ export default function PortalPreview() {
                         key={school.id}
                         href={schoolPreviewHref(school.id)}
                         data-testid={`link-school-preview-${school.id}`}
-                        className="group flex items-center justify-between gap-3 rounded-xl border border-[#e2e5eb] bg-white p-4 transition hover:border-[#ba1c36] hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ba1c36]"
+                        className="group flex items-center justify-between gap-3 rounded-xl border border-[#e2e5eb] bg-white p-4 transition hover:border-brand-600 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                       >
                         <span className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f9edf0] text-[#ba1c36]"><School className="h-5 w-5" /></span>
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><School className="h-5 w-5" /></span>
                           <span className="min-w-0">
                             <span className="block truncate text-sm font-bold text-[#172235]">{school.name}</span>
                             <span className="mt-1 block text-xs text-[#8b94a3]">{school.province || "Chưa cập nhật tỉnh/thành"}</span>
                           </span>
                         </span>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8b94a3] group-hover:text-[#ba1c36]" />
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8b94a3] group-hover:text-brand-600" />
                       </Link>
                     ))}
                     </div>

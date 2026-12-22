@@ -50,7 +50,7 @@ const STATUS_CFG: Record<JobStatus, { label: string; badge: string; dot: string 
 };
 
 const WORK_MODE_BADGE: Record<string, string> = {
-  "Remote":  "bg-purple-100 text-purple-700",
+  "Remote":  "bg-cyan-100 text-cyan-800",
   "Hybrid":  "bg-teal-100 text-teal-700",
   "On-site": "bg-slate-100 text-slate-600",
   "Field":   "bg-orange-100 text-orange-700",

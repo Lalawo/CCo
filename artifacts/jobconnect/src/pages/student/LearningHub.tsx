@@ -95,16 +95,16 @@ export default function StudentLearningHub() {
 
         {/* Upcoming */}
         <div className="bg-white rounded-2xl border border-slate-100 p-5">
-          <h2 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2"><Zap className="w-5 h-5 text-violet-600" />Webinar & Workshop sắp tới</h2>
+          <h2 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2"><Zap className="w-5 h-5 text-cyan-700" />Webinar & Workshop sắp tới</h2>
           <div className="space-y-3">
             {UPCOMING_WB.map((w, i) => (
-              <div key={i} className="flex items-center gap-3 p-3 bg-violet-50 border border-violet-100 rounded-xl">
+              <div key={i} className="flex items-center gap-3 p-3 bg-cyan-50 border border-cyan-100 rounded-xl">
                 <span className="text-2xl">{w.type==="Webinar"?"🎙️":"🛠️"}</span>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-slate-800 text-sm">{w.name}</p>
                   <p className="text-xs text-slate-500">{w.date} · {w.time} · {w.seats} chỗ</p>
                 </div>
-                <Button size="sm" variant="outline" className="rounded-xl text-xs border-violet-300 text-violet-700 hover:bg-violet-100 shrink-0">Đăng ký</Button>
+                <Button size="sm" variant="outline" className="rounded-xl text-xs border-cyan-300 text-cyan-800 hover:bg-cyan-100 shrink-0">Đăng ký</Button>
               </div>
             ))}
           </div>

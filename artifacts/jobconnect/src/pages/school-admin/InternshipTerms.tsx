@@ -13,7 +13,7 @@ import {
 } from "@/recruitment/internships";
 
 const STATUS_STYLE: Record<TermStatus, string> = {
-  draft: "bg-slate-100 text-slate-600", open: "bg-emerald-50 text-emerald-700", closed: "bg-amber-50 text-amber-700", grading: "bg-violet-50 text-violet-700", archived: "bg-slate-100 text-slate-500",
+  draft: "bg-slate-100 text-slate-600", open: "bg-emerald-50 text-emerald-700", closed: "bg-amber-50 text-amber-700", grading: "bg-brand-50 text-brand-700", archived: "bg-slate-100 text-slate-500",
 };
 const NEXT: Record<TermStatus, [TermStatus, string][]> = {
   draft: [["open", "Mở đăng ký"]], open: [["closed", "Đóng đăng ký"]], closed: [["open", "Mở lại"], ["grading", "Chuyển sang chấm điểm"]], grading: [["archived", "Lưu trữ"]], archived: [],
@@ -55,7 +55,7 @@ function Content() {
             <li key={term.publicId} className="rounded-2xl border border-[#e6e8ed] bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#bd1e46]">{TERM_KIND_LABEL[term.kind]} · {term.academicYear}{term.semester ? ` · ${term.semester}` : ""}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{TERM_KIND_LABEL[term.kind]} · {term.academicYear}{term.semester ? ` · ${term.semester}` : ""}</p>
                   <h2 className="font-display text-lg font-bold text-[#141d2f]">{term.name}</h2>
                   <p className="mt-0.5 text-sm text-[#667085]">Hạn đăng ký {formatDay(term.registrationDeadline)} · {formatDay(term.startDate)} – {formatDay(term.endDate)} · tối thiểu {term.minWeeks} tuần</p>
                   <p className="mt-1 text-xs text-[#667085]">Đối tượng: {term.targets.length ? term.targets.map((t) => t.label).join(", ") : "Mọi sinh viên của trường"}</p>
@@ -64,7 +64,7 @@ function Content() {
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[["Đăng ký", term.registrations, "/school-admin/internship-queue?tab=registrations"], ["Chờ kiểm tra điều kiện", term.awaitingCheck, "/school-admin/internship-queue?tab=registrations"], ["Nơi thực tập chờ xác nhận", term.pendingPlacements, "/school-admin/internship-queue"], ["Đã có nơi thực tập", term.placed, "/school-admin/internships"]].map(([label, n, href]) => (
-                  <Link key={label as string} href={href as string} className="rounded-xl border border-[#eef0f3] bg-[#f8f9fb] p-3 hover:border-[#bd1e46]/40">
+                  <Link key={label as string} href={href as string} className="rounded-xl border border-[#eef0f3] bg-[#f8f9fb] p-3 hover:border-brand-600/40">
                     <p className="text-xs text-[#667085]">{label}</p><p className="font-display text-xl font-bold text-[#141d2f]">{n as number}</p>
                   </Link>
                 ))}
@@ -153,7 +153,7 @@ function TermForm({ schoolId, term, onDone }: { schoolId: number; term: SchoolTe
               <div className="mt-2 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
                 {items.map((it) => {
                   const on = form.targets.some((t) => t[kind] === it.id);
-                  return <button key={it.id} type="button" onClick={() => toggleTarget(kind, it.id)} className={`rounded-full border px-2.5 py-1 text-xs ${on ? "border-[#bd1e46] bg-[#fdf0f3] text-[#bd1e46]" : "border-slate-300 bg-white"}`}>{it.code} · {it.name}</button>;
+                  return <button key={it.id} type="button" onClick={() => toggleTarget(kind, it.id)} className={`rounded-full border px-2.5 py-1 text-xs ${on ? "border-brand-600 bg-brand-50 text-brand-600" : "border-slate-300 bg-white"}`}>{it.code} · {it.name}</button>;
                 })}
               </div>
             </details>

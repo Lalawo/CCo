@@ -29,7 +29,7 @@ const UPCOMING = [
 const SUGGEST = [
   { company:"FPT Software",    pos:"React Intern",         type:"Internship", match:96, grad:"from-blue-500 to-cyan-600" },
   { company:"Grab Vietnam",    pos:"Campus Ambassador",    type:"Part-time",  match:91, grad:"from-green-500 to-emerald-600" },
-  { company:"VNG Corporation", pos:"Frontend Fresher",     type:"Fresher",    match:87, grad:"from-orange-500 to-red-500" },
+  { company:"VNG Corporation", pos:"Frontend Fresher",     type:"Fresher",    match:87, grad:"from-teal-500 to-brand-500" },
 ];
 
 const INTERN = { company:"FPT Software", role:"Frontend Developer Intern", week:3, totalWeeks:12,
@@ -62,12 +62,12 @@ export default function StudentDashboard() {
   const KPI = [
     { label:"Hồ sơ hoàn thiện", value:"68%",                                   icon: Award,         color:"from-emerald-500 to-teal-600",    href:"/student/profile" },
     { label:"Lượt xem hồ sơ",   value:34,                                       icon: Eye,           color:"from-blue-500 to-cyan-500",       href:"/student/profile" },
-    { label:"CV đã tạo",         value:2,                                        icon: FileText,      color:"from-violet-500 to-purple-600",   href:"/student/cv" },
-    { label:"Kỳ thực tập",       value:1,                                        icon: GraduationCap, color:"from-amber-500 to-orange-500",    href:"/student/internships" },
-    { label:"Company Tour",      value:3,                                        icon: Camera,        color:"from-indigo-500 to-blue-600",     href:"/student/company-tour" },
-    { label:"Career Fair",       value:2,                                        icon: CalendarDays,  color:"from-rose-500 to-pink-600",       href:"/student/career-fair" },
+    { label:"CV đã tạo",         value:2,                                        icon: FileText,      color:"from-brand-500 to-teal-700",   href:"/student/cv" },
+    { label:"Kỳ thực tập",       value:1,                                        icon: GraduationCap, color:"from-emerald-500 to-teal-500",    href:"/student/internships" },
+    { label:"Company Tour",      value:3,                                        icon: Camera,        color:"from-brand-500 to-blue-600",     href:"/student/company-tour" },
+    { label:"Career Fair",       value:2,                                        icon: CalendarDays,  color:"from-brand-500 to-brand-600",       href:"/student/career-fair" },
     { label:"Việc đã ứng tuyển", value: candidateStats?.totalApplications ?? 0, icon: Briefcase,     color:"from-teal-500 to-emerald-600",    href:"/student/jobs" },
-    { label:"Thông báo mới",     value:5,                                        icon: Bell,          color:"from-red-500 to-rose-600",        href:"/student/notifications" },
+    { label:"Thông báo mới",     value:5,                                        icon: Bell,          color:"from-brand-500 to-brand-600",        href:"/student/notifications" },
   ].filter(k =>
     (k.href !== "/student/company-tour" || tourVisible) &&
     (k.href !== "/student/career-fair" || careerFairVisible)
@@ -136,7 +136,7 @@ export default function StudentDashboard() {
               <h2 className="font-extrabold text-slate-800 flex items-center gap-2"><GraduationCap className="w-5 h-5 text-amber-500" />Kỳ thực tập hiện tại</h2>
               <Link href="/student/internships"><a className="text-xs text-emerald-600 hover:underline flex items-center gap-1">Chi tiết<ChevronRight className="w-3.5 h-3.5" /></a></Link>
             </div>
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 rounded-2xl p-4 mb-4">
+            <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-amber-100 rounded-2xl p-4 mb-4">
               <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
                 <div>
                   <p className="font-extrabold text-slate-800">{INTERN.role}</p>
@@ -151,7 +151,7 @@ export default function StudentDashboard() {
                 <div><p className="text-xs text-slate-400">Kết thúc</p><p className="font-semibold text-slate-700 text-xs">{INTERN.end}</p></div>
               </div>
               <div className="flex justify-between mb-1"><span className="text-xs font-semibold text-slate-600">Tuần {INTERN.week}/{INTERN.totalWeeks}</span><span className="text-xs font-bold text-amber-600">{pct}%</span></div>
-              <div className="h-2 bg-amber-100 rounded-full"><div className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full" style={{width:`${pct}%`}} /></div>
+              <div className="h-2 bg-amber-100 rounded-full"><div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style={{width:`${pct}%`}} /></div>
               <div className="flex gap-4 mt-3 pt-3 border-t border-amber-200">
                 <span className="text-xs text-slate-500 flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />Báo cáo {INTERN.reportsDone}/{INTERN.reportsTotal}</span>
                 <span className="text-xs text-amber-600 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />Nộp báo cáo tuần 3 trước 20/06</span>
@@ -241,7 +241,7 @@ export default function StudentDashboard() {
            </div>
           <div className="bg-white rounded-2xl border border-slate-100 p-5">
              <div className="flex items-center justify-between mb-4">
-               <h2 className="font-extrabold text-slate-800 flex items-center gap-2"><TrendingUp className="w-5 h-5 text-violet-600" />Huy hiệu</h2>
+               <h2 className="font-extrabold text-slate-800 flex items-center gap-2"><TrendingUp className="w-5 h-5 text-cyan-700" />Huy hiệu</h2>
              </div>
             <div className="grid grid-cols-3 gap-3">
               {BADGES.map((b, i) => (

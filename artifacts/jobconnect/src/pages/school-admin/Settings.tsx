@@ -332,13 +332,13 @@ export default function SchoolAdminSettings() {
             </header>
 
             {!isDemoPreview && access.roles.length > 0 && !canEditProfile && (
-              <div className="rounded-xl border border-[#e8dfce] bg-[#faf5e9] px-4 py-3 text-sm leading-6 text-[#806b45]" role="note" data-testid="status-school-profile-read-only">
+              <div className="rounded-xl border border-[#e8dfce] bg-[#faf5e9] px-4 py-3 text-sm leading-6 text-amber-800" role="note" data-testid="status-school-profile-read-only">
                 Vai trò hiện tại không được chỉnh sửa hồ sơ tổ chức. Bạn vẫn có thể xem danh sách nhân sự và phạm vi quyền được cấp.
               </div>
             )}
 
             {isDemoPreview && (
-              <div className="rounded-2xl border border-[#ead9b1] bg-[#fffaf0] px-5 py-4 text-sm leading-6 text-[#735c2e]" role="note" data-testid="status-demo-preview">
+              <div className="rounded-2xl border border-[#ead9b1] bg-[#fffaf0] px-5 py-4 text-sm leading-6 text-amber-800" role="note" data-testid="status-demo-preview">
                 <strong className="font-semibold">Bản xem thử:</strong> thông tin bên dưới chỉ là dữ liệu minh họa, không lấy từ hồ sơ trường thật và không thể lưu.{" "}
                 <Link href="/sign-in" className="font-semibold underline underline-offset-2" data-testid="link-school-sign-in">
                   Đăng nhập bằng tài khoản trường
@@ -354,14 +354,14 @@ export default function SchoolAdminSettings() {
                 <div className="flex items-start gap-3">
                   <div className="rounded-xl bg-[#f7e7df] p-2 text-[#a9573d]"><AlertCircle className="h-5 w-5" /></div>
                   <div className="flex-1">
-                    <h2 className="font-display text-lg font-bold text-[#56382e]">Không tải được hồ sơ trường</h2>
-                    <p className="mt-1 text-sm leading-6 text-[#795f56]">
+                    <h2 className="font-display text-lg font-bold text-amber-900">Không tải được hồ sơ trường</h2>
+                    <p className="mt-1 text-sm leading-6 text-amber-800">
                       {profileQuery.error instanceof Error ? profileQuery.error.message : "Đã xảy ra lỗi khi kết nối. Thử tải lại hồ sơ."}
                     </p>
                     <Button
                       type="button"
                       variant="outline"
-                      className="mt-4 rounded-xl border-[#dfc3b6] bg-white text-[#754b3e] hover:bg-[#fff1e9]"
+                      className="mt-4 rounded-xl border-slate-300 bg-white text-teal-700 hover:bg-teal-50"
                       data-testid="button-retry-profile"
                       onClick={() => profileQuery.refetch()}
                     >
@@ -405,7 +405,7 @@ export default function SchoolAdminSettings() {
                       <div className="hidden items-center gap-2 rounded-xl border border-[#d2e2dd] bg-white/70 px-3 py-2 text-xs font-medium text-[#54736f] sm:flex">
                         {isDemoPreview ? (
                           <>
-                            <ShieldCheck className="h-4 w-4 text-[#a4733d]" />
+                            <ShieldCheck className="h-4 w-4 text-teal-700" />
                             Đăng nhập để chỉnh sửa
                           </>
                         ) : (
@@ -497,7 +497,7 @@ export default function SchoolAdminSettings() {
 
                       <section className="rounded-2xl border border-[#e0e9e7] bg-white p-5 shadow-[0_8px_24px_rgba(28,65,67,0.035)] md:p-7">
                         <div className="mb-6 flex items-start gap-3 border-b border-[#edf1ef] pb-5">
-                          <div className="rounded-xl bg-[#f8f1e9] p-2.5 text-[#a4733d]"><Phone className="h-5 w-5" /></div>
+                          <div className="rounded-xl bg-teal-50 p-2.5 text-teal-700"><Phone className="h-5 w-5" /></div>
                           <div>
                             <h2 className="font-display text-lg font-bold text-[#203c45]">Thông tin liên hệ chính</h2>
                             <p className="mt-1 text-sm text-[#788a8e]">Thông tin chung trên hồ sơ trường; thêm các đầu mối theo từng vai trò ở phần bên dưới.</p>
@@ -515,7 +515,7 @@ export default function SchoolAdminSettings() {
                         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#67817d]">Trạng thái biểu mẫu</p>
                         {isDemoPreview ? (
                           <div className="mt-3 flex items-start gap-2.5" role="status" data-testid="status-demo-read-only">
-                            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#a4733d]" />
+                            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
                             <p className="text-sm font-medium leading-5 text-[#745127]">Chỉ xem được trong chế độ minh họa. Không có thay đổi nào được gửi lên máy chủ.</p>
                           </div>
                         ) : isDirty ? (
@@ -523,7 +523,7 @@ export default function SchoolAdminSettings() {
                             <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#c7853d]" />
                             <div>
                               <p className="text-sm font-semibold text-[#745127]">Có thay đổi chưa lưu</p>
-                              <p className="mt-1 text-xs leading-5 text-[#8a7455]">Thông tin chỉ được cập nhật sau khi bạn lưu.</p>
+                              <p className="mt-1 text-xs leading-5 text-teal-700">Thông tin chỉ được cập nhật sau khi bạn lưu.</p>
                             </div>
                           </div>
                         ) : saveSucceeded ? (

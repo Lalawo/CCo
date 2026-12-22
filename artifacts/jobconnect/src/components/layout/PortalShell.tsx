@@ -33,11 +33,11 @@ export type PortalNavGroup = { label: string; items: PortalNavItem[] };
 
 type PortalMeta = { name: string; short: string; dot: string };
 export const PORTALS: Record<PortalId, PortalMeta> = {
-  candidate: { name: "Không gian ứng viên", short: "Ứng viên", dot: "bg-[#bd1e46]" },
+  candidate: { name: "Không gian ứng viên", short: "Ứng viên", dot: "bg-brand-600" },
   student: { name: "Không gian sinh viên", short: "Sinh viên", dot: "bg-emerald-400" },
   employer: { name: "Không gian nhà tuyển dụng", short: "Nhà tuyển dụng", dot: "bg-sky-400" },
   school: { name: "Không gian nhà trường", short: "Nhà trường", dot: "bg-amber-400" },
-  admin: { name: "Quản trị nền tảng", short: "Quản trị", dot: "bg-violet-400" },
+  admin: { name: "Quản trị nền tảng", short: "Quản trị", dot: "bg-cyan-400" },
 };
 
 export type PortalShellProps = {
@@ -72,7 +72,7 @@ const defaultActive = (location: string, href: string, exact?: boolean) => {
 function Badge({ value, active }: { value: number | string; active: boolean }) {
   if (typeof value === "number") {
     if (value <= 0) return null;
-    return <span className="min-w-5 rounded-full bg-[#bd1e46] px-1.5 text-center text-[11px] font-bold leading-5 text-white">{value > 99 ? "99+" : value}</span>;
+    return <span className="min-w-5 rounded-full bg-brand-600 px-1.5 text-center text-[11px] font-bold leading-5 text-white">{value > 99 ? "99+" : value}</span>;
   }
   return <span className={`rounded-full px-1.5 text-[10px] font-semibold leading-4 ${active ? "bg-white/20 text-white" : "bg-white/10 text-slate-300"}`}>{value}</span>;
 }
@@ -133,8 +133,8 @@ export default function PortalShell(props: PortalShellProps) {
       <Link key={item.href + item.label} href={item.href} aria-current={on ? "page" : undefined}
         data-testid={`portal-nav-${pathOf(item.href).split("/").filter(Boolean).join("-") || "home"}`}
         className={`group relative mb-0.5 flex items-center gap-2.5 rounded-lg px-3 ${dense ? "py-1.5" : "py-2"} text-[13px] font-medium transition-colors ${on ? "bg-white/[.09] text-white" : "text-slate-400 hover:bg-white/[.05] hover:text-white"}`}>
-        {on && <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-[#bd1e46]" />}
-        <Icon className={`h-4 w-4 shrink-0 ${on ? "text-[#ff6b8b]" : ""}`} aria-hidden />
+        {on && <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-brand-600" />}
+        <Icon className={`h-4 w-4 shrink-0 ${on ? "text-cyan-300" : ""}`} aria-hidden />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
         {item.external && <ExternalLink className="h-3 w-3 opacity-50" aria-hidden />}
         {badge !== undefined && <Badge value={badge} active={on} />}
@@ -145,12 +145,12 @@ export default function PortalShell(props: PortalShellProps) {
   return (
     <div className="flex min-h-[100dvh] bg-[#f5f6f8] text-[#141d2f]">
       <aside id="portal-navigation" aria-label={`Điều hướng ${meta.short.toLowerCase()}`}
-        className={`${menuOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-[#0b1220] transition-transform duration-300 md:sticky md:top-0 md:h-[100dvh] md:translate-x-0`}>
+        className={`${menuOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-brand-950 transition-transform duration-300 md:sticky md:top-0 md:h-[100dvh] md:translate-x-0`}>
         <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/[.06] px-4">
           <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5" aria-label="Về trang chủ CareerConnect.vn">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#bd1e46] font-display text-sm font-bold text-white">C</span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 font-display text-sm font-bold text-white">C</span>
             <span className="min-w-0">
-              <span className="block font-display text-[15px] font-bold leading-none tracking-tight text-white">CareerConnect<span className="text-[#ff6b8b]">.vn</span></span>
+              <span className="block font-display text-[15px] font-bold leading-none tracking-tight text-white">CareerConnect<span className="text-cyan-300">.vn</span></span>
               <span className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-400"><span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />{meta.short}</span>
             </span>
           </Link>
@@ -162,7 +162,7 @@ export default function PortalShell(props: PortalShellProps) {
             {(() => {
               const body = (
                 <span className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#bd1e46] to-[#7a1430] text-xs font-bold text-white">{identity.initials}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-brand-900 text-xs font-bold text-white">{identity.initials}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold text-white">{identity.title}</span>
                     {identity.subtitle && <span className="block truncate text-[11px] text-slate-400">{identity.subtitle}</span>}
@@ -174,7 +174,7 @@ export default function PortalShell(props: PortalShellProps) {
             {identity.extra && <div className="mt-2">{identity.extra}</div>}
           </div>
           {primaryAction && (
-            <Link href={primaryAction.href} className="mt-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-[#bd1e46] text-[13px] font-semibold text-white shadow-[0_6px_20px_-8px_rgba(197,30,75,.8)] transition-colors hover:bg-[#a91840]">
+            <Link href={primaryAction.href} className="mt-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[13px] font-semibold text-white shadow-[0_6px_20px_-8px_rgba(22,104,220,.8)] transition-colors hover:bg-brand-700">
               <primaryAction.icon className="h-4 w-4" aria-hidden />{primaryAction.label}
             </Link>
           )}
@@ -209,7 +209,7 @@ export default function PortalShell(props: PortalShellProps) {
           )}
           {onSignOut && (
             <button type="button" onClick={onSignOut} data-testid="portal-sign-out"
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate-400 hover:bg-[#bd1e46]/15 hover:text-[#ff9bb1]">
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate-400 hover:bg-brand-600/15 hover:text-cyan-300">
               <LogOut className="h-4 w-4" aria-hidden />Đăng xuất
             </button>
           )}
@@ -217,7 +217,7 @@ export default function PortalShell(props: PortalShellProps) {
         </div>
       </aside>
 
-      {menuOpen && <button type="button" aria-label="Đóng menu điều hướng" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 bg-[#0b1220]/60 md:hidden" />}
+      {menuOpen && <button type="button" aria-label="Đóng menu điều hướng" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 bg-brand-950/60 md:hidden" />}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-[#e6e8ed] bg-white/90 px-4 backdrop-blur md:px-6">
@@ -238,12 +238,12 @@ export default function PortalShell(props: PortalShellProps) {
             {notifications && (
               <Link href={notifications.href} aria-label={`Thông báo${notifications.unread ? ` (${notifications.unread} chưa đọc)` : ""}`} className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100">
                 <Bell className="h-5 w-5" />
-                {notifications.unread > 0 && <span className="absolute right-1 top-1 min-w-4 rounded-full bg-[#bd1e46] px-1 text-center text-[10px] font-bold leading-4 text-white">{notifications.unread > 9 ? "9+" : notifications.unread}</span>}
+                {notifications.unread > 0 && <span className="absolute right-1 top-1 min-w-4 rounded-full bg-brand-600 px-1 text-center text-[10px] font-bold leading-4 text-white">{notifications.unread > 9 ? "9+" : notifications.unread}</span>}
               </Link>
             )}
             {user && (
               <span className="ml-1 hidden items-center gap-2 border-l border-[#e6e8ed] pl-3 sm:flex">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#141d2f] text-xs font-bold text-white">{initials(user.name)}</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-950 text-xs font-bold text-white">{initials(user.name)}</span>
                 <span className="hidden max-w-[160px] xl:block"><span className="block truncate text-sm font-semibold leading-tight">{user.name}</span>{user.detail && <span className="block truncate text-xs text-[#667085]">{user.detail}</span>}</span>
               </span>
             )}
@@ -259,9 +259,9 @@ export default function PortalShell(props: PortalShellProps) {
             const on = active(tab.href, tab.exact);
             const Icon = tab.icon;
             return (
-              <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${on ? "text-[#bd1e46]" : "text-[#667085]"}`}>
+              <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${on ? "text-brand-600" : "text-[#667085]"}`}>
                 <Icon className="h-5 w-5" aria-hidden />{tab.label}
-                {typeof tab.badge === "number" && tab.badge > 0 && <span className="absolute right-[calc(50%-18px)] top-1 h-2 w-2 rounded-full bg-[#bd1e46]" />}
+                {typeof tab.badge === "number" && tab.badge > 0 && <span className="absolute right-[calc(50%-18px)] top-1 h-2 w-2 rounded-full bg-brand-600" />}
               </Link>
             );
           })}

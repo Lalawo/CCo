@@ -20,8 +20,8 @@ export function NotificationList() {
         <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {notifications.data.map((n) => {
             const body = (
-              <div className={`flex gap-3 p-4 ${n.readAt ? "" : "bg-violet-50/60"}`}>
-                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${n.readAt ? "bg-slate-100 text-slate-400" : "bg-violet-100 text-violet-700"}`}><Bell className="h-4 w-4" /></span>
+              <div className={`flex gap-3 p-4 ${n.readAt ? "" : "bg-cyan-50/60"}`}>
+                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${n.readAt ? "bg-slate-100 text-slate-400" : "bg-cyan-100 text-cyan-800"}`}><Bell className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm ${n.readAt ? "text-slate-700" : "font-semibold text-slate-900"}`}>{n.title}</p>
                   {n.body && <p className="mt-0.5 text-sm text-slate-600">{n.body}</p>}

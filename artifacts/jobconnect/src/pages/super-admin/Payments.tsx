@@ -13,7 +13,7 @@ const MRR = 482;
 const ARR = MRR * 12;
 
 const PLAN_REVENUE = [
-  { plan: "Enterprise – Trường học",    count: 8,   unitPrice: 15,  total: 120, color: "bg-violet-500" },
+  { plan: "Enterprise – Trường học",    count: 8,   unitPrice: 15,  total: 120, color: "bg-cyan-600" },
   { plan: "Enterprise – Doanh nghiệp",  count: 12,  unitPrice: 20,  total: 240, color: "bg-red-500" },
   { plan: "Professional – Doanh nghiệp",count: 28,  unitPrice: 5,   total: 140, color: "bg-blue-500" },
   { plan: "Basic – Doanh nghiệp",       count: 45,  unitPrice: 2,   total: 90,  color: "bg-slate-400" },
@@ -129,7 +129,7 @@ export default function SuperAdminPayments() {
           {[
             { label: "MRR",            value: `₫${MRR}M`,               change: "+6.2%", up: true,  icon: DollarSign,    color: "text-green-600 bg-green-50 border-green-100" },
             { label: "ARR",            value: `₫${(ARR/1000).toFixed(1)}B`, change: "+6.2%", up: true, icon: TrendingUp, color: "text-blue-600 bg-blue-50 border-blue-100" },
-            { label: "Tổng khách hàng",value: `${txns.length + 606}`,   change: "+24",   up: true,  icon: Users,         color: "text-violet-600 bg-violet-50 border-violet-100" },
+            { label: "Tổng khách hàng",value: `${txns.length + 606}`,   change: "+24",   up: true,  icon: Users,         color: "text-cyan-700 bg-cyan-50 border-cyan-100" },
             { label: "Churn Rate",     value: "2.1%",                    change: "-0.3%", up: false, icon: ArrowDownRight,color: "text-emerald-600 bg-emerald-50 border-emerald-100" },
           ].map((k) => {
             const Icon = k.icon;

@@ -22,8 +22,8 @@ const ALL: Notif[] = [
 const TYPE_CFG: Record<NType,{label:string;icon:React.ElementType;color:string;dot:string}> = {
   job:       { label:"Việc làm",     icon:Briefcase,    color:"text-blue-600",    dot:"bg-blue-500"    },
   internship:{ label:"Thực tập",     icon:GraduationCap,color:"text-amber-600",   dot:"bg-amber-500"   },
-  tour:      { label:"Company Tour", icon:Camera,       color:"text-indigo-600",  dot:"bg-indigo-500"  },
-  fair:      { label:"Career Fair",  icon:CalendarDays, color:"text-rose-600",    dot:"bg-rose-500"    },
+  tour:      { label:"Company Tour", icon:Camera,       color:"text-brand-600",  dot:"bg-brand-500"  },
+  fair:      { label:"Career Fair",  icon:CalendarDays, color:"text-brand-600",    dot:"bg-brand-500"    },
   learning:  { label:"Học tập",      icon:BookOpen,     color:"text-teal-600",    dot:"bg-teal-500"    },
   school:    { label:"Trường học",   icon:Settings,     color:"text-green-600",   dot:"bg-green-500"   },
   system:    { label:"Hệ thống",     icon:Settings,     color:"text-slate-600",   dot:"bg-slate-400"   },

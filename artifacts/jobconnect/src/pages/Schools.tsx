@@ -56,8 +56,8 @@ export default function Schools() {
               onClick={() => setActiveRegion(region)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 activeRegion === region
-                  ? "bg-[#141d2f] text-white shadow-sm"
-                  : "border border-[#dfe3ea] bg-white text-[#475467] hover:border-[#c51e4b] hover:text-[#bd1e46]"
+                  ? "bg-brand-950 text-white shadow-sm"
+                  : "border border-[#dfe3ea] bg-white text-[#475467] hover:border-brand-600 hover:text-brand-600"
               }`}
             >
               {region}
@@ -87,12 +87,12 @@ export default function Schools() {
                 <Link key={school.id} href={`/truong-hoc/${school.id}`} className="group block">
                   <div className="overflow-hidden rounded-2xl border border-[#e6e8ed] bg-[#ffffff] transition-all duration-300 hover:border-[#a9c0b0] hover:shadow-lg flex flex-col h-full">
                     {/* Header gradient */}
-                    <div className={`h-2 ${i % 2 === 0 ? "bg-[#6e9a86]" : "bg-[#c47c5b]"}`} />
+                    <div className={`h-2 ${i % 2 === 0 ? "bg-teal-500" : "bg-brand-500"}`} />
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="flex items-start gap-4 mb-4">
                         <BrandAvatar name={school.name} src={school.logo} kind="school" className="h-14 w-14" />
                         <div className="flex-1 min-w-0">
-                          <h3 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[#141d2f] transition-colors group-hover:text-[#c51e4b]">{school.name}</h3>
+                          <h3 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[#141d2f] transition-colors group-hover:text-brand-600">{school.name}</h3>
                           <div className="flex items-center gap-1 text-xs text-[#667085]">
                             <MapPin className="w-3 h-3" />{school.province}{school.code && <span className="ml-1">· Mã {school.code}</span>}
                           </div>
@@ -111,12 +111,12 @@ export default function Schools() {
                           <p className="text-xs text-[#667085]">{school.studentCount == null ? "Chưa công khai" : "Sinh viên · theo dữ liệu"}</p>
                         </div>
                         <div className="rounded-xl border border-[#e6e8ed] bg-[#f6f7f9] p-3 text-center">
-                          <p className="line-clamp-2 text-sm font-bold text-[#bd1e46]">{school.type || "—"}</p>
+                          <p className="line-clamp-2 text-sm font-bold text-brand-600">{school.type || "—"}</p>
                           <p className="text-xs text-[#667085]">Loại trường</p>
                         </div>
                       </div>
 
-                      <Button variant="outline" className="w-full border-[#e6e8ed] text-[#bd1e46] transition-colors group-hover:border-[#c51e4b] group-hover:bg-[#fdf0f3] text-sm">
+                      <Button variant="outline" className="w-full border-[#e6e8ed] text-brand-600 transition-colors group-hover:border-brand-600 group-hover:bg-brand-50 text-sm">
                         Xem chi tiết <ChevronRight className="w-4 h-4 ml-1" />
                       </Button>
                     </div>

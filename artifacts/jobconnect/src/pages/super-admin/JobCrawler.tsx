@@ -136,7 +136,7 @@ export default function JobCrawler() {
 
   const cards = [
     { label: "Tin tuyển dụng hiện có", value: data?.dataset.jobs ?? 0, icon: Database, color: "text-blue-600 bg-blue-50" },
-    { label: "Doanh nghiệp hiện có", value: data?.dataset.companies ?? 0, icon: Building2, color: "text-violet-600 bg-violet-50" },
+    { label: "Doanh nghiệp hiện có", value: data?.dataset.companies ?? 0, icon: Building2, color: "text-cyan-700 bg-cyan-50" },
     { label: "Số tin mỗi lượt", value: data?.adaptiveRate.batchLimit ?? 0, icon: Gauge, color: "text-amber-600 bg-amber-50" },
     { label: "Nghỉ giữa yêu cầu", value: `${((data?.adaptiveRate.delayMs ?? 0) / 1000).toFixed(1)} giây`, icon: Clock3, color: "text-emerald-600 bg-emerald-50" },
   ];

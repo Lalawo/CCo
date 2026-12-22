@@ -27,11 +27,11 @@ export function InterviewQuestionsPage() {
           <Card>
             <label className="relative block">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#98a1b2]" />
-              <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm câu hỏi, ví dụ: điểm yếu, lương, nghỉ việc…" className="w-full rounded-md border border-[#dfe2e9] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#bd1e46]" data-testid="interview-search" />
+              <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm câu hỏi, ví dụ: điểm yếu, lương, nghỉ việc…" className="w-full rounded-md border border-[#dfe2e9] py-2 pl-9 pr-3 text-sm outline-none focus:border-brand-600" data-testid="interview-search" />
             </label>
             <div className="mt-3 flex flex-wrap gap-2">
               {[{ id: "all", label: `Tất cả (${INTERVIEW_QUESTIONS.length})` }, ...INTERVIEW_GROUPS.map(g => ({ id: g.id, label: g.label }))].map(g => (
-                <button key={g.id} type="button" onClick={() => setGroup(g.id)} className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${group === g.id ? "border-[#bd1e46] bg-[#bd1e46] text-white" : "border-[#dfe2e9] bg-white text-[#4a556b] hover:border-[#bd1e46] hover:text-[#bd1e46]"}`}>{g.label}</button>
+                <button key={g.id} type="button" onClick={() => setGroup(g.id)} className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${group === g.id ? "border-brand-600 bg-brand-600 text-white" : "border-[#dfe2e9] bg-white text-[#4a556b] hover:border-brand-600 hover:text-brand-600"}`}>{g.label}</button>
               ))}
             </div>
             {groupInfo && <p className="mt-3 text-[13px] leading-6 text-[#4a556b]">{groupInfo.description}</p>}
@@ -44,7 +44,7 @@ export function InterviewQuestionsPage() {
             return (
               <Card key={item.id} className="p-0">
                 <button type="button" onClick={() => setOpen(expanded ? null : item.id)} className="flex w-full items-start gap-3 p-5 text-left" aria-expanded={expanded}>
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#fdeef2] text-xs font-bold text-[#bd1e46]">{index + 1}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand-600">{index + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-bold text-[#172235]">{item.question}</span>
                     <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wide text-[#98a1b2]">{g?.label}</span>
@@ -59,7 +59,7 @@ export function InterviewQuestionsPage() {
                       <ul className="mt-1 list-disc space-y-1 pl-5">{item.tips.map(t => <li key={t}>{t}</li>)}</ul>
                     </div>
                     {item.sample && <div className="rounded-lg border border-[#e3f1e8] bg-[#f3faf5] p-3"><p className="font-bold text-[#1f7a46]">Câu trả lời tham khảo</p><p className="mt-1 text-[#2f4a3a]">{item.sample}</p></div>}
-                    {item.avoid && <p className="rounded-lg border border-[#f6dfe4] bg-[#fff7f6] p-3"><b className="text-[#a91840]">Nên tránh: </b>{item.avoid}</p>}
+                    {item.avoid && <p className="rounded-lg border border-brand-100 bg-[#fff7f6] p-3"><b className="text-brand-700">Nên tránh: </b>{item.avoid}</p>}
                   </div>
                 )}
               </Card>

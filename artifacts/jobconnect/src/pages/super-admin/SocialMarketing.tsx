@@ -31,7 +31,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType; badge?: string }[
 
 const PLATFORMS = [
   { id: "facebook",  label: "Facebook",  icon: Facebook,    color: "text-blue-600",  bg: "bg-blue-50",  border: "border-blue-200"  },
-  { id: "linkedin",  label: "LinkedIn",  icon: Linkedin,    color: "text-indigo-600", bg: "bg-indigo-50", border: "border-indigo-200" },
+  { id: "linkedin",  label: "LinkedIn",  icon: Linkedin,    color: "text-brand-600", bg: "bg-brand-50", border: "border-brand-200" },
   { id: "zalo",      label: "Zalo OA",   icon: MessageCircle, color: "text-sky-600", bg: "bg-sky-50",   border: "border-sky-200"   },
   { id: "telegram",  label: "Telegram",  icon: Send,        color: "text-cyan-600",  bg: "bg-cyan-50",  border: "border-cyan-200"  },
   { id: "tiktok",    label: "TikTok",    icon: Globe,       color: "text-pink-600",  bg: "bg-pink-50",  border: "border-pink-200"  },
@@ -76,11 +76,11 @@ const HISTORY_ITEMS = [
 
 const STATUS_META: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   draft:         { label: "Draft",            color: "bg-slate-100 text-slate-600",    icon: Edit2 },
-  ai_generated:  { label: "AI Generated",     color: "bg-violet-100 text-violet-700",  icon: Sparkles },
+  ai_generated:  { label: "AI Generated",     color: "bg-cyan-100 text-cyan-800",  icon: Sparkles },
   waiting:       { label: "Chờ duyệt",        color: "bg-amber-100 text-amber-700",    icon: AlertCircle },
   approved:      { label: "Đã duyệt",         color: "bg-emerald-100 text-emerald-700", icon: CheckCircle2 },
   scheduled:     { label: "Lên lịch",         color: "bg-blue-100 text-blue-700",      icon: Calendar },
-  publishing:    { label: "Đang đăng",        color: "bg-indigo-100 text-indigo-700",  icon: RefreshCw },
+  publishing:    { label: "Đang đăng",        color: "bg-brand-100 text-brand-700",  icon: RefreshCw },
   published:     { label: "Đã đăng",          color: "bg-green-100 text-green-700",    icon: CheckCircle2 },
   failed:        { label: "Thất bại",         color: "bg-red-100 text-red-700",        icon: XCircle },
 };
@@ -110,8 +110,8 @@ function DashboardTab() {
     { label: "Đang trong Queue",    value: "7",     sub: "2 chờ duyệt",         icon: Clock,        color: "text-amber-600",   bg: "bg-amber-50"   },
     { label: "Lỗi cần xử lý",      value: "1",     sub: "Facebook token hết hạn", icon: XCircle,   color: "text-red-600",     bg: "bg-red-50"     },
     { label: "Tổng lượt tiếp cận", value: "11,740", sub: "+18% tuần này",       icon: TrendingUp,   color: "text-blue-600",    bg: "bg-blue-50"    },
-    { label: "Tổng lượt click",     value: "510",   sub: "CTR 4.3%",            icon: Target,       color: "text-indigo-600",  bg: "bg-indigo-50"  },
-    { label: "Lượt Apply từ MXH",   value: "28",    sub: "↑12 so với tuần trước", icon: Users,      color: "text-violet-600",  bg: "bg-violet-50"  },
+    { label: "Tổng lượt click",     value: "510",   sub: "CTR 4.3%",            icon: Target,       color: "text-brand-600",  bg: "bg-brand-50"  },
+    { label: "Lượt Apply từ MXH",   value: "28",    sub: "↑12 so với tuần trước", icon: Users,      color: "text-cyan-700",  bg: "bg-cyan-50"  },
   ];
 
   const PLATFORM_STATS = [
@@ -308,8 +308,8 @@ function AIContentTab() {
 
         {generating && (
           <div className="bg-white border rounded-2xl h-80 flex flex-col items-center justify-center">
-            <div className="w-12 h-12 rounded-2xl bg-violet-100 flex items-center justify-center mb-3 animate-pulse">
-              <Sparkles className="w-6 h-6 text-violet-600" />
+            <div className="w-12 h-12 rounded-2xl bg-cyan-100 flex items-center justify-center mb-3 animate-pulse">
+              <Sparkles className="w-6 h-6 text-cyan-700" />
             </div>
             <p className="text-slate-600 font-medium">AI đang tạo nội dung...</p>
             <p className="text-xs text-slate-400 mt-1">Facebook × 3 · LinkedIn × 1 · Zalo × 1 · Telegram × 1</p>
@@ -401,7 +401,7 @@ const OAUTH_PLATFORMS: OAuthPlatform[] = [
   },
   {
     id: "linkedin", label: "LinkedIn", provider: "Microsoft", icon: Linkedin,
-    color: "text-indigo-600", bg: "bg-indigo-50", border: "border-indigo-200",
+    color: "text-brand-600", bg: "bg-brand-50", border: "border-brand-200",
     version: "v2", enabled: true, health: "ok",
     clientId: "86abc123def456gh", clientSecret: "••••••••••••••••",
     oauthUrl: "https://www.linkedin.com/oauth/v2/authorization",
@@ -434,7 +434,7 @@ const OAUTH_PLATFORMS: OAuthPlatform[] = [
   },
   {
     id: "tiktok", label: "TikTok", provider: "ByteDance", icon: Globe,
-    color: "text-pink-600", bg: "bg-pink-50", border: "border-pink-200",
+    color: "text-brand-600", bg: "bg-brand-50", border: "border-brand-200",
     version: "v2", enabled: false, health: "unconfigured",
     clientId: "", clientSecret: "",
     oauthUrl: "https://www.tiktok.com/v2/auth/authorize/",
@@ -511,8 +511,8 @@ function PlatformManagementTab() {
       {/* Summary bar */}
       <div className="bg-white border rounded-2xl p-4 flex items-center gap-6 flex-wrap">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-            <Server className="w-5 h-5 text-indigo-600" />
+          <div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center">
+            <Server className="w-5 h-5 text-brand-600" />
           </div>
           <div>
             <p className="text-sm font-semibold text-slate-800">{enabledCount} / {platforms.length} nền tảng đang bật</p>
@@ -1080,14 +1080,14 @@ export default function SocialMarketing() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-brand-600 flex items-center justify-center">
                 <Share2 className="w-4 h-4 text-white" />
               </div>
               Social Marketing Center
             </h1>
             <p className="text-slate-500 text-sm mt-1">AI tự động tạo và đăng nội dung tuyển dụng lên mạng xã hội</p>
           </div>
-          <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:opacity-90">
+          <Button className="bg-gradient-to-r from-blue-600 to-brand-600 text-white hover:opacity-90">
             <Zap className="w-4 h-4 mr-2" />Tạo chiến dịch mới
           </Button>
         </div>

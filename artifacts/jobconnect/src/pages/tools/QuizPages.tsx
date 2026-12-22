@@ -22,15 +22,15 @@ export function PersonalityHubPage() {
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="quiz-list">
         {QUIZZES.map(q => (
-          <Link key={q.slug} href={quizPath(q.slug)} className="group flex flex-col rounded-xl border border-[#e4e7ed] bg-white p-5 transition hover:border-[#bd1e46] hover:shadow-md" data-testid={`quiz-card-${q.slug}`}>
-            <span className="w-fit rounded-full bg-[#f8f0f2] px-2.5 py-1 text-[11px] font-bold text-[#bd1e46]">{q.menuLabel}</span>
-            <h2 className="mt-3 text-[15px] font-bold text-[#172235] group-hover:text-[#bd1e46]">{q.name}</h2>
+          <Link key={q.slug} href={quizPath(q.slug)} className="group flex flex-col rounded-xl border border-[#e4e7ed] bg-white p-5 transition hover:border-brand-600 hover:shadow-md" data-testid={`quiz-card-${q.slug}`}>
+            <span className="w-fit rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-600">{q.menuLabel}</span>
+            <h2 className="mt-3 text-[15px] font-bold text-[#172235] group-hover:text-brand-600">{q.name}</h2>
             <p className="mt-1.5 flex-1 text-[13px] leading-6 text-[#5b6577]">{q.summary}</p>
             <div className="mt-4 flex items-center gap-4 text-[11px] text-[#7a8495]">
               <span className="inline-flex items-center gap-1"><ListChecks className="h-3.5 w-3.5" />{q.items.length} câu</span>
               <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Khoảng {q.minutes} phút</span>
             </div>
-            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#bd1e46]">Làm bài ngay <ArrowRight className="h-3.5 w-3.5" /></span>
+            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-600">Làm bài ngay <ArrowRight className="h-3.5 w-3.5" /></span>
           </Link>
         ))}
       </div>
@@ -55,7 +55,7 @@ export function QuizPage() {
   const { slug } = useParams<{ slug: string }>();
   const quiz = findQuiz(slug ?? "");
   if (!quiz) {
-    return <ToolPage title="Không tìm thấy bài trắc nghiệm" description="Bài trắc nghiệm này không tồn tại hoặc đã được đổi địa chỉ." crumbs={[{ label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach" }]}><Link href="/cong-cu/trac-nghiem-tinh-cach" className="text-sm font-semibold text-[#bd1e46]">Xem tất cả bài trắc nghiệm</Link></ToolPage>;
+    return <ToolPage title="Không tìm thấy bài trắc nghiệm" description="Bài trắc nghiệm này không tồn tại hoặc đã được đổi địa chỉ." crumbs={[{ label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach" }]}><Link href="/cong-cu/trac-nghiem-tinh-cach" className="text-sm font-semibold text-brand-600">Xem tất cả bài trắc nghiệm</Link></ToolPage>;
   }
   return <QuizRunner key={quiz.slug} quiz={quiz} />;
 }
@@ -85,25 +85,25 @@ function QuizRunner({ quiz }: { quiz: Quiz }) {
           <Card>
             <Article sections={quiz.intro} />
             <div className="mt-5"><Notice>{quiz.disclaimer}</Notice></div>
-            <button type="button" onClick={() => setStage("test")} className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-[#c51e4b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#a91840]" data-testid="button-start-quiz">Bắt đầu làm bài <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setStage("test")} className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700" data-testid="button-start-quiz">Bắt đầu làm bài <ArrowRight className="h-4 w-4" /></button>
           </Card>
         )}
 
         {stage === "test" && (
           <Card>
             <div className="flex items-center justify-between text-xs text-[#5b6577]"><span>Trang {page + 1}/{pages}</span><span>Đã trả lời {answered}/{quiz.items.length}</span></div>
-            <div className="mt-2 h-1.5 rounded-full bg-[#eef0f4]"><div className="h-1.5 rounded-full bg-[#bd1e46] transition-all" style={{ width: `${(answered / quiz.items.length) * 100}%` }} /></div>
+            <div className="mt-2 h-1.5 rounded-full bg-[#eef0f4]"><div className="h-1.5 rounded-full bg-brand-600 transition-all" style={{ width: `${(answered / quiz.items.length) * 100}%` }} /></div>
             <ol className="mt-5 space-y-5" start={page * PAGE_SIZE + 1}>
               {pageItems.map((item, idx) => (
                 <li key={item.id} className="rounded-lg border border-[#eef0f4] p-4" data-testid={`question-${item.id}`}>
-                  <p className="text-[13px] font-semibold leading-6 text-[#172235]"><span className="mr-1 text-[#bd1e46]">{page * PAGE_SIZE + idx + 1}.</span>{"text" in item ? item.text : "Mô tả nào đúng với bạn hơn?"}</p>
+                  <p className="text-[13px] font-semibold leading-6 text-[#172235]"><span className="mr-1 text-brand-600">{page * PAGE_SIZE + idx + 1}.</span>{"text" in item ? item.text : "Mô tả nào đúng với bạn hơn?"}</p>
                   <div className={`mt-3 grid gap-2 ${quiz.kind === "likert" ? "sm:grid-cols-5" : quiz.kind === "choice" ? "sm:grid-cols-2" : ""}`}>
                     {optionsFor(quiz, item.id).map((label, value) => {
                       const selected = answers[item.id] === value;
                       return (
                         <button key={value} type="button" onClick={() => setAnswers(a => ({ ...a, [item.id]: quiz.kind === "likert" ? value + 1 : value }))}
                           aria-pressed={quiz.kind === "likert" ? answers[item.id] === value + 1 : selected}
-                          className={`rounded-md border px-3 py-2 text-left text-xs leading-5 transition ${(quiz.kind === "likert" ? answers[item.id] === value + 1 : selected) ? "border-[#bd1e46] bg-[#f8f0f2] font-semibold text-[#b21e45]" : "border-[#e2e5eb] text-[#39445a] hover:border-[#bd1e46]/50"}`}>
+                          className={`rounded-md border px-3 py-2 text-left text-xs leading-5 transition ${(quiz.kind === "likert" ? answers[item.id] === value + 1 : selected) ? "border-brand-600 bg-brand-50 font-semibold text-brand-600" : "border-[#e2e5eb] text-[#39445a] hover:border-brand-600/50"}`}>
                           {quiz.kind === "choice" && <span className="mr-1 font-bold">{String.fromCharCode(65 + value)}.</span>}{label}
                         </button>
                       );
@@ -115,8 +115,8 @@ function QuizRunner({ quiz }: { quiz: Quiz }) {
             <div className="mt-5 flex items-center justify-between">
               <button type="button" disabled={page === 0} onClick={() => setPage(p => p - 1)} className="inline-flex items-center gap-1 rounded-md border border-[#dfe2e9] px-3 py-2 text-xs font-semibold text-[#3c475b] disabled:opacity-40"><ArrowLeft className="h-3.5 w-3.5" />Quay lại</button>
               {page < pages - 1
-                ? <button type="button" disabled={!pageDone} onClick={() => setPage(p => p + 1)} className="inline-flex items-center gap-1 rounded-md bg-[#c51e4b] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" data-testid="button-next-page">Tiếp tục <ArrowRight className="h-3.5 w-3.5" /></button>
-                : <button type="button" disabled={answered < quiz.items.length} onClick={() => setStage("result")} className="inline-flex items-center gap-1 rounded-md bg-[#c51e4b] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" data-testid="button-submit-quiz">Xem kết quả <CheckCircle2 className="h-3.5 w-3.5" /></button>}
+                ? <button type="button" disabled={!pageDone} onClick={() => setPage(p => p + 1)} className="inline-flex items-center gap-1 rounded-md bg-brand-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" data-testid="button-next-page">Tiếp tục <ArrowRight className="h-3.5 w-3.5" /></button>
+                : <button type="button" disabled={answered < quiz.items.length} onClick={() => setStage("result")} className="inline-flex items-center gap-1 rounded-md bg-brand-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" data-testid="button-submit-quiz">Xem kết quả <CheckCircle2 className="h-3.5 w-3.5" /></button>}
             </div>
             {!pageDone && <p className="mt-2 text-right text-[11px] text-[#8b94a3]">Trả lời tất cả câu trong trang để tiếp tục.</p>}
           </Card>
@@ -129,7 +129,7 @@ function QuizRunner({ quiz }: { quiz: Quiz }) {
             <div className="flex flex-wrap gap-3">
               <button type="button" onClick={restart} className="inline-flex items-center gap-1.5 rounded-md border border-[#dfe2e9] bg-white px-4 py-2 text-xs font-semibold text-[#3c475b]"><RotateCcw className="h-3.5 w-3.5" />Làm lại</button>
               <Link href="/cong-cu/trac-nghiem-tinh-cach" className="inline-flex items-center gap-1.5 rounded-md border border-[#dfe2e9] bg-white px-4 py-2 text-xs font-semibold text-[#3c475b]">Bài trắc nghiệm khác</Link>
-              <Link href="/viec-lam" className="inline-flex items-center gap-1.5 rounded-md bg-[#c51e4b] px-4 py-2 text-xs font-semibold text-white">Tìm việc phù hợp <ArrowRight className="h-3.5 w-3.5" /></Link>
+              <Link href="/viec-lam" className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-4 py-2 text-xs font-semibold text-white">Tìm việc phù hợp <ArrowRight className="h-3.5 w-3.5" /></Link>
             </div>
           </div>
         )}
@@ -150,9 +150,9 @@ function List({ title, items }: { title: string; items: string[] }) {
 
 function ResultHeader({ eyebrow, title, subtitle, text }: { eyebrow: string; title: string; subtitle?: string; text: string }) {
   return (
-    <Card className="bg-[#10182c] text-white">
+    <Card className="bg-brand-950 text-white">
       <p className="text-xs font-semibold uppercase tracking-wider text-white/60">{eyebrow}</p>
-      <p className="mt-1 font-display text-3xl font-extrabold text-[#ff7a96]" data-testid="quiz-result-title">{title}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold text-cyan-300" data-testid="quiz-result-title">{title}</p>
       {subtitle && <p className="mt-1 text-sm font-semibold">{subtitle}</p>}
       <p className="mt-3 text-[13px] leading-6 text-white/80">{text}</p>
     </Card>
@@ -181,8 +181,8 @@ function MbtiResult({ answers }: { answers: Answers }) {
       <div className="mt-4 space-y-4">
         {axes.map(a => (
           <div key={a.left}>
-            <div className="flex justify-between text-xs font-semibold"><span className={a.letter === a.left ? "text-[#bd1e46]" : "text-[#7a8495]"}>{a.left} – {a.leftName} {a.leftPct}%</span><span className={a.letter === a.right ? "text-[#bd1e46]" : "text-[#7a8495]"}>{a.rightPct}% {a.rightName} – {a.right}</span></div>
-            <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-[#eef0f4]"><div className="bg-[#bd1e46]" style={{ width: `${a.leftPct}%` }} /><div className="bg-[#2f3d57]" style={{ width: `${a.rightPct}%` }} /></div>
+            <div className="flex justify-between text-xs font-semibold"><span className={a.letter === a.left ? "text-brand-600" : "text-[#7a8495]"}>{a.left} – {a.leftName} {a.leftPct}%</span><span className={a.letter === a.right ? "text-brand-600" : "text-[#7a8495]"}>{a.rightPct}% {a.rightName} – {a.right}</span></div>
+            <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-[#eef0f4]"><div className="bg-brand-600" style={{ width: `${a.leftPct}%` }} /><div className="bg-[#2f3d57]" style={{ width: `${a.rightPct}%` }} /></div>
           </div>
         ))}
       </div>
@@ -211,7 +211,7 @@ function EnneagramResult({ answers }: { answers: Answers }) {
     </Card>
     <Card>
       <h2 className="text-sm font-bold text-[#172235]">Điểm của cả 9 nhóm</h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">{ENNEAGRAM_ORDER.map(t => <Bar key={t} label={`${t}. ${ENNEAGRAM_PROFILES[t].name}`} value={scores[t]} color={t === primary ? "#bd1e46" : "#2f3d57"} />)}</div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">{ENNEAGRAM_ORDER.map(t => <Bar key={t} label={`${t}. ${ENNEAGRAM_PROFILES[t].name}`} value={scores[t]} color={t === primary ? "#1668dc" : "#2f3d57"} />)}</div>
     </Card>
   </>;
 }
@@ -258,7 +258,7 @@ function HollandResult({ answers }: { answers: Answers }) {
         </Card>
       );
     })}
-    <Card><p className="text-[13px] leading-6 text-[#4a556b]">Bước tiếp theo: xem <Link href="/cong-cu/la-ban-huong-nghiep" className="font-semibold text-[#bd1e46]">La bàn hướng nghiệp</Link> để tìm hiểu lộ trình của khối ngành có mã Holland gần với {code}.</p></Card>
+    <Card><p className="text-[13px] leading-6 text-[#4a556b]">Bước tiếp theo: xem <Link href="/cong-cu/la-ban-huong-nghiep" className="font-semibold text-brand-600">La bàn hướng nghiệp</Link> để tìm hiểu lộ trình của khối ngành có mã Holland gần với {code}.</p></Card>
   </>;
 }
 
@@ -277,7 +277,7 @@ function IqResult({ answers }: { answers: Answers }) {
           const ok = answers[q.id] === q.answer;
           return (
             <li key={q.id} className="rounded-lg border border-[#eef0f4] p-3">
-              <p className="flex gap-2 text-[13px] font-semibold text-[#172235]">{ok ? <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2e8b57]" /> : <XCircle className="h-4 w-4 shrink-0 text-[#bd1e46]" />}<span>{i + 1}. {q.text}</span></p>
+              <p className="flex gap-2 text-[13px] font-semibold text-[#172235]">{ok ? <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2e8b57]" /> : <XCircle className="h-4 w-4 shrink-0 text-brand-600" />}<span>{i + 1}. {q.text}</span></p>
               <p className="mt-1 pl-6 text-xs text-[#5b6577]">Bạn chọn: {answers[q.id] !== undefined ? q.options[answers[q.id]] : "—"} · Đáp án đúng: <b>{q.options[q.answer]}</b></p>
               <p className="mt-1 pl-6 text-xs leading-5 text-[#4a556b]">{q.explanation}</p>
             </li>
@@ -309,7 +309,7 @@ function CareerChips({ title, careers }: { title: string; careers: string[] }) {
   return (
     <div>
       <h3 className="text-xs font-bold uppercase tracking-wide text-[#7a8495]">{title}</h3>
-      <div className="mt-2 flex flex-wrap gap-2">{careers.map(c => <Link key={c} href={`/viec-lam?q=${encodeURIComponent(c.split(",")[0])}`} className="rounded-full bg-[#f5f6f8] px-3 py-1.5 text-xs text-[#39445a] hover:bg-[#f8f0f2] hover:text-[#bd1e46]">{c}</Link>)}</div>
+      <div className="mt-2 flex flex-wrap gap-2">{careers.map(c => <Link key={c} href={`/viec-lam?q=${encodeURIComponent(c.split(",")[0])}`} className="rounded-full bg-[#f5f6f8] px-3 py-1.5 text-xs text-[#39445a] hover:bg-brand-50 hover:text-brand-600">{c}</Link>)}</div>
     </div>
   );
 }

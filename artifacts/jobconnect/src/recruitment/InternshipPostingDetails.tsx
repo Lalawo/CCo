@@ -36,7 +36,7 @@ export function InternshipPostingDetails({ posting: p }: { posting: PostingDetai
       </dl>
       {school.length > 0 && (
         <div className="mt-4 rounded-xl bg-[#f6f7f9] p-3">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-[#1d2939]"><GraduationCap className="h-4 w-4 text-[#bd1e46]" />Phối hợp với nhà trường</p>
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-[#1d2939]"><GraduationCap className="h-4 w-4 text-brand-600" />Phối hợp với nhà trường</p>
           <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm text-[#475467]">{school.map((s) => <li key={s}>{s}</li>)}</ul>
         </div>
       )}

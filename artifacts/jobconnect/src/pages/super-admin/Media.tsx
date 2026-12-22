@@ -39,7 +39,7 @@ const MOCK_FILES: MediaFile[] = [
 ];
 
 const TYPE_ICON: Record<string, React.FC<{ className?: string }>> = { image: Image, video: Video, doc: FileText };
-const TYPE_COLOR: Record<string, string> = { image: "text-blue-500 bg-blue-50", video: "text-rose-500 bg-rose-50", doc: "text-amber-500 bg-amber-50" };
+const TYPE_COLOR: Record<string, string> = { image: "text-blue-500 bg-blue-50", video: "text-brand-500 bg-brand-50", doc: "text-amber-500 bg-amber-50" };
 
 export default function SuperAdminMedia() {
   const [activeFolder, setActiveFolder] = useState("all");

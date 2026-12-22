@@ -5,7 +5,7 @@ import type { ExploreToolId, Guide } from "./explore-workspace-state";
 import { isValidGuide, TOOL_META } from "./explore-workspace-state";
 
 type Props = { guide: Guide | null; initialTool: ExploreToolId; onClose: () => void; onSave: (guide: Guide) => void; onDelete?: (guide: Guide) => void };
-const inputClass = "mt-1.5 w-full rounded-xl border border-[#dce7e2] bg-[#fffefa] px-3.5 py-2.5 text-sm text-[#183335] outline-none focus:border-[#167e73] focus:ring-2 focus:ring-[#167e73]/10";
+const inputClass = "mt-1.5 w-full rounded-xl border border-[#dce7e2] bg-slate-50 px-3.5 py-2.5 text-sm text-[#183335] outline-none focus:border-[#167e73] focus:ring-2 focus:ring-[#167e73]/10";
 
 export default function GuideEditorDialog({ guide, initialTool, onClose, onSave, onDelete }: Props) {
   const [draft, setDraft] = useState<Guide>(guide ?? { id: `guide-${Date.now()}`, tool: initialTool, title: "", summary: "", body: "" });

@@ -49,7 +49,7 @@ const ENABLED_PLATFORMS: EnabledPlatform[] = [
   },
   {
     id: "linkedin", label: "LinkedIn", provider: "Microsoft", icon: Linkedin,
-    color: "text-indigo-600", bg: "bg-indigo-50", border: "border-indigo-200",
+    color: "text-brand-600", bg: "bg-brand-50", border: "border-brand-200",
     callbackUrl: "https://careerconnect.vn/oauth/callback/linkedin",
     oauthScopes: ["r_organization_social", "w_organization_social"],
     connected: true,

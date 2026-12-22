@@ -41,7 +41,7 @@ const TIER_CONFIG = {
 
 const TYPE_CONFIG: Record<string, { color: string; icon: React.ElementType }> = {
   checkin: { color: "text-green-600 bg-green-50", icon: QrCode },
-  ceremony: { color: "text-violet-600 bg-violet-50", icon: Ticket },
+  ceremony: { color: "text-cyan-700 bg-cyan-50", icon: Ticket },
   main: { color: "text-blue-600 bg-blue-50", icon: Users },
   livestream: { color: "text-red-600 bg-red-50", icon: Video },
   workshop: { color: "text-orange-600 bg-orange-50", icon: Mic },
@@ -91,7 +91,7 @@ export default function CareerFairDetail() {
   return (
     <PublicLayout>
       {/* Hero */}
-      <div className="bg-gradient-to-br from-orange-600 via-red-600 to-rose-700 text-white py-10">
+      <div className="bg-gradient-to-br from-teal-600 via-brand-600 to-brand-700 text-white py-10">
         <div className="container mx-auto px-4">
           <button onClick={() => navigate("/career-fair")} className="flex items-center gap-1.5 text-orange-200 hover:text-white text-sm mb-5 transition-colors">
             <ChevronLeft className="w-4 h-4" />

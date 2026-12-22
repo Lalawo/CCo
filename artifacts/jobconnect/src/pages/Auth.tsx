@@ -32,28 +32,28 @@ const accountOptions: Array<{
     title: "Sinh viên",
     description: "Tìm cơ hội thực tập, việc làm và xây hồ sơ đầu tiên.",
     icon: GraduationCap,
-    accent: "from-[#d9f3f0] to-[#b8e7e1] text-[#126c68]",
+    accent: "from-[#d9f3f0] to-[#b8e7e1] text-brand-600",
   },
   {
     value: "candidate",
     title: "Ứng viên độc lập",
     description: "Kết nối với doanh nghiệp bằng kinh nghiệm của bạn.",
     icon: UserRound,
-    accent: "from-[#fff0cf] to-[#f7dca5] text-[#99620c]",
+    accent: "from-brand-50 to-brand-200 text-brand-700",
   },
   {
     value: "employer",
     title: "Nhà tuyển dụng",
     description: "Thu hút đúng người cho đội ngũ đang phát triển.",
     icon: BriefcaseBusiness,
-    accent: "from-[#e3e4fb] to-[#c8c9f0] text-[#4d4d9e]",
+    accent: "from-cyan-50 to-cyan-200 text-cyan-800",
   },
   {
     value: "school",
     title: "Nhà trường",
     description: "Đồng hành cùng sinh viên trên hành trình nghề nghiệp.",
     icon: School,
-    accent: "from-[#f9dfe2] to-[#efc2c9] text-[#a24757]",
+    accent: "from-emerald-50 to-emerald-200 text-emerald-700",
   },
 ];
 
@@ -74,18 +74,18 @@ function AuthShell({
   const isSignIn = mode === "sign-in";
 
   return (
-    <main className="auth-page min-h-[100dvh] overflow-hidden bg-[#f8f8f5] text-[#163b45]">
+    <main className="auth-page min-h-[100dvh] overflow-hidden bg-slate-50 text-[#172235]">
       <div className="auth-grid pointer-events-none fixed inset-0 opacity-60" aria-hidden="true" />
       <div className="relative mx-auto grid min-h-[100dvh] max-w-[1500px] lg:grid-cols-[minmax(360px,0.82fr)_minmax(560px,1.18fr)]">
-        <aside className="auth-aside relative hidden overflow-hidden bg-[#143f4a] px-10 py-10 text-[#f7f5ec] lg:flex lg:flex-col lg:justify-between xl:px-16">
+        <aside className="auth-aside relative hidden overflow-hidden bg-[linear-gradient(160deg,#0a3d91_0%,#1161cf_55%,#0a7f93_100%)] px-10 py-10 text-slate-100 lg:flex lg:flex-col lg:justify-between xl:px-16">
           <div className="auth-orbit absolute -left-44 top-24 h-[470px] w-[470px] rounded-full border border-[#82d2c8]/25" />
-          <div className="auth-orbit auth-orbit-delay absolute -bottom-52 -right-48 h-[580px] w-[580px] rounded-full border border-[#e8bb67]/25" />
+          <div className="auth-orbit auth-orbit-delay absolute -bottom-52 -right-48 h-[580px] w-[580px] rounded-full border border-teal-300/25" />
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-[#e8bb67] text-[#143f4a] shadow-[0_8px_20px_rgba(232,187,103,0.22)]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-teal-300 text-brand-900 shadow-[0_8px_20px_rgba(45,212,191,.35)]">
               <BriefcaseBusiness size={21} strokeWidth={2.2} />
             </div>
             <span className="font-display text-[21px] font-bold tracking-[-0.04em]">
-              CareerConnect<span className="text-[#e8bb67]">.vn</span>
+              CareerConnect<span className="text-teal-300">.vn</span>
             </span>
           </div>
 
@@ -97,7 +97,7 @@ function AuthShell({
             <h1 className="font-display text-[clamp(42px,4.4vw,72px)] font-semibold leading-[0.98] tracking-[-0.065em]">
               Mở lối cho
               <br />
-              <span className="text-[#e8bb67]">ngày mai.</span>
+              <span className="text-teal-300">ngày mai.</span>
             </h1>
             <p className="mt-7 max-w-[350px] text-[15px] leading-7 text-[#d5e5e3]">
               Một tài khoản để bạn gặp đúng cơ hội, đúng người và đi xa hơn trong sự nghiệp.
@@ -107,8 +107,8 @@ function AuthShell({
                 {["L", "M", "T"].map((initial, index) => (
                   <span
                     key={initial}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#143f4a] text-[11px] font-bold ${
-                      index === 0 ? "bg-[#f0c980] text-[#654617]" : index === 1 ? "bg-[#8bd2c8] text-[#174b4d]" : "bg-[#dd9fa8] text-[#6e3540]"
+                    className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-brand-700 text-[11px] font-bold ${
+                      index === 0 ? "bg-emerald-300 text-emerald-900" : index === 1 ? "bg-[#8bd2c8] text-[#174b4d]" : "bg-brand-300 text-brand-800"
                     }`}
                   >
                     {initial}
@@ -128,18 +128,18 @@ function AuthShell({
         <section className="relative flex min-h-[100dvh] flex-col px-5 py-6 sm:px-10 sm:py-9 lg:px-14 xl:px-24">
           <header className="flex items-center justify-between lg:justify-end">
             <Link href="/" className="group flex items-center gap-2.5 lg:hidden" data-testid="link-home-mobile">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#143f4a] text-[#e8bb67]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-teal-300">
                 <BriefcaseBusiness size={17} />
               </span>
-              <span className="font-display text-[18px] font-bold tracking-[-0.04em] text-[#143f4a]">
-                CareerConnect<span className="text-[#b17c21]">.vn</span>
+              <span className="font-display text-[18px] font-bold tracking-[-0.04em] text-brand-900">
+                CareerConnect<span className="text-teal-700">.vn</span>
               </span>
             </Link>
             <div className="text-right text-sm text-[#668087]">
               {isSignIn ? "Chưa có tài khoản?" : "Đã có tài khoản?"}{" "}
               <Link
                 href={isSignIn ? signUpPath : signInPath}
-                className="ml-1 font-semibold text-[#126c68] transition-colors hover:text-[#b17c21]"
+                className="ml-1 font-semibold text-brand-600 transition-colors hover:text-teal-700"
                 data-testid={isSignIn ? "link-sign-up" : "link-sign-in"}
               >
                 {isSignIn ? "Đăng ký" : "Đăng nhập"}
@@ -150,8 +150,8 @@ function AuthShell({
           <div className="auth-content flex flex-1 items-center justify-center py-10 lg:py-4">
             <div className={`w-full ${isSignIn ? "max-w-[430px]" : "max-w-[610px]"}`}>
               <div className="mb-8 lg:hidden">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b17c21]">CareerConnect.vn</p>
-                <h1 className="font-display text-4xl font-semibold tracking-[-0.055em] text-[#163b45]">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">CareerConnect.vn</p>
+                <h1 className="font-display text-4xl font-semibold tracking-[-0.055em] text-[#172235]">
                   {isSignIn ? "Chào mừng bạn trở lại." : "Bắt đầu hành trình mới."}
                 </h1>
               </div>
@@ -167,7 +167,7 @@ function AuthShell({
       </div>
       <style>{`
         .auth-grid {
-          background-image: linear-gradient(rgba(20,63,74,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,63,74,.035) 1px, transparent 1px);
+          background-image: linear-gradient(rgba(22,104,220,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(22,104,220,.035) 1px, transparent 1px);
           background-size: 44px 44px;
           mask-image: linear-gradient(to bottom, black, transparent 78%);
         }
@@ -188,7 +188,7 @@ function AuthShell({
 export function ClerkAppearance() {
   return {
     variables: {
-      colorPrimary: "#126c68",
+      colorPrimary: "#1668dc",
       colorForeground: "#163b45",
       colorMutedForeground: "#668087",
       colorBackground: "#fbfbf8",
@@ -201,22 +201,22 @@ export function ClerkAppearance() {
     },
     elements: {
       rootBox: "w-full",
-      cardBox: "w-full overflow-hidden rounded-[22px] border border-[#d9e4e1] bg-[#fbfbf8] shadow-[0_18px_48px_rgba(20,63,74,.12)]",
+      cardBox: "w-full overflow-hidden rounded-[22px] border border-slate-200 bg-slate-50 shadow-[0_18px_48px_rgba(22,104,220,.12)]",
       card: "clerk-card w-full !bg-transparent p-0 !shadow-none",
       footer: "!bg-transparent !shadow-none",
       footerAction: "!bg-transparent",
-      headerTitle: "font-display text-[30px] font-semibold tracking-[-0.05em] text-[#163b45]",
+      headerTitle: "font-display text-[30px] font-semibold tracking-[-0.05em] text-[#172235]",
       headerSubtitle: "text-[14px] leading-6 text-[#668087]",
-      socialButtonsBlockButton: "h-12 border-[#d9e4e1] bg-[#fbfbf8] text-[#163b45] shadow-none",
-      socialButtonsBlockButtonText: "font-medium text-[#163b45]",
+      socialButtonsBlockButton: "h-12 border-slate-200 bg-slate-50 text-[#172235] shadow-none",
+      socialButtonsBlockButtonText: "font-medium text-[#172235]",
       formFieldLabel: "text-[13px] font-semibold text-[#365962]",
-      formFieldInput: "h-12 border-[#d9e4e1] bg-[#fbfbf8] shadow-none focus:border-[#126c68] focus:ring-[#126c68]/15",
-      formButtonPrimary: "h-12 bg-[#126c68] text-[14px] font-semibold shadow-[0_8px_18px_rgba(18,108,104,.16)] transition-all hover:-translate-y-0.5 hover:bg-[#0d5c59]",
-      footerActionLink: "font-semibold text-[#126c68] hover:text-[#b17c21]",
+      formFieldInput: "h-12 border-slate-200 bg-slate-50 shadow-none focus:border-brand-600 focus:ring-brand-600/15",
+      formButtonPrimary: "h-12 bg-brand-600 text-[14px] font-semibold shadow-[0_8px_18px_rgba(22,104,220,.16)] transition-all hover:-translate-y-0.5 hover:bg-brand-700",
+      footerActionLink: "font-semibold text-brand-600 hover:text-teal-700",
       footerActionText: "text-[#668087]",
-      dividerLine: "bg-[#d9e4e1]",
+      dividerLine: "bg-slate-200",
       dividerText: "text-[#91a3a3]",
-      identityPreviewEditButton: "text-[#126c68]",
+      identityPreviewEditButton: "text-brand-600",
       alert: "rounded-xl border border-[#efc2c9] bg-[#fff5f5] text-[#a24757]",
       alertText: "text-[#a24757]",
     },
@@ -289,8 +289,8 @@ export function SignUpPage() {
       {!accountType ? (
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
           <div className="mb-7">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b17c21]">Bước 01 / 02</p>
-            <h1 className="font-display text-[32px] font-semibold leading-tight tracking-[-0.055em] text-[#163b45] sm:text-[38px]">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">Bước 01 / 02</p>
+            <h1 className="font-display text-[32px] font-semibold leading-tight tracking-[-0.055em] text-[#172235] sm:text-[38px]">
               Bạn đang tìm điều gì?
             </h1>
             <p className="mt-3 max-w-[470px] text-[14px] leading-6 text-[#668087]">
@@ -305,23 +305,23 @@ export function SignUpPage() {
                   key={value}
                   type="button"
                   onClick={() => { setAccountType(value); setSchoolId(""); }}
-                  className={`group relative flex min-h-[142px] flex-col items-start rounded-[20px] border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#82bdb8] hover:shadow-[0_14px_28px_rgba(20,63,74,.09)] ${
-                    selected ? "border-[#126c68] bg-[#f0f8f6] ring-2 ring-[#126c68]/15" : "border-[#dbe5e1] bg-[#fbfbf8]"
+                  className={`group relative flex min-h-[142px] flex-col items-start rounded-[20px] border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#82bdb8] hover:shadow-[0_14px_28px_rgba(22,104,220,.09)] ${
+                    selected ? "border-brand-600 bg-brand-50 ring-2 ring-brand-600/15" : "border-slate-200 bg-slate-50"
                   }`}
                   data-testid={`button-account-type-${value}`}
                 >
                   <span className={`mb-4 flex h-10 w-10 items-center justify-center rounded-[13px] bg-gradient-to-br ${accent} transition-transform duration-300 group-hover:scale-105`}>
                     <Icon size={19} strokeWidth={2} />
                   </span>
-                  <span className="font-display text-[16px] font-semibold tracking-[-0.02em] text-[#163b45]">{title}</span>
+                  <span className="font-display text-[16px] font-semibold tracking-[-0.02em] text-[#172235]">{title}</span>
                   <span className="mt-1 pr-3 text-[12px] leading-5 text-[#71858a]">{description}</span>
-                  {selected && <span className="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-[#126c68] text-white"><Check size={12} strokeWidth={3} /></span>}
+                  {selected && <span className="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white"><Check size={12} strokeWidth={3} /></span>}
                 </button>
               );
             })}
           </div>
           <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-[#e8dfc8] bg-[#fffaf0] px-4 py-3 text-[12px] leading-5 text-[#806629]">
-            <UsersRound size={15} className="mt-0.5 shrink-0 text-[#b17c21]" />
+            <UsersRound size={15} className="mt-0.5 shrink-0 text-amber-800" />
             <span>Bạn có thể cập nhật thông tin hồ sơ chi tiết sau khi tạo tài khoản.</span>
           </div>
         </div>
@@ -330,7 +330,7 @@ export function SignUpPage() {
           <button
             type="button"
             onClick={() => setAccountType(null)}
-            className="mb-6 flex items-center gap-1.5 text-[12px] font-semibold text-[#668087] transition-colors hover:text-[#126c68]"
+            className="mb-6 flex items-center gap-1.5 text-[12px] font-semibold text-[#668087] transition-colors hover:text-brand-600"
             data-testid="button-change-account-type"
           >
             ← Chọn lại vai trò
@@ -348,7 +348,7 @@ export function SignUpPage() {
                 value={schoolId}
                 onChange={event => setSchoolId(event.target.value)}
                 disabled={schoolsLoading || schools.length === 0}
-                className="mt-3 h-11 w-full rounded-xl border border-[#d9e4e1] bg-white px-3 text-sm text-[#163b45] outline-none focus:border-[#126c68]"
+                className="mt-3 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#172235] outline-none focus:border-brand-600"
               >
                 <option value="">{schoolsLoading ? "Đang tải danh sách trường..." : "Chọn trường"}</option>
                 {schools.map(school => <option key={school.id} value={school.id}>{school.name} · {school.province}</option>)}
@@ -370,7 +370,7 @@ export function SignUpPage() {
               appearance={appearance}
             />
           ) : (
-            <div className="rounded-[22px] border border-[#dbe5e1] bg-[#fbfbf8] p-6 text-sm text-[#668087]">
+            <div className="rounded-[22px] border border-slate-200 bg-slate-50 p-6 text-sm text-[#668087]">
               Chọn trường để tiếp tục đăng ký tài khoản nhà trường.
             </div>
           )}
@@ -520,11 +520,11 @@ export function AuthCompletePage() {
 
   return (
     <AuthShell mode="sign-in">
-      <div className="rounded-[22px] border border-[#dbe5e1] bg-[#fbfbf8] p-8 text-center">
+      <div className="rounded-[22px] border border-slate-200 bg-slate-50 p-8 text-center">
         {needsSchoolSelection && !completionError ? (
           <>
-            <School className="mx-auto h-9 w-9 text-[#126c68]" />
-            <h1 className="mt-4 font-display text-2xl font-semibold text-[#163b45]">Chọn trường để hoàn tất quyền truy cập</h1>
+            <School className="mx-auto h-9 w-9 text-brand-600" />
+            <h1 className="mt-4 font-display text-2xl font-semibold text-[#172235]">Chọn trường để hoàn tất quyền truy cập</h1>
             <p className="mt-2 text-sm leading-6 text-[#668087]">
               Tài khoản Clerk đã đăng nhập. Trong development, chọn một trường để tự duyệt membership; dữ liệu trường vẫn được bảo vệ bằng phiên đăng nhập này.
             </p>
@@ -532,7 +532,7 @@ export function AuthCompletePage() {
               value={schoolChoice}
               onChange={event => setSchoolChoice(event.target.value)}
               disabled={schoolsLoading || availableSchools.length === 0}
-              className="mt-5 h-11 w-full rounded-xl border border-[#d9e4e1] bg-white px-3 text-sm text-[#163b45]"
+              className="mt-5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#172235]"
             >
               <option value="">{schoolsLoading ? "Đang tải danh sách trường..." : "Chọn trường"}</option>
               {availableSchools.map(school => <option key={school.id} value={school.id}>{school.name} · {school.province}</option>)}
@@ -542,7 +542,7 @@ export function AuthCompletePage() {
               type="button"
               disabled={!schoolChoice || schoolsLoading}
               onClick={() => { setCompletionError(""); setNeedsSchoolSelection(false); setSelectedSchoolId(Number(schoolChoice)); }}
-              className="mt-5 rounded-xl bg-[#126c68] px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               Duyệt tài khoản và vào portal
             </button>
@@ -550,24 +550,24 @@ export function AuthCompletePage() {
         ) : completionError ? (
           <>
             <AlertCircle className="mx-auto h-9 w-9 text-[#a24757]" />
-            <h1 className="mt-4 font-display text-2xl font-semibold text-[#163b45]">Chưa thể hoàn tất tài khoản</h1>
+            <h1 className="mt-4 font-display text-2xl font-semibold text-[#172235]">Chưa thể hoàn tất tài khoản</h1>
             <p className="mt-2 text-sm leading-6 text-[#668087]" role="alert">{completionError}</p>
-            <button type="button" onClick={() => { setCompletionError(""); completionAttemptedFor.current = ""; setRetryAttempt(value => value + 1); }} className="mt-5 rounded-xl bg-[#126c68] px-4 py-2.5 text-sm font-semibold text-white">
+            <button type="button" onClick={() => { setCompletionError(""); completionAttemptedFor.current = ""; setRetryAttempt(value => value + 1); }} className="mt-5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">
               Thử lại
             </button>
           </>
         ) : !isLoaded || (isSignedIn && validAccountType) ? (
           <>
-            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#b8d8d4] border-t-[#126c68]" />
-            <h1 className="mt-5 font-display text-2xl font-semibold text-[#163b45]">{isApprovingSchool ? "Đang duyệt tài khoản trường" : "Đang hoàn tất tài khoản"}</h1>
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#b8d8d4] border-t-brand-600" />
+            <h1 className="mt-5 font-display text-2xl font-semibold text-[#172235]">{isApprovingSchool ? "Đang duyệt tài khoản trường" : "Đang hoàn tất tài khoản"}</h1>
             <p className="mt-2 text-sm text-[#668087]">{isApprovingSchool ? "Đang cấp quyền development cho đúng trường đã chọn." : "CareerConnect đang đưa bạn đến không gian phù hợp."}</p>
           </>
         ) : (
           <>
             <AlertCircle className="mx-auto h-9 w-9 text-[#a24757]" />
-            <h1 className="mt-4 font-display text-2xl font-semibold text-[#163b45]">Chưa xác định được loại tài khoản</h1>
+            <h1 className="mt-4 font-display text-2xl font-semibold text-[#172235]">Chưa xác định được loại tài khoản</h1>
             <p className="mt-2 text-sm leading-6 text-[#668087]">Vui lòng đăng ký lại và chọn một trong bốn nhóm người dùng.</p>
-            <Link href={signUpPath} className="mt-5 inline-flex rounded-xl bg-[#126c68] px-4 py-2.5 text-sm font-semibold text-white">
+            <Link href={signUpPath} className="mt-5 inline-flex rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">
               Quay lại đăng ký
             </Link>
           </>

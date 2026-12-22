@@ -40,7 +40,7 @@ export function ToolTabs() {
 }
 
 function TabLink({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
-  return <Link href={href} className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-semibold transition ${active ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#4a556b] hover:text-[#bd1e46]"}`}>{children}</Link>;
+  return <Link href={href} className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-semibold transition ${active ? "border-brand-600 text-brand-600" : "border-transparent text-[#4a556b] hover:text-brand-600"}`}>{children}</Link>;
 }
 
 export function ToolPage({ title, description, crumbs, children, hero }: { title: string; description: string; crumbs: { label: string; href?: string }[]; children: ReactNode; hero?: ReactNode }) {
@@ -85,7 +85,7 @@ export function Article({ sections }: { sections: { heading: string; paragraphs:
   );
 }
 
-export function Bar({ label, value, color = "#bd1e46", suffix = "%" }: { label: string; value: number; color?: string; suffix?: string }) {
+export function Bar({ label, value, color = "#1668dc", suffix = "%" }: { label: string; value: number; color?: string; suffix?: string }) {
   return (
     <div>
       <div className="flex justify-between text-xs font-semibold text-[#29364e]"><span>{label}</span><span>{value}{suffix}</span></div>

@@ -154,7 +154,7 @@ export default function DataConnections() {
 }
 
 function Metric({ label, value, icon, accent }: { label: string; value: string; icon: ReactNode; accent: string }) {
-  const colors: Record<string, string> = { teal: "bg-teal-50 text-teal-700", indigo: "bg-indigo-50 text-indigo-700", amber: "bg-amber-50 text-amber-700", rose: "bg-rose-50 text-rose-700", slate: "bg-slate-100 text-slate-600" };
+  const colors: Record<string, string> = { teal: "bg-teal-50 text-teal-700", indigo: "bg-brand-50 text-brand-700", amber: "bg-amber-50 text-amber-700", rose: "bg-rose-50 text-rose-700", slate: "bg-slate-100 text-slate-600" };
   return <div data-testid={`metric-${label.toLowerCase().replaceAll(" ", "-")}`} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,.025)]"><div className={`mb-3 flex h-8 w-8 items-center justify-center rounded-lg ${colors[accent]}`}>{icon}</div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p><p className="mt-1 text-xl font-bold text-slate-900">{value}</p></div>;
 }
 

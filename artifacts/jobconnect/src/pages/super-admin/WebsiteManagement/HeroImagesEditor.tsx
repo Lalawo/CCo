@@ -114,7 +114,7 @@ export function HeroImagesEditor({ value, onChange }: { value: string[] | undefi
             <img
               src={preview}
               alt=""
-              className="h-16 w-28 shrink-0 rounded-md bg-[#0b1220] object-cover"
+              className="h-16 w-28 shrink-0 rounded-md bg-brand-950 object-cover"
               onLoad={(event) => {
                 const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
                 const source = preview ?? "";

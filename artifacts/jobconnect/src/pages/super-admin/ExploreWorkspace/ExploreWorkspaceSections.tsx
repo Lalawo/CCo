@@ -13,7 +13,7 @@ export function ToolReadiness({ tool, onEdit, onToggle }: { tool: ExploreToolCon
   const complete = meta.coverage.filter((item) => item.state === "Có").length;
   return (
     <section className="ew-enter grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(270px,.75fr)]" data-testid={`section-tool-detail-${tool.id}`}>
-      <div className="overflow-hidden rounded-[22px] border border-[#dce7e2] bg-[#fffefa] shadow-[0_12px_40px_-33px_rgba(22,55,49,.45)]">
+      <div className="overflow-hidden rounded-[22px] border border-[#dce7e2] bg-slate-50 shadow-[0_12px_40px_-33px_rgba(22,55,49,.45)]">
         <div className="bg-[#eaf3ee] px-5 py-5 sm:px-7 sm:py-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
@@ -43,7 +43,7 @@ export function ToolReadiness({ tool, onEdit, onToggle }: { tool: ExploreToolCon
         </div>
       </div>
       <aside className="space-y-4">
-        <section className="rounded-[22px] border border-[#dce7e2] bg-[#fffefa] p-5 sm:p-6">
+        <section className="rounded-[22px] border border-[#dce7e2] bg-slate-50 p-5 sm:p-6">
           <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#78908a]">Thông tin vận hành</p>
           <dl className="mt-4 divide-y divide-[#e8eee9]">
             <div className="flex justify-between gap-4 py-3"><dt className="text-xs text-[#71817d]">Vị trí bản xem trước</dt><dd className="text-xs font-bold text-[#304e49]">#{tool.order} / 4</dd></div>
@@ -54,8 +54,8 @@ export function ToolReadiness({ tool, onEdit, onToggle }: { tool: ExploreToolCon
           <Link href={paths[tool.id]} target="_blank" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#183f3b] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#116c63]" data-testid={`link-open-tool-${tool.id}`}>Mở trang công khai <MoveUpRight className="h-3.5 w-3.5" /></Link>
           <button type="button" onClick={onToggle} className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-xs font-bold transition ${tool.available ? "border-[#efd9cd] text-[#945946] hover:bg-[#fff4ef]" : "border-[#cde2d7] text-[#26705c] hover:bg-[#edf7f0]"}`} data-testid={`button-toggle-tool-${tool.id}`}>{tool.available ? "Ẩn trong bản xem trước" : "Hiện trong bản xem trước"}</button>
         </section>
-        <section className="rounded-[22px] border border-[#eadfce] bg-[#fbf5e9] p-5 sm:p-6">
-          <div className="flex gap-3"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#a4763d]" /><div><p className="text-xs font-extrabold text-[#705632]">Không thay đổi trang thật</p><p className="mt-1.5 text-xs leading-5 text-[#7f6d52]">Trạng thái ở đây chỉ áp dụng trong bản thiết kế trên trình duyệt. Trang liên kết mở đúng đường dẫn công khai hiện có, cấu hình phía máy chủ không bị tác động.</p></div></div>
+        <section className="rounded-[22px] border border-teal-200 bg-teal-50 p-5 sm:p-6">
+          <div className="flex gap-3"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#a4763d]" /><div><p className="text-xs font-extrabold text-amber-800">Không thay đổi trang thật</p><p className="mt-1.5 text-xs leading-5 text-amber-800">Trạng thái ở đây chỉ áp dụng trong bản thiết kế trên trình duyệt. Trang liên kết mở đúng đường dẫn công khai hiện có, cấu hình phía máy chủ không bị tác động.</p></div></div>
         </section>
       </aside>
     </section>
@@ -67,7 +67,7 @@ export function GuideLibrary({ guides, filter, onFilter, onEdit, onAdd }: {
 }) {
   const shown = guides.filter((guide) => filter === "all" || guide.tool === filter);
   return (
-    <section className="ew-enter rounded-[22px] border border-[#dce7e2] bg-[#fffefa] p-4 shadow-[0_12px_40px_-33px_rgba(22,55,49,.45)] sm:p-6" data-testid="section-guide-library">
+    <section className="ew-enter rounded-[22px] border border-[#dce7e2] bg-slate-50 p-4 shadow-[0_12px_40px_-33px_rgba(22,55,49,.45)] sm:p-6" data-testid="section-guide-library">
       <header className="flex flex-col gap-4 border-b border-[#e7eee9] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div><p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#78908a]">Biên tập độc lập</p><h2 className="mt-1 font-display text-xl font-extrabold tracking-tight text-[#183335]">Hướng dẫn người học</h2><p className="mt-1 max-w-xl text-xs leading-5 text-[#71817d]">Bản tham khảo nguyên bản hoặc nội dung bạn sửa trong bản thiết kế. Không phải thông báo chính thức.</p></div>
         <button type="button" onClick={onAdd} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#167e73] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#116c63]" data-testid="button-add-guide"><Plus className="h-4 w-4" />Thêm hướng dẫn</button>
@@ -76,7 +76,7 @@ export function GuideLibrary({ guides, filter, onFilter, onEdit, onAdd }: {
         {([["all", "Tất cả"], ...Object.entries(names)] as [ExploreToolId | "all", string][]).map(([id, label]) => <button key={id} type="button" onClick={() => onFilter(id)} className={`rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${filter === id ? "border-[#183f3b] bg-[#183f3b] text-white" : "border-[#e0e9e3] bg-white text-[#60756f] hover:border-[#9dbbb0]"}`} data-testid={`filter-guide-${id}`}>{label}</button>)}
       </div>
       {!shown.length ? <div className="mt-5 rounded-2xl border border-dashed border-[#d7e5dc] px-5 py-12 text-center"><BookOpen className="mx-auto h-7 w-7 text-[#88a197]" /><p className="mt-3 text-sm font-bold text-[#38534e]">Chưa có hướng dẫn phù hợp</p><p className="mt-1 text-xs text-[#788984]">Thử bộ lọc khác hoặc viết hướng dẫn mới.</p></div>
-        : <div className="mt-5 grid gap-3 md:grid-cols-2">{shown.map((guide) => <button key={guide.id} type="button" onClick={() => onEdit(guide)} className="group rounded-2xl border border-[#e2ebe5] bg-[#fffefa] p-4 text-left transition hover:-translate-y-0.5 hover:border-[#8cb9aa] hover:shadow-[0_12px_25px_-22px_rgba(22,55,49,.5)]" data-testid={`card-guide-${guide.id}`}>
+        : <div className="mt-5 grid gap-3 md:grid-cols-2">{shown.map((guide) => <button key={guide.id} type="button" onClick={() => onEdit(guide)} className="group rounded-2xl border border-[#e2ebe5] bg-slate-50 p-4 text-left transition hover:-translate-y-0.5 hover:border-[#8cb9aa] hover:shadow-[0_12px_25px_-22px_rgba(22,55,49,.5)]" data-testid={`card-guide-${guide.id}`}>
           <div className="flex items-start justify-between gap-3"><span className="rounded-full bg-[#edf4ef] px-2.5 py-1 text-[10px] font-extrabold text-[#467469]">{names[guide.tool]}</span><Pencil className="h-3.5 w-3.5 text-[#9baba4] group-hover:text-[#167e73]" /></div>
           <h3 className="mt-3 font-display text-base font-bold leading-5 text-[#25413c]">{guide.title}</h3><p className="mt-1.5 text-xs leading-5 text-[#74837e]">{guide.summary}</p><p className="mt-3 line-clamp-2 text-xs leading-5 text-[#627570]">{guide.body}</p>
         </button>)}</div>}
@@ -96,24 +96,24 @@ export function ScenarioAnalysis({ events, onAdd, onClear }: { events: ScenarioE
   const actions: Record<ScenarioEvent["action"], string> = { open: "Mở công cụ", search: "Tìm kiếm", compare: "So sánh", map: "Xem bản đồ" };
   return (
     <section className="ew-enter space-y-5" data-testid="section-scenario-analysis">
-      <div className="rounded-[22px] border border-[#eadfce] bg-[#fbf5e9] p-4 sm:p-5">
-        <div className="flex gap-3"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#a4763d]" /><div><p className="text-xs font-extrabold text-[#705632]">Tình huống minh họa — không phải lượt truy cập thật</p><p className="mt-1 text-xs leading-5 text-[#7f6d52]">Dữ liệu mẫu được lưu và tính toán tại trình duyệt. Không kết nối đo lường người dùng, không báo trạng thái API hay sức khỏe dịch vụ.</p></div></div>
+      <div className="rounded-[22px] border border-teal-200 bg-teal-50 p-4 sm:p-5">
+        <div className="flex gap-3"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#a4763d]" /><div><p className="text-xs font-extrabold text-teal-700">Tình huống minh họa — không phải lượt truy cập thật</p><p className="mt-1 text-xs leading-5 text-teal-700">Dữ liệu mẫu được lưu và tính toán tại trình duyệt. Không kết nối đo lường người dùng, không báo trạng thái API hay sức khỏe dịch vụ.</p></div></div>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           ["Phiên tình huống", metrics.sessions, "Mã phiên không gắn với người dùng"],
           ["Sự kiện mẫu", metrics.events, "Được tính từ danh sách bên dưới"],
           ["Ý định tiếp tục", metrics.byTool.reduce((sum, row) => sum + row.intent, 0), "So sánh hoặc mở bản đồ"],
-        ].map(([label, value, note]) => <article key={String(label)} className="rounded-2xl border border-[#dce7e2] bg-[#fffefa] p-4"><p className="text-xs font-bold text-[#71817d]">{label}</p><p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#183335]" data-testid={`metric-scenario-${String(label).replaceAll(" ", "-")}`}>{value}</p><p className="mt-1 text-[10px] text-[#87938e]">{note}</p></article>)}
+        ].map(([label, value, note]) => <article key={String(label)} className="rounded-2xl border border-[#dce7e2] bg-slate-50 p-4"><p className="text-xs font-bold text-[#71817d]">{label}</p><p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#183335]" data-testid={`metric-scenario-${String(label).replaceAll(" ", "-")}`}>{value}</p><p className="mt-1 text-[10px] text-[#87938e]">{note}</p></article>)}
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(260px,.8fr)_minmax(0,1.5fr)]">
-        <section className="rounded-[22px] border border-[#dce7e2] bg-[#fffefa] p-4 sm:p-5">
+        <section className="rounded-[22px] border border-[#dce7e2] bg-slate-50 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#78908a]">Theo công cụ</p><h3 className="mt-1 font-display text-base font-bold text-[#183335]">Dấu hiệu trong kịch bản</h3></div><MapPin className="h-4 w-4 text-[#789d8f]" /></div>
           <div className="mt-3 divide-y divide-[#e8eee9]">{metrics.byTool.map((row) => <div key={row.id} className="flex items-center justify-between gap-3 py-3" data-testid={`scenario-tool-${row.id}`}><div><p className="text-xs font-bold text-[#38534e]">{names[row.id]}</p><p className="mt-1 text-[10px] text-[#82918c]">{row.sessions} phiên tình huống</p></div><div className="text-right"><p className="text-sm font-extrabold text-[#1b6e63]">{row.events}</p><p className="text-[10px] text-[#82918c]">sự kiện mẫu</p></div></div>)}</div>
           <div className="mt-4 space-y-2">{(Object.keys(names) as ExploreToolId[]).map((id) => <button type="button" key={id} onClick={() => onAdd(id)} className="flex w-full items-center justify-between rounded-xl border border-[#e1eae4] bg-white px-3 py-2.5 text-left text-[11px] font-bold text-[#55716a] hover:border-[#a7c5b8] hover:bg-[#f7faf6]" data-testid={`button-add-scenario-${id}`}>Thêm tình huống · {names[id]}<Plus className="h-3.5 w-3.5" /></button>)}</div>
-          <button type="button" onClick={onClear} disabled={!events.length} className="mt-3 w-full rounded-xl border border-[#eadbd3] px-3 py-2.5 text-[11px] font-bold text-[#9b5e4c] hover:bg-[#fff7f2] disabled:opacity-40" data-testid="button-clear-scenario">Xóa dữ liệu tình huống</button>
+          <button type="button" onClick={onClear} disabled={!events.length} className="mt-3 w-full rounded-xl border border-[#eadbd3] px-3 py-2.5 text-[11px] font-bold text-[#9b5e4c] hover:bg-slate-50 disabled:opacity-40" data-testid="button-clear-scenario">Xóa dữ liệu tình huống</button>
         </section>
-        <section className="overflow-hidden rounded-[22px] border border-[#dce7e2] bg-[#fffefa]">
+        <section className="overflow-hidden rounded-[22px] border border-[#dce7e2] bg-slate-50">
           <header className="flex flex-col gap-3 border-b border-[#e5ede7] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5"><div><p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#78908a]">Sổ sự kiện tình huống</p><h3 className="mt-1 font-display text-base font-bold text-[#183335]">Dữ liệu cục bộ</h3></div><div className="flex gap-2">
             <label className="sr-only" htmlFor="scenario-tool-filter">Lọc theo công cụ</label><select id="scenario-tool-filter" value={toolFilter} onChange={(event) => { setToolFilter(event.target.value as ExploreToolId | "all"); setPage(1); }} className="min-w-0 rounded-lg border border-[#dce7e2] bg-white px-2.5 py-2 text-[11px] text-[#48625c]" data-testid="select-scenario-tool"><option value="all">Mọi công cụ</option>{Object.entries(names).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
             <label className="sr-only" htmlFor="scenario-action-filter">Lọc theo thao tác</label><select id="scenario-action-filter" value={actionFilter} onChange={(event) => { setActionFilter(event.target.value); setPage(1); }} className="min-w-0 rounded-lg border border-[#dce7e2] bg-white px-2.5 py-2 text-[11px] text-[#48625c]" data-testid="select-scenario-action"><option value="all">Mọi thao tác</option>{Object.entries(actions).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>

@@ -37,7 +37,7 @@ export function TabBar<T extends string>({ tabs, value, onChange }: { tabs: { ke
     <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e6e8ed]">
       {tabs.map((t) => (
         <button key={t.key} role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}
-          className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${value === t.key ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#667085] hover:text-[#141d2f]"}`}>
+          className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${value === t.key ? "border-brand-600 text-brand-600" : "border-transparent text-[#667085] hover:text-[#141d2f]"}`}>
           {t.label}{t.count != null && <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{t.count}</span>}
         </button>
       ))}

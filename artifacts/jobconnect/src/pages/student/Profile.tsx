@@ -163,10 +163,10 @@ export default function StudentProfile() {
         {tab === 2 && (
           <div className="space-y-4">
             <div className="bg-white rounded-2xl border border-slate-100 p-6">
-              <h3 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2"><Code2 className="w-5 h-5 text-violet-600" />Kỹ năng chuyên môn</h3>
+              <h3 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2"><Code2 className="w-5 h-5 text-cyan-700" />Kỹ năng chuyên môn</h3>
               <div className="flex flex-wrap gap-2">
-                {SKILLS_TECH.map(s => <span key={s} className="bg-violet-50 text-violet-700 border border-violet-200 px-3 py-1.5 rounded-xl text-sm font-semibold">{s}</span>)}
-                {editing && <button className="border-2 border-dashed border-violet-200 text-violet-400 hover:border-violet-400 hover:text-violet-600 px-3 py-1.5 rounded-xl text-sm transition-colors flex items-center gap-1"><Plus className="w-3.5 h-3.5" />Thêm</button>}
+                {SKILLS_TECH.map(s => <span key={s} className="bg-cyan-50 text-cyan-800 border border-cyan-200 px-3 py-1.5 rounded-xl text-sm font-semibold">{s}</span>)}
+                {editing && <button className="border-2 border-dashed border-cyan-200 text-cyan-400 hover:border-cyan-400 hover:text-cyan-700 px-3 py-1.5 rounded-xl text-sm transition-colors flex items-center gap-1"><Plus className="w-3.5 h-3.5" />Thêm</button>}
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-100 p-6">

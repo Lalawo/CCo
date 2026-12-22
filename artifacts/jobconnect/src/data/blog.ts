@@ -30,7 +30,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "cam-nang-tim-viec",
     name: "Cẩm nang tìm việc",
     description: "Từ CV, thư xin việc đến buổi phỏng vấn: các bước chuẩn bị để ứng tuyển tự tin hơn.",
-    accent: "#bd1e46",
+    accent: "#1668dc",
     children: [
       { slug: "tao-cv-an-tuong", name: "Tạo CV ấn tượng", description: "Cách trình bày CV rõ ràng, đúng trọng tâm vị trí ứng tuyển." },
       { slug: "ky-nang-phong-van", name: "Kỹ năng phỏng vấn", description: "Chuẩn bị câu trả lời, câu hỏi ngược và tác phong khi phỏng vấn." },
@@ -41,7 +41,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "phat-trien-su-nghiep",
     name: "Phát triển sự nghiệp",
     description: "Xây dựng năng lực, kỹ năng công sở và lộ trình thăng tiến bền vững.",
-    accent: "#1f6feb",
+    accent: "#0e7490",
     children: [
       { slug: "lo-trinh-thang-tien", name: "Lộ trình thăng tiến", description: "Mốc phát triển, cách đặt mục tiêu và trao đổi về thăng chức." },
       { slug: "phat-trien-nang-luc", name: "Phát triển năng lực", description: "Học tập liên tục, kỹ năng mềm và kỹ năng chuyên môn." },
@@ -63,7 +63,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "thi-truong-lao-dong",
     name: "Thị trường lao động",
     description: "Lương thưởng, môi trường làm việc và chuyển động của thị trường việc làm.",
-    accent: "#b7791f",
+    accent: "#0369a1",
     children: [
       { slug: "luong-thuong", name: "Lương thưởng", description: "Hiểu cấu trúc thu nhập và cách thương lượng lương." },
       { slug: "moi-truong-lam-viec", name: "Môi trường làm việc", description: "Đánh giá văn hoá doanh nghiệp trước khi nhận việc." },
@@ -74,7 +74,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "cam-nang-tuyen-dung",
     name: "Cẩm nang tuyển dụng",
     description: "Dành cho nhà tuyển dụng: viết tin, sàng lọc hồ sơ và tin tức sản phẩm CareerConnect.",
-    accent: "#6b46c1",
+    accent: "#15803d",
     children: [
       { slug: "kinh-nghiem-tuyen-dung", name: "Kinh nghiệm tuyển dụng", description: "Viết mô tả công việc, sàng lọc và phỏng vấn ứng viên." },
       { slug: "tin-tuc-careerconnect", name: "Tin tức CareerConnect", description: "Tính năng mới và cập nhật từ CareerConnect." },

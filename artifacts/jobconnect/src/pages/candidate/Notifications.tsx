@@ -23,10 +23,10 @@ const ALL: Notif[] = [
 
 const TYPE_CFG: Record<NType,{label:string;icon:React.ElementType;color:string;dot:string}> = {
   job:         { label:"Việc làm",   icon:Briefcase,    color:"text-blue-600",   dot:"bg-blue-500" },
-  application: { label:"Ứng tuyển", icon:FileText,     color:"text-violet-600", dot:"bg-violet-500" },
-  interview:   { label:"Phỏng vấn", icon:Calendar,     color:"text-pink-600",   dot:"bg-pink-500" },
+  application: { label:"Ứng tuyển", icon:FileText,     color:"text-cyan-700", dot:"bg-cyan-600" },
+  interview:   { label:"Phỏng vấn", icon:Calendar,     color:"text-brand-600",   dot:"bg-brand-500" },
   offer:       { label:"Offer",      icon:Star,         color:"text-emerald-600",dot:"bg-emerald-500" },
-  tour:        { label:"Company Tour",icon:Camera,      color:"text-indigo-600", dot:"bg-indigo-500" },
+  tour:        { label:"Company Tour",icon:Camera,      color:"text-brand-600", dot:"bg-brand-500" },
   fair:        { label:"Career Fair",icon:CalendarDays, color:"text-amber-600",  dot:"bg-amber-500" },
   learning:    { label:"Học tập",    icon:BookOpen,     color:"text-teal-600",   dot:"bg-teal-500" },
   system:      { label:"Hệ thống",   icon:Settings,     color:"text-slate-600",  dot:"bg-slate-400" },
@@ -63,7 +63,7 @@ export default function CandidateNotifications() {
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2">
-              <Bell className="w-6 h-6 text-violet-600" />Thông báo
+              <Bell className="w-6 h-6 text-cyan-700" />Thông báo
               {unread > 0 && <Badge className="bg-red-500 text-white border-0">{unread} mới</Badge>}
             </h1>
           </div>
@@ -77,7 +77,7 @@ export default function CandidateNotifications() {
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           {FILTER_GROUPS.filter(f => (f.key !== "tour" || tourVisible) && (f.key !== "fair" || careerFairVisible) && (f.key !== "learning" || developmentVisible)).map(f => (
             <button key={f.key} onClick={() => setFilter(f.key)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${filter===f.key?"bg-violet-600 text-white shadow-sm":"bg-white border border-slate-200 text-slate-600 hover:border-violet-300"}`}>
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${filter===f.key?"bg-cyan-700 text-white shadow-sm":"bg-white border border-slate-200 text-slate-600 hover:border-cyan-300"}`}>
               {f.label}
               {f.key !== "all" && <span className={`ml-1.5 text-xs ${filter===f.key?"text-white/70":"text-slate-400"}`}>{notifs.filter(n=>n.type===f.key).length}</span>}
             </button>
@@ -100,7 +100,7 @@ export default function CandidateNotifications() {
                   className={`bg-white rounded-2xl border shadow-sm p-4 hover:shadow-md transition-all cursor-pointer group ${!n.read ? "border-blue-200 bg-blue-50/20" : "border-slate-100"}`}
                   onClick={() => markOne(n.id)}>
                   <div className="flex items-start gap-3">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 ${!n.read?"bg-violet-100":"bg-slate-100"}`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 ${!n.read?"bg-cyan-100":"bg-slate-100"}`}>
                       {EMOJIS[n.type]}
                     </div>
                     <div className="flex-1 min-w-0">

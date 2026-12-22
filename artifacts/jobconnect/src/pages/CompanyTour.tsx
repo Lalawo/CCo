@@ -21,7 +21,7 @@ const MOCK_TOURS = [
     id: 1,
     company: "FPT Software",
     shortName: "FPT",
-    color: "from-orange-500 to-amber-500",
+    color: "from-teal-500 to-emerald-500",
     bg: "bg-orange-500",
     industry: "Công nghệ thông tin",
     location: "Tòa FPT Tower, Cầu Giấy, Hà Nội",
@@ -43,7 +43,7 @@ const MOCK_TOURS = [
     id: 2,
     company: "VNG Corporation",
     shortName: "VNG",
-    color: "from-blue-600 to-indigo-600",
+    color: "from-blue-600 to-brand-600",
     bg: "bg-blue-600",
     industry: "Game & Công nghệ số",
     location: "Tòa nhà VNG, Tân Thuận, Quận 7, TP.HCM",
@@ -109,7 +109,7 @@ const MOCK_TOURS = [
     id: 5,
     company: "Bosch Vietnam",
     shortName: "Bosch",
-    color: "from-red-600 to-red-800",
+    color: "from-brand-600 to-brand-800",
     bg: "bg-red-700",
     industry: "Kỹ thuật & Sản xuất",
     location: "KCN VSIP II, Bình Dương",
@@ -131,7 +131,7 @@ const MOCK_TOURS = [
     id: 6,
     company: "Techcombank",
     shortName: "TCB",
-    color: "from-red-500 to-rose-600",
+    color: "from-brand-500 to-brand-600",
     bg: "bg-red-500",
     industry: "Ngân hàng số & Fintech",
     location: "191 Bà Triệu, Hai Bà Trưng, Hà Nội",
@@ -165,10 +165,10 @@ const WORKFLOW_STEPS = [
 ];
 
 const WHO_COLORS: Record<string, string> = {
-  employer: "bg-rose-500",
+  employer: "bg-brand-500",
   admin: "bg-amber-500",
-  ai: "bg-purple-500",
-  school: "bg-violet-500",
+  ai: "bg-cyan-600",
+  school: "bg-cyan-600",
   student: "bg-blue-500",
   system: "bg-teal-500",
 };
@@ -422,7 +422,7 @@ export default function CompanyTour() {
                             <div className="flex items-center gap-2 mt-2.5 flex-wrap">
                               <span className="text-xs text-slate-400 font-medium">Trường mục tiêu:</span>
                               {tour.schools.map((s) => (
-                                <span key={s} className="text-xs bg-violet-50 text-violet-700 border border-violet-200 px-2 py-0.5 rounded-full">{s}</span>
+                                <span key={s} className="text-xs bg-cyan-50 text-cyan-800 border border-cyan-200 px-2 py-0.5 rounded-full">{s}</span>
                               ))}
                             </div>
                           </div>
@@ -494,7 +494,7 @@ export default function CompanyTour() {
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="text-center mb-10">
-            <Badge className="bg-rose-100 text-rose-700 border-rose-200 mb-3">Dành cho Doanh nghiệp</Badge>
+            <Badge className="bg-brand-100 text-brand-700 border-brand-200 mb-3">Dành cho Doanh nghiệp</Badge>
             <h2 className="text-3xl font-extrabold font-display mb-2">Gói Campus Engagement</h2>
             <p className="text-slate-500">Chọn gói phù hợp để tiếp cận sinh viên chất lượng cao qua hệ thống CareerConnect.</p>
           </div>
@@ -525,7 +525,7 @@ export default function CompanyTour() {
                     </li>
                   ))}
                 </ul>
-                <Button className={`w-full rounded-2xl ${plan.name === "Basic" ? "variant-outline border-slate-300 text-slate-700 bg-transparent hover:bg-slate-50" : plan.name === "Standard" ? "bg-blue-600 hover:bg-blue-500" : "bg-gradient-to-r from-primary to-rose-600 border-0"}`}>
+                <Button className={`w-full rounded-2xl ${plan.name === "Basic" ? "variant-outline border-slate-300 text-slate-700 bg-transparent hover:bg-slate-50" : plan.name === "Standard" ? "bg-blue-600 hover:bg-blue-500" : "bg-gradient-to-r from-primary to-brand-600 border-0"}`}>
                   Đăng ký {plan.name}
                 </Button>
               </div>
@@ -548,7 +548,7 @@ export default function CompanyTour() {
                 </div>
                 <p className="text-slate-600 text-sm leading-relaxed mb-4 italic">"{r.content}"</p>
                 <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-                  <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm ${["bg-blue-500","bg-rose-500","bg-violet-500"][i]}`}>{r.avatar}</div>
+                  <div className={`w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm ${["bg-blue-500","bg-brand-500","bg-cyan-600"][i]}`}>{r.avatar}</div>
                   <div>
                     <p className="font-bold text-sm text-slate-800">{r.name}</p>
                     <p className="text-xs text-slate-400">{r.school} · Tour {r.company}</p>
@@ -712,7 +712,7 @@ export default function CompanyTour() {
               <div>
                 <h3 className="font-bold text-slate-800 mb-2">Trường học tham gia</h3>
                 <div className="flex flex-wrap gap-2">
-                  {detailTour.schools.map((s) => <span key={s} className="bg-violet-50 border border-violet-200 text-violet-700 text-sm px-3 py-1 rounded-full">{s}</span>)}
+                  {detailTour.schools.map((s) => <span key={s} className="bg-cyan-50 border border-cyan-200 text-cyan-800 text-sm px-3 py-1 rounded-full">{s}</span>)}
                 </div>
               </div>
 
@@ -731,7 +731,7 @@ export default function CompanyTour() {
                     <div className="text-xs text-slate-400">Sinh viên thực tập</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-extrabold text-rose-600">{detailTour.hiredAfter}</div>
+                    <div className="text-2xl font-extrabold text-brand-600">{detailTour.hiredAfter}</div>
                     <div className="text-xs text-slate-400">Được tuyển dụng</div>
                   </div>
                   <div className="text-center">

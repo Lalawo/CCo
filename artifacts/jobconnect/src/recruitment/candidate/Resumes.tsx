@@ -23,7 +23,7 @@ function fromProfile(p: FullProfile): CvData {
 }
 
 function Preview({ data, template }: { data: CvData; template: string }) {
-  const accent = template === "modern" ? "text-[#bd1e49] border-[#bd1e49]" : template === "compact" ? "text-slate-900 border-slate-900" : "text-violet-700 border-violet-700";
+  const accent = template === "modern" ? "text-brand-600 border-brand-600" : template === "compact" ? "text-slate-900 border-slate-900" : "text-cyan-800 border-cyan-800";
   return (
     <div id="cv-print" className={`rounded-xl border border-slate-200 bg-white p-6 text-slate-800 ${template === "compact" ? "text-xs" : "text-sm"}`}>
       <h2 className={`text-2xl font-extrabold ${accent.split(" ")[0]}`}>{data.fullName || "Họ và tên"}</h2>
@@ -72,7 +72,7 @@ function Content() {
           {resumes.data.map((r) => (
             <li key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><FileText className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-800"><FileText className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold text-slate-900">{r.title}</p>
                   <p className="text-xs text-slate-500">Cập nhật {formatDate(r.updatedAt)}</p>

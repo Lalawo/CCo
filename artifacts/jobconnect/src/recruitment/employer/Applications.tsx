@@ -41,8 +41,8 @@ function Content() {
     <div className={`mx-auto ${view === "board" ? "max-w-[1400px]" : "max-w-6xl"}`}>
       <PageTitle title="Hồ sơ ứng tuyển" subtitle={`${total} hồ sơ${posting ? " cho tin đã chọn" : ""}`} actions={
         <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5" role="group" aria-label="Cách hiển thị">
-          <button type="button" aria-pressed={view === "list"} onClick={() => switchView("list")} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${view === "list" ? "bg-[#141d2f] text-white" : "text-slate-600"}`}><List className="h-4 w-4" />Danh sách</button>
-          <button type="button" aria-pressed={view === "board"} onClick={() => switchView("board")} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${view === "board" ? "bg-[#141d2f] text-white" : "text-slate-600"}`}><KanbanSquare className="h-4 w-4" />Bảng quy trình</button>
+          <button type="button" aria-pressed={view === "list"} onClick={() => switchView("list")} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${view === "list" ? "bg-brand-950 text-white" : "text-slate-600"}`}><List className="h-4 w-4" />Danh sách</button>
+          <button type="button" aria-pressed={view === "board"} onClick={() => switchView("board")} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium ${view === "board" ? "bg-brand-950 text-white" : "text-slate-600"}`}><KanbanSquare className="h-4 w-4" />Bảng quy trình</button>
         </div>} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <select className={`${inputClass} max-w-xs`} value={posting} onChange={(e) => setPosting(e.target.value)} aria-label="Lọc theo tin tuyển dụng">
@@ -111,7 +111,7 @@ function Board({ items, counts, onOpen }: { items: EmployerApplication[]; counts
             <section key={stage} aria-label={STAGE_LABEL[stage]}
               onDragOver={(e) => { e.preventDefault(); setOver(stage); }} onDragLeave={() => setOver(null)}
               onDrop={(e) => { e.preventDefault(); setOver(null); const a = items.find((x) => x.publicId === e.dataTransfer.getData("text/plain")); if (a) move(a, stage); }}
-              className={`flex min-h-[420px] flex-col rounded-2xl border p-2 transition-colors ${over === stage ? "border-[#bd1e46] bg-[#fdf0f3]" : stage === "rejected" ? "border-slate-200 bg-slate-50" : "border-slate-200 bg-[#f5f6f8]"}`}>
+              className={`flex min-h-[420px] flex-col rounded-2xl border p-2 transition-colors ${over === stage ? "border-brand-600 bg-brand-50" : stage === "rejected" ? "border-slate-200 bg-slate-50" : "border-slate-200 bg-[#f5f6f8]"}`}>
               <header className="mb-2 px-1.5 pt-1">
                 <p className="flex items-center justify-between text-sm font-bold text-slate-900">{STAGE_LABEL[stage]}<span className="rounded-full bg-white px-2 text-xs font-semibold text-slate-600">{counts[stage] ?? 0}</span></p>
                 <p className="text-[11px] text-slate-500">{BOARD_HINT[stage]}</p>
@@ -122,9 +122,9 @@ function Board({ items, counts, onOpen }: { items: EmployerApplication[]; counts
                     className="cursor-grab rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm active:cursor-grabbing">
                     <button type="button" onClick={() => onOpen(a.publicId)} className="block w-full text-left">
                       <span className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#141d2f] text-[11px] font-bold text-white">{initials(a.candidateName)}</span>
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-950 text-[11px] font-bold text-white">{initials(a.candidateName)}</span>
                         <span className={`min-w-0 flex-1 truncate text-sm ${a.employerViewedAt ? "font-medium" : "font-bold"}`}>{a.candidateName}</span>
-                        {!a.employerViewedAt && <span className="h-2 w-2 rounded-full bg-[#bd1e46]" title="Chưa xem" />}
+                        {!a.employerViewedAt && <span className="h-2 w-2 rounded-full bg-brand-600" title="Chưa xem" />}
                       </span>
                       <span className="mt-1 block truncate text-xs text-slate-600">{a.headline ?? "Chưa có chức danh"}</span>
                       <span className="mt-0.5 block truncate text-[11px] text-slate-400">{a.postingTitle} · {timeAgo(a.appliedAt)}</span>
@@ -224,7 +224,7 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
               </section>
             )}
 
-            {d.interviews.length > 0 && <section><h3 className="mb-1 font-bold text-slate-900">Lịch phỏng vấn</h3><ul className="space-y-1">{d.interviews.map((i) => <li key={i.id} className="rounded-lg bg-violet-50 p-2 text-violet-900">{formatDateTime(i.scheduledStart)} · {i.mode === "video" ? "Trực tuyến" : i.mode === "phone" ? "Điện thoại" : "Trực tiếp"}{i.locationOrLink ? ` · ${i.locationOrLink}` : ""} · {i.candidateConfirmedAt ? "Ứng viên đã xác nhận" : "Chờ ứng viên xác nhận"}</li>)}</ul></section>}
+            {d.interviews.length > 0 && <section><h3 className="mb-1 font-bold text-slate-900">Lịch phỏng vấn</h3><ul className="space-y-1">{d.interviews.map((i) => <li key={i.id} className="rounded-lg bg-cyan-50 p-2 text-cyan-950">{formatDateTime(i.scheduledStart)} · {i.mode === "video" ? "Trực tuyến" : i.mode === "phone" ? "Điện thoại" : "Trực tiếp"}{i.locationOrLink ? ` · ${i.locationOrLink}` : ""} · {i.candidateConfirmedAt ? "Ứng viên đã xác nhận" : "Chờ ứng viên xác nhận"}</li>)}</ul></section>}
             {d.coverLetter && <section><h3 className="mb-1 font-bold text-slate-900">Thư giới thiệu</h3><p className="whitespace-pre-line rounded-lg bg-slate-50 p-3 text-slate-700">{d.coverLetter}</p></section>}
 
             <section>

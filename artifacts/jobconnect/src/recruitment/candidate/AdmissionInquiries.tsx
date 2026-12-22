@@ -11,7 +11,7 @@ export default function CandidateAdmissionInquiries() {
       <div className="mx-auto max-w-3xl">
         <PageTitle title="Tư vấn của tôi" subtitle="Câu hỏi tuyển sinh bạn đã gửi cho các trường và trả lời của trường." />
         {inquiries.isLoading ? <Spinner /> : inquiries.isError ? <ErrorNote error={inquiries.error} onRetry={() => inquiries.refetch()} /> : !inquiries.data?.length ? (
-          <Empty title="Bạn chưa gửi câu hỏi tư vấn nào" hint="Mở trang tuyển sinh của một trường và bấm “Hỏi tư vấn tuyển sinh”." action={<Link href="/tuyen-sinh" className="text-sm font-semibold text-violet-700 hover:underline">Xem tuyển sinh</Link>} />
+          <Empty title="Bạn chưa gửi câu hỏi tư vấn nào" hint="Mở trang tuyển sinh của một trường và bấm “Hỏi tư vấn tuyển sinh”." action={<Link href="/tuyen-sinh" className="text-sm font-semibold text-cyan-800 hover:underline">Xem tuyển sinh</Link>} />
         ) : (
           <ul className="space-y-3">
             {inquiries.data.map((item) => (

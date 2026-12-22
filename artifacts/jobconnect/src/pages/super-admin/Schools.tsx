@@ -88,13 +88,13 @@ const CONTACT_TYPE_CFG: Record<string, { label: string; color: string }> = {
   VICE_RECTOR:     { label: "Phó Hiệu trưởng",   color: "bg-orange-100 text-orange-700" },
   CAREER_CENTER:   { label: "Career Center",      color: "bg-teal-100 text-teal-700" },
   TRAINING_OFFICE: { label: "Phòng Đào tạo",      color: "bg-blue-100 text-blue-700" },
-  DEAN:            { label: "Trưởng khoa",        color: "bg-violet-100 text-violet-700" },
+  DEAN:            { label: "Trưởng khoa",        color: "bg-cyan-100 text-cyan-800" },
   LECTURER:        { label: "Giảng viên",         color: "bg-slate-100 text-slate-600" },
 };
 
 const CRM_TYPE_CFG: Record<string, { icon: string; color: string }> = {
   COMPANY_TOUR: { icon: "🏭", color: "text-teal-700" },
-  CAREER_FAIR:  { icon: "🎪", color: "text-violet-700" },
+  CAREER_FAIR:  { icon: "🎪", color: "text-cyan-800" },
   MOU:          { icon: "📝", color: "text-blue-700" },
   MEETING:      { icon: "🤝", color: "text-amber-700" },
   EMAIL:        { icon: "📧", color: "text-slate-600" },
@@ -516,10 +516,10 @@ export default function SuperAdminSchools() {
 
           {/* Header */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
-            <div className="bg-gradient-to-r from-violet-700 to-purple-700 h-20" />
+            <div className="bg-gradient-to-r from-brand-700 to-teal-800 h-20" />
             <div className="px-6 pb-5">
               <div className="flex items-end justify-between -mt-8 mb-4">
-                <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-violet-700 font-extrabold text-lg">
+                <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-cyan-800 font-extrabold text-lg">
                   {(selectedSchool.code || selectedSchool.name.slice(0, 1)).slice(0, 3).toUpperCase()}
                 </div>
                 <div className="flex gap-2 mt-2">
@@ -546,7 +546,7 @@ export default function SuperAdminSchools() {
                   {[
                     ["DN hợp tác", selectedSchool.employers ?? "—", "text-blue-600"],
                     ["Vị trí TT", selectedSchool.internships ?? "—", "text-teal-600"],
-                    ["Tin việc", selectedSchool.jobs ?? "—", "text-violet-600"],
+                    ["Tin việc", selectedSchool.jobs ?? "—", "text-cyan-700"],
                   ].map(([l, v, c]) => (
                     <div key={l as string} className="bg-slate-50 rounded-2xl p-3 text-center">
                       <div className={`text-xl font-extrabold ${c}`}>{v}</div>
@@ -563,7 +563,7 @@ export default function SuperAdminSchools() {
             <div className="border-b border-slate-100 flex overflow-x-auto">
                 {tabs.map(t => (
                 <button key={t.id} onClick={() => setDetailTab(t.id)}
-                  className={`px-4 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-all ${detailTab === t.id ? "border-violet-500 text-violet-700 bg-violet-50/40" : "border-transparent text-slate-500 hover:text-slate-700"}`}>
+                  className={`px-4 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-all ${detailTab === t.id ? "border-cyan-600 text-cyan-800 bg-cyan-50/40" : "border-transparent text-slate-500 hover:text-slate-700"}`}>
                   {t.label}
                 </button>
               ))}
@@ -595,7 +595,7 @@ export default function SuperAdminSchools() {
                   <div>
                     <div className="text-xs text-slate-400 mb-1.5">Địa chỉ</div>
                     <div className="flex items-start gap-2 bg-slate-50 rounded-xl p-3">
-                      <MapPin className="w-4 h-4 text-violet-500 shrink-0 mt-0.5" />
+                      <MapPin className="w-4 h-4 text-cyan-600 shrink-0 mt-0.5" />
                       <span className="text-sm text-slate-700">{selectedSchool.address || "Chưa cập nhật"}</span>
                     </div>
                   </div>
@@ -616,14 +616,14 @@ export default function SuperAdminSchools() {
                   {selectedSchool.contacts.map((c, i) => {
                     const cfg = CONTACT_TYPE_CFG[c.type] ?? { label: c.type, color: "bg-slate-100 text-slate-700" };
                     return (
-                      <div key={i} className={`border rounded-2xl p-4 ${c.isPrimary ? "border-violet-200 bg-violet-50/30" : "border-slate-100 bg-white"}`}>
+                      <div key={i} className={`border rounded-2xl p-4 ${c.isPrimary ? "border-cyan-200 bg-cyan-50/30" : "border-slate-100 bg-white"}`}>
                         <div className="flex items-start justify-between gap-3 flex-wrap">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center text-violet-700 font-extrabold shrink-0">{c.name.split(" ").slice(-1)[0][0]}</div>
+                            <div className="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-cyan-800 font-extrabold shrink-0">{c.name.split(" ").slice(-1)[0][0]}</div>
                             <div>
                               <div className="flex items-center gap-2">
                                 <span className="font-extrabold text-slate-800">{c.name}</span>
-                                {c.isPrimary && <Badge className="bg-violet-600 text-white border-0 text-xs">Primary</Badge>}
+                                {c.isPrimary && <Badge className="bg-cyan-700 text-white border-0 text-xs">Primary</Badge>}
                               </div>
                               {(c.position || c.department) && <div className="text-sm text-slate-500">{[c.position, c.department].filter(Boolean).join(" · ")}</div>}
                             </div>
@@ -639,7 +639,7 @@ export default function SuperAdminSchools() {
                           ].map(({ icon: Icon, value, href }, j) => (
                             <div key={j} className="flex items-center gap-2 text-xs text-slate-500">
                               <Icon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              {href ? <a href={href} className="hover:text-violet-600 hover:underline truncate">{value}</a> : <span className="truncate">{value}</span>}
+                              {href ? <a href={href} className="hover:text-cyan-700 hover:underline truncate">{value}</a> : <span className="truncate">{value}</span>}
                             </div>
                           ))}
                         </div>
@@ -743,13 +743,13 @@ export default function SuperAdminSchools() {
                   ] as [keyof SchoolEditForm,string][]).map(([key,label]) => (
                     <label key={key} className="block md:col-span-2">
                       <span className="text-sm font-medium text-slate-600 mb-1 block">{label}</span>
-                      <textarea rows={key === "description" ? 4 : 3} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300" value={editForm[key]} onChange={e => setEditForm(f => ({ ...f, [key]: e.target.value }))} />
+                      <textarea rows={key === "description" ? 4 : 3} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-300" value={editForm[key]} onChange={e => setEditForm(f => ({ ...f, [key]: e.target.value }))} />
                     </label>
                   ))}
                 </div>
                 <div className="px-6 py-4 border-t flex justify-end gap-2">
                   <Button variant="outline" onClick={() => setShowEditSchool(false)}>Hủy</Button>
-                  <Button className="bg-violet-600 hover:bg-violet-500" disabled={updateSchool.isPending} onClick={submitEditSchool}>{updateSchool.isPending ? "Đang lưu..." : "Cập nhật"}</Button>
+                  <Button className="bg-cyan-700 hover:bg-cyan-600" disabled={updateSchool.isPending} onClick={submitEditSchool}>{updateSchool.isPending ? "Đang lưu..." : "Cập nhật"}</Button>
                 </div>
               </div>
             </div>
@@ -773,10 +773,10 @@ export default function SuperAdminSchools() {
               const rows = filtered.map(s => [s.name, s.code, s.province, s.type, s.studentCount == null ? s.studentCountNote : String(s.studentCount)]);
               downloadCsv([["Tên trường", "Mã trường", "Tỉnh/Thành phố", "Loại trường", "Số sinh viên"], ...rows].map(row => row.map(escape).join(",")).join("\n"), "danh-sach-truong.csv");
             }}><Download className="w-4 h-4" />Xuất CSV</Button>
-            <Button variant="outline" size="sm" className="gap-1.5 border-violet-200 text-violet-700 hover:bg-violet-50" onClick={() => { setShowImportSchool(true); setImportRows([]); setImportErrors([]); setImportProgress(0); }}>
+            <Button variant="outline" size="sm" className="gap-1.5 border-cyan-200 text-cyan-800 hover:bg-cyan-50" onClick={() => { setShowImportSchool(true); setImportRows([]); setImportErrors([]); setImportProgress(0); }}>
               <Upload className="w-4 h-4" />Import danh sách
             </Button>
-            <Button size="sm" className="bg-violet-600 hover:bg-violet-500 gap-1.5" onClick={() => setShowAddSchool(true)}><Plus className="w-4 h-4" />Thêm trường</Button>
+            <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 gap-1.5" onClick={() => setShowAddSchool(true)}><Plus className="w-4 h-4" />Thêm trường</Button>
           </div>
         </div>
 
@@ -813,7 +813,7 @@ export default function SuperAdminSchools() {
                   <tr key={s.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => { setSelectedSchool(s); setDetailTab("profile"); }}>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-700 font-bold text-xs shrink-0">{(s.code || s.name.slice(0, 1)).slice(0, 3).toUpperCase()}</div>
+                        <div className="w-9 h-9 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-cyan-800 font-bold text-xs shrink-0">{(s.code || s.name.slice(0, 1)).slice(0, 3).toUpperCase()}</div>
                         <div>
                           <p className="font-semibold text-slate-800">{s.name}</p>
                           <p className="text-xs text-slate-400">{s.province} · {displayStudentCount(s, " SV")}</p>
@@ -851,7 +851,7 @@ export default function SuperAdminSchools() {
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="px-2.5 py-1 rounded-lg bg-violet-600 text-white">
+              <span className="px-2.5 py-1 rounded-lg bg-cyan-700 text-white">
                 {visiblePage.toLocaleString("vi-VN")} / {totalPages.toLocaleString("vi-VN")}
               </span>
               <button
@@ -881,8 +881,8 @@ export default function SuperAdminSchools() {
               <input ref={fileInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={event => handleImportFile(event.target.files?.[0])} />
               {!importRows.length ? (
                 <>
-                  <button onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-violet-200 hover:border-violet-400 hover:bg-violet-50/40 rounded-2xl p-9 text-center transition-colors">
-                    <FileSpreadsheet className="w-10 h-10 mx-auto text-violet-400 mb-3" />
+                  <button onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-cyan-200 hover:border-cyan-400 hover:bg-cyan-50/40 rounded-2xl p-9 text-center transition-colors">
+                    <FileSpreadsheet className="w-10 h-10 mx-auto text-cyan-400 mb-3" />
                     <div className="font-semibold text-slate-700">Chọn file CSV từ máy</div>
                     <div className="text-xs text-slate-400 mt-1">Dòng đầu tiên phải chứa tên cột</div>
                   </button>
@@ -891,7 +891,7 @@ export default function SuperAdminSchools() {
                     <div className="flex flex-wrap gap-2">
                       {["Tên trường *","Mã trường","Loại trường *","Tỉnh/Thành phố *","Website","Số sinh viên","Mô tả *"].map(field => <span key={field} className="text-xs px-2 py-1 bg-white border border-slate-200 rounded-lg">{field}</span>)}
                     </div>
-                    <button onClick={downloadImportTemplate} className="mt-3 text-xs font-semibold text-violet-700 hover:underline flex items-center gap-1.5"><Download className="w-3.5 h-3.5" />Tải file CSV mẫu</button>
+                    <button onClick={downloadImportTemplate} className="mt-3 text-xs font-semibold text-cyan-800 hover:underline flex items-center gap-1.5"><Download className="w-3.5 h-3.5" />Tải file CSV mẫu</button>
                   </div>
                 </>
               ) : (
@@ -903,7 +903,7 @@ export default function SuperAdminSchools() {
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-slate-600">File: <strong>{importFileName}</strong></span>
-                    <button disabled={importing} onClick={() => fileInputRef.current?.click()} className="text-violet-700 font-semibold hover:underline">Chọn file khác</button>
+                    <button disabled={importing} onClick={() => fileInputRef.current?.click()} className="text-cyan-800 font-semibold hover:underline">Chọn file khác</button>
                   </div>
                   {importErrors.length > 0 && (
                     <div className="border border-red-200 rounded-2xl overflow-hidden">
@@ -916,12 +916,12 @@ export default function SuperAdminSchools() {
                   {importing && (
                     <div>
                       <div className="flex justify-between text-sm mb-2"><span>Đang lưu danh sách trường...</span><strong>{importProgress}%</strong></div>
-                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-violet-600 transition-all" style={{ width: `${importProgress}%` }} /></div>
+                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full bg-cyan-700 transition-all" style={{ width: `${importProgress}%` }} /></div>
                     </div>
                   )}
                   <div className="flex gap-3">
                     <Button variant="outline" className="flex-1" disabled={importing} onClick={() => setShowImportSchool(false)}>Hủy</Button>
-                    <Button className="flex-1 bg-violet-600 hover:bg-violet-500" disabled={importing || importRows.length === new Set(importErrors.map(error => error.row)).size} onClick={runSchoolImport}>
+                    <Button className="flex-1 bg-cyan-700 hover:bg-cyan-600" disabled={importing || importRows.length === new Set(importErrors.map(error => error.row)).size} onClick={runSchoolImport}>
                       {importing ? "Đang import..." : `Import ${importRows.length - new Set(importErrors.map(error => error.row)).size} trường hợp lệ`}
                     </Button>
                   </div>
@@ -979,7 +979,7 @@ export default function SuperAdminSchools() {
             </div>
             <div className="flex gap-3 mt-6">
               <Button variant="outline" className="flex-1" onClick={() => setShowAddSchool(false)}>Hủy</Button>
-              <Button className="flex-1 bg-violet-600 hover:bg-violet-500" onClick={submitAddSchool} disabled={createSchool.isPending}>
+              <Button className="flex-1 bg-cyan-700 hover:bg-cyan-600" onClick={submitAddSchool} disabled={createSchool.isPending}>
                 {createSchool.isPending ? "Đang lưu..." : "Thêm trường"}
               </Button>
             </div>

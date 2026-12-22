@@ -84,8 +84,8 @@ const AI_TOOLS = [
     title: "AI Matching",
     subtitle: "Ghép cặp thông minh",
     description: "AI phân tích hồ sơ và đề xuất việc làm/thực tập phù hợp nhất với bạn.",
-    gradient: "from-violet-600 to-purple-700",
-    iconBg: "bg-violet-100 text-violet-700",
+    gradient: "from-brand-600 to-teal-800",
+    iconBg: "bg-cyan-100 text-cyan-800",
   },
   {
     id: "cvbuilder" as Tool,
@@ -111,7 +111,7 @@ const AI_TOOLS = [
     title: "AI Job Recommendation",
     subtitle: "Đề xuất việc làm cá nhân hoá",
     description: "Hệ thống học máy liên tục cập nhật danh sách việc làm phù hợp nhất với bạn.",
-    gradient: "from-orange-600 to-red-600",
+    gradient: "from-teal-600 to-brand-600",
     iconBg: "bg-orange-100 text-orange-700",
   },
 ];
@@ -169,8 +169,8 @@ export default function AiEngine() {
             {activeTool === "matching" && (
               <div>
                 <div className="text-center mb-8">
-                  <div className="w-16 h-16 bg-violet-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                    <Target className="w-8 h-8 text-violet-700" />
+                  <div className="w-16 h-16 bg-cyan-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <Target className="w-8 h-8 text-cyan-800" />
                   </div>
                   <h1 className="text-2xl font-bold text-slate-800 mb-2">AI Matching – Ghép cặp thông minh</h1>
                   <p className="text-slate-500">Điền thông tin hồ sơ của bạn, AI sẽ tìm cơ hội phù hợp nhất trong vài giây.</p>
@@ -217,7 +217,7 @@ export default function AiEngine() {
                       </div>
                     </div>
                     <Button
-                      className="w-full bg-violet-600 hover:bg-violet-500 font-semibold h-11"
+                      className="w-full bg-cyan-700 hover:bg-cyan-600 font-semibold h-11"
                       onClick={handleMatch}
                       disabled={matchLoading}
                     >
@@ -232,7 +232,7 @@ export default function AiEngine() {
                   <div>
                     <div className="flex items-center justify-between mb-5">
                       <h2 className="text-lg font-bold text-slate-800">
-                        <Sparkles className="w-5 h-5 text-violet-600 inline mr-2" />
+                        <Sparkles className="w-5 h-5 text-cyan-700 inline mr-2" />
                         AI tìm thấy {matchResults.length} cơ hội phù hợp
                       </h2>
                       <Button variant="outline" size="sm" onClick={() => setMatchResults(null)}>
@@ -260,12 +260,12 @@ export default function AiEngine() {
                               <div className="flex flex-wrap gap-1.5 my-2">
                                 {job.tags.map((tag) => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
                               </div>
-                              <div className="bg-violet-50 rounded-xl p-3 mt-2">
-                                <p className="text-xs font-semibold text-violet-700 mb-1.5">Lý do phù hợp:</p>
+                              <div className="bg-cyan-50 rounded-xl p-3 mt-2">
+                                <p className="text-xs font-semibold text-cyan-800 mb-1.5">Lý do phù hợp:</p>
                                 <ul className="space-y-1">
                                   {job.reasons.map((r) => (
-                                    <li key={r} className="flex items-center gap-2 text-xs text-violet-700">
-                                      <CheckCircle className="w-3 h-3 text-violet-500 shrink-0" />
+                                    <li key={r} className="flex items-center gap-2 text-xs text-cyan-800">
+                                      <CheckCircle className="w-3 h-3 text-cyan-600 shrink-0" />
                                       {r}
                                     </li>
                                   ))}
@@ -275,7 +275,7 @@ export default function AiEngine() {
                           </div>
                           <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
                             <span className="text-sm font-semibold text-slate-700">{job.salary}</span>
-                            <Button size="sm" className="bg-violet-600 hover:bg-violet-500">Ứng tuyển ngay</Button>
+                            <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600">Ứng tuyển ngay</Button>
                           </div>
                         </div>
                       ))}
@@ -489,19 +489,19 @@ export default function AiEngine() {
   return (
     <PublicLayout>
       {/* Hero */}
-      <section className="bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900 text-white py-20 relative overflow-hidden">
+      <section className="bg-gradient-to-br from-slate-900 via-cyan-950 to-slate-900 text-white py-20 relative overflow-hidden">
         <div className="absolute inset-0">
-          <div className="absolute top-20 left-1/4 w-96 h-96 bg-violet-600/20 rounded-full blur-3xl" />
+          <div className="absolute top-20 left-1/4 w-96 h-96 bg-cyan-700/20 rounded-full blur-3xl" />
           <div className="absolute bottom-10 right-1/4 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl" />
         </div>
         <div className="container mx-auto px-4 relative z-10 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-violet-500/20 border border-violet-500/30 rounded-full px-4 py-1.5 text-sm text-violet-300 mb-6">
+          <div className="inline-flex items-center gap-2 bg-cyan-600/20 border border-cyan-600/30 rounded-full px-4 py-1.5 text-sm text-cyan-300 mb-6">
             <Sparkles className="w-4 h-4" />
             <span>AI Engine – Trí tuệ Nhân tạo cho nghề nghiệp</span>
           </div>
           <h1 className="text-4xl md:text-6xl font-display font-bold mb-6 leading-tight">
             AI hiểu bạn.<br />
-            <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">Kết nối đúng cơ hội.</span>
+            <span className="bg-gradient-to-r from-brand-400 to-cyan-400 bg-clip-text text-transparent">Kết nối đúng cơ hội.</span>
           </h1>
           <p className="text-slate-400 text-lg mb-8 max-w-xl mx-auto">
             4 công cụ AI mạnh mẽ giúp bạn tìm việc thông minh hơn, chuẩn bị tốt hơn và phát triển sự nghiệp nhanh hơn.
@@ -509,7 +509,7 @@ export default function AiEngine() {
           <div className="flex flex-wrap justify-center gap-3 text-sm text-slate-400">
             {["Ghép cặp ứng viên ↔ Việc làm", "Sinh viên ↔ Thực tập", "Doanh nghiệp ↔ Trường học"].map((tag) => (
               <div key={tag} className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1">
-                <Zap className="w-3.5 h-3.5 text-violet-400" />
+                <Zap className="w-3.5 h-3.5 text-cyan-400" />
                 {tag}
               </div>
             ))}
@@ -537,7 +537,7 @@ export default function AiEngine() {
                 </div>
                 <div className="p-6">
                   <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">{tool.subtitle}</div>
-                  <h3 className="text-xl font-bold text-slate-800 mb-2 group-hover:text-violet-700 transition-colors">{tool.title}</h3>
+                  <h3 className="text-xl font-bold text-slate-800 mb-2 group-hover:text-cyan-800 transition-colors">{tool.title}</h3>
                   <p className="text-sm text-slate-500 mb-4 leading-relaxed">{tool.description}</p>
                   <Button className="w-full group-hover:bg-slate-800 transition-colors">
                     Dùng thử ngay <ArrowRight className="w-4 h-4 ml-2" />
@@ -559,7 +559,7 @@ export default function AiEngine() {
             const Icon = s.icon;
             return (
               <div key={s.label} className="bg-white rounded-2xl border border-slate-100 p-5 text-center shadow-sm">
-                <Icon className="w-5 h-5 mx-auto mb-2 text-violet-600" />
+                <Icon className="w-5 h-5 mx-auto mb-2 text-cyan-700" />
                 <div className="text-2xl font-bold text-slate-800">{s.value}</div>
                 <div className="text-xs text-slate-500 mt-1">{s.label}</div>
               </div>

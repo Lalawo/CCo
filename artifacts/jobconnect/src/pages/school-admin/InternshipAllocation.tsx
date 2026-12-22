@@ -55,7 +55,7 @@ function Content() {
                   return (
                     <li key={o.publicId}>
                       <button type="button" onClick={() => setSelected(o.publicId)} aria-pressed={selected === o.publicId}
-                        className={`w-full rounded-xl border p-3 text-left text-sm ${selected === o.publicId ? "border-[#bd1e46] bg-[#fdf0f3]" : "border-[#e6e8ed] bg-white"} ${full ? "opacity-60" : ""}`}>
+                        className={`w-full rounded-xl border p-3 text-left text-sm ${selected === o.publicId ? "border-brand-600 bg-brand-50" : "border-[#e6e8ed] bg-white"} ${full ? "opacity-60" : ""}`}>
                         <div className="flex items-start justify-between gap-2"><p className="font-semibold text-[#141d2f]">{o.companyName}{!o.companyVerified && <span className="ml-1 text-xs font-normal text-amber-700">(chưa xác minh)</span>}</p><span className="font-display font-bold">{o.filled}/{o.slots}</span></div>
                         <p>{o.position}</p>
                         <p className="text-xs text-[#667085]">{o.majors.length ? o.majors.join(", ") : "Mọi ngành"} · {formatDay(o.startDate)} – {formatDay(o.endDate)} · {SCHEDULE_LABEL[o.workSchedule]} · {formatVnd(o.stipendVnd)}</p>
@@ -70,7 +70,7 @@ function Content() {
             <h2 className="mb-2 text-sm font-semibold text-[#141d2f]">Sinh viên chờ phân bổ ({data.candidates.length})</h2>
             {!data.candidates.length ? <Empty title="Không còn sinh viên nào chờ phân bổ" hint="Sinh viên chọn Nhờ trường phân bổ và đủ điều kiện sẽ hiện ở đây." /> : (
               <>
-                {offer && suggestions.length > 0 && <p className="mb-2 flex items-center gap-1 text-xs text-[#667085]"><Sparkles className="h-3.5 w-3.5 text-[#bd1e46]" />Xếp theo mức phù hợp với {offer.companyName}</p>}
+                {offer && suggestions.length > 0 && <p className="mb-2 flex items-center gap-1 text-xs text-[#667085]"><Sparkles className="h-3.5 w-3.5 text-brand-600" />Xếp theo mức phù hợp với {offer.companyName}</p>}
                 <ul className="space-y-2">
                   {(offer && suggestions.length ? suggestions.map((m) => ({ m, c: data.candidates.find((c) => c.publicId === m.registrationPublicId) })).filter((x) => x.c) : data.candidates.map((c) => ({ m: null, c }))).map(({ m, c }) => (
                     <li key={c!.publicId} className="rounded-xl border border-[#e6e8ed] bg-white p-3 text-sm">

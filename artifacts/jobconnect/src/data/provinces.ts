@@ -26,8 +26,8 @@ export type Region = {
 
 export const REGIONS: Region[] = [
   { id: "north",             label: "Miền Bắc",        shortLabel: "Bắc",    color: "text-blue-700",    bg: "bg-blue-50 border-blue-200" },
-  { id: "north-central",     label: "Bắc Trung Bộ",    shortLabel: "BTB",    color: "text-indigo-700",  bg: "bg-indigo-50 border-indigo-200" },
-  { id: "south-central",     label: "Nam Trung Bộ",    shortLabel: "NTB",    color: "text-violet-700",  bg: "bg-violet-50 border-violet-200" },
+  { id: "north-central",     label: "Bắc Trung Bộ",    shortLabel: "BTB",    color: "text-brand-700",  bg: "bg-brand-50 border-brand-200" },
+  { id: "south-central",     label: "Nam Trung Bộ",    shortLabel: "NTB",    color: "text-cyan-800",  bg: "bg-cyan-50 border-cyan-200" },
   { id: "central-highlands", label: "Tây Nguyên",      shortLabel: "TN",     color: "text-amber-700",   bg: "bg-amber-50 border-amber-200" },
   { id: "southeast",         label: "Đông Nam Bộ",     shortLabel: "ĐNB",    color: "text-red-700",     bg: "bg-red-50 border-red-200" },
   { id: "mekong",            label: "Tây Nam Bộ",      shortLabel: "TNB",    color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" },

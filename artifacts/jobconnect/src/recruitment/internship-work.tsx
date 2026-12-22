@@ -23,7 +23,7 @@ export function WeeksStrip({ weeks, logs, selected, onSelect }: { weeks: Weeks; 
           const label = log ? (log.mentorStatus === "pending" ? "đã nộp, chờ người hướng dẫn" : "người hướng dẫn đã xem") : late ? "trễ" : future ? "chưa tới" : "chưa nộp";
           return (
             <button key={w} type="button" role="listitem" disabled={!onSelect || future} onClick={() => onSelect?.(w)} title={`Tuần ${w}: ${label}`} aria-label={`Tuần ${w}: ${label}`}
-              className={`h-8 w-8 rounded-lg border text-xs font-semibold ${tone} ${selected === w ? "ring-2 ring-[#bd1e46] ring-offset-1" : ""} disabled:cursor-default`}>{w}</button>
+              className={`h-8 w-8 rounded-lg border text-xs font-semibold ${tone} ${selected === w ? "ring-2 ring-brand-600 ring-offset-1" : ""} disabled:cursor-default`}>{w}</button>
           );
         })}
       </div>
@@ -111,10 +111,10 @@ export function GradeSummary({ grade, weights }: { grade: GradeView; weights?: P
     ["Doanh nghiệp", grade.companyScore, weights?.company], ["Giảng viên", grade.advisorScore, weights?.advisor], ["Báo cáo", grade.reportScore, weights?.report], ["Bảo vệ", grade.defenseScore, weights?.defense],
   ];
   return (
-    <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-4">
+    <div className="rounded-xl border border-cyan-200 bg-cyan-50/60 p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-semibold text-[#141d2f]">Điểm thực tập {grade.publishedAt ? `· công bố ${formatDay(grade.publishedAt)}` : "· chưa công bố"}</p>
-        <p className="font-display text-2xl font-bold text-violet-800">{grade.finalScore} <span className="text-base">({grade.letterGrade})</span></p>
+        <p className="font-display text-2xl font-bold text-cyan-900">{grade.finalScore} <span className="text-base">({grade.letterGrade})</span></p>
       </div>
       <div className="mt-2 flex flex-wrap gap-3 text-xs text-[#475467]">
         {parts.filter(([, s, w]) => s != null || (w ?? 0) > 0).map(([label, s, w]) => <span key={label}>{label}{w != null ? ` (${w}%)` : ""}: <strong>{s ?? "—"}</strong></span>)}

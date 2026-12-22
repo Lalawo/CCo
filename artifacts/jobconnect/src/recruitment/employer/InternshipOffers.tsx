@@ -27,7 +27,7 @@ export function InternshipOffers({ companyId, canEdit }: { companyId: number; ca
             <li key={o.publicId} className="rounded-2xl border border-[#e6e8ed] bg-white p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#bd1e46]">{o.schoolName} · {o.termKind ? TERM_KIND_LABEL[o.termKind] : ""} · {o.termName}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{o.schoolName} · {o.termKind ? TERM_KIND_LABEL[o.termKind] : ""} · {o.termName}</p>
                   <p className="font-semibold text-[#141d2f]">{o.position}</p>
                   <p className="text-sm text-[#667085]">{formatDay(o.startDate)} – {formatDay(o.endDate)} · {o.majors.length ? o.majors.join(", ") : "mọi ngành"} · phụ cấp {formatVnd(o.stipendVnd)}</p>
                   <p className="text-xs text-[#667085]">Người hướng dẫn: {o.mentorName}{o.mentorEmail ? ` · ${o.mentorEmail}` : ""}</p>
@@ -73,7 +73,7 @@ function OfferForm({ companyId, onDone }: { companyId: number; onDone: () => voi
             <Field label="Chọn đợt thực tập của trường"><input className={inputClass} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tên trường hoặc tên đợt" /></Field>
             {terms.isLoading ? <Spinner /> : !terms.data?.length ? <p className="mt-2 text-sm text-[#667085]">Không có đợt nào đang nhận chỉ tiêu từ doanh nghiệp.</p> : (
               <ul className="mt-2 space-y-2">{terms.data.map((t) => (
-                <li key={t.publicId}><button type="button" onClick={() => pick(t)} className="w-full rounded-xl border border-slate-200 p-3 text-left text-sm hover:border-[#bd1e46]">
+                <li key={t.publicId}><button type="button" onClick={() => pick(t)} className="w-full rounded-xl border border-slate-200 p-3 text-left text-sm hover:border-brand-600">
                   <p className="font-semibold">{t.schoolName}</p><p>{t.name} · {TERM_KIND_LABEL[t.kind]}</p><p className="text-xs text-[#667085]">{formatDay(t.startDate)} – {formatDay(t.endDate)}, tối thiểu {t.minWeeks} tuần</p>
                 </button></li>
               ))}</ul>

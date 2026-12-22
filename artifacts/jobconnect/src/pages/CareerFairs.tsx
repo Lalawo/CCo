@@ -8,10 +8,10 @@ import PublicLayout from "@/components/layout/PublicLayout";
 import PageHero, { heroButton, heroField } from "@/components/public/PageHero";
 
 const FAIR_COLORS = [
-  { bar: "from-primary to-rose-600", icon: "bg-primary/10 text-primary" },
-  { bar: "from-blue-500 to-indigo-600", icon: "bg-blue-100 text-blue-600" },
+  { bar: "from-primary to-brand-600", icon: "bg-primary/10 text-primary" },
+  { bar: "from-blue-500 to-brand-600", icon: "bg-blue-100 text-blue-600" },
   { bar: "from-emerald-500 to-teal-600", icon: "bg-emerald-100 text-emerald-600" },
-  { bar: "from-violet-500 to-purple-600", icon: "bg-violet-100 text-violet-600" },
+  { bar: "from-brand-500 to-teal-700", icon: "bg-cyan-100 text-cyan-700" },
 ];
 
 function formatDate(dateStr: string | undefined | null) {

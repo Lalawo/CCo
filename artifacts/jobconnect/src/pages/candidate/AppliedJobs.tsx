@@ -55,7 +55,7 @@ export default function CandidateAppliedJobs() {
     return (
       <CandidateLayout>
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-6 h-6 animate-spin text-violet-500" />
+          <Loader2 className="w-6 h-6 animate-spin text-cyan-600" />
         </div>
       </CandidateLayout>
     );
@@ -65,9 +65,9 @@ export default function CandidateAppliedJobs() {
     <CandidateLayout>
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-r from-violet-600 to-blue-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-brand-600 to-blue-600 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1 flex items-center gap-2"><Briefcase className="w-6 h-6" />Việc làm đã ứng tuyển</h1>
-          <p className="text-violet-200 text-sm">Theo dõi toàn bộ pipeline ứng tuyển của bạn</p>
+          <p className="text-cyan-200 text-sm">Theo dõi toàn bộ pipeline ứng tuyển của bạn</p>
         </div>
 
         {/* Pipeline overview */}
@@ -101,12 +101,12 @@ export default function CandidateAppliedJobs() {
         <div className="flex items-center gap-2 flex-wrap">
           <Filter className="w-4 h-4 text-slate-400" />
           <span className="text-sm text-slate-500 font-medium">Lọc:</span>
-          <button onClick={() => setFilter("all")} className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${filter==="all" ? "bg-violet-600 text-white border-violet-600" : "border-slate-200 text-slate-600 hover:border-violet-300"}`}>Tất cả ({jobs.length})</button>
+          <button onClick={() => setFilter("all")} className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${filter==="all" ? "bg-cyan-700 text-white border-cyan-700" : "border-slate-200 text-slate-600 hover:border-cyan-300"}`}>Tất cả ({jobs.length})</button>
           {PIPELINE.map(p => {
             const count = jobs.filter(j => j.status === p.key).length;
             return count > 0 ? (
               <button key={p.key} onClick={() => setFilter(filter===p.key ? "all" : p.key)}
-                className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${filter===p.key ? `${p.bg} ${p.color} border-current` : "border-slate-200 text-slate-600 hover:border-violet-300"}`}>
+                className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${filter===p.key ? `${p.bg} ${p.color} border-current` : "border-slate-200 text-slate-600 hover:border-cyan-300"}`}>
                 {p.label} ({count})
               </button>
             ) : null;
@@ -127,7 +127,7 @@ export default function CandidateAppliedJobs() {
               const Icon = STATUS_ICON[job.status];
               const isExpanded = expanded === job.id;
               return (
-                <div key={job.id} className={`bg-white border rounded-2xl transition-all ${job.status === "offer" ? "border-emerald-300 shadow-sm shadow-emerald-100" : job.status === "rejected" ? "border-slate-200 opacity-75" : "border-slate-100 hover:shadow-md hover:border-violet-200"}`}>
+                <div key={job.id} className={`bg-white border rounded-2xl transition-all ${job.status === "offer" ? "border-emerald-300 shadow-sm shadow-emerald-100" : job.status === "rejected" ? "border-slate-200 opacity-75" : "border-slate-100 hover:shadow-md hover:border-cyan-200"}`}>
                   <div className="p-5 cursor-pointer" onClick={() => setExpanded(isExpanded ? null : job.id)}>
                     <div className="flex items-start gap-3">
                       <div className="w-11 h-11 rounded-xl bg-slate-100 border flex items-center justify-center shrink-0">

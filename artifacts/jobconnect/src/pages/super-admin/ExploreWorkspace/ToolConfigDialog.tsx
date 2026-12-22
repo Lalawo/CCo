@@ -11,7 +11,7 @@ type Props = {
   onSave: (tool: ExploreToolConfig) => void;
 };
 
-const fieldClass = "mt-1.5 w-full rounded-xl border border-[#dce7e2] bg-[#fffefa] px-3.5 py-2.5 text-sm text-[#183335] outline-none transition focus:border-[#167e73] focus:ring-2 focus:ring-[#167e73]/10";
+const fieldClass = "mt-1.5 w-full rounded-xl border border-[#dce7e2] bg-slate-50 px-3.5 py-2.5 text-sm text-[#183335] outline-none transition focus:border-[#167e73] focus:ring-2 focus:ring-[#167e73]/10";
 const labelClass = "block text-xs font-bold text-[#435a59]";
 
 export default function ToolConfigDialog({ tool, onClose, onSave }: Props) {
@@ -101,9 +101,9 @@ export default function ToolConfigDialog({ tool, onClose, onSave }: Props) {
                 <option value="catalog-and-guides">Danh mục và hướng dẫn</option>
               </select>
             </label>
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#ead8c9] bg-[#fff8f2] p-3.5 text-sm" data-testid={`label-tool-availability-${tool.id}`}>
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#ead8c9] bg-slate-50 p-3.5 text-sm" data-testid={`label-tool-availability-${tool.id}`}>
               <input type="checkbox" checked={draft.available} onChange={(event) => update("available", event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#167e73]" data-testid={`checkbox-tool-available-${tool.id}`} />
-              <span><span className="block font-bold text-[#3c5552]">Hiện trong bản xem trước</span><span className="mt-1 block text-xs leading-5 text-[#7b7770]">Đây chỉ là trạng thái minh họa cục bộ, không thay đổi khả năng truy cập trang công khai.</span></span>
+              <span><span className="block font-bold text-[#3c5552]">Hiện trong bản xem trước</span><span className="mt-1 block text-xs leading-5 text-slate-500">Đây chỉ là trạng thái minh họa cục bộ, không thay đổi khả năng truy cập trang công khai.</span></span>
             </label>
           </div>
           <aside className="space-y-3">
@@ -112,7 +112,7 @@ export default function ToolConfigDialog({ tool, onClose, onSave }: Props) {
               <p className="mt-2 text-sm font-bold text-[#234441]">{TOOL_META[tool.id].sourceLabel}</p>
               <ul className="mt-3 space-y-2">{TOOL_META[tool.id].capabilities.map((item) => <li key={item} className="flex gap-2 text-xs leading-5 text-[#536966]"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#167e73]" />{item}</li>)}</ul>
             </div>
-            <div className="rounded-2xl border border-[#e6e9db] bg-[#fffefa] p-4">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#7b8b87]">Kiểm tra cấu hình</p>
               {issues.length === 0
                 ? <p className="mt-2 flex items-center gap-2 text-xs font-bold text-[#37755f]"><Check className="h-3.5 w-3.5" />Tên, mô tả, thứ tự và giới hạn hợp lệ</p>

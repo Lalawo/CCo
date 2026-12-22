@@ -7,9 +7,9 @@ import { TrendingUp, TrendingDown, Clock, Users, Briefcase, Download, Target, Za
 
 const SOURCE_DATA = [
   { source: "CareerConnect.vn", apps: 248, hired: 8, rate: 3.2, color: "bg-blue-500" },
-  { source: "LinkedIn", apps: 86, hired: 4, rate: 4.7, color: "bg-indigo-500" },
+  { source: "LinkedIn", apps: 86, hired: 4, rate: 4.7, color: "bg-brand-500" },
   { source: "Referral", apps: 42, hired: 5, rate: 11.9, color: "bg-emerald-500" },
-  { source: "Website công ty", apps: 35, hired: 2, rate: 5.7, color: "bg-violet-500" },
+  { source: "Website công ty", apps: 35, hired: 2, rate: 5.7, color: "bg-cyan-600" },
   { source: "Khác", apps: 22, hired: 1, rate: 4.5, color: "bg-slate-400" },
 ];
 const totalApps = SOURCE_DATA.reduce((s, d) => s + d.apps, 0);
@@ -62,7 +62,7 @@ export default function EmployerAnalytics() {
           {[
             { label:"Đã tuyển được (Q2)", value:"20", change:"+25%", up:true, icon:Users, color:"text-emerald-600 bg-emerald-50 border-emerald-100" },
             { label:"Thời gian tuyển TB", value:"18 ngày", change:"-3 ngày", up:true, icon:Clock, color:"text-blue-600 bg-blue-50 border-blue-100" },
-            { label:"Tỷ lệ chấp nhận offer", value:"83%", change:"+8%", up:true, icon:Target, color:"text-violet-600 bg-violet-50 border-violet-100" },
+            { label:"Tỷ lệ chấp nhận offer", value:"83%", change:"+8%", up:true, icon:Target, color:"text-cyan-700 bg-cyan-50 border-cyan-100" },
             { label:"AI Match điểm TB", value:"81%", change:"+5%", up:true, icon:Zap, color:"text-amber-600 bg-amber-50 border-amber-100" },
           ].map((k) => {
             const Icon = k.icon;
@@ -126,7 +126,7 @@ export default function EmployerAnalytics() {
               <div key={f.stage} className="flex items-center gap-4">
                 <div className="w-36 text-xs text-slate-600 text-right shrink-0">{f.stage}</div>
                 <div className="flex-1 relative h-7 bg-slate-100 rounded-lg overflow-hidden">
-                  <div className={`h-full rounded-lg flex items-center px-2 transition-all ${i === 0 ? "bg-slate-400" : i < 3 ? "bg-blue-400" : i < 5 ? "bg-violet-500" : "bg-emerald-500"}`}
+                  <div className={`h-full rounded-lg flex items-center px-2 transition-all ${i === 0 ? "bg-slate-400" : i < 3 ? "bg-blue-400" : i < 5 ? "bg-cyan-600" : "bg-emerald-500"}`}
                     style={{ width: `${f.pct}%` }}>
                     <span className="text-white text-xs font-semibold">{f.count.toLocaleString("vi-VN")}</span>
                   </div>

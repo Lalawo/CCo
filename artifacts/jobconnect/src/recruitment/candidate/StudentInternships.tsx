@@ -41,7 +41,7 @@ function Content() {
       {active.map((reg) => <RegistrationCard key={reg.publicId} reg={reg} onDeclare={() => setDeclaring(reg)} />)}
 
       <section>
-        <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-[#141d2f]"><CalendarDays className="h-5 w-5 text-[#bd1e46]" />Đợt thực tập đang mở</h2>
+        <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-[#141d2f]"><CalendarDays className="h-5 w-5 text-brand-600" />Đợt thực tập đang mở</h2>
         {openTerms.length === 0 ? (
           <Empty title="Chưa có đợt thực tập nào đang mở cho bạn" hint={student ? "Khi trường mở đợt cho ngành, khóa hoặc lớp của bạn, đợt sẽ hiện ở đây và bạn nhận thông báo." : "Liên kết mã số sinh viên để thấy các đợt thực tập trường mở cho bạn."}
             action={<Button asChild variant="outline"><Link href="/thuc-tap"><Search className="mr-1.5 h-4 w-4" />Xem tin thực tập trên sàn</Link></Button>} />
@@ -94,7 +94,7 @@ function LinkCard() {
   });
   return (
     <section className="rounded-2xl border border-[#e6e8ed] bg-white p-5">
-      <p className="flex items-center gap-2 font-semibold text-[#141d2f]"><Link2 className="h-4 w-4 text-[#bd1e46]" />Liên kết mã số sinh viên</p>
+      <p className="flex items-center gap-2 font-semibold text-[#141d2f]"><Link2 className="h-4 w-4 text-brand-600" />Liên kết mã số sinh viên</p>
       <p className="mt-1 text-sm text-[#667085]">Đăng nhập bằng email trường cấp sẽ tự liên kết. Nếu bạn dùng email cá nhân, nhập mã số sinh viên và ngày sinh để hệ thống tìm trong dữ liệu của trường.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
         <div className="sm:col-span-2">
@@ -117,7 +117,7 @@ function TermCard({ term, onRegister }: { term: OpenTerm; onRegister: () => void
   const e = term.eligibility;
   return (
     <li className="flex flex-col rounded-2xl border border-[#e6e8ed] bg-white p-5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#bd1e46]">{TERM_KIND_LABEL[term.kind]} · {term.schoolName}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{TERM_KIND_LABEL[term.kind]} · {term.schoolName}</p>
       <h3 className="mt-1 font-display text-lg font-bold text-[#141d2f]">{term.name}</h3>
       <dl className="mt-3 grid grid-cols-2 gap-y-1.5 text-sm">
         <dt className="text-[#667085]">Hạn đăng ký</dt><dd className="font-semibold text-[#141d2f]">{formatDay(term.registrationDeadline)}</dd>
@@ -153,7 +153,7 @@ function RegistrationCard({ reg, onDeclare }: { reg: MyInternships["registration
     <section className="rounded-2xl border border-[#e6e8ed] bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#bd1e46]">{TERM_KIND_LABEL[reg.term.kind]} · {reg.term.schoolName}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{TERM_KIND_LABEL[reg.term.kind]} · {reg.term.schoolName}</p>
           <h2 className="font-display text-lg font-bold text-[#141d2f]">{reg.term.name}</h2>
           <p className="mt-0.5 text-sm text-[#667085]">{ROUTE_LABEL[reg.route]} · {REGISTRATION_STATUS_LABEL[reg.status]}</p>
         </div>
@@ -251,7 +251,7 @@ function RegisterWizard({ term, student, onDone }: { term: OpenTerm; student: My
       </SheetHeader>
       <ol className="my-5 grid grid-cols-4 gap-2">
         {STEPS.map((label, i) => (
-          <li key={label} className={`rounded-lg border px-2 py-1.5 text-center text-[11px] font-semibold ${i === step ? "border-[#bd1e46] bg-[#fdf0f3] text-[#bd1e46]" : i < step ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500"}`}>{i + 1}. {label}</li>
+          <li key={label} className={`rounded-lg border px-2 py-1.5 text-center text-[11px] font-semibold ${i === step ? "border-brand-600 bg-brand-50 text-brand-600" : i < step ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-500"}`}>{i + 1}. {label}</li>
         ))}
       </ol>
 
@@ -267,7 +267,7 @@ function RegisterWizard({ term, student, onDone }: { term: OpenTerm; student: My
             <legend className="mb-2 text-sm font-semibold text-[#141d2f]">Bạn tìm nơi thực tập bằng cách nào?</legend>
             <div className="space-y-2">
               {term.allowedRoutes.map((r: InternshipRoute) => (
-                <label key={r} className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${form.route === r ? "border-[#bd1e46] bg-[#fdf0f3]" : "border-slate-200"}`}>
+                <label key={r} className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${form.route === r ? "border-brand-600 bg-brand-50" : "border-slate-200"}`}>
                   <input type="radio" name="route" checked={form.route === r} onChange={() => set("route", r)} className="mt-1" />
                   <span><span className="block text-sm font-semibold">{ROUTE_LABEL[r]}</span><span className="block text-xs text-[#667085]">{ROUTE_HINT[r]}</span></span>
                 </label>

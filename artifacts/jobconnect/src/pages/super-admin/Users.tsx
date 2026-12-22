@@ -131,7 +131,7 @@ export default function SuperAdminUsers() {
           {[
             { label: "Tổng hồ sơ", value: data.summary.total, icon: Database, color: "text-red-600 bg-red-50" },
             { label: "Sinh viên", value: data.summary.students, icon: GraduationCap, color: "text-emerald-600 bg-emerald-50" },
-            { label: "Người tìm việc", value: data.summary.candidates, icon: Users, color: "text-violet-600 bg-violet-50" },
+            { label: "Người tìm việc", value: data.summary.candidates, icon: Users, color: "text-cyan-700 bg-cyan-50" },
             { label: "Có thể đăng nhập", value: data.summary.loginEnabled, icon: UserCheck, color: "text-blue-600 bg-blue-50" },
           ].map(({ label, value, icon: Icon, color }) => (
             <div key={label} className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
@@ -187,7 +187,7 @@ export default function SuperAdminUsers() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge className={user.role === "STUDENT" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-violet-50 text-violet-700 border-violet-200"}>
+                      <Badge className={user.role === "STUDENT" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-cyan-50 text-cyan-800 border-cyan-200"}>
                         {user.role === "STUDENT" ? "Sinh viên" : "Người tìm việc"}
                       </Badge>
                     </td>
@@ -232,7 +232,7 @@ export default function SuperAdminUsers() {
         {selectedUser && (
           <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-5" onClick={() => setSelectedUser(null)}>
             <div className="bg-white w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl" onClick={(event) => event.stopPropagation()}>
-              <div className={`p-6 sm:p-8 text-white relative ${selectedUser.profileType === "student" ? "bg-gradient-to-br from-emerald-700 to-teal-600" : "bg-gradient-to-br from-violet-800 to-indigo-700"}`}>
+              <div className={`p-6 sm:p-8 text-white relative ${selectedUser.profileType === "student" ? "bg-gradient-to-br from-emerald-700 to-teal-600" : "bg-gradient-to-br from-brand-800 to-brand-700"}`}>
                 <button className="absolute right-5 top-5 p-2 rounded-full bg-white/15 hover:bg-white/25" onClick={() => setSelectedUser(null)} aria-label="Đóng">
                   <X className="w-5 h-5" />
                 </button>

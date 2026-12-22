@@ -6,7 +6,7 @@ import type { DemoUniversity } from "@/data/admissions-demo";
 
 export function DemoNotice() {
   return (
-    <aside className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-[#ecd5a8] bg-[#fff8e9] px-3 py-2 text-xs text-[#765f35]" role="note" data-testid="notice-demo-data">
+    <aside className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-slate-300 bg-[#fff8e9] px-3 py-2 text-xs text-amber-800" role="note" data-testid="notice-demo-data">
       <DemoTag /><span>Nội dung giả lập, chưa xác minh; không dùng để quyết định tuyển sinh.</span>
     </aside>
   );
@@ -33,11 +33,11 @@ export function DemoShell({ title, eyebrow, description, children }: { title: st
 }
 
 export function SchoolLink({ school, children }: { school: DemoUniversity; children?: ReactNode }) {
-  return <Link href={`/truong-hoc/${school.id}`} className="font-semibold text-[#b61e45] hover:text-[#861633] hover:underline" data-testid={`link-school-${school.id}`}>{children ?? school.name}</Link>;
+  return <Link href={`/truong-hoc/${school.id}`} className="font-semibold text-brand-600 hover:text-brand-800 hover:underline" data-testid={`link-school-${school.id}`}>{children ?? school.name}</Link>;
 }
 
 export function ReturnLink({ href = "/truong-hoc", label = "Quay lại danh sách trường" }: { href?: string; label?: string }) {
-  return <Link href={href} className="inline-flex items-center gap-2 text-sm font-semibold text-[#536076] hover:text-[#bd1e46]"><ArrowLeft className="h-4 w-4" />{label}</Link>;
+  return <Link href={href} className="inline-flex items-center gap-2 text-sm font-semibold text-[#536076] hover:text-brand-600"><ArrowLeft className="h-4 w-4" />{label}</Link>;
 }
 
 export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {

@@ -26,30 +26,30 @@ export default function StudentCVPortfolio() {
   return (
     <StudentLayout>
       <div className="max-w-4xl mx-auto space-y-5">
-        <div className="bg-gradient-to-r from-violet-600 to-purple-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-brand-600 to-teal-700 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1">CV & Portfolio</h1>
-          <p className="text-violet-200 text-sm">Xây dựng hồ sơ ấn tượng để chinh phục nhà tuyển dụng</p>
+          <p className="text-cyan-200 text-sm">Xây dựng hồ sơ ấn tượng để chinh phục nhà tuyển dụng</p>
         </div>
 
         <div className="flex gap-1 bg-white rounded-2xl border border-slate-100 p-1.5">
           {TABS.map((t, i) => (
-            <button key={t} onClick={() => setTab(i)} className={`flex-1 py-2 rounded-xl text-sm font-semibold transition-all ${tab===i ? "bg-violet-600 text-white" : "text-slate-500 hover:text-slate-800"}`}>{t}</button>
+            <button key={t} onClick={() => setTab(i)} className={`flex-1 py-2 rounded-xl text-sm font-semibold transition-all ${tab===i ? "bg-cyan-700 text-white" : "text-slate-500 hover:text-slate-800"}`}>{t}</button>
           ))}
         </div>
 
         {tab === 0 && (
           <div className="space-y-4">
             {/* AI Score */}
-            <div className="bg-gradient-to-r from-violet-50 to-purple-50 border border-violet-200 rounded-2xl p-4 flex items-center gap-4">
-              <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl font-extrabold shrink-0">82</div>
+            <div className="bg-gradient-to-r from-brand-50 to-teal-50 border border-cyan-200 rounded-2xl p-4 flex items-center gap-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-teal-700 rounded-2xl flex items-center justify-center text-white text-2xl font-extrabold shrink-0">82</div>
               <div className="flex-1">
                 <p className="font-bold text-slate-800">AI CV Score: 82/100</p>
                 <p className="text-xs text-slate-500 mb-2">Tốt hơn 74% sinh viên cùng ngành</p>
-                <div className="h-2 bg-violet-100 rounded-full"><div className="h-full bg-gradient-to-r from-violet-500 to-purple-600 rounded-full" style={{width:"82%"}} /></div>
+                <div className="h-2 bg-cyan-100 rounded-full"><div className="h-full bg-gradient-to-r from-brand-500 to-teal-700 rounded-full" style={{width:"82%"}} /></div>
               </div>
               <div className="text-right">
                 <p className="text-xs text-slate-500">Để đạt 90+</p>
-                <p className="text-xs font-bold text-violet-600">Thêm GitHub project</p>
+                <p className="text-xs font-bold text-cyan-700">Thêm GitHub project</p>
               </div>
             </div>
 
@@ -57,24 +57,24 @@ export default function StudentCVPortfolio() {
               <div key={cv.id} className="bg-white border border-slate-100 rounded-2xl p-5 hover:shadow-md transition-all">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-100 rounded-xl flex items-center justify-center">
-                      <FileText className="w-6 h-6 text-violet-600" />
+                    <div className="w-12 h-12 bg-gradient-to-br from-brand-100 to-teal-100 rounded-xl flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-cyan-700" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-extrabold text-slate-800">{cv.name}</p>
-                        {cv.primary && <Badge className="bg-violet-600 text-white border-0 text-xs">Chính</Badge>}
+                        {cv.primary && <Badge className="bg-cyan-700 text-white border-0 text-xs">Chính</Badge>}
                       </div>
                       <p className="text-xs text-slate-500">Cập nhật {cv.lastUpdated} · {cv.views} lượt xem · Template: {cv.template}</p>
                     </div>
                   </div>
                   <div className="text-center">
-                    <p className="text-2xl font-extrabold text-violet-600">{cv.score}</p>
+                    <p className="text-2xl font-extrabold text-cyan-700">{cv.score}</p>
                     <p className="text-xs text-slate-400">AI Score</p>
                   </div>
                 </div>
                 <div className="flex gap-2 mt-4">
-                  <Button size="sm" className="rounded-xl gap-1.5 bg-violet-600 hover:bg-violet-700 text-xs"><Edit2 className="w-3.5 h-3.5" />Chỉnh sửa</Button>
+                  <Button size="sm" className="rounded-xl gap-1.5 bg-cyan-700 hover:bg-cyan-800 text-xs"><Edit2 className="w-3.5 h-3.5" />Chỉnh sửa</Button>
                   <Button size="sm" variant="outline" className="rounded-xl gap-1.5 text-xs"><Eye className="w-3.5 h-3.5" />Xem trước</Button>
                   <Button size="sm" variant="outline" className="rounded-xl gap-1.5 text-xs"><Download className="w-3.5 h-3.5" />Tải PDF</Button>
                   {!cv.primary && <Button size="sm" variant="outline" className="rounded-xl gap-1.5 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50"><Check className="w-3.5 h-3.5" />Đặt mặc định</Button>}
@@ -82,7 +82,7 @@ export default function StudentCVPortfolio() {
               </div>
             ))}
             <button onClick={() => toast({ title:"Tạo CV mới", description:"Tính năng đang phát triển" })}
-              className="w-full border-2 border-dashed border-violet-200 rounded-2xl p-5 text-violet-600 hover:bg-violet-50 transition-colors flex items-center justify-center gap-2 font-semibold">
+              className="w-full border-2 border-dashed border-cyan-200 rounded-2xl p-5 text-cyan-700 hover:bg-cyan-50 transition-colors flex items-center justify-center gap-2 font-semibold">
               <Plus className="w-5 h-5" />Tạo CV mới
             </button>
           </div>
@@ -115,14 +115,14 @@ export default function StudentCVPortfolio() {
               </div>
               <div className="space-y-3">
                 {PROJECTS.map((p, i) => (
-                  <div key={i} className="border border-slate-100 rounded-2xl p-4 hover:border-violet-200 transition-all">
+                  <div key={i} className="border border-slate-100 rounded-2xl p-4 hover:border-cyan-200 transition-all">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <p className="font-bold text-slate-800 text-sm">{p.name}</p>
                       <span className="text-xs text-slate-400 flex items-center gap-1"><Star className="w-3 h-3" />{p.stars}</span>
                     </div>
                     <p className="text-xs text-slate-500 mb-2">{p.desc}</p>
                     <div className="flex flex-wrap gap-1.5 mb-2">
-                      {p.tech.map(t => <span key={t} className="text-xs bg-violet-50 text-violet-700 px-2 py-0.5 rounded-full font-medium">{t}</span>)}
+                      {p.tech.map(t => <span key={t} className="text-xs bg-cyan-50 text-cyan-800 px-2 py-0.5 rounded-full font-medium">{t}</span>)}
                     </div>
                     <div className="flex gap-2">
                       <Button size="sm" variant="outline" className="rounded-xl text-xs gap-1"><Github className="w-3 h-3" />Code</Button>

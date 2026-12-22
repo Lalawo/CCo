@@ -12,7 +12,7 @@ export const INQUIRY_STAGE_LABEL: Record<InquiryStage, string> = {
   new: "Mới", contacted: "Đã liên hệ", appointment: "Hẹn tư vấn", applied: "Đã nộp hồ sơ", admitted: "Trúng tuyển", enrolled: "Nhập học", dropped: "Không tiếp tục",
 };
 export const INQUIRY_STAGE_STYLE: Record<InquiryStage, string> = {
-  new: "bg-blue-50 text-blue-700", contacted: "bg-amber-50 text-amber-700", appointment: "bg-violet-50 text-violet-700", applied: "bg-sky-50 text-sky-700",
+  new: "bg-blue-50 text-blue-700", contacted: "bg-amber-50 text-amber-700", appointment: "bg-cyan-50 text-cyan-800", applied: "bg-sky-50 text-sky-700",
   admitted: "bg-emerald-50 text-emerald-700", enrolled: "bg-emerald-600 text-white", dropped: "bg-slate-100 text-slate-500",
 };
 export const ASKER_ROLE_LABEL = { student: "Thí sinh", parent: "Phụ huynh", other: "Khác" } as const;

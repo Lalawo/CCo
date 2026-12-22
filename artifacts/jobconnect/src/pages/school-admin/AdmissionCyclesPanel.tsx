@@ -25,7 +25,7 @@ export default function AdmissionCyclesPanel({ schoolId }: { schoolId: number | 
         </div>
         <div className="flex gap-2">
           <Link href="/school-admin/admission-inquiries" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"><MessageCircleQuestion className="h-3.5 w-3.5" />Tư vấn tuyển sinh</Link>
-          <Link href="/school-admin/education/catalog" className="inline-flex h-8 items-center rounded-md border border-violet-200 bg-violet-50 px-3 text-xs font-medium text-violet-800 hover:bg-violet-100">Khai đợt, phương thức, chỉ tiêu</Link>
+          <Link href="/school-admin/education/catalog" className="inline-flex h-8 items-center rounded-md border border-brand-200 bg-brand-50 px-3 text-xs font-medium text-brand-800 hover:bg-brand-100">Khai đợt, phương thức, chỉ tiêu</Link>
         </div>
       </div>
       {!rows.length ? (

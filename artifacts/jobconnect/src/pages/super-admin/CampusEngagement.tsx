@@ -13,7 +13,7 @@ import {
 const TOUR_STATS = [
   { label: "Tổng tour", value: "48", delta: "+12 tháng này", icon: Camera, color: "bg-teal-500" },
   { label: "Doanh nghiệp tham gia", value: "31", delta: "+5 mới", icon: Building2, color: "bg-blue-500" },
-  { label: "Trường tham gia", value: "18", delta: "8 trường", icon: GraduationCap, color: "bg-violet-500" },
+  { label: "Trường tham gia", value: "18", delta: "8 trường", icon: GraduationCap, color: "bg-cyan-600" },
   { label: "Sinh viên tham gia", value: "4,820", delta: "+820 tháng này", icon: Users, color: "bg-emerald-500" },
 ];
 
@@ -131,7 +131,7 @@ const MOCK_TOURS = [
 const CONVERSION_FUNNEL = [
   { step: "Tour tổ chức", count: 48, color: "bg-teal-500", pct: 100 },
   { step: "Đăng ký thực tập", count: 920, color: "bg-blue-500", pct: 72 },
-  { step: "Được nhận thực tập", count: 412, color: "bg-violet-500", pct: 45 },
+  { step: "Được nhận thực tập", count: 412, color: "bg-cyan-600", pct: 45 },
   { step: "Job Application", count: 280, color: "bg-amber-500", pct: 30 },
   { step: "Tuyển dụng chính thức", count: 104, color: "bg-emerald-500", pct: 15 },
 ];
@@ -414,14 +414,14 @@ export default function SuperAdminCampusEngagement() {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="text-sm font-bold text-slate-700">Trường học phân phối</h3>
-                  <Badge className="bg-purple-100 text-purple-700 border-0 text-xs">AI Engine</Badge>
+                  <Badge className="bg-cyan-100 text-cyan-800 border-0 text-xs">AI Engine</Badge>
                 </div>
                 {selectedTour.schools.length > 0 ? (
                   <div className="grid grid-cols-2 gap-2">
                     {selectedTour.schools.map((s) => (
-                      <div key={s} className="flex items-center gap-2 bg-violet-50 border border-violet-100 rounded-xl px-3 py-2">
-                        <GraduationCap className="w-3.5 h-3.5 text-violet-500 shrink-0" />
-                        <span className="text-sm text-violet-800 font-medium">{s}</span>
+                      <div key={s} className="flex items-center gap-2 bg-cyan-50 border border-cyan-100 rounded-xl px-3 py-2">
+                        <GraduationCap className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
+                        <span className="text-sm text-cyan-900 font-medium">{s}</span>
                         <CheckCircle className="w-3.5 h-3.5 text-emerald-500 ml-auto shrink-0" />
                       </div>
                     ))}

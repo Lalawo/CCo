@@ -80,7 +80,7 @@ export default function InternshipDetail() {
           <div className="flex-1 min-w-0 space-y-6">
             <div className="bg-white rounded-2xl border p-6 shadow-sm">
               <div className="flex items-start gap-4 mb-5">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 border flex items-center justify-center shrink-0">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-100 to-brand-100 border flex items-center justify-center shrink-0">
                   <GraduationCap className="w-8 h-8 text-blue-600" />
                 </div>
                 <div className="flex-1">

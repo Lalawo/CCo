@@ -270,7 +270,7 @@ const STATUS_BADGE: Record<string,string> = {
   "Đang học": "bg-slate-100 text-slate-600 border-slate-200",
 };
 const SKILL_LEVEL: Record<string, string> = {
-  "Chuyên gia": "bg-purple-100 text-purple-700",
+  "Chuyên gia": "bg-brand-100 text-brand-700",
   "Nâng cao": "bg-blue-100 text-blue-700",
   "Trung cấp": "bg-teal-100 text-teal-700",
   "Cơ bản": "bg-slate-100 text-slate-500",
@@ -351,15 +351,15 @@ export default function SchoolAdminStudents() {
 
           {/* Profile Header */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
-            <div className="bg-gradient-to-r from-violet-600 to-purple-700 h-20" />
+            <div className="bg-gradient-to-r from-brand-600 to-brand-700 h-20" />
             <div className="px-6 pb-5">
               <div className="flex items-end justify-between -mt-10 mb-4">
-                <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-violet-700 font-extrabold text-2xl">
+                <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-brand-700 font-extrabold text-2xl">
                   {selected.name[0]}
                 </div>
                 <div className="flex gap-2 mt-2">
                   <Button variant="outline" size="sm" className="rounded-xl gap-1.5" onClick={() => toast({ title: `Chỉnh sửa hồ sơ ${selected.name}`, description: "Mở form chỉnh sửa thông tin sinh viên." })}><Edit className="w-3.5 h-3.5" />Chỉnh sửa</Button>
-                  <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5" onClick={() => toast({ title: "Xuất hồ sơ sinh viên", description: `Đang tạo PDF hồ sơ của ${selected.name}...` })}><Download className="w-3.5 h-3.5" />Xuất hồ sơ</Button>
+                  <Button size="sm" className="bg-brand-600 hover:bg-brand-500 rounded-xl gap-1.5" onClick={() => toast({ title: "Xuất hồ sơ sinh viên", description: `Đang tạo PDF hồ sơ của ${selected.name}...` })}><Download className="w-3.5 h-3.5" />Xuất hồ sơ</Button>
                 </div>
               </div>
               <div className="flex items-start justify-between flex-wrap gap-3">
@@ -368,7 +368,7 @@ export default function SchoolAdminStudents() {
                     <h2 className="text-2xl font-extrabold text-slate-800">{selected.name}</h2>
                     <Badge className={STATUS_BADGE[selected.status]}>{selected.status}</Badge>
                     {selected.gpa >= 3.6 && <Badge className="bg-amber-100 text-amber-700 border-amber-200"><Star className="w-3 h-3 mr-1 fill-amber-500" />Xuất sắc</Badge>}
-                    {selected.gpa === 4.0 && <Badge className="bg-purple-100 text-purple-700 border-purple-200">🏆 Thủ khoa</Badge>}
+                    {selected.gpa === 4.0 && <Badge className="bg-brand-100 text-brand-700 border-brand-200">🏆 Thủ khoa</Badge>}
                   </div>
                   <p className="text-slate-500 text-sm">{selected.faculty} · {selected.major} · {selected.cohort} · {selected.year}</p>
                   <p className="text-xs text-slate-400 mt-0.5 font-mono">MSSV: {selected.code}</p>
@@ -390,7 +390,7 @@ export default function SchoolAdminStudents() {
               [Calendar, "Tốt nghiệp dự kiến", selected.expectedGraduation],
             ].map(([Icon, label, val]: any) => (
               <div key={label} className="bg-white rounded-2xl border border-slate-100 p-3 flex items-start gap-2.5">
-                <Icon className="w-4 h-4 text-violet-500 shrink-0 mt-0.5" />
+                <Icon className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
                 <div className="min-w-0">
                   <div className="text-xs text-slate-400">{label}</div>
                   <div className="text-sm font-semibold text-slate-700 truncate">{val}</div>
@@ -404,7 +404,7 @@ export default function SchoolAdminStudents() {
             <div className="border-b border-slate-100 flex overflow-x-auto">
               {tabs.map((t) => (
                 <button key={t.id} onClick={() => setDetailTab(t.id as any)}
-                  className={`px-5 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-all ${detailTab === t.id ? "border-violet-500 text-violet-700 bg-violet-50/40" : "border-transparent text-slate-500 hover:text-slate-700"}`}>
+                  className={`px-5 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-all ${detailTab === t.id ? "border-brand-500 text-brand-700 bg-brand-50/40" : "border-transparent text-slate-500 hover:text-slate-700"}`}>
                   {t.label}
                 </button>
               ))}
@@ -416,7 +416,7 @@ export default function SchoolAdminStudents() {
                 <div className="space-y-5">
                   {/* Personal info grid */}
                   <div>
-                    <h3 className="font-extrabold text-slate-700 mb-3 flex items-center gap-2"><User className="w-4 h-4 text-violet-500" />Thông tin cá nhân</h3>
+                    <h3 className="font-extrabold text-slate-700 mb-3 flex items-center gap-2"><User className="w-4 h-4 text-brand-500" />Thông tin cá nhân</h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       {[
                         ["Họ và tên", selected.name],
@@ -476,12 +476,12 @@ export default function SchoolAdminStudents() {
                 <div className="space-y-5">
                   {/* Education stats */}
                   <div>
-                    <h3 className="font-extrabold text-slate-700 mb-3 flex items-center gap-2"><BookOpen className="w-4 h-4 text-violet-500" />Kết quả học tập</h3>
+                    <h3 className="font-extrabold text-slate-700 mb-3 flex items-center gap-2"><BookOpen className="w-4 h-4 text-brand-500" />Kết quả học tập</h3>
                     <div className="grid grid-cols-3 gap-4">
                       {[
                         ["GPA", selected.gpa.toFixed(2) + " / 4.0", selected.gpa >= 3.6 ? "text-emerald-600 bg-emerald-50 border-emerald-200" : "text-blue-600 bg-blue-50 border-blue-200"],
                         ["Tín chỉ tích lũy", `${selected.credits} TC`, "text-slate-800 bg-slate-50 border-slate-200"],
-                        ["Tốt nghiệp dự kiến", selected.expectedGraduation, "text-violet-700 bg-violet-50 border-violet-200"],
+                        ["Tốt nghiệp dự kiến", selected.expectedGraduation, "text-brand-700 bg-brand-50 border-brand-200"],
                       ].map(([l, v, c]) => (
                         <div key={l as string} className={`border rounded-2xl p-4 text-center ${c}`}>
                           <div className="text-2xl font-extrabold">{v}</div>
@@ -570,7 +570,7 @@ export default function SchoolAdminStudents() {
                   </div>
 
                   {/* AI Match */}
-                  <div className="bg-gradient-to-r from-violet-600 to-purple-700 rounded-2xl p-5 text-white">
+                  <div className="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-5 text-white">
                     <div className="flex items-center gap-2 mb-3 font-extrabold"><Zap className="w-4 h-4" />AI Job Matching</div>
                     <div className="space-y-2">
                       {[
@@ -634,7 +634,7 @@ export default function SchoolAdminStudents() {
           <div className="flex gap-2">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => toast({ title: "Xuất danh sách sinh viên", description: "Đang tải xuống file Excel danh sách sinh viên..." })}><Download className="w-4 h-4" />Xuất</Button>
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setShowImport(true)}><Upload className="w-4 h-4" />Import Excel</Button>
-            <Button size="sm" className="bg-violet-600 hover:bg-violet-500 gap-1.5" onClick={() => setShowAddStudent(true)}><Plus className="w-4 h-4" />Thêm sinh viên</Button>
+            <Button size="sm" className="bg-brand-600 hover:bg-brand-500 gap-1.5" onClick={() => setShowAddStudent(true)}><Plus className="w-4 h-4" />Thêm sinh viên</Button>
           </div>
         </div>
 
@@ -686,7 +686,7 @@ export default function SchoolAdminStudents() {
                 <tr key={s.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => { setSelected(s); setDetailTab("overview"); }}>
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-violet-100 flex items-center justify-center text-violet-700 font-bold text-xs shrink-0">{s.name[0]}</div>
+                      <div className="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-xs shrink-0">{s.name[0]}</div>
                       <div>
                         <p className="font-semibold text-slate-800">{s.name}</p>
                         <p className="text-xs font-mono text-slate-400">{s.code}</p>
@@ -725,15 +725,15 @@ export default function SchoolAdminStudents() {
           <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold text-slate-800 mb-2">Import danh sách sinh viên</h2>
             <p className="text-sm text-slate-500 mb-5">Tải lên file Excel (.xlsx) hoặc CSV. Tải template mẫu để điền đúng định dạng.</p>
-            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center mb-4 hover:border-violet-400 transition-colors cursor-pointer">
+            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center mb-4 hover:border-brand-400 transition-colors cursor-pointer">
               <Upload className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-              <p className="text-sm text-slate-500">Kéo file vào đây hoặc <span className="text-violet-600 font-medium">chọn file</span></p>
+              <p className="text-sm text-slate-500">Kéo file vào đây hoặc <span className="text-brand-600 font-medium">chọn file</span></p>
               <p className="text-xs text-slate-400 mt-1">Hỗ trợ .xlsx, .csv — tối đa 5MB</p>
             </div>
-            <Button variant="ghost" size="sm" className="w-full text-violet-600 mb-4" onClick={() => toast({ title: "Tải template mẫu", description: "Đang tải xuống file template Excel..." })}><Download className="w-4 h-4 mr-1.5" />Tải template mẫu</Button>
+            <Button variant="ghost" size="sm" className="w-full text-brand-600 mb-4" onClick={() => toast({ title: "Tải template mẫu", description: "Đang tải xuống file template Excel..." })}><Download className="w-4 h-4 mr-1.5" />Tải template mẫu</Button>
             <div className="flex gap-3">
               <Button variant="outline" className="flex-1" onClick={() => setShowImport(false)}>Huỷ</Button>
-              <Button className="flex-1 bg-violet-600 hover:bg-violet-500" onClick={() => { setShowImport(false); toast({ title: "Đã import 45 sinh viên thành công" }); }}>Import</Button>
+              <Button className="flex-1 bg-brand-600 hover:bg-brand-500" onClick={() => { setShowImport(false); toast({ title: "Đã import 45 sinh viên thành công" }); }}>Import</Button>
             </div>
           </div>
         </div>
@@ -768,7 +768,7 @@ export default function SchoolAdminStudents() {
             </div>
             <div className="flex gap-3 mt-5">
               <Button variant="outline" className="flex-1" disabled={createCandidate.isPending} onClick={() => setShowAddStudent(false)}>Huỷ</Button>
-              <Button className="flex-1 bg-violet-600 hover:bg-violet-500 gap-1.5" disabled={createCandidate.isPending} onClick={handleAddStudent}>
+              <Button className="flex-1 bg-brand-600 hover:bg-brand-500 gap-1.5" disabled={createCandidate.isPending} onClick={handleAddStudent}>
                 <Plus className="w-4 h-4" />
                 {createCandidate.isPending ? "Đang thêm..." : "Thêm sinh viên"}
               </Button>

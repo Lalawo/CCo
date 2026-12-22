@@ -58,7 +58,7 @@ export default function CandidateSettings() {
             const Icon = t.icon;
             return (
               <button key={t.label} onClick={() => setTab(i)}
-                className={`flex items-center gap-1.5 flex-1 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-violet-600 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>
+                className={`flex items-center gap-1.5 flex-1 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-cyan-700 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>
                 <Icon className="w-4 h-4 shrink-0" />{t.label}
               </button>
             );
@@ -77,7 +77,7 @@ export default function CandidateSettings() {
                     <Input defaultValue={v as string} className="rounded-xl" />
                   </div>
                 ))}
-                <Button onClick={() => toast({ title:"✅ Đã lưu thông tin tài khoản" })} className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5 w-full"><Check className="w-4 h-4" />Lưu thay đổi</Button>
+                <Button onClick={() => toast({ title:"✅ Đã lưu thông tin tài khoản" })} className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5 w-full"><Check className="w-4 h-4" />Lưu thay đổi</Button>
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
@@ -94,7 +94,7 @@ export default function CandidateSettings() {
                       <p className="text-sm font-bold text-slate-800">{acc.label}</p>
                       <p className="text-xs text-slate-400">{acc.email}</p>
                     </div>
-                    <Button size="sm" variant={acc.linked?"outline":"default"} className={`rounded-xl h-8 text-xs ${acc.linked?"text-red-500 border-red-200 hover:bg-red-50":"bg-violet-600 hover:bg-violet-500 text-white"}`}
+                    <Button size="sm" variant={acc.linked?"outline":"default"} className={`rounded-xl h-8 text-xs ${acc.linked?"text-red-500 border-red-200 hover:bg-red-50":"bg-cyan-700 hover:bg-cyan-600 text-white"}`}
                       onClick={() => toast({ title: acc.linked ? `Đã hủy liên kết ${acc.label}` : `Đang kết nối ${acc.label}...` })}>
                       {acc.linked ? "Hủy liên kết" : "Kết nối"}
                     </Button>
@@ -127,18 +127,18 @@ export default function CandidateSettings() {
                     </div>
                   </div>
                 ))}
-                <Button onClick={() => toast({ title:"✅ Mật khẩu đã được cập nhật!" })} className="bg-violet-600 hover:bg-violet-500 rounded-xl w-full">Cập nhật mật khẩu</Button>
+                <Button onClick={() => toast({ title:"✅ Mật khẩu đã được cập nhật!" })} className="bg-cyan-700 hover:bg-cyan-600 rounded-xl w-full">Cập nhật mật khẩu</Button>
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
               <h3 className="font-extrabold text-slate-800 mb-4">Xác thực 2 bước (2FA)</h3>
               <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
-                <Smartphone className="w-5 h-5 text-violet-600 shrink-0" />
+                <Smartphone className="w-5 h-5 text-cyan-700 shrink-0" />
                 <div className="flex-1">
                   <p className="text-sm font-bold text-slate-800">Xác thực qua điện thoại</p>
                   <p className="text-xs text-slate-400">Dùng SMS OTP hoặc Authenticator App</p>
                 </div>
-                <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl text-xs" onClick={() => toast({ title:"📱 Đang thiết lập 2FA..." })}>Bật 2FA</Button>
+                <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl text-xs" onClick={() => toast({ title:"📱 Đang thiết lập 2FA..." })}>Bật 2FA</Button>
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
@@ -148,13 +148,13 @@ export default function CandidateSettings() {
                   { device:"Chrome · Windows 11", ip:"113.185.xx.xx", loc:"Hà Nội", time:"Hiện tại", current:true },
                   { device:"Safari · iPhone 14",  ip:"42.114.xx.xx",  loc:"Hà Nội", time:"3 giờ trước", current:false },
                 ].map(s => (
-                  <div key={s.device} className={`flex items-center gap-3 p-3 rounded-xl ${s.current?"bg-violet-50 border border-violet-200":"bg-slate-50"}`}>
+                  <div key={s.device} className={`flex items-center gap-3 p-3 rounded-xl ${s.current?"bg-cyan-50 border border-cyan-200":"bg-slate-50"}`}>
                     <Globe className="w-4 h-4 text-slate-500 shrink-0" />
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-slate-800">{s.device}</p>
                       <p className="text-xs text-slate-400">{s.ip} · {s.loc} · {s.time}</p>
                     </div>
-                    {s.current ? <span className="text-xs bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-semibold">Thiết bị này</span>
+                    {s.current ? <span className="text-xs bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full font-semibold">Thiết bị này</span>
                       : <Button size="sm" variant="outline" className="rounded-xl h-7 text-xs text-red-500 border-red-200" onClick={() => toast({ title:"Đã đăng xuất khỏi thiết bị" })}>Đăng xuất</Button>}
                   </div>
                 ))}
@@ -177,7 +177,7 @@ export default function CandidateSettings() {
                   <p className="text-xs text-slate-400">{t.desc}</p>
                 </div>
                 <button onClick={() => toggleEmail(t.key)}
-                  className={`relative w-10 h-6 rounded-full transition-all ${t.value?"bg-violet-600":"bg-slate-200"}`}>
+                  className={`relative w-10 h-6 rounded-full transition-all ${t.value?"bg-cyan-700":"bg-slate-200"}`}>
                   <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${t.value?"left-4.5 translate-x-0":"left-0.5"}`} style={{left: t.value?"calc(100% - 22px)":"2px"}} />
                 </button>
               </div>
@@ -200,13 +200,13 @@ export default function CandidateSettings() {
                     <p className="text-xs text-slate-400">{t.desc}</p>
                   </div>
                   <button onClick={() => togglePriv(t.key)}
-                    className={`relative w-10 h-6 rounded-full transition-all ${t.value?"bg-violet-600":"bg-slate-200"}`}>
+                    className={`relative w-10 h-6 rounded-full transition-all ${t.value?"bg-cyan-700":"bg-slate-200"}`}>
                     <div className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all" style={{left: t.value?"calc(100% - 22px)":"2px"}} />
                   </button>
                 </div>
               ))}
             </div>
-            <Button onClick={() => toast({ title:"✅ Đã lưu cài đặt quyền riêng tư" })} className="bg-violet-600 hover:bg-violet-500 rounded-xl w-full">Lưu cài đặt</Button>
+            <Button onClick={() => toast({ title:"✅ Đã lưu cài đặt quyền riêng tư" })} className="bg-cyan-700 hover:bg-cyan-600 rounded-xl w-full">Lưu cài đặt</Button>
           </div>
         )}
       </div>

@@ -38,11 +38,11 @@ export function BenefitTiles({ selected, onToggle, only, columns = 3 }: {
         const on = selected.includes(code);
         const look = `flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-lg border px-1.5 py-2.5 text-center text-[13px] leading-tight transition-colors`;
         if (!onToggle) {
-          return <div key={code} role="listitem" className={`${look} border-slate-200 bg-white text-slate-700`}><Icon className="h-5 w-5 text-[#bd1e49]" strokeWidth={1.6} />{label}</div>;
+          return <div key={code} role="listitem" className={`${look} border-slate-200 bg-white text-slate-700`}><Icon className="h-5 w-5 text-brand-600" strokeWidth={1.6} />{label}</div>;
         }
         return (
           <button key={code} type="button" aria-pressed={on} onClick={() => onToggle(code)}
-            className={`${look} ${on ? "border-[#bd1e49] bg-[#fdf1f4] font-semibold text-[#bd1e49] ring-1 ring-[#bd1e49]" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>
+            className={`${look} ${on ? "border-brand-600 bg-brand-50 font-semibold text-brand-600 ring-1 ring-brand-600" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>
             <Icon className="h-5 w-5" strokeWidth={1.6} />{label}
           </button>
         );

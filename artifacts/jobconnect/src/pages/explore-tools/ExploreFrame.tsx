@@ -30,8 +30,8 @@ export function GuideNotes({ guides }: { guides: DesignContentRecord[] }) {
   return (
     <section className="mt-8 space-y-3" aria-label="Hướng dẫn">
       {guides.map((guide) => (
-        <article key={guide.id} className="rounded-xl border border-[#f0d6b6] bg-[#fff9f0] p-4">
-          <p className="mb-1 text-[10px] font-bold uppercase tracking-[.14em] text-[#a45c21]">{publicationLabel(guide, "editorial")}</p>
+        <article key={guide.id} className="rounded-xl border border-teal-200 bg-teal-50 p-4">
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[.14em] text-teal-700">{publicationLabel(guide, "editorial")}</p>
           <h2 className="font-display text-base font-bold text-[#172235]">{guide.title}</h2>
           {guide.summary && <p className="mt-1 text-sm text-[#596273]">{guide.summary}</p>}
           {guide.body && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#39445a]">{guide.body}</p>}

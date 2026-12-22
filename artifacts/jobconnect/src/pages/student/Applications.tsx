@@ -32,7 +32,7 @@ const APPLICATIONS: Application[] = [
     stages:[{name:"Nộp đơn",done:true,date:"01/06"},{name:"Xét hồ sơ",done:true,date:"05/06"},{name:"Phỏng vấn",done:true,date:"12/06"},{name:"Offer",done:true,date:"14/06"},{name:"Onboarding",done:false}],
   },
   {
-    id:"ja-002", company:"FPT Software", logo:"FPT", logoColor:"from-orange-500 to-orange-700",
+    id:"ja-002", company:"FPT Software", logo:"FPT", logoColor:"from-teal-500 to-teal-700",
     position:"Junior Frontend Developer", dept:"Product", location:"Hà Nội",
     type:"Fulltime", salary:"12–18 triệu/tháng",
     appliedAt:"12/06/2026", updatedAt:"15/06/2026",
@@ -50,7 +50,7 @@ const APPLICATIONS: Application[] = [
     stages:[{name:"Nộp đơn",done:true,date:"08/06"},{name:"Xét hồ sơ",done:false},{name:"Phỏng vấn",done:false},{name:"Offer",done:false},{name:"Onboarding",done:false}],
   },
   {
-    id:"ja-004", company:"VNG Corporation", logo:"VNG", logoColor:"from-violet-500 to-violet-700",
+    id:"ja-004", company:"VNG Corporation", logo:"VNG", logoColor:"from-brand-500 to-teal-800",
     position:"Product Engineer", dept:"Infrastructure", location:"TP.HCM",
     type:"Fulltime", salary:"18–25 triệu/tháng",
     appliedAt:"25/05/2026", updatedAt:"05/06/2026",
@@ -59,7 +59,7 @@ const APPLICATIONS: Application[] = [
     stages:[{name:"Nộp đơn",done:true,date:"25/05"},{name:"Xét hồ sơ",done:true,date:"05/06"},{name:"Phỏng vấn",done:false},{name:"Offer",done:false},{name:"Onboarding",done:false}],
   },
   {
-    id:"ja-005", company:"Techcombank", logo:"TCB", logoColor:"from-red-500 to-red-700",
+    id:"ja-005", company:"Techcombank", logo:"TCB", logoColor:"from-brand-500 to-brand-700",
     position:"IT Business Analyst", dept:"Digital Banking", location:"Hà Nội",
     type:"Fulltime", salary:"10–14 triệu/tháng",
     appliedAt:"20/05/2026", updatedAt:"20/05/2026",
@@ -68,7 +68,7 @@ const APPLICATIONS: Application[] = [
     stages:[{name:"Nộp đơn",done:true,date:"20/05"},{name:"Xét hồ sơ",done:false},{name:"Phỏng vấn",done:false},{name:"Offer",done:false},{name:"Onboarding",done:false}],
   },
   {
-    id:"ja-006", company:"Momo",    logo:"MOM", logoColor:"from-pink-500 to-pink-700",
+    id:"ja-006", company:"Momo",    logo:"MOM", logoColor:"from-brand-500 to-brand-700",
     position:"Mobile Developer",   dept:"App Team", location:"TP.HCM",
     type:"Fulltime", salary:"16–22 triệu/tháng",
     appliedAt:"15/05/2026", updatedAt:"28/05/2026",
@@ -146,7 +146,7 @@ export default function StudentApplications() {
             ["Tổng đơn", apps.length, "text-slate-700", "bg-slate-50 border-slate-100"],
             ["Đang xét", apps.filter(a=>["applied","screening","interview"].includes(a.status)).length, "text-blue-700", "bg-blue-50 border-blue-100"],
             ["Có Offer",  apps.filter(a=>a.status==="offer").length, "text-emerald-700","bg-emerald-50 border-emerald-100"],
-            ["Phỏng vấn",apps.filter(a=>a.status==="interview").length, "text-violet-700","bg-violet-50 border-violet-100"],
+            ["Phỏng vấn",apps.filter(a=>a.status==="interview").length, "text-cyan-800","bg-cyan-50 border-cyan-100"],
           ].map(([l,v,t,bg]) => (
             <div key={l as string} className={`rounded-2xl border p-4 ${bg}`}>
               <div className={`text-2xl font-extrabold ${t}`}>{v}</div>

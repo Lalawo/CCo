@@ -14,7 +14,7 @@ import { useSiteFeatures } from "@/hooks/use-site-features";
 const PIPELINE_STAGES = [
   { key: "applied" as const, label: "Đã nộp", color: "bg-slate-400", text: "text-slate-600", light: "bg-slate-50" },
   { key: "screening" as const, label: "Sàng lọc", color: "bg-blue-500", text: "text-blue-600", light: "bg-blue-50" },
-  { key: "interview" as const, label: "Phỏng vấn", color: "bg-indigo-500", text: "text-indigo-600", light: "bg-indigo-50" },
+  { key: "interview" as const, label: "Phỏng vấn", color: "bg-brand-500", text: "text-brand-600", light: "bg-brand-50" },
   { key: "offer" as const, label: "Đề nghị", color: "bg-amber-500", text: "text-amber-600", light: "bg-amber-50" },
   { key: "hired" as const, label: "Đã tuyển", color: "bg-emerald-500", text: "text-emerald-600", light: "bg-emerald-50" },
 ];
@@ -42,7 +42,7 @@ export default function Overview() {
   const statCards = [
     { label: "Việc làm đang tuyển", value: stats?.totalJobs, icon: Briefcase, bg: "bg-blue-50", text: "text-blue-600" },
     { label: "Doanh nghiệp", value: stats?.totalCompanies, icon: Building2, bg: "bg-emerald-50", text: "text-emerald-600" },
-    { label: "Trường đại học", value: stats?.totalSchools, icon: GraduationCap, bg: "bg-violet-50", text: "text-violet-600" },
+    { label: "Trường đại học", value: stats?.totalSchools, icon: GraduationCap, bg: "bg-cyan-50", text: "text-cyan-700" },
     { label: "Tổng ứng viên", value: stats?.totalCandidates, icon: Users, bg: "bg-orange-50", text: "text-orange-600" },
     { label: "Lượt ứng tuyển", value: stats?.totalApplications, icon: FileText, bg: "bg-red-50", text: "text-red-600" },
     { label: "Sự kiện đang hoạt động", value: stats?.activeCareerFairs, icon: Calendar, bg: "bg-amber-50", text: "text-amber-600" },

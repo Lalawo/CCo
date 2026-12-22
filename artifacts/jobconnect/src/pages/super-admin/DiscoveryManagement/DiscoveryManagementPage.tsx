@@ -270,10 +270,10 @@ function Field({ label, name, form, required, type = "text", placeholder, rows }
     "data-testid": `input-${name}`,
     placeholder,
     "aria-invalid": !!error,
-    className: `w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#172235] outline-none transition focus:border-[#ba1c36] focus:ring-2 focus:ring-rose-100 ${error ? "border-rose-400" : "border-slate-200"}`,
+    className: `w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#172235] outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100 ${error ? "border-rose-400" : "border-slate-200"}`,
   };
   return <label className="block space-y-1.5">
-    <span className="text-sm font-semibold text-[#172235]">{label}{required && <span className="ml-1 text-[#ba1c36]">*</span>}</span>
+    <span className="text-sm font-semibold text-[#172235]">{label}{required && <span className="ml-1 text-brand-600">*</span>}</span>
     {rows ? <textarea {...common} rows={rows} /> : <input {...common} type={type} />}
     {error && <span className="text-xs text-rose-700" role="alert">{error}</span>}
   </label>;
@@ -284,8 +284,8 @@ function SelectField({ label, name, form, options }: {
 }) {
   const error = form.formState.errors[name]?.message as string | undefined;
   return <label className="block space-y-1.5">
-    <span className="text-sm font-semibold text-[#172235]">{label}<span className="ml-1 text-[#ba1c36]">*</span></span>
-    <select {...fieldValue(form, name)} data-testid={`select-${name}`} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#172235] outline-none focus:border-[#ba1c36] focus:ring-2 focus:ring-rose-100">
+    <span className="text-sm font-semibold text-[#172235]">{label}<span className="ml-1 text-brand-600">*</span></span>
+    <select {...fieldValue(form, name)} data-testid={`select-${name}`} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#172235] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100">
       {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
     </select>
     {error && <span className="text-xs text-rose-700" role="alert">{error}</span>}
@@ -363,10 +363,10 @@ function RecordForm({ group, record, initialKind, localOnly, industries, industr
     void onSaved(input);
   };
   const initialSourceRequired = group === "admissions" && ["quota", "calendar", "scholarship", "conversion"].includes(kind);
-  return <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-[#172235]/55 p-3 backdrop-blur-sm md:p-8" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-    <section className="my-4 w-full max-w-3xl overflow-hidden rounded-2xl bg-[#fffdfa] shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="discovery-form-title">
+  return <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-brand-950/55 p-3 backdrop-blur-sm md:p-8" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <section className="my-4 w-full max-w-3xl overflow-hidden rounded-2xl bg-slate-50 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="discovery-form-title">
       <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4 md:px-7">
-        <div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#ba1c36]">{localOnly ? "LOCAL ONLY · Bản xem trước trên trình duyệt này" : record ? "Chỉnh sửa nội dung dùng chung" : "Tạo nội dung dùng chung"}</p><h2 id="discovery-form-title" className="mt-1 text-xl font-bold text-[#172235]">{record?.title ?? "Thêm nội dung"}</h2></div>
+        <div><p className="text-xs font-bold uppercase tracking-[.16em] text-brand-600">{localOnly ? "LOCAL ONLY · Bản xem trước trên trình duyệt này" : record ? "Chỉnh sửa nội dung dùng chung" : "Tạo nội dung dùng chung"}</p><h2 id="discovery-form-title" className="mt-1 text-xl font-bold text-[#172235]">{record?.title ?? "Thêm nội dung"}</h2></div>
         <button type="button" onClick={onClose} data-testid="button-close-editor" aria-label="Đóng" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
       </div>
       <Form {...form}>
@@ -386,8 +386,8 @@ function RecordForm({ group, record, initialKind, localOnly, industries, industr
               {lockedSchoolSubmission
                 ? <label className="block space-y-1.5"><span className="text-sm font-semibold text-[#172235]">Trường gửi · cố định theo tin gốc</span><input type="hidden" {...form.register("schoolId")} /><p data-testid="readonly-school-submission-school" aria-readonly="true" className="rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-medium text-slate-700">{record.schoolName ?? (record.schoolId ? `Mã trường ${record.schoolId}` : "Không gắn trường trong bản ghi gốc")}</p><span className="block text-xs text-slate-500">Không thể đổi trường của tin do trường gửi; mã trường chính thức được giữ nguyên khi lưu.</span></label>
                 : <label className="block space-y-1.5">
-                  <span className="text-sm font-semibold text-[#172235]">Trường{kind === "conversion" && <span className="ml-1 text-[#ba1c36]">*</span>}</span>
-                  <select {...form.register("schoolId")} data-testid="select-school" disabled={schoolsLoading || !!schoolsError} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#172235] outline-none focus:border-[#ba1c36] focus:ring-2 focus:ring-rose-100 disabled:bg-slate-100">
+                  <span className="text-sm font-semibold text-[#172235]">Trường{kind === "conversion" && <span className="ml-1 text-brand-600">*</span>}</span>
+                  <select {...form.register("schoolId")} data-testid="select-school" disabled={schoolsLoading || !!schoolsError} className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#172235] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 disabled:bg-slate-100">
                     <option value="">Không gắn trường</option>
                     {schools.map(school => <option key={school.id} value={school.id}>{school.name}{school.code ? ` · ${school.code}` : ""}{school.province ? ` — ${school.province}` : ""}</option>)}
                   </select>
@@ -411,14 +411,14 @@ function RecordForm({ group, record, initialKind, localOnly, industries, industr
             <Field label="Cặp điểm: điểm gốc → điểm quy đổi (mỗi dòng một cặp)" name="points" form={form} required rows={5} placeholder={"Ví dụ cấu trúc, chỉ nhập khi có nguồn:\n8.5 -> 24\n9 -> 25"} />
           </div>}
           {kind === "self-discovery" && <SelectField label="Nhóm RIASEC" name="category" form={form} options={[["", "Chọn nhóm"], ["R", "R · Thực tế"], ["I", "I · Nghiên cứu"], ["A", "A · Nghệ thuật"], ["S", "S · Xã hội"], ["E", "E · Quản lý"], ["C", "C · Nghiệp vụ"]]} />}
-          {group === "career" && <section className="space-y-4 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4">
-            <p className="text-sm font-bold text-indigo-950">Phân loại nội dung hướng nghiệp</p>
+          {group === "career" && <section className="space-y-4 rounded-xl border border-brand-200 bg-brand-50/60 p-4">
+            <p className="text-sm font-bold text-brand-950">Phân loại nội dung hướng nghiệp</p>
             <div className="grid gap-4 md:grid-cols-2">
               <SelectField label="Nhóm nghề nghiệp" name="careerSection" form={form} options={[["", "Chọn nhóm nội dung"], ...CAREER_SECTIONS.map((section): [string, string] => [section.id, section.label])]} />
               <Field label="Đối tượng độc giả" name="audience" form={form} placeholder="Ví dụ: Học sinh THPT" />
               {kind === "self-discovery" && <SelectField label="Loại nội dung bản thân" name="contentType" form={form} options={[["article", "Bài viết"], ["question", "Câu hỏi khám phá"]]} />}
             </div>
-            {kind !== "self-discovery" && <p className="text-xs leading-5 text-indigo-900">{preserveLegacyCareerPath
+            {kind !== "self-discovery" && <p className="text-xs leading-5 text-brand-900">{preserveLegacyCareerPath
               ? "Lộ trình tương tác hiện có giữ nguyên metadata loại nội dung; thao tác lưu không chuyển nó thành bài viết."
               : "Nội dung mới được lưu là bài viết. Câu hỏi khám phá cũ và lộ trình tương tác hiện có giữ nguyên loại nội dung khi biên tập."}</p>}
           </section>}
@@ -430,7 +430,7 @@ function RecordForm({ group, record, initialKind, localOnly, industries, industr
           {form.formState.errors.root?.message && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{form.formState.errors.root.message}</p>}
           <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
             <button type="button" onClick={onClose} data-testid="button-cancel-editor" className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">Hủy</button>
-            <button type="submit" disabled={saving} data-testid="button-save-draft" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#172235] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#243754] disabled:cursor-wait disabled:opacity-60"><Check className="h-4 w-4" />{saving ? "Đang lưu…" : localOnly ? "Lưu bản xem trước LOCAL ONLY" : "Lưu bản nháp dùng chung"}</button>
+            <button type="submit" disabled={saving} data-testid="button-save-draft" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#243754] disabled:cursor-wait disabled:opacity-60"><Check className="h-4 w-4" />{saving ? "Đang lưu…" : localOnly ? "Lưu bản xem trước LOCAL ONLY" : "Lưu bản nháp dùng chung"}</button>
           </div>
         </form>
       </Form>
@@ -463,13 +463,13 @@ function RecordCard({ record, onEdit, onToggle, onDelete, onReview, onHistory, o
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <Badge className="border-0 bg-[#f7e8eb] text-[#a31932]">{DESIGN_CONTENT_KINDS[record.kind]}</Badge>
+          <Badge className="border-0 bg-brand-100 text-brand-700">{DESIGN_CONTENT_KINDS[record.kind]}</Badge>
           {local && <Badge className="border border-amber-300 bg-amber-50 text-amber-900">LOCAL ONLY · trình duyệt này</Badge>}
-          {!local && <Badge className={record.submissionOrigin === "school" ? "border border-violet-200 bg-violet-50 text-violet-900" : "border border-slate-200 bg-slate-50 text-slate-700"}>{record.submissionOrigin === "school" ? "TRƯỜNG GỬI" : "NỘI DUNG NỀN TẢNG"}</Badge>}
+          {!local && <Badge className={record.submissionOrigin === "school" ? "border border-cyan-200 bg-cyan-50 text-cyan-950" : "border border-slate-200 bg-slate-50 text-slate-700"}>{record.submissionOrigin === "school" ? "TRƯỜNG GỬI" : "NỘI DUNG NỀN TẢNG"}</Badge>}
           <Badge className={record.status === "published" ? "border border-emerald-200 bg-emerald-50 text-emerald-800" : "border border-slate-200 bg-slate-50 text-slate-700"}>{record.status === "published" ? "Đã xuất bản" : "Bản nháp"}</Badge>
           <Badge className={record.reviewStatus === "approved" ? "border border-emerald-200 bg-emerald-50 text-emerald-800" : record.reviewStatus === "rejected" ? "border border-rose-200 bg-rose-50 text-rose-800" : "border border-amber-200 bg-amber-50 text-amber-900"}>{record.reviewStatus === "approved" ? "Đã duyệt" : record.reviewStatus === "rejected" ? "Bị từ chối" : "Chờ duyệt"}</Badge>
           <Badge className={record.verificationStatus === "verified" ? "border border-teal-200 bg-teal-50 text-teal-800" : "border border-slate-200 bg-slate-50 text-slate-600"}>{record.verificationStatus === "verified" ? "Đã xác minh" : "Chưa xác minh"}</Badge>
-          {record.reviewMethod && <Badge className="border border-indigo-200 bg-indigo-50 text-indigo-800">{record.reviewMethod === "automatic" ? "Duyệt tự động" : "Duyệt thủ công"}</Badge>}
+          {record.reviewMethod && <Badge className="border border-brand-200 bg-brand-50 text-brand-800">{record.reviewMethod === "automatic" ? "Duyệt tự động" : "Duyệt thủ công"}</Badge>}
         </div>
         <h3 className="text-base font-bold leading-snug text-[#172235]">{record.title}</h3>
       </div>
@@ -495,16 +495,16 @@ function RecordCard({ record, onEdit, onToggle, onDelete, onReview, onHistory, o
     {autoFeedback && <div role={autoFeedback.outcome === "error" ? "alert" : "status"} data-testid={`auto-review-feedback-${record.id}`} className={`mt-3 rounded-lg px-3 py-2 text-xs font-semibold ${autoFeedback.outcome === "approved" ? "bg-emerald-50 text-emerald-900" : autoFeedback.outcome === "manual_required" ? "bg-amber-50 text-amber-950" : "bg-rose-50 text-rose-900"}`}><p>{autoFeedback.outcome === "error" ? autoFeedback.message : autoFeedback.report.message}</p>{autoFeedback.outcome === "error" && <button type="button" onClick={onRefresh} className="mt-2 rounded-md bg-white px-2.5 py-1.5 font-bold text-rose-900 underline">Tải danh sách phiên bản mới nhất</button>}</div>}
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
       <div className="flex flex-wrap gap-3 text-xs">
-        {source ? <a href={source} target="_blank" rel="noopener noreferrer" data-testid={`link-source-${record.id}`} className="inline-flex items-center gap-1 font-semibold text-[#384e6b] hover:text-[#ba1c36]">Nguồn <ExternalLink className="h-3 w-3" /></a> : <span className="text-amber-700">Chưa có nguồn</span>}
-        <Link href={href} data-testid={`link-preview-${record.id}`} className="inline-flex items-center gap-1 font-semibold text-[#384e6b] hover:text-[#ba1c36]">Xem trang công khai <ChevronRight className="h-3 w-3" /></Link>
+        {source ? <a href={source} target="_blank" rel="noopener noreferrer" data-testid={`link-source-${record.id}`} className="inline-flex items-center gap-1 font-semibold text-[#384e6b] hover:text-brand-600">Nguồn <ExternalLink className="h-3 w-3" /></a> : <span className="text-amber-700">Chưa có nguồn</span>}
+        <Link href={href} data-testid={`link-preview-${record.id}`} className="inline-flex items-center gap-1 font-semibold text-[#384e6b] hover:text-brand-600">Xem trang công khai <ChevronRight className="h-3 w-3" /></Link>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-1">
         {!local && canManageShared && <button type="button" onClick={onHistory} disabled={busy} data-testid={`button-history-${record.id}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-40" aria-label={`Lịch sử ${record.title}`}><History className="h-4 w-4" /></button>}
         {moderationInbox && canManageShared && isEligibleForAutoReview(record) && <label className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700"><input type="checkbox" checked={selected} onChange={onSelect} disabled={busy} data-testid={`checkbox-select-moderation-${record.id}`} aria-label={`Chọn ${record.title} để duyệt tự động`} />Chọn</label>}
         {!local && canManageShared && (moderationInbox
-          ? isEligibleForAutoReview(record) && <><button type="button" onClick={onAutoReview} disabled={busy} data-testid={`button-auto-review-${record.id}`} className="rounded-lg bg-teal-700 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-40">Duyệt tự động</button><button type="button" onClick={onReview} disabled={busy} data-testid={`button-manual-review-${record.id}`} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-40">Duyệt thủ công</button></>
-          : <button type="button" onClick={onReview} disabled={busy} data-testid={`button-review-${record.id}`} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-40">Duyệt nguồn</button>)}
-        <button type="button" onClick={onToggle} disabled={!canManage || busy || (record.status !== "published" && !publicationAllowed)} data-testid={`button-toggle-${record.id}`} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#a31932] hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40">{local ? record.status === "published" ? "Ẩn preview cục bộ" : "Hiện preview cục bộ" : record.status === "published" ? "Rút khỏi công khai" : "Xuất bản"}</button>
+          ? isEligibleForAutoReview(record) && <><button type="button" onClick={onAutoReview} disabled={busy} data-testid={`button-auto-review-${record.id}`} className="rounded-lg bg-teal-700 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-40">Duyệt tự động</button><button type="button" onClick={onReview} disabled={busy} data-testid={`button-manual-review-${record.id}`} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-brand-800 hover:bg-brand-50 disabled:opacity-40">Duyệt thủ công</button></>
+          : <button type="button" onClick={onReview} disabled={busy} data-testid={`button-review-${record.id}`} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-brand-800 hover:bg-brand-50 disabled:opacity-40">Duyệt nguồn</button>)}
+        <button type="button" onClick={onToggle} disabled={!canManage || busy || (record.status !== "published" && !publicationAllowed)} data-testid={`button-toggle-${record.id}`} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-brand-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40">{local ? record.status === "published" ? "Ẩn preview cục bộ" : "Hiện preview cục bộ" : record.status === "published" ? "Rút khỏi công khai" : "Xuất bản"}</button>
         <button type="button" onClick={onDelete} disabled={!canManage || busy} data-testid={`button-delete-${record.id}`} aria-label={`Xóa ${record.title}`} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
       </div>
     </div>
@@ -556,10 +556,10 @@ function ReviewDialog({ record, admissions, busy, onClose, onSubmit }: {
         <label className="space-y-1.5 text-sm font-semibold sm:col-span-2">Bằng chứng/trích dẫn chính xác từ nguồn<textarea value={evidence} onChange={e => setEvidence(e.target.value)} rows={4} data-testid="input-review-evidence" placeholder="Trích dẫn đúng nội dung hoặc chỉ rõ bảng/mục/số trang để đối chiếu." className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal" /></label>
       </div>}
       <label className="space-y-1.5 text-sm font-semibold">Ghi chú kiểm duyệt (không bắt buộc)<textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} data-testid="input-review-notes" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal" /></label>
-      <label className="flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950"><input type="checkbox" checked={humanChecked} onChange={e => setHumanChecked(e.target.checked)} data-testid="checkbox-human-verification" className="mt-1" /><span><strong>Tôi đã trực tiếp đối chiếu</strong> nội dung với nguồn được dẫn; đây là quyết định kiểm duyệt của con người.</span></label>
+      <label className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-950"><input type="checkbox" checked={humanChecked} onChange={e => setHumanChecked(e.target.checked)} data-testid="checkbox-human-verification" className="mt-1" /><span><strong>Tôi đã trực tiếp đối chiếu</strong> nội dung với nguồn được dẫn; đây là quyết định kiểm duyệt của con người.</span></label>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex items-center gap-2 text-sm font-semibold"><span>Quyết định</span><select value={decision} onChange={e => setDecision(e.target.value as "approved" | "rejected")} data-testid="select-review-decision" className="rounded-lg border border-slate-200 bg-white px-2.5 py-2"><option value="approved">Duyệt và xác minh</option><option value="rejected">Từ chối</option></select></label>
-        <button type="button" onClick={() => void submit()} disabled={busy} data-testid="button-submit-review" className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-50"><ShieldCheck className="h-4 w-4" />{busy ? "Đang gửi…" : decision === "approved" ? "Xác nhận duyệt" : "Ghi nhận từ chối"}</button>
+        <button type="button" onClick={() => void submit()} disabled={busy} data-testid="button-submit-review" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-800 disabled:opacity-50"><ShieldCheck className="h-4 w-4" />{busy ? "Đang gửi…" : decision === "approved" ? "Xác nhận duyệt" : "Ghi nhận từ chối"}</button>
       </div>
       {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}
       {admissions && <p className="text-xs leading-5 text-slate-500">Chỉ duyệt thông tin tuyển sinh khi có URL, ngày, cấp độ và bằng chứng chính xác. Trạng thái xác minh do máy chủ ghi nhận từ quyết định duyệt; không thể đặt từ biểu mẫu nội dung.</p>}
@@ -605,15 +605,15 @@ function HistoryDialog({ record, principalId, authorized, isCurrentlyAuthorized,
       {history.map(item => <li key={item.id} className="rounded-xl border border-slate-200 p-3" data-testid={`history-entry-${item.id}`}>
         <div className="flex flex-wrap justify-between gap-2"><strong className="text-sm">{item.action} · phiên bản {item.version}</strong><time className="text-xs text-slate-500">{new Date(item.changedAt).toLocaleString()}</time></div>
         <p className="mt-1 text-xs text-slate-600">Thực hiện bởi {item.changedBy}</p>
-        <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-indigo-800">Xem ảnh chụp phiên bản</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(item.snapshot, null, 2)}</pre></details>
+        <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-brand-800">Xem ảnh chụp phiên bản</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(item.snapshot, null, 2)}</pre></details>
       </li>)}
     </ol> : <p className="text-sm text-slate-500">{error ? "" : "Chưa có lịch sử thay đổi."}</p>}
   </ModalFrame>;
 }
 
 function ModalFrame({ title, onClose, testId, children }: { title: string; onClose: () => void; testId: string; children: ReactNode }) {
-  return <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-[#172235]/55 p-3 backdrop-blur-sm md:p-8">
-    <section role="dialog" aria-modal="true" aria-label={title} data-testid={testId} className="my-4 w-full max-w-2xl rounded-2xl bg-[#fffdfa] p-5 shadow-2xl md:p-7">
+  return <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-brand-950/55 p-3 backdrop-blur-sm md:p-8">
+    <section role="dialog" aria-modal="true" aria-label={title} data-testid={testId} className="my-4 w-full max-w-2xl rounded-2xl bg-slate-50 p-5 shadow-2xl md:p-7">
       <header className="mb-5 flex items-start justify-between gap-4"><h2 className="text-xl font-extrabold text-[#172235]">{title}</h2><button type="button" onClick={onClose} aria-label="Đóng" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button></header>
       {children}
     </section>
@@ -897,41 +897,41 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
   };
 
   return <div className="mx-auto max-w-7xl space-y-6 pb-12">
-    {import.meta.env.DEV && <div className="rounded-2xl border border-[#e8c99e] bg-[#fff8ec] p-4 md:p-5" data-testid="banner-preview-only">
+    {import.meta.env.DEV && <div className="rounded-2xl border border-slate-300 bg-[#fff8ec] p-4 md:p-5" data-testid="banner-preview-only">
       <div className="flex items-start gap-3"><div className="rounded-xl bg-[#f4dfbd] p-2 text-[#80551b]"><AlertTriangle className="h-5 w-5" /></div><div className="min-w-0 flex-1">
-        <p className="font-bold text-[#5e421e]">Bản xem trước LOCAL ONLY — lưu trên trình duyệt này</p>
-      <p className="mt-1 text-sm leading-6 text-[#755d3b]">Nội dung cục bộ được giữ tách biệt, luôn chưa xác minh và không tự động nhập/chuyển vào CMS dùng chung. Dữ liệu dùng chung chỉ được sửa sau khi máy chủ xác nhận membership SUPER_ADMIN cho phiên Clerk.</p>
-      </div><Badge className="hidden shrink-0 border border-[#e8c99e] bg-white/70 text-[#80551b] sm:flex">LOCAL ONLY</Badge></div>
+        <p className="font-bold text-amber-900">Bản xem trước LOCAL ONLY — lưu trên trình duyệt này</p>
+      <p className="mt-1 text-sm leading-6 text-amber-800">Nội dung cục bộ được giữ tách biệt, luôn chưa xác minh và không tự động nhập/chuyển vào CMS dùng chung. Dữ liệu dùng chung chỉ được sửa sau khi máy chủ xác nhận membership SUPER_ADMIN cho phiên Clerk.</p>
+      </div><Badge className="hidden shrink-0 border border-slate-300 bg-white/70 text-[#80551b] sm:flex">LOCAL ONLY</Badge></div>
     </div>}
 
     <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-[#ba1c36]"><BookOpen className="h-4 w-4" />{config.eyebrow}</div>
+        <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-brand-600"><BookOpen className="h-4 w-4" />{config.eyebrow}</div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#172235] md:text-4xl">{config.title}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{config.description}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Link href={config.publicPath} data-testid="link-public-preview" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-[#172235] hover:border-slate-300 hover:bg-slate-50"><ExternalLink className="h-4 w-4" />Mở trang công khai</Link>
-        {canManageShared && (group !== "admissions" || admissionsView === "platform") && <button type="button" disabled={!!adminError || isLoading} onClick={() => { setEditorOrigin("shared"); setCapturedPrincipalId(principalId); setActionError(""); setCreating(true); }} data-testid="button-create-content" className="inline-flex items-center gap-2 rounded-xl bg-[#ba1c36] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#a31932] disabled:cursor-not-allowed disabled:opacity-50"><Plus className="h-4 w-4" />{group === "admissions" ? "Tạo nội dung nền tảng" : "Tạo nội dung dùng chung"}</button>}
+        {canManageShared && (group !== "admissions" || admissionsView === "platform") && <button type="button" disabled={!!adminError || isLoading} onClick={() => { setEditorOrigin("shared"); setCapturedPrincipalId(principalId); setActionError(""); setCreating(true); }} data-testid="button-create-content" className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"><Plus className="h-4 w-4" />{group === "admissions" ? "Tạo nội dung nền tảng" : "Tạo nội dung dùng chung"}</button>}
         {import.meta.env.DEV && <button type="button" onClick={() => { setEditorOrigin("preview"); setCapturedPrincipalId(null); setActionError(""); setCreating(true); }} data-testid="button-create-local-preview" className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-950 hover:bg-amber-100"><Plus className="h-4 w-4" />Tạo preview LOCAL ONLY</button>}
       </div>
     </header>
 
-    {!canManageShared && <section className="flex flex-col gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950 sm:flex-row sm:items-center sm:justify-between" data-testid="banner-readonly-signin">
+    {!canManageShared && <section className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-950 sm:flex-row sm:items-center sm:justify-between" data-testid="banner-readonly-signin">
       <div><p className="font-bold">{access === "loading" ? "Đang xác nhận quyền quản trị với máy chủ…" : access === "signed-out" ? "Chế độ xem — cần đăng nhập để quản trị nội dung dùng chung" : access === "unauthorized" ? "Phiên Clerk không hợp lệ — cần đăng nhập lại" : access === "forbidden" ? "Chế độ chỉ đọc — máy chủ chưa xác nhận quyền quản trị" : "Chế độ chỉ đọc — chưa thể xác nhận quyền quản trị"}</p>
         <p className="mt-1 leading-5">{access === "signed-out" ? "Đăng nhập Clerk để yêu cầu máy chủ kiểm tra quyền quản trị. Không dùng danh tính trình duyệt mẫu." : access === "forbidden" || access === "unauthorized" ? adminError : access === "error" ? adminError ?? "Thử tải lại sau khi dịch vụ khả dụng." : "Danh sách công khai chỉ để tham khảo; mọi thao tác dùng chung đang bị khóa."}</p>
       </div>
-      <div className="flex shrink-0 gap-2">{(access === "signed-out" || access === "unauthorized") && <Link href="/login" data-testid="link-signin-discovery" className="rounded-xl bg-indigo-800 px-4 py-2 font-bold text-white hover:bg-indigo-900">{access === "unauthorized" ? "Đăng nhập lại" : "Đăng nhập"}</Link>}<button type="button" onClick={() => void refresh()} className="rounded-xl border border-indigo-300 px-4 py-2 font-bold hover:bg-white">Tải lại</button></div>
+      <div className="flex shrink-0 gap-2">{(access === "signed-out" || access === "unauthorized") && <Link href="/login" data-testid="link-signin-discovery" className="rounded-xl bg-brand-800 px-4 py-2 font-bold text-white hover:bg-brand-900">{access === "unauthorized" ? "Đăng nhập lại" : "Đăng nhập"}</Link>}<button type="button" onClick={() => void refresh()} className="rounded-xl border border-brand-300 px-4 py-2 font-bold hover:bg-white">Tải lại</button></div>
     </section>}
 
     {group === "admissions" && <section className="space-y-3" aria-label="Chế độ quản lý tuyển sinh">
       <div role="tablist" aria-label="Danh mục nội dung tuyển sinh" className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2">
-        <button type="button" role="tab" aria-selected={admissionsView === "inbox"} onClick={() => { setAdmissionsView("inbox"); setSearch(""); setReviewFilter("pending"); }} data-testid="tab-school-submissions" className={`rounded-xl px-4 py-2.5 text-sm font-bold ${admissionsView === "inbox" ? "bg-[#172235] text-white" : "text-slate-600 hover:bg-slate-100"}`}>Hộp thư trường gửi <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 text-xs">Thật {canManageShared ? groupRecords.filter(record => isSchoolNewsSubmission(record) && record.reviewStatus === "pending").length : "—"} · Minh họa {admissionsDemoUniversities.length}</span></button>
-        <button type="button" role="tab" aria-selected={admissionsView === "platform"} onClick={() => { setAdmissionsView("platform"); setSearch(""); setKindFilter("all"); setStatusFilter("all"); }} data-testid="tab-platform-content" className={`rounded-xl px-4 py-2.5 text-sm font-bold ${admissionsView === "platform" ? "bg-[#172235] text-white" : "text-slate-600 hover:bg-slate-100"}`}>Nội dung nền tảng & preview <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{groupRecords.filter(record => !isSchoolNewsSubmission(record)).length}</span></button>
+        <button type="button" role="tab" aria-selected={admissionsView === "inbox"} onClick={() => { setAdmissionsView("inbox"); setSearch(""); setReviewFilter("pending"); }} data-testid="tab-school-submissions" className={`rounded-xl px-4 py-2.5 text-sm font-bold ${admissionsView === "inbox" ? "bg-brand-950 text-white" : "text-slate-600 hover:bg-slate-100"}`}>Hộp thư trường gửi <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 text-xs">Thật {canManageShared ? groupRecords.filter(record => isSchoolNewsSubmission(record) && record.reviewStatus === "pending").length : "—"} · Minh họa {admissionsDemoUniversities.length}</span></button>
+        <button type="button" role="tab" aria-selected={admissionsView === "platform"} onClick={() => { setAdmissionsView("platform"); setSearch(""); setKindFilter("all"); setStatusFilter("all"); }} data-testid="tab-platform-content" className={`rounded-xl px-4 py-2.5 text-sm font-bold ${admissionsView === "platform" ? "bg-brand-950 text-white" : "text-slate-600 hover:bg-slate-100"}`}>Nội dung nền tảng & preview <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{groupRecords.filter(record => !isSchoolNewsSubmission(record)).length}</span></button>
       </div>
-      {admissionsView === "inbox" && <div className="flex flex-col gap-3 rounded-2xl border border-violet-200 bg-violet-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div><p className="text-sm font-bold text-violet-950">Tin do trường gửi · kiểm duyệt trước khi xuất bản</p><p className="mt-1 text-xs leading-5 text-violet-900">Duyệt tự động chỉ chấp thuận khi xác minh được nguồn chính thức. Trường hợp thiếu căn cứ sẽ chuyển sang duyệt thủ công. Xuất bản luôn là thao tác riêng.</p>
-          {visibleAutoReviewFeedback && <p role="status" data-testid="status-auto-review-batch" className="mt-2 text-xs font-semibold text-violet-950">Tiến độ: {visibleAutoReviewFeedback.completed}/{visibleAutoReviewFeedback.total} · {visibleAutoReviewFeedback.aborted ? "Đã dừng do quyền truy cập hoặc danh tính thay đổi." : autoBatchRunning ? "Đang xử lý tuần tự từng mục." : "Đã hoàn tất."}</p>}
+      {admissionsView === "inbox" && <div className="flex flex-col gap-3 rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div><p className="text-sm font-bold text-cyan-950">Tin do trường gửi · kiểm duyệt trước khi xuất bản</p><p className="mt-1 text-xs leading-5 text-cyan-950">Duyệt tự động chỉ chấp thuận khi xác minh được nguồn chính thức. Trường hợp thiếu căn cứ sẽ chuyển sang duyệt thủ công. Xuất bản luôn là thao tác riêng.</p>
+          {visibleAutoReviewFeedback && <p role="status" data-testid="status-auto-review-batch" className="mt-2 text-xs font-semibold text-cyan-950">Tiến độ: {visibleAutoReviewFeedback.completed}/{visibleAutoReviewFeedback.total} · {visibleAutoReviewFeedback.aborted ? "Đã dừng do quyền truy cập hoặc danh tính thay đổi." : autoBatchRunning ? "Đang xử lý tuần tự từng mục." : "Đã hoàn tất."}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={!visibleEligible.length || !canManageShared || autoBatchRunning} onClick={() => setSelectedSubmissions(current => {
@@ -940,7 +940,7 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
             if (allVisibleSelected) visibleEligible.forEach(record => next.delete(record.id));
             else for (const record of visibleEligible) next = updateAutoReviewSelection(next, record, true);
             return next;
-          })} data-testid="button-select-visible-submissions" className="rounded-xl border border-violet-300 bg-white px-3.5 py-2 text-xs font-bold text-violet-950 disabled:opacity-40">{selectedVisibleCount === visibleEligible.length && visibleEligible.length ? "Bỏ chọn đang hiển thị" : "Chọn tin chờ hiển thị"}</button>
+          })} data-testid="button-select-visible-submissions" className="rounded-xl border border-cyan-300 bg-white px-3.5 py-2 text-xs font-bold text-cyan-950 disabled:opacity-40">{selectedVisibleCount === visibleEligible.length && visibleEligible.length ? "Bỏ chọn đang hiển thị" : "Chọn tin chờ hiển thị"}</button>
           <button type="button" disabled={!canManageShared || !selectedRecords.length || autoBatchRunning} onClick={() => void runAutomaticReview(selectedRecords)} data-testid="button-auto-review-selected" className="rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-40">{autoBatchRunning ? "Đang duyệt tự động…" : `Duyệt tự động · ${selectedRecords.length}`}</button>
           <button type="button" disabled={!canManageShared || selectedRecords.length !== 1 || autoBatchRunning} onClick={() => {
             const record = selectedRecords[0];
@@ -948,19 +948,19 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
             setActionError("");
             setCapturedPrincipalId(principalId);
             setReviewing(record);
-          }} data-testid="button-manual-review-selected" className="rounded-xl border border-violet-300 bg-white px-3.5 py-2 text-xs font-bold text-violet-950 hover:bg-violet-50 disabled:opacity-40">Duyệt thủ công</button>
+          }} data-testid="button-manual-review-selected" className="rounded-xl border border-cyan-300 bg-white px-3.5 py-2 text-xs font-bold text-cyan-950 hover:bg-cyan-50 disabled:opacity-40">Duyệt thủ công</button>
         </div>
       </div>}
     </section>}
 
-    {inboxMode && <section aria-labelledby="real-school-inbox-title" className="flex flex-col gap-2 rounded-xl border border-violet-200 bg-violet-50/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    {inboxMode && <section aria-labelledby="real-school-inbox-title" className="flex flex-col gap-2 rounded-xl border border-cyan-200 bg-cyan-50/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 id="real-school-inbox-title" className="text-sm font-extrabold text-violet-950">Hộp thư thật · nội dung do trường gửi qua máy chủ</h2>
-        <p className="mt-0.5 text-xs leading-5 text-violet-900">Danh sách bên dưới dùng nguồn và trạng thái kiểm duyệt thực; hàng đợi minh họa được tách riêng và không tham gia quy trình này.</p>
+        <h2 id="real-school-inbox-title" className="text-sm font-extrabold text-cyan-950">Hộp thư thật · nội dung do trường gửi qua máy chủ</h2>
+        <p className="mt-0.5 text-xs leading-5 text-cyan-950">Danh sách bên dưới dùng nguồn và trạng thái kiểm duyệt thực; hàng đợi minh họa được tách riêng và không tham gia quy trình này.</p>
       </div>
       {canManageShared
-        ? <span className="shrink-0 rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-violet-950" data-testid="status-real-pending-count">Chờ duyệt thật · {viewRecords.filter(record => record.reviewStatus === "pending").length}</span>
-        : <span className="shrink-0 rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-800">Số tin chờ duyệt thật chỉ hiển thị khi máy chủ xác nhận quyền quản trị</span>}
+        ? <span className="shrink-0 rounded-lg border border-cyan-200 bg-white px-3 py-2 text-xs font-bold text-cyan-950" data-testid="status-real-pending-count">Chờ duyệt thật · {viewRecords.filter(record => record.reviewStatus === "pending").length}</span>
+        : <span className="shrink-0 rounded-lg border border-cyan-200 bg-white px-3 py-2 text-xs font-semibold text-cyan-900">Số tin chờ duyệt thật chỉ hiển thị khi máy chủ xác nhận quyền quản trị</span>}
     </section>}
 
     <div className="grid gap-3 sm:grid-cols-3">
@@ -979,12 +979,12 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
     {isLoading && <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600" role="status" data-testid="status-discovery-loading">Đang tải nội dung dùng chung và kiểm tra quyền truy cập…</div>}
     <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_24px_rgba(23,34,53,.035)]">
       <div className={`grid gap-3 ${inboxMode ? "md:grid-cols-[minmax(220px,1fr)_220px]" : "md:grid-cols-[minmax(220px,1fr)_220px_190px]"}`}>
-        <label className="relative block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} data-testid="input-search-discovery" placeholder="Tìm tiêu đề, trường, thẻ..." className="w-full rounded-xl border border-slate-200 bg-[#fffdfa] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#ba1c36] focus:ring-2 focus:ring-rose-100" /></label>
+        <label className="relative block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} data-testid="input-search-discovery" placeholder="Tìm tiêu đề, trường, thẻ..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" /></label>
         {inboxMode
-          ? <label className="relative"><ArrowDownUp className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><select value={reviewFilter} onChange={e => { setReviewFilter(e.target.value as typeof reviewFilter); setSelectedSubmissions(new Set()); }} data-testid="select-filter-review-status" className="w-full appearance-none rounded-xl border border-slate-200 bg-[#fffdfa] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#ba1c36]"><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Bị từ chối</option><option value="all">Mọi quyết định</option></select></label>
+          ? <label className="relative"><ArrowDownUp className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><select value={reviewFilter} onChange={e => { setReviewFilter(e.target.value as typeof reviewFilter); setSelectedSubmissions(new Set()); }} data-testid="select-filter-review-status" className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-600"><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Bị từ chối</option><option value="all">Mọi quyết định</option></select></label>
           : <>
-            <label className="relative"><Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><select value={kindFilter} onChange={e => setKindFilter(e.target.value as DesignContentKind | "all")} data-testid="select-filter-kind" className="w-full appearance-none rounded-xl border border-slate-200 bg-[#fffdfa] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#ba1c36]">{[["all", "Tất cả loại"], ...config.kinds.map(kind => [kind, DESIGN_CONTENT_KINDS[kind]])].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-            <label className="relative"><ArrowDownUp className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><select value={statusFilter} onChange={e => setStatusFilter(e.target.value as "all" | "draft" | "published")} data-testid="select-filter-status" className="w-full appearance-none rounded-xl border border-slate-200 bg-[#fffdfa] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#ba1c36]"><option value="all">Mọi trạng thái</option><option value="draft">Bản nháp</option><option value="published">Đã xuất bản</option></select></label>
+            <label className="relative"><Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><select value={kindFilter} onChange={e => setKindFilter(e.target.value as DesignContentKind | "all")} data-testid="select-filter-kind" className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-600">{[["all", "Tất cả loại"], ...config.kinds.map(kind => [kind, DESIGN_CONTENT_KINDS[kind]])].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+            <label className="relative"><ArrowDownUp className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><select value={statusFilter} onChange={e => setStatusFilter(e.target.value as "all" | "draft" | "published")} data-testid="select-filter-status" className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-600"><option value="all">Mọi trạng thái</option><option value="draft">Bản nháp</option><option value="published">Đã xuất bản</option></select></label>
           </>}
       </div>
       <p className="mt-3 text-xs text-slate-500" data-testid="text-result-count">{canManageShared || !inboxMode ? `Đang hiển thị ${visible.length} / ${viewRecords.length} mục` : "Danh sách tin trường gửi được giới hạn theo quyền máy chủ"} · cập nhật tự động mỗi 5 giây{inboxMode ? " · danh tính “Trường gửi” lấy từ trường submissionOrigin của máy chủ." : ""}</p>
@@ -1000,10 +1000,10 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
       return next;
     })} onAutoReview={() => void runAutomaticReview([record])} autoFeedback={visibleAutoReviewFeedback?.byId[record.id]} onEdit={() => { setActionError(""); setStaleRecordId(null); setEditorOrigin(record.origin === "preview" ? "preview" : "shared"); setCapturedPrincipalId(record.origin === "preview" ? null : principalId); setEditing(record); }} onToggle={() => void toggle(record)} onDelete={() => void remove(record)} onReview={() => { setActionError(""); setCapturedPrincipalId(principalId); setReviewing(record); }} onHistory={() => { setCapturedPrincipalId(principalId); setHistoryRecord(record); }} />)}</div> :
       <div className={`rounded-2xl border border-dashed border-slate-300 bg-white px-6 ${inboxMode ? "py-6" : "py-12"} text-center`} data-testid="empty-discovery">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f7e8eb] text-[#a31932]"><FilePlus2 className="h-6 w-6" /></div>
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-700"><FilePlus2 className="h-6 w-6" /></div>
         <h2 className="mt-4 text-lg font-bold text-[#172235]">{viewRecords.length ? "Không tìm thấy nội dung phù hợp" : isLoading ? "Đang tải nội dung" : inboxMode ? canManageShared ? "Chưa có tin tuyển sinh do trường gửi" : "Cần xác nhận quyền để xem tin trường gửi" : "Chưa có nội dung trong danh mục này"}</h2>
         <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">{viewRecords.length ? "Thử từ khóa hoặc bộ lọc khác." : inboxMode ? canManageShared ? "Tin được gửi bằng quy trình trường học sẽ xuất hiện tại đây để chờ kiểm duyệt." : "Danh sách chờ duyệt thật được bảo vệ. Đăng nhập với quyền Super Admin để xem; 50 tin minh họa vẫn có thể xem bên dưới." : canManageShared ? "Tạo bản nháp dùng chung để bắt đầu quy trình biên tập và duyệt." : "Nội dung dùng chung sẽ xuất hiện khi được xuất bản. Quyền chỉnh sửa chỉ được cấp khi máy chủ xác nhận membership SUPER_ADMIN."}</p>
-        {viewRecords.length ? <button type="button" onClick={() => { setSearch(""); setKindFilter("all"); setStatusFilter("all"); setReviewFilter("all"); }} data-testid="button-reset-filters" className="mt-4 rounded-lg px-3 py-2 text-sm font-bold text-[#a31932] hover:bg-rose-50">Xóa bộ lọc</button> : !inboxMode && import.meta.env.DEV && <button type="button" onClick={() => { setEditorOrigin("preview"); setCapturedPrincipalId(null); setCreating(true); }} data-testid="button-empty-create" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-amber-800 px-4 py-2.5 text-sm font-bold text-white"><Plus className="h-4 w-4" />Tạo preview LOCAL ONLY</button>}
+        {viewRecords.length ? <button type="button" onClick={() => { setSearch(""); setKindFilter("all"); setStatusFilter("all"); setReviewFilter("all"); }} data-testid="button-reset-filters" className="mt-4 rounded-lg px-3 py-2 text-sm font-bold text-brand-700 hover:bg-rose-50">Xóa bộ lọc</button> : !inboxMode && import.meta.env.DEV && <button type="button" onClick={() => { setEditorOrigin("preview"); setCapturedPrincipalId(null); setCreating(true); }} data-testid="button-empty-create" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-amber-800 px-4 py-2.5 text-sm font-bold text-white"><Plus className="h-4 w-4" />Tạo preview LOCAL ONLY</button>}
       </div>}
 
     {group === "admissions" && admissionsView === "inbox" && <AdmissionsDemoInbox />}
@@ -1022,8 +1022,8 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
         ["Quản lý trường", "/super-admin/schools", "Danh mục trường hiện có"],
         ["Tỉnh thành", "/super-admin/provinces", "Danh mục địa phương"],
         ["Khám phá trường", "/truong-hoc", "Danh sách trường công khai"],
-      ]).map(([label, href, description]) => <Link key={label} href={href} data-testid={`link-related-${label.replace(/\s/g, "-")}`} className="rounded-xl border border-slate-200 bg-white p-3.5 hover:border-[#ba1c36]/40 hover:shadow-sm">
-        <span className="flex items-center justify-between text-sm font-bold text-[#172235]">{label}<ChevronRight className="h-4 w-4 text-[#ba1c36]" /></span><span className="mt-1 block text-xs leading-5 text-slate-500">{description}</span>
+      ]).map(([label, href, description]) => <Link key={label} href={href} data-testid={`link-related-${label.replace(/\s/g, "-")}`} className="rounded-xl border border-slate-200 bg-white p-3.5 hover:border-brand-600/40 hover:shadow-sm">
+        <span className="flex items-center justify-between text-sm font-bold text-[#172235]">{label}<ChevronRight className="h-4 w-4 text-brand-600" /></span><span className="mt-1 block text-xs leading-5 text-slate-500">{description}</span>
       </Link>)}
     </section>
 

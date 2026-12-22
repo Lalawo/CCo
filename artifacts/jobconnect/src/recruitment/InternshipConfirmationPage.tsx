@@ -31,7 +31,7 @@ export default function InternshipConfirmationPage() {
           {done === "confirmed" ? <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" /> : <XCircle className="mx-auto h-12 w-12 text-red-600" />}
           <h1 className="mt-4 font-display text-2xl font-bold text-[#141d2f]">{done === "confirmed" ? "Cảm ơn anh/chị đã xác nhận" : "Đã gửi phản hồi từ chối"}</h1>
           <p className="mt-2 text-[#667085]">{done === "confirmed" ? "Nhà trường và sinh viên đã nhận thông báo. Đầu mối nhà trường sẽ liên hệ khi cần giấy tờ hoặc đánh giá cuối kỳ." : "Sinh viên và nhà trường đã nhận lý do của anh/chị."}</p>
-          <p className="mt-6 text-sm text-[#667085]">Muốn quản lý thực tập sinh và đăng tin thực tập? <a className="font-semibold text-[#bd1e46] underline" href="/employer">Tạo tài khoản doanh nghiệp miễn phí</a></p>
+          <p className="mt-6 text-sm text-[#667085]">Muốn quản lý thực tập sinh và đăng tin thực tập? <a className="font-semibold text-brand-600 underline" href="/employer">Tạo tài khoản doanh nghiệp miễn phí</a></p>
         </div>
       </PublicLayout>
     );
@@ -51,7 +51,7 @@ export default function InternshipConfirmationPage() {
   return (
     <PublicLayout>
       <div className="mx-auto max-w-3xl px-4 py-10">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#bd1e46]"><GraduationCap className="h-4 w-4" />Đề nghị tiếp nhận sinh viên thực tập</p>
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-600"><GraduationCap className="h-4 w-4" />Đề nghị tiếp nhận sinh viên thực tập</p>
         <h1 className="mt-1 font-display text-2xl font-bold text-[#141d2f]">{r.schoolName} đề nghị {r.companyName} xác nhận tiếp nhận {r.studentName}</h1>
         <p className="mt-2 text-sm text-[#667085]">Sinh viên đã khai anh/chị là người hướng dẫn và nhà trường đã duyệt. Xác nhận giúp nhà trường cấp giấy giới thiệu và theo dõi kỳ thực tập. Link hết hạn ngày {formatDay(r.expiresAt)}.</p>
         <dl className="mt-6 grid gap-x-6 gap-y-3 rounded-2xl border border-[#e6e8ed] bg-white p-5 text-sm sm:grid-cols-2">

@@ -11,7 +11,7 @@ const parseMoney = (value: string) => Number(value.replace(/[^\d]/g, "")) || 0;
 const showMoney = (value: number) => (value ? new Intl.NumberFormat("vi-VN").format(value) : "");
 const pct = (rate: number) => `${(rate * 100).toLocaleString("vi-VN")}%`;
 
-const inputClass = "mt-1 w-full rounded-md border border-[#dfe2e9] bg-white px-3 py-2 text-sm text-[#172235] outline-none focus:border-[#bd1e46] focus:ring-2 focus:ring-[#bd1e46]/15";
+const inputClass = "mt-1 w-full rounded-md border border-[#dfe2e9] bg-white px-3 py-2 text-sm text-[#172235] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15";
 
 export default function SalaryCalculatorPage() {
   const [direction, setDirection] = useState<"grossToNet" | "netToGross">("grossToNet");
@@ -50,7 +50,7 @@ export default function SalaryCalculatorPage() {
         <Card className="h-fit">
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#f2f4f7] p-1" role="tablist">
             {(["grossToNet", "netToGross"] as const).map(d => (
-              <button key={d} type="button" role="tab" aria-selected={direction === d} onClick={() => setDirection(d)} className={`rounded-md py-2 text-xs font-bold transition ${direction === d ? "bg-white text-[#bd1e46] shadow-sm" : "text-[#5b6577]"}`} data-testid={`button-${d}`}>
+              <button key={d} type="button" role="tab" aria-selected={direction === d} onClick={() => setDirection(d)} className={`rounded-md py-2 text-xs font-bold transition ${direction === d ? "bg-white text-brand-600 shadow-sm" : "text-[#5b6577]"}`} data-testid={`button-${d}`}>
                 {d === "grossToNet" ? "GROSS → NET" : "NET → GROSS"}
               </button>
             ))}
@@ -121,7 +121,7 @@ export default function SalaryCalculatorPage() {
           <Card>
             <div className="grid gap-4 sm:grid-cols-3">
               <Stat label="Lương Gross" value={formatVnd(result.gross)} note={usd(result.gross)} />
-              <div className="hidden items-center justify-center text-[#bd1e46] sm:flex"><ArrowLeftRight className="h-6 w-6" /></div>
+              <div className="hidden items-center justify-center text-brand-600 sm:flex"><ArrowLeftRight className="h-6 w-6" /></div>
               <Stat label="Lương Net" value={formatVnd(result.net)} note={usd(result.net)} highlight testId="result-net" />
             </div>
             <div className="mt-4 grid gap-3 border-t border-[#eef0f4] pt-4 sm:grid-cols-3">
@@ -237,11 +237,11 @@ function bracketLabel(from: number, to: number) {
 }
 
 function Radio({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) {
-  return <label className="flex cursor-pointer items-start gap-2"><input type="radio" className="mt-0.5 accent-[#bd1e46]" checked={checked} onChange={onChange} />{children}</label>;
+  return <label className="flex cursor-pointer items-start gap-2"><input type="radio" className="mt-0.5 accent-brand-600" checked={checked} onChange={onChange} />{children}</label>;
 }
 
 function Stat({ label, value, note, highlight = false, testId }: { label: string; value: string; note?: string; highlight?: boolean; testId?: string }) {
-  return <div><p className="text-xs font-semibold text-[#7a8495]">{label}</p><p className={`mt-1 font-display text-2xl font-extrabold ${highlight ? "text-[#bd1e46]" : "text-[#172235]"}`} data-testid={testId}>{value}</p>{note && <p className="text-xs text-[#7a8495]">{note.replace(" ≈ ", "≈ ")}</p>}</div>;
+  return <div><p className="text-xs font-semibold text-[#7a8495]">{label}</p><p className={`mt-1 font-display text-2xl font-extrabold ${highlight ? "text-brand-600" : "text-[#172235]"}`} data-testid={testId}>{value}</p>{note && <p className="text-xs text-[#7a8495]">{note.replace(" ≈ ", "≈ ")}</p>}</div>;
 }
 
 function Mini({ label, value }: { label: string; value: string }) {
@@ -252,7 +252,7 @@ function Row({ label, value, strong = false, accent = false }: { label: string; 
   return (
     <tr>
       <td className={`py-2 pr-3 ${strong ? "font-semibold text-[#172235]" : "text-[#4a556b]"}`}>{label}</td>
-      <td className={`py-2 text-right ${strong ? "font-bold" : ""} ${accent ? "text-[#bd1e46]" : "text-[#172235]"}`}>{value < 0 ? "−" : ""}{new Intl.NumberFormat("vi-VN").format(Math.abs(Math.round(value)))}</td>
+      <td className={`py-2 text-right ${strong ? "font-bold" : ""} ${accent ? "text-brand-600" : "text-[#172235]"}`}>{value < 0 ? "−" : ""}{new Intl.NumberFormat("vi-VN").format(Math.abs(Math.round(value)))}</td>
     </tr>
   );
 }
@@ -271,11 +271,11 @@ function SalaryGuide() {
         <h2 className="font-display text-lg font-extrabold text-[#172235]">Lương Gross và lương Net: hiểu đúng trước khi deal lương</h2>
         <div className="mt-3 grid gap-5 md:grid-cols-2">
           <div>
-            <h3 className="text-sm font-bold text-[#bd1e46]">Lương Gross là gì?</h3>
+            <h3 className="text-sm font-bold text-brand-600">Lương Gross là gì?</h3>
             <p className="mt-1.5 text-[13px] leading-6 text-[#4a556b]">Gross là tổng số tiền doanh nghiệp cam kết trả cho bạn mỗi tháng theo hợp đồng, gồm lương cơ bản, phụ cấp và các khoản bổ sung. Con số này chưa trừ phần bảo hiểm bắt buộc bạn phải đóng và thuế thu nhập cá nhân. Đây là căn cứ để ghi trong hợp đồng lao động và để tính các khoản đóng góp theo luật.</p>
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#bd1e46]">Lương Net là gì?</h3>
+            <h3 className="text-sm font-bold text-brand-600">Lương Net là gì?</h3>
             <p className="mt-1.5 text-[13px] leading-6 text-[#4a556b]">Net là số tiền thật sự về tài khoản của bạn sau khi doanh nghiệp đã khấu trừ BHXH, BHYT, BHTN và thuế TNCN. Khi bạn thỏa thuận lương Net, doanh nghiệp chịu trách nhiệm tính ngược ra Gross và lo phần đóng góp, nên bạn biết chắc mình nhận bao nhiêu nhưng khó thấy toàn bộ chi phí phía sau.</p>
           </div>
         </div>
@@ -350,7 +350,7 @@ function SalaryGuide() {
         <div className="mt-3 divide-y divide-[#eef0f4]" data-testid="salary-faq">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group py-3">
-              <summary className="cursor-pointer list-none text-[13px] font-semibold text-[#172235] marker:hidden group-open:text-[#bd1e46]">{q}</summary>
+              <summary className="cursor-pointer list-none text-[13px] font-semibold text-[#172235] marker:hidden group-open:text-brand-600">{q}</summary>
               <p className="mt-2 text-[13px] leading-6 text-[#4a556b]">{a}</p>
             </details>
           ))}
@@ -361,7 +361,7 @@ function SalaryGuide() {
         <h2 className="text-sm font-bold text-[#172235]">Công cụ liên quan</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {[["Tra cứu lương theo vị trí", "/luong"], ["Tính BHXH một lần", "/cong-cu/tinh-bhxh-mot-lan"], ["La bàn hướng nghiệp", "/cong-cu/la-ban-huong-nghiep"], ["Trắc nghiệm tính cách", "/cong-cu/trac-nghiem-tinh-cach"], ["Cẩm nang việc làm", "/blog"], ["Tìm việc làm", "/viec-lam"]].map(([label, href]) => (
-            <Link key={href} href={href} className="rounded-full border border-[#e2e5eb] bg-white px-3 py-1.5 text-xs font-semibold text-[#39445a] hover:border-[#bd1e46] hover:text-[#bd1e46]">{label}</Link>
+            <Link key={href} href={href} className="rounded-full border border-[#e2e5eb] bg-white px-3 py-1.5 text-xs font-semibold text-[#39445a] hover:border-brand-600 hover:text-brand-600">{label}</Link>
           ))}
         </div>
       </Card>
@@ -374,7 +374,7 @@ function Example({ title, lines, result }: { title: string; lines: string[]; res
     <div className="flex flex-col rounded-lg border border-[#eef0f4] p-4">
       <h3 className="text-[13px] font-bold text-[#172235]">{title}</h3>
       <ul className="mt-2 flex-1 space-y-1.5 text-xs leading-5 text-[#4a556b]">{lines.map(l => <li key={l}>• {l}</li>)}</ul>
-      <p className="mt-3 rounded-md bg-[#f8f0f2] px-3 py-2 text-[13px] font-bold text-[#bd1e46]">{result}</p>
+      <p className="mt-3 rounded-md bg-brand-50 px-3 py-2 text-[13px] font-bold text-brand-600">{result}</p>
     </div>
   );
 }

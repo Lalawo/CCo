@@ -23,7 +23,7 @@ const PLATFORMS = [
   },
   {
     id: "linkedin", label: "LinkedIn", icon: Linkedin,
-    color: "text-indigo-600", bg: "bg-indigo-50", border: "border-indigo-200",
+    color: "text-brand-600", bg: "bg-brand-50", border: "border-brand-200",
     description: "Kết nối LinkedIn Company Page để đăng job tự động",
     connected: true,
     pages: [{ name: "FPT Software", followers: "28.5K", id: "ln_001" }],
@@ -47,7 +47,7 @@ const PLATFORMS = [
   },
   {
     id: "tiktok", label: "TikTok", icon: Globe,
-    color: "text-pink-600", bg: "bg-pink-50", border: "border-pink-200",
+    color: "text-brand-600", bg: "bg-brand-50", border: "border-brand-200",
     description: "Kết nối TikTok Business Account (sắp ra mắt)",
     connected: false, pages: [], tokenExpiry: null, tokenStatus: "none" as const,
     comingSoon: true,
@@ -85,7 +85,7 @@ export default function SocialConnections() {
         {/* Header */}
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-brand-600 flex items-center justify-center">
               <Share2 className="w-4 h-4 text-white" />
             </div>
             Kết nối Mạng xã hội

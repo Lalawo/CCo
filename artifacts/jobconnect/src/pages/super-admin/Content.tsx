@@ -221,8 +221,8 @@ export default function SuperAdminContent() {
           ) : filtered.map((item) => (
             <div key={item.id} className={`bg-white rounded-2xl border shadow-sm p-4 hover:shadow-md transition-all ${item.status === "flagged" ? "border-orange-200 bg-orange-50/20" : "border-slate-100"}`}>
               <div className="flex items-start gap-4">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${contentType === "jobs" ? "bg-blue-50 border border-blue-100" : "bg-violet-50 border border-violet-100"}`}>
-                  {contentType === "jobs" ? <Briefcase className="w-5 h-5 text-blue-500" /> : <GraduationCap className="w-5 h-5 text-violet-500" />}
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${contentType === "jobs" ? "bg-blue-50 border border-blue-100" : "bg-cyan-50 border border-cyan-100"}`}>
+                  {contentType === "jobs" ? <Briefcase className="w-5 h-5 text-blue-500" /> : <GraduationCap className="w-5 h-5 text-cyan-600" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">

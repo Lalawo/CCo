@@ -16,7 +16,7 @@ import {
 const STAGE_BADGE: Record<string, string> = {
   applied:   "bg-slate-100 text-slate-600 border-slate-200",
   screening: "bg-blue-100 text-blue-700 border-blue-200",
-  interview: "bg-violet-100 text-violet-700 border-violet-200",
+  interview: "bg-cyan-100 text-cyan-800 border-cyan-200",
   offer:     "bg-amber-100 text-amber-700 border-amber-200",
   hired:     "bg-emerald-100 text-emerald-700 border-emerald-200",
 };
@@ -43,7 +43,7 @@ export default function EmployerOverview() {
   const pipeline = [
     { stage: "Đã nộp",    count: stats?.totalApplications ?? 0, color: "bg-slate-400",  text: "text-slate-700" },
     { stage: "Sàng lọc",  count: stats?.screeningCount ?? 0,    color: "bg-blue-500",   text: "text-blue-700" },
-    { stage: "Phỏng vấn", count: stats?.interviewCount ?? 0,    color: "bg-violet-500", text: "text-violet-700" },
+    { stage: "Phỏng vấn", count: stats?.interviewCount ?? 0,    color: "bg-cyan-600", text: "text-cyan-800" },
     { stage: "Offer",     count: stats?.offerCount ?? 0,        color: "bg-amber-500",  text: "text-amber-700" },
     { stage: "Đã tuyển",  count: stats?.hiredCount ?? 0,        color: "bg-emerald-500",text: "text-emerald-700" },
   ];
@@ -51,7 +51,7 @@ export default function EmployerOverview() {
 
   const kpis = [
     { label: "Tin tuyển dụng đang mở", value: String(stats?.openJobs ?? "—"),         change: "+3",    up: true,  icon: Briefcase, color: "text-blue-600 bg-blue-50 border-blue-100" },
-    { label: "Tổng ứng viên",          value: String(stats?.totalApplications ?? "—"), change: "+18.3%",up: true,  icon: Users,     color: "text-violet-600 bg-violet-50 border-violet-100" },
+    { label: "Tổng ứng viên",          value: String(stats?.totalApplications ?? "—"), change: "+18.3%",up: true,  icon: Users,     color: "text-cyan-700 bg-cyan-50 border-cyan-100" },
     { label: "Đang phỏng vấn",         value: String(stats?.interviewCount ?? "—"),    change: "+2",    up: true,  icon: FileText,  color: "text-emerald-600 bg-emerald-50 border-emerald-100" },
     { label: "Thời gian tuyển TB",     value: "18 ngày",                               change: "-3",    up: true,  icon: Clock,     color: "text-orange-600 bg-orange-50 border-orange-100" },
   ];
@@ -197,7 +197,7 @@ export default function EmployerOverview() {
                   const name = (app as any).candidateName ?? "Ứng viên";
                   return (
                     <div key={app.id} className="flex items-center gap-3 py-2 border-b border-slate-50 last:border-0">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-brand-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
                         {name[0]}
                       </div>
                       <div className="flex-1 min-w-0">

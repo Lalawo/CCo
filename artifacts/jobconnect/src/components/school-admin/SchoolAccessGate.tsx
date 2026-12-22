@@ -8,7 +8,7 @@ export default function SchoolAccessGate({ access }: { access: ReturnType<typeof
   const { user } = useUser();
   if (!access.isAuthLoaded || (access.isSignedIn && access.isPending)) {
     return <div className="mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-      <Loader2 className="h-5 w-5 animate-spin text-violet-600" />Đang kiểm tra trường được cấp quyền...
+      <Loader2 className="h-5 w-5 animate-spin text-brand-600" />Đang kiểm tra trường được cấp quyền...
     </div>;
   }
   if (!access.isSignedIn) {
@@ -16,7 +16,7 @@ export default function SchoolAccessGate({ access }: { access: ReturnType<typeof
       <ShieldAlert className="h-7 w-7 text-amber-600" />
       <h1 className="mt-3 text-xl font-bold text-slate-900">Cần đăng nhập tài khoản trường</h1>
       <p className="mt-2 text-sm text-slate-600">Portal School Admin chỉ hiển thị dữ liệu trường gắn với phiên Clerk của bạn. Tài khoản dùng thử không cấp quyền truy cập dữ liệu giáo dục.</p>
-      <Link href="/sign-in" className="mt-4 inline-flex rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500">Đăng nhập tài khoản trường</Link>
+      <Link href="/sign-in" className="mt-4 inline-flex rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">Đăng nhập tài khoản trường</Link>
     </div>;
   }
   if (access.isError || !access.school) {

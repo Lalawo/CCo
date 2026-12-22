@@ -14,19 +14,19 @@ const FAIRS = [
 ];
 
 const APPOINTMENTS = [
-  { company:"FPT Software",   logo:"FPT",color:"from-orange-500 to-orange-700",time:"09:00",  pos:"Frontend Developer",   status:"confirmed", booth:"B12", date:"25/06" },
+  { company:"FPT Software",   logo:"FPT",color:"from-teal-500 to-teal-700",time:"09:00",  pos:"Frontend Developer",   status:"confirmed", booth:"B12", date:"25/06" },
   { company:"KMS Technology", logo:"KMS",color:"from-teal-500 to-teal-700",   time:"10:30",  pos:"React Developer",      status:"confirmed", booth:"C05", date:"25/06" },
   { company:"Bosch Vietnam",  logo:"BSH",color:"from-slate-600 to-slate-800", time:"14:00",  pos:"Engineer Intern",       status:"pending",   booth:"A03", date:"25/06" },
 ];
 
 const CV_SUBMITTED = [
-  { company:"FPT Software",  logo:"FPT",color:"from-orange-500 to-orange-700",pos:"Frontend Developer",  submittedAt:"20/06",status:"read",    feedback:"HR đã xem và quan tâm" },
+  { company:"FPT Software",  logo:"FPT",color:"from-teal-500 to-teal-700",pos:"Frontend Developer",  submittedAt:"20/06",status:"read",    feedback:"HR đã xem và quan tâm" },
   { company:"Bosch Vietnam", logo:"BSH",color:"from-slate-600 to-slate-800", pos:"Engineer Intern",      submittedAt:"18/06",status:"pending", feedback:null },
   { company:"Samsung Vietnam",logo:"SAM",color:"from-blue-700 to-blue-900",  pos:"SW Developer",         submittedAt:"18/06",status:"read",    feedback:"Mời đến gặp tại booth A09" },
 ];
 
 const INTERESTED = [
-  { company:"FPT Software",  logo:"FPT",color:"from-orange-500 to-orange-700",msg:"Rất mong gặp bạn tại Career Fair! Có vị trí Frontend phù hợp.",  date:"22/06" },
+  { company:"FPT Software",  logo:"FPT",color:"from-teal-500 to-teal-700",msg:"Rất mong gặp bạn tại Career Fair! Có vị trí Frontend phù hợp.",  date:"22/06" },
   { company:"Samsung Vietnam",logo:"SAM",color:"from-blue-700 to-blue-900",  msg:"Hồ sơ của bạn nổi bật. Hãy ghé qua booth A09 để nói chuyện.",     date:"21/06" },
 ];
 
@@ -44,14 +44,14 @@ export default function CandidateCareerFair() {
     <CandidateLayout>
       <div className="max-w-4xl mx-auto space-y-5">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2"><CalendarDays className="w-6 h-6 text-violet-600" />Career Fair</h1>
+          <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2"><CalendarDays className="w-6 h-6 text-cyan-700" />Career Fair</h1>
           <p className="text-slate-500 text-sm mt-0.5">Tham dự hội việc làm, kết nối với nhà tuyển dụng trực tiếp</p>
         </div>
 
         <div className="flex gap-1 bg-white border border-slate-100 rounded-2xl p-1 shadow-sm overflow-x-auto">
           {TABS.map((t, i) => (
             <button key={t} onClick={() => setTab(i)}
-              className={`flex-1 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-violet-600 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>{t}</button>
+              className={`flex-1 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${tab===i?"bg-cyan-700 text-white shadow-sm":"text-slate-500 hover:text-slate-800"}`}>{t}</button>
           ))}
         </div>
 
@@ -61,14 +61,14 @@ export default function CandidateCareerFair() {
             {fairs.map(f => {
               const fill = Math.round((f.attendees/f.capacity)*100);
               return (
-                <div key={f.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-shadow ${f.registered?"border-violet-200 ring-2 ring-violet-100":"border-slate-100"}`}>
-                  <div className="bg-gradient-to-r from-violet-600 to-blue-600 h-2" />
+                <div key={f.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-shadow ${f.registered?"border-cyan-200 ring-2 ring-cyan-100":"border-slate-100"}`}>
+                  <div className="bg-gradient-to-r from-brand-600 to-blue-600 h-2" />
                   <div className="p-5">
                     <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           <h3 className="font-extrabold text-slate-800 text-lg">{f.name}</h3>
-                          {f.registered && <Badge className="bg-violet-100 text-violet-700 border-violet-200 text-xs">✅ Đã đăng ký</Badge>}
+                          {f.registered && <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 text-xs">✅ Đã đăng ký</Badge>}
                         </div>
                         <div className="flex flex-wrap gap-3 text-sm text-slate-500">
                           <span className="flex items-center gap-1"><CalendarDays className="w-3.5 h-3.5" />{f.date} · {f.time}</span>
@@ -78,7 +78,7 @@ export default function CandidateCareerFair() {
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1.5 mb-3">
-                      {f.tags.map(t => <span key={t} className="text-xs bg-violet-50 text-violet-700 px-2 py-0.5 rounded-lg">{t}</span>)}
+                      {f.tags.map(t => <span key={t} className="text-xs bg-cyan-50 text-cyan-800 px-2 py-0.5 rounded-lg">{t}</span>)}
                     </div>
                     <div className="flex items-center gap-3 mb-3">
                       <div className="flex-1">
@@ -94,7 +94,7 @@ export default function CandidateCareerFair() {
                           <Button size="sm" variant="outline" className="rounded-xl gap-1.5 h-8" onClick={() => { setTab(2); }}>📅 Đặt lịch hẹn với NTD</Button>
                           <Button size="sm" variant="outline" className="rounded-xl gap-1.5 h-8 text-red-500 border-red-200 hover:bg-red-50" onClick={() => { setFairs(p => p.map(x => x.id===f.id ? {...x, registered:false} : x)); toast({ title:"Đã hủy đăng ký" }); }}><X className="w-3.5 h-3.5" />Hủy</Button>
                         </div>
-                      : <Button size="sm" onClick={() => register(f.id)} className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5"><Check className="w-3.5 h-3.5" />Đăng ký tham dự (Miễn phí)</Button>
+                      : <Button size="sm" onClick={() => register(f.id)} className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5"><Check className="w-3.5 h-3.5" />Đăng ký tham dự (Miễn phí)</Button>
                     }
                   </div>
                 </div>
@@ -106,7 +106,7 @@ export default function CandidateCareerFair() {
         {/* Appointments */}
         {tab === 2 && (
           <div className="space-y-3">
-            <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-sm text-violet-700">📅 <strong>Career Fair HUST 2026 — 25/06/2026</strong> · Đặt lịch hẹn với NTD trước để đảm bảo được gặp</div>
+            <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 text-sm text-cyan-800">📅 <strong>Career Fair HUST 2026 — 25/06/2026</strong> · Đặt lịch hẹn với NTD trước để đảm bảo được gặp</div>
             {APPOINTMENTS.map(a => (
               <div key={a.company} className={`bg-white rounded-2xl border shadow-sm p-5 flex items-center gap-4 ${a.status==="confirmed"?"border-emerald-200":"border-slate-100"}`}>
                 <div className="text-center w-14 shrink-0">
@@ -163,7 +163,7 @@ export default function CandidateCareerFair() {
                       <p className="text-xs text-slate-400">{e.date}</p>
                     </div>
                     <p className="text-sm text-slate-600 mt-1 leading-relaxed">💬 {e.msg}</p>
-                    <Button size="sm" className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5 h-8 text-xs mt-3">
+                    <Button size="sm" className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5 h-8 text-xs mt-3">
                       <Send className="w-3 h-3" />Trả lời
                     </Button>
                   </div>

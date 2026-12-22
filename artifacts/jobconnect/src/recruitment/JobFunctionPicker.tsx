@@ -33,7 +33,7 @@ export function toggleChild(group: JobFunctionGroup, child: JobFunction, selecte
 
 function Box({ state }: { state: "on" | "off" | "some" }) {
   return (
-    <span aria-hidden className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded border ${state === "off" ? "border-slate-300 bg-white" : "border-[#bd1e49] bg-[#bd1e49] text-white"}`}>
+    <span aria-hidden className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded border ${state === "off" ? "border-slate-300 bg-white" : "border-brand-600 bg-brand-600 text-white"}`}>
       {state === "on" && <Check className="h-3 w-3" strokeWidth={3} />}
       {state === "some" && <Minus className="h-3 w-3" strokeWidth={3} />}
     </span>
@@ -55,7 +55,7 @@ export default function JobFunctionPicker({ groups, selected, onChange, layout =
     <div className="relative mb-2">
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
       <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Tìm kiếm ngành nghề" aria-label="Tìm kiếm ngành nghề"
-        className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/15" />
+        className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15" />
     </div>
   );
 

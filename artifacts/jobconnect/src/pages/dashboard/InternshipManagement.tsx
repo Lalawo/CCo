@@ -93,7 +93,7 @@ const REPORT_STATS = [
   { label: "Thực tập sinh hiện tại", value: 8, change: "+2", trend: "up", icon: GraduationCap, color: "text-blue-600 bg-blue-50" },
   { label: "Đã hoàn thành", value: 24, change: "+6", trend: "up", icon: CheckCircle, color: "text-green-600 bg-green-50" },
   { label: "Chờ phê duyệt", value: 3, change: "+3", trend: "neutral", icon: Clock, color: "text-amber-600 bg-amber-50" },
-  { label: "Điểm trung bình", value: "8.4/10", change: "+0.3", trend: "up", icon: Star, color: "text-violet-600 bg-violet-50" },
+  { label: "Điểm trung bình", value: "8.4/10", change: "+0.3", trend: "up", icon: Star, color: "text-cyan-700 bg-cyan-50" },
 ];
 
 export default function InternshipManagement() {
@@ -187,8 +187,8 @@ export default function InternshipManagement() {
                 return (
                   <div key={intern.id} className={`bg-white rounded-2xl border shadow-sm p-5 ${isApproved ? "border-green-200 bg-green-50/30" : isRejected ? "border-red-200 bg-red-50/20" : "border-slate-100"}`}>
                     <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0">
-                        <User className="w-6 h-6 text-indigo-500" />
+                      <div className="w-12 h-12 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center shrink-0">
+                        <User className="w-6 h-6 text-brand-500" />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-start justify-between gap-3">
@@ -227,7 +227,7 @@ export default function InternshipManagement() {
                           </div>
                           <div className="bg-slate-50 rounded-xl p-2.5">
                             <p className="text-xs text-slate-400">GPA</p>
-                            <p className="text-sm font-bold text-indigo-600">{intern.gpa}/4.0</p>
+                            <p className="text-sm font-bold text-brand-600">{intern.gpa}/4.0</p>
                           </div>
                           <div className="bg-slate-50 rounded-xl p-2.5">
                             <p className="text-xs text-slate-400">Kỹ năng</p>
@@ -264,8 +264,8 @@ export default function InternshipManagement() {
               <div key={diary.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-                      <User className="w-5 h-5 text-indigo-500" />
+                    <div className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center">
+                      <User className="w-5 h-5 text-brand-500" />
                     </div>
                     <div>
                       <h3 className="font-bold text-slate-800">{diary.student}</h3>
@@ -338,8 +338,8 @@ export default function InternshipManagement() {
                 <div key={intern.id} className={`bg-white rounded-2xl border shadow-sm p-5 ${intern.graded ? "border-green-200" : "border-slate-100"}`}>
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center">
-                        <User className="w-5 h-5 text-violet-500" />
+                      <div className="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center">
+                        <User className="w-5 h-5 text-cyan-600" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -411,7 +411,7 @@ export default function InternshipManagement() {
                       </div>
                       <Button
                         size="sm"
-                        className="bg-violet-600 hover:bg-violet-500 h-9 shrink-0"
+                        className="bg-cyan-700 hover:bg-cyan-600 h-9 shrink-0"
                         onClick={() => {
                           setGradingData((g) =>
                             g.map((i2) => i2.id === intern.id ? { ...i2, finalScore: autoScore, graded: true } : i2)
@@ -477,7 +477,7 @@ export default function InternshipManagement() {
                       <span className="font-semibold text-slate-700">{s.count} SV</span>
                     </div>
                     <div className="h-2 bg-slate-100 rounded-full">
-                      <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${s.pct}%` }} />
+                      <div className="h-full bg-brand-500 rounded-full" style={{ width: `${s.pct}%` }} />
                     </div>
                   </div>
                 ))}

@@ -75,7 +75,7 @@ export default function StudentInternships() {
             ))}
           </div>
           <div><div className="flex justify-between mb-1"><span className="text-xs font-semibold text-slate-600">Tiến độ Tuần 3/12</span><span className="text-xs font-bold text-amber-600">25%</span></div>
-            <div className="h-2 bg-amber-200 rounded-full"><div className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full" style={{width:"25%"}} /></div>
+            <div className="h-2 bg-amber-200 rounded-full"><div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style={{width:"25%"}} /></div>
           </div>
         </div>
 

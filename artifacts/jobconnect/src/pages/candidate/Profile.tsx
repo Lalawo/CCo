@@ -37,14 +37,14 @@ export default function CandidateProfile() {
     <CandidateLayout>
       <div className="max-w-4xl mx-auto space-y-5">
         {/* Profile header card */}
-        <div className="bg-gradient-to-r from-violet-600 to-blue-600 rounded-2xl p-6 text-white relative overflow-hidden">
+        <div className="bg-gradient-to-r from-brand-600 to-blue-600 rounded-2xl p-6 text-white relative overflow-hidden">
           <div className="absolute -right-10 -top-10 w-48 h-48 bg-white/5 rounded-full" />
           <div className="absolute -right-4 bottom-0 w-64 h-32 bg-white/5 rounded-full" />
           <div className="relative flex items-start gap-5 flex-wrap">
             <div className="relative">
               <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl font-extrabold border-2 border-white/30">NT</div>
               <button className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow">
-                <Camera className="w-3.5 h-3.5 text-violet-700" />
+                <Camera className="w-3.5 h-3.5 text-cyan-800" />
               </button>
             </div>
             <div className="flex-1">
@@ -89,7 +89,7 @@ export default function CandidateProfile() {
           <div className="flex border-b border-slate-100 overflow-x-auto">
             {TABS.map((t, i) => (
               <button key={t} onClick={() => setTab(i)}
-                className={`px-5 py-3.5 text-sm font-semibold whitespace-nowrap transition-colors border-b-2 ${tab===i ? "border-violet-600 text-violet-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+                className={`px-5 py-3.5 text-sm font-semibold whitespace-nowrap transition-colors border-b-2 ${tab===i ? "border-cyan-700 text-cyan-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
                 {t}
               </button>
             ))}
@@ -102,7 +102,7 @@ export default function CandidateProfile() {
                 <div className="flex justify-between items-center mb-5">
                   <h3 className="font-extrabold text-slate-800">Thông tin cá nhân</h3>
                   {editing
-                    ? <Button size="sm" onClick={save} className="bg-violet-600 hover:bg-violet-500 rounded-xl gap-1.5"><Check className="w-4 h-4" />Lưu</Button>
+                    ? <Button size="sm" onClick={save} className="bg-cyan-700 hover:bg-cyan-600 rounded-xl gap-1.5"><Check className="w-4 h-4" />Lưu</Button>
                     : <Button size="sm" variant="outline" onClick={() => setEditing(true)} className="rounded-xl gap-1.5"><Edit2 className="w-4 h-4" />Chỉnh sửa</Button>
                   }
                 </div>
@@ -127,7 +127,7 @@ export default function CandidateProfile() {
                 <div className="mt-4">
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Giới thiệu bản thân</label>
                   {editing
-                    ? <textarea className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-violet-500" rows={4} defaultValue="Sinh viên năm 4 ngành Kỹ thuật Phần mềm tại HUST. Đam mê lập trình web với React/TypeScript. Đã có kinh nghiệm thực tập tại FPT Software." />
+                    ? <textarea className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-600" rows={4} defaultValue="Sinh viên năm 4 ngành Kỹ thuật Phần mềm tại HUST. Đam mê lập trình web với React/TypeScript. Đã có kinh nghiệm thực tập tại FPT Software." />
                     : <p className="text-sm text-slate-700 bg-slate-50 rounded-xl px-3 py-2.5 leading-relaxed">Sinh viên năm 4 ngành Kỹ thuật Phần mềm tại HUST. Đam mê lập trình web với React/TypeScript. Đã có kinh nghiệm thực tập tại FPT Software.</p>
                   }
                 </div>
@@ -188,7 +188,7 @@ export default function CandidateProfile() {
                         <div className="flex justify-between flex-wrap gap-2">
                           <div>
                             <p className="font-extrabold text-slate-800">{ex.role}</p>
-                            <p className="text-sm text-violet-600 font-semibold">{ex.company}</p>
+                            <p className="text-sm text-cyan-700 font-semibold">{ex.company}</p>
                             <p className="text-xs text-slate-400">{ex.period}</p>
                           </div>
                           <div className="flex gap-1">
@@ -216,7 +216,7 @@ export default function CandidateProfile() {
                 </div>
                 <div className="flex flex-wrap gap-2 mb-5">
                   {skills.map(sk => (
-                    <span key={sk} className="flex items-center gap-1.5 bg-violet-50 border border-violet-200 text-violet-700 text-sm px-3 py-1.5 rounded-xl font-semibold">
+                    <span key={sk} className="flex items-center gap-1.5 bg-cyan-50 border border-cyan-200 text-cyan-800 text-sm px-3 py-1.5 rounded-xl font-semibold">
                       {sk}
                       <button onClick={() => setSkills(s => s.filter(x => x !== sk))}><X className="w-3 h-3" /></button>
                     </span>
@@ -226,7 +226,7 @@ export default function CandidateProfile() {
                   <Input value={newSkill} onChange={e => setNewSkill(e.target.value)}
                     onKeyDown={e => { if (e.key==="Enter" && newSkill.trim()) { setSkills(s => [...s, newSkill.trim()]); setNewSkill(""); }}}
                     placeholder="Nhập kỹ năng mới..." className="rounded-xl flex-1" />
-                  <Button onClick={() => { if (newSkill.trim()) { setSkills(s => [...s, newSkill.trim()]); setNewSkill(""); }}} className="rounded-xl bg-violet-600 hover:bg-violet-500"><Plus className="w-4 h-4" /></Button>
+                  <Button onClick={() => { if (newSkill.trim()) { setSkills(s => [...s, newSkill.trim()]); setNewSkill(""); }}} className="rounded-xl bg-cyan-700 hover:bg-cyan-600"><Plus className="w-4 h-4" /></Button>
                 </div>
                 <p className="text-xs text-slate-400 mt-2">Nhấn Enter hoặc click + để thêm kỹ năng</p>
               </div>
@@ -241,7 +241,7 @@ export default function CandidateProfile() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                   {CERTS.map(c => (
-                    <div key={c.name} className="border border-slate-200 rounded-2xl p-4 hover:border-violet-300 transition-colors">
+                    <div key={c.name} className="border border-slate-200 rounded-2xl p-4 hover:border-cyan-300 transition-colors">
                       <div className="text-3xl mb-3">{c.img}</div>
                       <p className="font-extrabold text-slate-800 text-sm">{c.name}</p>
                       <p className="text-xs text-slate-500 mt-0.5">{c.org}</p>
@@ -252,7 +252,7 @@ export default function CandidateProfile() {
                       </div>
                     </div>
                   ))}
-                  <div className="border-2 border-dashed border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:border-violet-300 cursor-pointer transition-colors">
+                  <div className="border-2 border-dashed border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:border-cyan-300 cursor-pointer transition-colors">
                     <Plus className="w-6 h-6 text-slate-400" />
                     <p className="text-sm text-slate-400">Thêm chứng chỉ</p>
                   </div>

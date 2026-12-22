@@ -111,7 +111,7 @@ const FS_STATUS: Record<string,{label:string;color:string}> = {
 };
 
 const TYPE_CFG: Record<string,{label:string;color:string}> = {
-  academic:    { label:"Thực tập tốt nghiệp", color:"bg-violet-100 text-violet-700 border-violet-200" },
+  academic:    { label:"Thực tập tốt nghiệp", color:"bg-cyan-100 text-cyan-800 border-cyan-200" },
   recruitment: { label:"Thực tập tuyển dụng", color:"bg-blue-100 text-blue-700 border-blue-200" },
 };
 
@@ -163,7 +163,7 @@ export default function EmployerInternships() {
             ["Yêu cầu từ trường", SCHOOL_REQUESTS.length, pendingCount + " chờ phản hồi", "bg-amber-50 border-amber-100 text-amber-800"],
             ["Đang tiếp nhận",    totalInterns, "intern đang làm việc", "bg-blue-50 border-blue-100 text-blue-800"],
             ["Đã hoàn thành",     INTERNS.filter(i=>i.status==="completed").length, "intern kỳ trước", "bg-emerald-50 border-emerald-100 text-emerald-800"],
-            ["Điểm TB",           "8.8", "điểm đánh giá intern", "bg-violet-50 border-violet-100 text-violet-800"],
+            ["Điểm TB",           "8.8", "điểm đánh giá intern", "bg-cyan-50 border-cyan-100 text-cyan-900"],
           ].map(([l,v,sub,c]) => (
             <div key={l as string} className={`rounded-2xl border p-4 ${c}`}>
               <div className="text-2xl font-extrabold">{v}</div>
@@ -205,7 +205,7 @@ export default function EmployerInternships() {
               <div key={req.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-700 font-extrabold text-sm shrink-0">{req.schoolCode}</div>
+                    <div className="w-12 h-12 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-cyan-800 font-extrabold text-sm shrink-0">{req.schoolCode}</div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap mb-0.5">
                         <h3 className="font-extrabold text-slate-800">{req.school}</h3>
@@ -287,7 +287,7 @@ export default function EmployerInternships() {
                   <div className="h-full bg-blue-500 rounded-full" style={{ width: `${Math.min(100,(p.enrolled/p.slots)*100)}%` }} />
                 </div>
                 <div className="flex flex-wrap gap-1.5 mb-3">
-                  {p.schools.map(s => <span key={s} className="text-xs bg-violet-50 border border-violet-100 text-violet-700 px-2 py-0.5 rounded-full">{s}</span>)}
+                  {p.schools.map(s => <span key={s} className="text-xs bg-cyan-50 border border-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full">{s}</span>)}
                 </div>
                 {p.reqId && <div className="text-xs text-blue-600 flex items-center gap-1"><Send className="w-3 h-3" />Từ yêu cầu của trường</div>}
               </div>
@@ -333,7 +333,7 @@ export default function EmployerInternships() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-violet-700 bg-violet-50/30">{sv.school}</td>
+                    <td className="px-4 py-3 text-xs font-medium text-cyan-800 bg-cyan-50/30">{sv.school}</td>
                     <td className="px-4 py-3 text-xs text-slate-600">{sv.mentor}</td>
                     <td className="px-4 py-3 text-xs text-slate-500 max-w-32 truncate">{sv.program}</td>
                     <td className="px-4 py-3">
@@ -378,7 +378,7 @@ export default function EmployerInternships() {
               {[
                 ["Điểm trung bình", "8.8 / 10", "text-emerald-600"],
                 ["Tỷ lệ hoàn thành", "100%",    "text-blue-600"],
-                ["Được giữ lại",     "40%",      "text-violet-600"],
+                ["Được giữ lại",     "40%",      "text-cyan-700"],
               ].map(([l,v,c]) => (
                 <div key={l as string} className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm text-center">
                   <div className={`text-3xl font-extrabold ${c}`}>{v}</div>
@@ -390,7 +390,7 @@ export default function EmployerInternships() {
               <div key={sv.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-violet-500 flex items-center justify-center text-white font-bold">{sv.name[0]}</div>
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-teal-600 flex items-center justify-center text-white font-bold">{sv.name[0]}</div>
                     <div>
                       <div className="font-bold text-slate-800">{sv.name}</div>
                       <div className="text-xs text-slate-400">{sv.school} · {sv.major} · {sv.program}</div>
@@ -442,10 +442,10 @@ export default function EmployerInternships() {
               <h2 className="text-lg font-extrabold text-slate-800">Chấp nhận yêu cầu thực tập</h2>
               <button onClick={() => setShowAccept(null)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
-            <div className="bg-violet-50 border border-violet-100 rounded-xl p-4 mb-4">
-              <div className="font-bold text-violet-800">{showAccept.school}</div>
-              <div className="text-sm text-violet-600">{showAccept.faculty} · {showAccept.major}</div>
-              <div className="text-xs text-violet-500 mt-0.5">{showAccept.duration} · {showAccept.startDate} → {showAccept.endDate}</div>
+            <div className="bg-cyan-50 border border-cyan-100 rounded-xl p-4 mb-4">
+              <div className="font-bold text-cyan-900">{showAccept.school}</div>
+              <div className="text-sm text-cyan-700">{showAccept.faculty} · {showAccept.major}</div>
+              <div className="text-xs text-cyan-600 mt-0.5">{showAccept.duration} · {showAccept.startDate} → {showAccept.endDate}</div>
             </div>
             <div className="mb-4">
               <label className="text-sm font-bold text-slate-700 block mb-2">
@@ -491,11 +491,11 @@ export default function EmployerInternships() {
       {tab === "student_from_jc" && (
         <div className="space-y-4">
           {/* Info banner */}
-          <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 flex items-start gap-3">
-            <Send className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
+          <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 flex items-start gap-3">
+            <Send className="w-5 h-5 text-cyan-700 shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold text-violet-800 text-sm">Sinh viên xin thực tập tốt nghiệp — Gợi ý từ CareerConnect</div>
-              <div className="text-xs text-violet-700 mt-0.5">Đây là sinh viên cá nhân đã nộp đơn xin thực tập tốt nghiệp qua CareerConnect. AI đã phân tích và chọn lọc những hồ sơ phù hợp nhất với doanh nghiệp của bạn.</div>
+              <div className="font-bold text-cyan-900 text-sm">Sinh viên xin thực tập tốt nghiệp — Gợi ý từ CareerConnect</div>
+              <div className="text-xs text-cyan-800 mt-0.5">Đây là sinh viên cá nhân đã nộp đơn xin thực tập tốt nghiệp qua CareerConnect. AI đã phân tích và chọn lọc những hồ sơ phù hợp nhất với doanh nghiệp của bạn.</div>
             </div>
           </div>
 
@@ -504,7 +504,7 @@ export default function EmployerInternships() {
             {[
               ["Tổng đơn nhận", fsStudents.length, "bg-blue-50 border-blue-100 text-blue-800"],
               ["Chờ phản hồi", fsStudents.filter(s=>s.status==="pending").length, "bg-amber-50 border-amber-100 text-amber-800"],
-              ["Đặt lịch PV", fsStudents.filter(s=>s.status==="interview").length, "bg-violet-50 border-violet-100 text-violet-800"],
+              ["Đặt lịch PV", fsStudents.filter(s=>s.status==="interview").length, "bg-cyan-50 border-cyan-100 text-cyan-900"],
               ["Đã nhận", fsStudents.filter(s=>s.status==="accepted").length, "bg-emerald-50 border-emerald-100 text-emerald-800"],
             ].map(([l,v,c]) => (
               <div key={l as string} className={`rounded-2xl border p-4 ${c}`}>
@@ -518,13 +518,13 @@ export default function EmployerInternships() {
           <div className="space-y-3">
             {fsStudents.map(fs => {
               const sc = FS_STATUS[fs.status];
-              const typeColor = fs.internType === "graduation" ? "bg-violet-100 text-violet-700 border-violet-200" : fs.internType === "academic" ? "bg-blue-100 text-blue-700 border-blue-200" : "bg-teal-100 text-teal-700 border-teal-200";
+              const typeColor = fs.internType === "graduation" ? "bg-cyan-100 text-cyan-800 border-cyan-200" : fs.internType === "academic" ? "bg-blue-100 text-blue-700 border-blue-200" : "bg-teal-100 text-teal-700 border-teal-200";
               const typeLabel = fs.internType === "graduation" ? "Tốt nghiệp" : fs.internType === "academic" ? "Học phần" : "Tuyển dụng";
               return (
                 <div key={fs.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                   <div className="flex items-start gap-4">
                     {/* Avatar */}
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-violet-600 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-teal-700 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0">
                       {fs.name.split(" ").slice(-1)[0].slice(0,2).toUpperCase()}
                     </div>
 
@@ -636,7 +636,7 @@ export default function EmployerInternships() {
               <button onClick={() => setShowEval(null)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-violet-500 flex items-center justify-center text-white font-bold text-lg">{showEval.name[0]}</div>
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-teal-600 flex items-center justify-center text-white font-bold text-lg">{showEval.name[0]}</div>
               <div>
                 <div className="font-bold text-slate-800">{showEval.name}</div>
                 <div className="text-sm text-slate-500">{showEval.school} · {showEval.major}</div>

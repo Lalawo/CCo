@@ -99,7 +99,7 @@ export default function TrainingAddForm({ section, draftMode, units, programs, c
   });
   const register = form.register;
 
-  return <div className="rounded-2xl border border-violet-200 bg-violet-50/50 p-4 sm:p-5" data-testid={`form-training-${section}`}>
+  return <div className="rounded-2xl border border-brand-200 bg-brand-50/50 p-4 sm:p-5" data-testid={`form-training-${section}`}>
     <div className="mb-4 flex items-start justify-between gap-2">
       <div>
         <h3 className="text-lg font-bold text-slate-900">{titles[section]}</h3>
@@ -151,7 +151,7 @@ export default function TrainingAddForm({ section, draftMode, units, programs, c
         </>}
         {error && <p className="sm:col-span-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert" data-testid="error-training-save">{error}</p>}
         <div className="flex gap-2 sm:col-span-2">
-          <Button type="submit" disabled={pending} className="bg-violet-600 hover:bg-violet-700" data-testid="button-submit-training">{pending ? "Đang lưu..." : draftMode ? "Thêm bản nháp" : "Lưu vào trường"}</Button>
+          <Button type="submit" disabled={pending} className="bg-brand-600 hover:bg-brand-700" data-testid="button-submit-training">{pending ? "Đang lưu..." : draftMode ? "Thêm bản nháp" : "Lưu vào trường"}</Button>
           <Button type="button" variant="outline" onClick={onCancel}>Hủy</Button>
         </div>
       </form>

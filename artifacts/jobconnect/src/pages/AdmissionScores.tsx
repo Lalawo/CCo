@@ -34,13 +34,13 @@ export default function AdmissionScores({ type }: { type: ScoreType }) {
     setP({ sel: next.join(",") || undefined });
   };
   const totalPages = q.data ? Math.max(1, Math.ceil(q.data.total / q.data.limit)) : 1;
-  const inp = "w-full rounded-md border border-[#dfe2e9] bg-white px-3 py-2 text-sm text-[#172235] focus:border-[#c51e4b] focus:outline-none";
+  const inp = "w-full rounded-md border border-[#dfe2e9] bg-white px-3 py-2 text-sm text-[#172235] focus:border-brand-600 focus:outline-none";
 
   return (
     <PublicLayout>
-      <section className="bg-[#0c142b] px-5 py-12 text-white sm:px-8">
+      <section className="cc-hero-bg px-5 py-12 text-white sm:px-8">
         <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-bold uppercase tracking-[.16em] text-[#f2a6b8]">Bằng chứng tuyển sinh</p>
+          <p className="text-xs font-bold uppercase tracking-[.16em] text-brand-300">Bằng chứng tuyển sinh</p>
           <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">{isFloor ? "Điểm sàn" : "Điểm chuẩn"}</h1>
           <p className="mt-2 max-w-2xl text-sm text-[#b7bdcd]">Chỉ hiển thị bản ghi có nguồn chính thức. Nếu không có bản ghi, nghĩa là CareerConnect chưa có nguồn chính thức, không có nghĩa trường chưa công bố. Không quy đổi hay xếp hạng điểm.</p>
         </div>
@@ -66,7 +66,7 @@ export default function AdmissionScores({ type }: { type: ScoreType }) {
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e6e8ed] bg-[#f7f8fa] p-3 text-sm">
             <span>Đã chọn {selected.length}/4 bản ghi để so sánh (cần 2-4, cùng phương thức, cơ sở điểm và thang).</span>
             {selected.length >= 2
-              ? <Link href={`/so-sanh/diem-chuan?ids=${selected.join(",")}`} className="rounded-md bg-[#c51e4b] px-4 py-2 font-semibold text-white">So sánh</Link>
+              ? <Link href={`/so-sanh/diem-chuan?ids=${selected.join(",")}`} className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white">So sánh</Link>
               : <span className="rounded-md bg-[#e6e8ed] px-4 py-2 font-semibold text-[#8b94a3]">So sánh</span>}
           </div>
         )}
@@ -82,7 +82,7 @@ export default function AdmissionScores({ type }: { type: ScoreType }) {
                   <p className="text-xs text-[#6f7889]">{r.schoolName || `Trường ${r.schoolId}`} · Năm {r.admissionYear} · {r.methodLabel || r.methodCode}{r.combinationCode ? ` · Tổ hợp ${r.combinationCode}` : ""}</p>
                   <p className="text-[11px] text-[#8b94a3]">Cơ sở điểm: {r.scoringBasis} · Thang {Number(r.scaleMaximum)}</p>
                 </div>
-                <div className="text-right"><p className="font-display text-xl font-bold text-[#b21e45]">{fmtScore(r)}</p><StatusPill s={r.status} /></div>
+                <div className="text-right"><p className="font-display text-xl font-bold text-brand-600">{fmtScore(r)}</p><StatusPill s={r.status} /></div>
               </div>
               <Provenance r={r} />
               {!isFloor && <label className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#39445a]"><input type="checkbox" checked={selected.includes(r.id)} disabled={!selected.includes(r.id) && selected.length >= 4} onChange={() => toggle(r.id)} />Chọn để so sánh</label>}

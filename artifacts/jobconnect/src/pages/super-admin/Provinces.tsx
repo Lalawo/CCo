@@ -84,9 +84,9 @@ export default function SuperAdminProvinces() {
         {/* Summary stats */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
           <StatCard icon={Building2} label="Doanh nghiệp" value={summary?.totals.companies ?? totals.companies} color="bg-blue-50 text-blue-800 border border-blue-100" />
-          <StatCard icon={School} label="Trường học" value={summary?.totals.schools ?? totals.schools} color="bg-indigo-50 text-indigo-800 border border-indigo-100" />
+          <StatCard icon={School} label="Trường học" value={summary?.totals.schools ?? totals.schools} color="bg-brand-50 text-brand-800 border border-brand-100" />
           <StatCard icon={GraduationCap} label="Sinh viên" value={summary?.totals.students ?? 0} color="bg-cyan-50 text-cyan-800 border border-cyan-100" />
-          <StatCard icon={Users} label="Ứng viên" value={summary?.totals.candidates ?? 0} color="bg-violet-50 text-violet-800 border border-violet-100" />
+          <StatCard icon={Users} label="Ứng viên" value={summary?.totals.candidates ?? 0} color="bg-cyan-50 text-cyan-900 border border-cyan-100" />
           <StatCard icon={Briefcase} label="Việc làm đang tuyển" value={summary?.totals.jobs ?? totals.jobs} color="bg-emerald-50 text-emerald-800 border border-emerald-100" />
           <StatCard icon={Camera} label="Thực tập" value={summary?.totals.internships ?? totals.internships} color="bg-amber-50 text-amber-800 border border-amber-100" />
         </div>
@@ -177,13 +177,13 @@ export default function SuperAdminProvinces() {
                   <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Thống kê</p>
                   {[
                     [Building2, "Doanh nghiệp", selected.stats.companies, "text-blue-600", `/super-admin/companies?province=${encodeURIComponent(selected.name)}`],
-                    [School, "Trường học", selected.stats.schools, "text-indigo-600", `/super-admin/schools?province=${encodeURIComponent(selected.name)}`],
+                    [School, "Trường học", selected.stats.schools, "text-brand-600", `/super-admin/schools?province=${encodeURIComponent(selected.name)}`],
                     [GraduationCap, "Sinh viên", selected.stats.students ?? 0, "text-cyan-600", `/super-admin/users?role=STUDENT&province=${encodeURIComponent(selected.name)}`],
-                    [Users, "Ứng viên", selected.stats.candidates ?? 0, "text-violet-600", `/super-admin/users?role=CANDIDATE&province=${encodeURIComponent(selected.name)}`],
+                    [Users, "Ứng viên", selected.stats.candidates ?? 0, "text-cyan-700", `/super-admin/users?role=CANDIDATE&province=${encodeURIComponent(selected.name)}`],
                     [Briefcase, "Việc làm", selected.stats.jobs, "text-emerald-600", `/viec-lam?province=${encodeURIComponent(selected.name)}`],
                     [GraduationCap, "Thực tập", selected.stats.internships, "text-amber-600", `/super-admin/internship-exchange?province=${encodeURIComponent(selected.name)}`],
-                    [Camera, "Company Tour", selected.stats.companyTours, "text-violet-600", `/student/company-tour?province=${encodeURIComponent(selected.name)}`],
-                    [Star, "Career Fair", selected.stats.careerFairs, "text-rose-600", `/career-fair?province=${encodeURIComponent(selected.name)}`],
+                    [Camera, "Company Tour", selected.stats.companyTours, "text-cyan-700", `/student/company-tour?province=${encodeURIComponent(selected.name)}`],
+                    [Star, "Career Fair", selected.stats.careerFairs, "text-brand-600", `/career-fair?province=${encodeURIComponent(selected.name)}`],
                   ].map(([Icon, label, value, color, href]) => (
                     <Link key={label as string} href={href as string} className="flex items-center gap-3 py-1.5 border-b border-slate-50 last:border-0 hover:bg-slate-50 rounded-lg px-1 transition-colors">
                       <div className={`w-7 h-7 rounded-xl flex items-center justify-center bg-slate-50 ${color}`}>

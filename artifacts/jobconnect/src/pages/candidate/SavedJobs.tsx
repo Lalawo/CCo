@@ -45,9 +45,9 @@ export default function CandidateSavedJobs() {
     <CandidateLayout>
       <div className="max-w-4xl mx-auto space-y-5">
         {/* Header */}
-        <div className="bg-gradient-to-r from-violet-600 to-blue-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-brand-600 to-blue-600 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1 flex items-center gap-2"><Bookmark className="w-6 h-6" />Việc làm đã lưu</h1>
-          <p className="text-violet-200 text-sm">Theo dõi các vị trí bạn quan tâm và apply khi sẵn sàng</p>
+          <p className="text-cyan-200 text-sm">Theo dõi các vị trí bạn quan tâm và apply khi sẵn sàng</p>
           <div className="flex items-center gap-2 mt-4 bg-white rounded-xl p-1.5">
             <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-lg">
               <Search className="w-4 h-4 text-slate-400 shrink-0" />
@@ -77,21 +77,21 @@ export default function CandidateSavedJobs() {
               const isApplied = appliedIds.has(job.id);
               const isApplying = createApp.isPending && !isApplied;
               return (
-                <div key={job.id} className="bg-white border border-slate-100 rounded-2xl p-5 hover:shadow-md hover:border-violet-200 transition-all">
+                <div key={job.id} className="bg-white border border-slate-100 rounded-2xl p-5 hover:shadow-md hover:border-cyan-200 transition-all">
                   <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-100 to-blue-100 border border-violet-200/50 flex items-center justify-center shrink-0">
-                      <Building2 className="w-6 h-6 text-violet-600" />
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-100 to-blue-100 border border-cyan-200/50 flex items-center justify-center shrink-0">
+                      <Building2 className="w-6 h-6 text-cyan-700" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2 flex-wrap mb-1">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-extrabold text-slate-800 hover:text-violet-600 cursor-pointer">{job.title}</h3>
+                            <h3 className="font-extrabold text-slate-800 hover:text-cyan-700 cursor-pointer">{job.title}</h3>
                             {job.hot && <Badge className="bg-red-50 text-red-600 border-red-200 text-xs font-bold">Hot</Badge>}
                           </div>
                           <p className="text-sm text-slate-600 font-medium">{job.company}</p>
                         </div>
-                        <span className="text-xs font-bold text-violet-600 bg-violet-50 border border-violet-200 px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0">
+                        <span className="text-xs font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0">
                           <Zap className="w-3 h-3" />{job.match}% phù hợp
                         </span>
                       </div>
@@ -112,7 +112,7 @@ export default function CandidateSavedJobs() {
                         ) : (
                           <Button
                             size="sm"
-                            className="rounded-xl gap-1.5 text-xs bg-violet-600 hover:bg-violet-700"
+                            className="rounded-xl gap-1.5 text-xs bg-cyan-700 hover:bg-cyan-800"
                             onClick={() => handleApply(job.id)}
                             disabled={isApplying}
                           >

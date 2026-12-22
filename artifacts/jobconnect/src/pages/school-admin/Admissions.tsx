@@ -182,10 +182,10 @@ export default function SchoolAdminAdmissions() {
             <p className="text-slate-500 text-sm mt-0.5">Quản lý chỉ tiêu, hồ sơ, phương thức và lịch tuyển sinh</p>
           </div>
           <div className="flex gap-2">
-            <Link href="/school-admin/education/catalog" data-testid="link-manage-admission-cycles" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-violet-200 bg-violet-50 px-3 text-sm font-medium text-violet-800 hover:bg-violet-100"><CalendarDays className="h-4 w-4" />Chương trình & đợt</Link>
+            <Link href="/school-admin/education/catalog" data-testid="link-manage-admission-cycles" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-brand-200 bg-brand-50 px-3 text-sm font-medium text-brand-800 hover:bg-brand-100"><CalendarDays className="h-4 w-4" />Chương trình & đợt</Link>
             <Link href="/school-admin/admission-news" data-testid="link-manage-admission-news" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"><Newspaper className="h-4 w-4" />Tin tuyển sinh</Link>
             <Button variant="outline" size="sm" className="gap-1.5" disabled={!seasons.length} onClick={exportReport}><Download className="w-4 h-4" />Xuất báo cáo</Button>
-            <Button size="sm" className="bg-violet-600 hover:bg-violet-500 gap-1.5" onClick={openCreate}><Plus className="w-4 h-4" />Thêm mùa tuyển sinh</Button>
+            <Button size="sm" className="bg-brand-600 hover:bg-brand-500 gap-1.5" onClick={openCreate}><Plus className="w-4 h-4" />Thêm mùa tuyển sinh</Button>
           </div>
         </div>
 
@@ -193,36 +193,36 @@ export default function SchoolAdminAdmissions() {
 
         {!activeSeason ? (
           <div className="bg-white border border-dashed rounded-3xl p-14 text-center">
-            <CalendarDays className="w-12 h-12 mx-auto text-violet-300 mb-3" />
+            <CalendarDays className="w-12 h-12 mx-auto text-brand-300 mb-3" />
             <h2 className="font-bold text-slate-800">Chưa có mùa tuyển sinh</h2>
             <p className="text-sm text-slate-500 mt-1 mb-4">Tạo mùa đầu tiên để bắt đầu theo dõi tuyển sinh.</p>
             <Button onClick={openCreate}>Tạo mùa tuyển sinh</Button>
           </div>
         ) : (
           <>
-            <div className="bg-gradient-to-r from-violet-600 to-purple-700 text-white rounded-3xl p-6 mb-6 shadow-lg">
+            <div className="bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-3xl p-6 mb-6 shadow-lg">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 mb-2"><span className="text-white/70 text-sm">Mùa đang theo dõi</span><Badge className="bg-white/20 text-white border-0">{STATUS_LABEL[activeSeason.status]}</Badge></div>
                   <h2 className="text-2xl font-bold mb-1">{activeSeason.name}</h2>
-                  <p className="text-violet-200 text-sm">{formatDate(activeSeason.startDate)} – {formatDate(activeSeason.endDate)}</p>
+                  <p className="text-brand-200 text-sm">{formatDate(activeSeason.startDate)} – {formatDate(activeSeason.endDate)}</p>
                 </div>
                 <Button size="sm" className="bg-white/20 hover:bg-white/30 text-white" onClick={() => openEdit(activeSeason)}><Edit className="w-4 h-4 mr-1.5" />Chỉnh sửa</Button>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-5 pt-5 border-t border-white/20">
                 {[["Chỉ tiêu", activeSeason.quota], ["Hồ sơ nộp", activeSeason.applied], ["Qua vòng 1", activeSeason.passed1], ["Trúng tuyển", activeSeason.passed2], ["Đã nhập học", activeSeason.enrolled]].map(([label, value]) => (
-                  <div key={label}><div className="text-2xl font-bold">{Number(value).toLocaleString("vi-VN")}</div><div className="text-violet-200 text-xs mt-0.5">{label}</div></div>
+                  <div key={label}><div className="text-2xl font-bold">{Number(value).toLocaleString("vi-VN")}</div><div className="text-brand-200 text-xs mt-0.5">{label}</div></div>
                 ))}
               </div>
               <div className="mt-4">
-                <div className="flex justify-between text-sm text-violet-200 mb-1"><span>Tiến độ nhập học theo chỉ tiêu</span><span>{activeSeason.quota ? Math.round(activeSeason.enrolled / activeSeason.quota * 100) : 0}%</span></div>
+                <div className="flex justify-between text-sm text-brand-200 mb-1"><span>Tiến độ nhập học theo chỉ tiêu</span><span>{activeSeason.quota ? Math.round(activeSeason.enrolled / activeSeason.quota * 100) : 0}%</span></div>
                 <div className="h-2 bg-white/20 rounded-full"><div className="h-full bg-white rounded-full" style={{ width: `${activeSeason.quota ? Math.min(100, activeSeason.enrolled / activeSeason.quota * 100) : 0}%` }} /></div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                <div className="flex items-center justify-between mb-4"><h3 className="font-bold text-slate-800">Phương thức tuyển sinh</h3><Button variant="ghost" size="sm" className="text-violet-600 text-xs" onClick={() => openEdit(activeSeason)}>Chỉnh sửa →</Button></div>
+                <div className="flex items-center justify-between mb-4"><h3 className="font-bold text-slate-800">Phương thức tuyển sinh</h3><Button variant="ghost" size="sm" className="text-brand-600 text-xs" onClick={() => openEdit(activeSeason)}>Chỉnh sửa →</Button></div>
                 <div className="space-y-3">
                   {activeSeason.methods.length ? activeSeason.methods.map(method => (
                     <div key={method.method} className="flex items-center gap-3 py-2 border-b border-slate-50 last:border-0">
@@ -233,7 +233,7 @@ export default function SchoolAdminAdmissions() {
                 </div>
               </div>
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                <div className="flex items-center justify-between mb-4"><h3 className="font-bold text-slate-800">Lịch trình tuyển sinh</h3><Button variant="ghost" size="sm" className="text-violet-600 text-xs" onClick={() => openEdit(activeSeason)}>Chỉnh sửa →</Button></div>
+                <div className="flex items-center justify-between mb-4"><h3 className="font-bold text-slate-800">Lịch trình tuyển sinh</h3><Button variant="ghost" size="sm" className="text-brand-600 text-xs" onClick={() => openEdit(activeSeason)}>Chỉnh sửa →</Button></div>
                 <div className="space-y-3">
                   {activeSeason.timeline.length ? activeSeason.timeline.map((item, index) => (
                     <div key={`${item.date}-${index}`} className="flex items-start gap-3">
@@ -289,7 +289,7 @@ export default function SchoolAdminAdmissions() {
                 <div className="space-y-2">{form.timeline.map((item, index) => <div key={index} className="grid grid-cols-1 md:grid-cols-[160px_1fr_auto_auto] gap-2 p-3 bg-slate-50 rounded-xl"><Input type="date" value={item.date} onChange={e => setForm({ ...form, timeline: form.timeline.map((row, i) => i === index ? { ...row, date: e.target.value } : row) })} /><Input placeholder="Nội dung mốc tuyển sinh" value={item.event} onChange={e => setForm({ ...form, timeline: form.timeline.map((row, i) => i === index ? { ...row, event: e.target.value } : row) })} /><label className="flex items-center gap-2 text-sm px-2"><input type="checkbox" checked={item.done} onChange={e => setForm({ ...form, timeline: form.timeline.map((row, i) => i === index ? { ...row, done: e.target.checked } : row) })} />Hoàn thành</label><button aria-label="Xóa mốc" onClick={() => setForm({ ...form, timeline: form.timeline.filter((_, i) => i !== index) })} className="p-2 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 className="w-4 h-4" /></button></div>)}</div>
               </section>
             </div>
-            <div className="sticky bottom-0 bg-white px-6 py-4 border-t flex justify-end gap-2"><Button variant="outline" onClick={() => setShowEditor(false)}>Hủy</Button><Button className="bg-violet-600 hover:bg-violet-500" disabled={saveSeason.isPending} onClick={submit}><Save className="w-4 h-4 mr-1.5" />{saveSeason.isPending ? "Đang lưu..." : "Lưu thay đổi"}</Button></div>
+            <div className="sticky bottom-0 bg-white px-6 py-4 border-t flex justify-end gap-2"><Button variant="outline" onClick={() => setShowEditor(false)}>Hủy</Button><Button className="bg-brand-600 hover:bg-brand-500" disabled={saveSeason.isPending} onClick={submit}><Save className="w-4 h-4 mr-1.5" />{saveSeason.isPending ? "Đang lưu..." : "Lưu thay đổi"}</Button></div>
           </div>
         </div>
       )}
