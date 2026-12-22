@@ -60,7 +60,7 @@ function DefaultAdmissionDetail() {
       <div className="container mx-auto px-4">
         <button onClick={() => navigate("/tuyen-sinh")} className="flex items-center gap-1 text-cyan-200 mb-6"><ChevronLeft className="w-4 h-4" />Danh sách tuyển sinh</button>
         <div className="flex items-start gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center overflow-hidden">{school?.logo ? <img src={school.logo} alt="" className="h-full w-full object-contain bg-white" /> : <GraduationCap className="w-8 h-8 text-cyan-300" />}</div>
+          <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center overflow-hidden">{school?.logo ? <img src={school.logo} alt="" className="h-full w-full object-contain bg-white" /> : <GraduationCap className="w-8 h-8 text-sky-200" />}</div>
           <div><div className="flex gap-2 mb-2">{current ? <Badge className="bg-green-400/15 text-green-200 border-green-300/30">{current.cycleName}</Badge> : <Badge className="bg-amber-400/15 text-amber-200 border-amber-300/30">Trường tự khai, chưa xác minh</Badge>}</div><h1 className="text-3xl font-bold">{school?.name ?? data?.schoolName}</h1><p className="text-cyan-200 mt-2 flex items-center gap-1"><MapPin className="w-4 h-4" />{data?.address || school?.province || data?.province}</p></div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">

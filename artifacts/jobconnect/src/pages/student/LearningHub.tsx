@@ -27,7 +27,7 @@ export default function StudentLearningHub() {
   return (
     <StudentLayout>
       <div className="max-w-5xl mx-auto space-y-5">
-        <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-teal-700 to-teal-600 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1 flex items-center gap-2"><BookOpen className="w-6 h-6" />Learning Hub</h1>
           <p className="text-teal-200 text-sm">Khóa học · Webinar · Workshop · Chứng chỉ</p>
           <div className="flex gap-3 mt-4">
@@ -43,7 +43,7 @@ export default function StudentLearningHub() {
           <div className="space-y-3">
             {COURSES.filter(c => c.enrolled && c.progress > 0).map(c => (
               <div key={c.id} className="flex items-center gap-4 p-3 bg-slate-50 rounded-xl hover:bg-teal-50 transition-colors cursor-pointer">
-                <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5 text-white" /></div>
+                <div className="w-10 h-10 bg-gradient-to-br from-teal-700 to-teal-600 rounded-xl flex items-center justify-center shrink-0"><BookOpen className="w-5 h-5 text-white" /></div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-slate-800 text-sm truncate">{c.name}</p>
                   <div className="flex items-center gap-2 mt-1">
@@ -63,7 +63,7 @@ export default function StudentLearningHub() {
             <h2 className="font-extrabold text-slate-800">Danh sách khóa học</h2>
           </div>
           <div className="flex gap-2 flex-wrap mb-4">
-            {CATS.map(c => <button key={c} onClick={() => setCat(c)} className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${cat===c ? "bg-teal-600 text-white border-teal-600" : "border-slate-200 text-slate-600 hover:border-teal-300"}`}>{c}</button>)}
+            {CATS.map(c => <button key={c} onClick={() => setCat(c)} className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${cat===c ? "bg-teal-600 text-white border-teal-600" : "border-slate-200 text-slate-600 hover:border-sky-200"}`}>{c}</button>)}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {filtered.map(c => {
@@ -104,7 +104,7 @@ export default function StudentLearningHub() {
                   <p className="font-bold text-slate-800 text-sm">{w.name}</p>
                   <p className="text-xs text-slate-500">{w.date} · {w.time} · {w.seats} chỗ</p>
                 </div>
-                <Button size="sm" variant="outline" className="rounded-xl text-xs border-cyan-300 text-cyan-800 hover:bg-cyan-100 shrink-0">Đăng ký</Button>
+                <Button size="sm" variant="outline" className="rounded-xl text-xs border-sky-200 text-cyan-800 hover:bg-cyan-100 shrink-0">Đăng ký</Button>
               </div>
             ))}
           </div>

@@ -241,7 +241,7 @@ export default function CandidateProfile() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                   {CERTS.map(c => (
-                    <div key={c.name} className="border border-slate-200 rounded-2xl p-4 hover:border-cyan-300 transition-colors">
+                    <div key={c.name} className="border border-slate-200 rounded-2xl p-4 hover:border-sky-200 transition-colors">
                       <div className="text-3xl mb-3">{c.img}</div>
                       <p className="font-extrabold text-slate-800 text-sm">{c.name}</p>
                       <p className="text-xs text-slate-500 mt-0.5">{c.org}</p>
@@ -252,7 +252,7 @@ export default function CandidateProfile() {
                       </div>
                     </div>
                   ))}
-                  <div className="border-2 border-dashed border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:border-cyan-300 cursor-pointer transition-colors">
+                  <div className="border-2 border-dashed border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:border-sky-200 cursor-pointer transition-colors">
                     <Plus className="w-6 h-6 text-slate-400" />
                     <p className="text-sm text-slate-400">Thêm chứng chỉ</p>
                   </div>

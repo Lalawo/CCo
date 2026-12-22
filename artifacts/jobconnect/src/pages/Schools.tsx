@@ -87,7 +87,7 @@ export default function Schools() {
                 <Link key={school.id} href={`/truong-hoc/${school.id}`} className="group block">
                   <div className="overflow-hidden rounded-2xl border border-[#e6e8ed] bg-[#ffffff] transition-all duration-300 hover:border-[#a9c0b0] hover:shadow-lg flex flex-col h-full">
                     {/* Header gradient */}
-                    <div className={`h-2 ${i % 2 === 0 ? "bg-teal-500" : "bg-brand-500"}`} />
+                    <div className={`h-2 ${i % 2 === 0 ? "bg-emerald-600/70" : "bg-brand-400"}`} />
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="flex items-start gap-4 mb-4">
                         <BrandAvatar name={school.name} src={school.logo} kind="school" className="h-14 w-14" />

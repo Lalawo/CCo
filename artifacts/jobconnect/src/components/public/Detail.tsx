@@ -109,5 +109,5 @@ export function MobileActionBar({ children }: { children: ReactNode }) {
   );
 }
 
-export const heroPrimary = "inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:opacity-60";
+export const heroPrimary = "inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#2b7d56] px-6 text-sm font-bold text-white transition hover:bg-[#236646] disabled:opacity-60";
 export const heroSecondary = "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/25 px-4 text-sm font-semibold text-white transition hover:bg-white/10";

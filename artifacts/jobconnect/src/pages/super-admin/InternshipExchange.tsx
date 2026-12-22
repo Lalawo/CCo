@@ -112,10 +112,10 @@ export default function SuperAdminInternshipExchange() {
         {/* KPI Strip */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
           {[
-            ["Trường đăng ký",  DEMANDS.length + " trường",        "from-brand-500 to-teal-700"],
+            ["Trường đăng ký",  DEMANDS.length + " trường",        "from-brand-500 to-brand-700"],
             ["Tổng nhu cầu",    totalDemand.toLocaleString("vi-VN") + " sv", "from-blue-500 to-blue-700"],
-            ["Đã phân bổ",      totalAlloc.toLocaleString("vi-VN") + " sv",  "from-teal-500 to-emerald-600"],
-            ["Doanh nghiệp",    OFFERS.length + " đơn vị",         "from-emerald-500 to-teal-500"],
+            ["Đã phân bổ",      totalAlloc.toLocaleString("vi-VN") + " sv",  "from-teal-700 to-teal-600"],
+            ["Doanh nghiệp",    OFFERS.length + " đơn vị",         "from-emerald-700 to-emerald-600"],
             ["Tỷ lệ đáp ứng",   Math.round((totalAlloc/totalDemand)*100)+"%","from-brand-500 to-brand-600"],
           ].map(([l,v,g]) => (
             <div key={l as string} className={`bg-gradient-to-br ${g} rounded-2xl p-4 text-white`}>
@@ -241,7 +241,7 @@ export default function SuperAdminInternshipExchange() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="flex-1 h-2 bg-slate-100 rounded-full">
-                      <div className="h-full bg-gradient-to-r from-brand-500 to-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-gradient-to-r from-brand-500 to-brand-700 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="text-xs font-bold text-slate-600">{pct}%</span>
                     {d.status === "seeking" && (
@@ -519,10 +519,10 @@ export default function SuperAdminInternshipExchange() {
             {/* Summary strip */}
             <div className="grid grid-cols-4 gap-3">
               {[
-                ["Tổng đơn", STUDENT_APPS.length, "from-brand-500 to-teal-700"],
+                ["Tổng đơn", STUDENT_APPS.length, "from-brand-500 to-brand-700"],
                 ["Mới nộp", STUDENT_APPS.filter(s=>s.status==="new").length, "from-blue-500 to-blue-700"],
-                ["Đã gửi DN", STUDENT_APPS.filter(s=>s.status==="forwarded").length, "from-teal-500 to-emerald-600"],
-                ["Được nhận", STUDENT_APPS.filter(s=>s.status==="accepted").length, "from-emerald-500 to-green-600"],
+                ["Đã gửi DN", STUDENT_APPS.filter(s=>s.status==="forwarded").length, "from-teal-700 to-teal-600"],
+                ["Được nhận", STUDENT_APPS.filter(s=>s.status==="accepted").length, "from-emerald-700 to-emerald-600"],
               ].map(([l,v,g]) => (
                 <div key={l as string} className={`bg-gradient-to-br ${g} rounded-2xl p-4 text-white`}>
                   <div className="text-2xl font-extrabold">{v}</div>

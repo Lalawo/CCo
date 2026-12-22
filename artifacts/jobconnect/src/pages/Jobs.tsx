@@ -594,7 +594,7 @@ export default function Jobs() {
                       <div className="flex flex-wrap gap-1.5">
                         {(MAJORS[ind] ?? []).map(m => (
                           <button key={m} onClick={() => setD("majors", toggle(draft.majors, m))}
-                            className={`text-xs px-3 py-1.5 rounded-xl border transition-all font-medium ${draft.majors.includes(m) ? "bg-cyan-700 text-white border-cyan-700" : "border-slate-200 text-slate-600 hover:border-cyan-300 hover:text-cyan-800"}`}>{m}</button>
+                            className={`text-xs px-3 py-1.5 rounded-xl border transition-all font-medium ${draft.majors.includes(m) ? "bg-cyan-700 text-white border-cyan-700" : "border-slate-200 text-slate-600 hover:border-sky-200 hover:text-cyan-800"}`}>{m}</button>
                         ))}
                       </div>
                     </div>
@@ -750,7 +750,7 @@ export default function Jobs() {
                 <div className="flex flex-wrap gap-2">
                   {LANGUAGES.map(l => (
                     <button key={l} onClick={() => setD("languages", toggle(draft.languages, l))}
-                      className={`text-xs px-3 py-1.5 rounded-xl border font-semibold transition-all ${draft.languages.includes(l) ? "bg-teal-600 text-white border-teal-600" : "border-slate-200 text-slate-600 hover:border-teal-300"}`}>{l}</button>
+                      className={`text-xs px-3 py-1.5 rounded-xl border font-semibold transition-all ${draft.languages.includes(l) ? "bg-teal-600 text-white border-teal-600" : "border-slate-200 text-slate-600 hover:border-sky-200"}`}>{l}</button>
                   ))}
                 </div>
               </Section>

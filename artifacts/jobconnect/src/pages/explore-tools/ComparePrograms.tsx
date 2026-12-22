@@ -28,7 +28,7 @@ function PreviewSupplement({ kind, selectedSchools, records }: { kind: DesignCon
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {publicCandidates.map((record) => {
           const isChosen = chosen.includes(record.id);
-          return <button key={record.id} type="button" onClick={() => toggle(record.id)} aria-pressed={isChosen} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${isChosen ? "border-teal-600 bg-white" : "border-slate-200 bg-slate-50 hover:border-teal-300"}`} data-testid={`button-toggle-preview-${record.id}`}>
+          return <button key={record.id} type="button" onClick={() => toggle(record.id)} aria-pressed={isChosen} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${isChosen ? "border-teal-600 bg-white" : "border-slate-200 bg-slate-50 hover:border-sky-200"}`} data-testid={`button-toggle-preview-${record.id}`}>
             <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${isChosen ? "border-brand-600 bg-brand-600 text-white" : "border-slate-400 text-transparent"}`}><Check className="h-3 w-3" /></span>
             <span className="min-w-0"><span className="block text-sm font-semibold text-[#30394a]">{record.title}</span><span className="mt-1 block text-xs text-slate-500">{record.schoolName || selectedSchools.find((school) => school.id === record.schoolId)?.name || "Chưa gắn trường"}{record.metadata.programCode ? ` · ${record.metadata.programCode}` : ""}</span>{record.summary && <span className="mt-1 block text-xs leading-5 text-slate-600">{record.summary}</span>}</span>
           </button>;

@@ -30,7 +30,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "cam-nang-tim-viec",
     name: "Cẩm nang tìm việc",
     description: "Từ CV, thư xin việc đến buổi phỏng vấn: các bước chuẩn bị để ứng tuyển tự tin hơn.",
-    accent: "#1668dc",
+    accent: "#2f6db5",
     children: [
       { slug: "tao-cv-an-tuong", name: "Tạo CV ấn tượng", description: "Cách trình bày CV rõ ràng, đúng trọng tâm vị trí ứng tuyển." },
       { slug: "ky-nang-phong-van", name: "Kỹ năng phỏng vấn", description: "Chuẩn bị câu trả lời, câu hỏi ngược và tác phong khi phỏng vấn." },
@@ -41,7 +41,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "phat-trien-su-nghiep",
     name: "Phát triển sự nghiệp",
     description: "Xây dựng năng lực, kỹ năng công sở và lộ trình thăng tiến bền vững.",
-    accent: "#0e7490",
+    accent: "#2c7f86",
     children: [
       { slug: "lo-trinh-thang-tien", name: "Lộ trình thăng tiến", description: "Mốc phát triển, cách đặt mục tiêu và trao đổi về thăng chức." },
       { slug: "phat-trien-nang-luc", name: "Phát triển năng lực", description: "Học tập liên tục, kỹ năng mềm và kỹ năng chuyên môn." },
@@ -52,7 +52,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "kien-thuc-nganh-nghe",
     name: "Kiến thức ngành nghề",
     description: "Tìm hiểu công việc thực tế, mức độ phù hợp và cơ hội của từng ngành.",
-    accent: "#0f8a6a",
+    accent: "#3b8260",
     children: [
       { slug: "tim-hieu-nganh-nghe", name: "Tìm hiểu ngành nghề", description: "Công việc hằng ngày, yêu cầu và lộ trình của từng nghề." },
       { slug: "cong-nghe-thong-tin", name: "Công nghệ thông tin", description: "Vị trí, kỹ năng và xu hướng trong ngành CNTT." },
@@ -63,7 +63,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "thi-truong-lao-dong",
     name: "Thị trường lao động",
     description: "Lương thưởng, môi trường làm việc và chuyển động của thị trường việc làm.",
-    accent: "#0369a1",
+    accent: "#a8712a",
     children: [
       { slug: "luong-thuong", name: "Lương thưởng", description: "Hiểu cấu trúc thu nhập và cách thương lượng lương." },
       { slug: "moi-truong-lam-viec", name: "Môi trường làm việc", description: "Đánh giá văn hoá doanh nghiệp trước khi nhận việc." },
@@ -74,7 +74,7 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: "cam-nang-tuyen-dung",
     name: "Cẩm nang tuyển dụng",
     description: "Dành cho nhà tuyển dụng: viết tin, sàng lọc hồ sơ và tin tức sản phẩm CareerConnect.",
-    accent: "#15803d",
+    accent: "#4a5f8a",
     children: [
       { slug: "kinh-nghiem-tuyen-dung", name: "Kinh nghiệm tuyển dụng", description: "Viết mô tả công việc, sàng lọc và phỏng vấn ứng viên." },
       { slug: "tin-tuc-careerconnect", name: "Tin tức CareerConnect", description: "Tính năng mới và cập nhật từ CareerConnect." },

@@ -940,7 +940,7 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
             if (allVisibleSelected) visibleEligible.forEach(record => next.delete(record.id));
             else for (const record of visibleEligible) next = updateAutoReviewSelection(next, record, true);
             return next;
-          })} data-testid="button-select-visible-submissions" className="rounded-xl border border-cyan-300 bg-white px-3.5 py-2 text-xs font-bold text-cyan-950 disabled:opacity-40">{selectedVisibleCount === visibleEligible.length && visibleEligible.length ? "Bỏ chọn đang hiển thị" : "Chọn tin chờ hiển thị"}</button>
+          })} data-testid="button-select-visible-submissions" className="rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-xs font-bold text-cyan-950 disabled:opacity-40">{selectedVisibleCount === visibleEligible.length && visibleEligible.length ? "Bỏ chọn đang hiển thị" : "Chọn tin chờ hiển thị"}</button>
           <button type="button" disabled={!canManageShared || !selectedRecords.length || autoBatchRunning} onClick={() => void runAutomaticReview(selectedRecords)} data-testid="button-auto-review-selected" className="rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800 disabled:opacity-40">{autoBatchRunning ? "Đang duyệt tự động…" : `Duyệt tự động · ${selectedRecords.length}`}</button>
           <button type="button" disabled={!canManageShared || selectedRecords.length !== 1 || autoBatchRunning} onClick={() => {
             const record = selectedRecords[0];
@@ -948,7 +948,7 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
             setActionError("");
             setCapturedPrincipalId(principalId);
             setReviewing(record);
-          }} data-testid="button-manual-review-selected" className="rounded-xl border border-cyan-300 bg-white px-3.5 py-2 text-xs font-bold text-cyan-950 hover:bg-cyan-50 disabled:opacity-40">Duyệt thủ công</button>
+          }} data-testid="button-manual-review-selected" className="rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-xs font-bold text-cyan-950 hover:bg-cyan-50 disabled:opacity-40">Duyệt thủ công</button>
         </div>
       </div>}
     </section>}

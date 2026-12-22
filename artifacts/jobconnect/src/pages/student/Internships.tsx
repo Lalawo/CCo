@@ -43,7 +43,7 @@ export default function StudentInternships() {
   return (
     <StudentLayout>
       <div className="max-w-4xl mx-auto space-y-5">
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1 flex items-center gap-2"><GraduationCap className="w-6 h-6" />Thực tập & Campus</h1>
           <p className="text-emerald-100 text-sm mb-4">Quản lý nhật ký, báo cáo và đánh giá kỳ thực tập</p>
           <div className="flex flex-wrap gap-3">
@@ -75,7 +75,7 @@ export default function StudentInternships() {
             ))}
           </div>
           <div><div className="flex justify-between mb-1"><span className="text-xs font-semibold text-slate-600">Tiến độ Tuần 3/12</span><span className="text-xs font-bold text-amber-600">25%</span></div>
-            <div className="h-2 bg-amber-200 rounded-full"><div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style={{width:"25%"}} /></div>
+            <div className="h-2 bg-amber-200 rounded-full"><div className="h-full bg-gradient-to-r from-emerald-700 to-emerald-600 rounded-full" style={{width:"25%"}} /></div>
           </div>
         </div>
 

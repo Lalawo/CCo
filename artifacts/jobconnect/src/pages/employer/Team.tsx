@@ -46,7 +46,7 @@ export default function EmployerTeam() {
           <button onClick={() => setSelectedMember(null)} className="text-slate-500 hover:text-slate-800 text-sm mb-4 transition-colors">← Quay lại nhóm</button>
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-5">
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-brand-600 flex items-center justify-center text-white font-bold text-xl shrink-0">{selectedMember.avatar}</div>
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-700 to-blue-600 flex items-center justify-center text-white font-bold text-xl shrink-0">{selectedMember.avatar}</div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <h2 className="text-xl font-bold text-slate-800">{selectedMember.name}</h2>

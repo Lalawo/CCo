@@ -4,9 +4,10 @@ import { useState } from "react";
  * A logo when one was uploaded; otherwise a generated emblem (hue and shape from the name) so every
  * company and school card has a recognisable picture instead of a bare letter.
  */
+/* Muted, close-hue pairs: varied like real company logos, never neon. */
 const PALETTE: [string, string][] = [
-  ["#1668dc", "#56a8fb"], ["#0369a1", "#38bdf8"], ["#047857", "#34d399"], ["#0e7490", "#22d3ee"],
-  ["#15803d", "#4ade80"], ["#0f766e", "#2dd4bf"], ["#114592", "#2a86f0"], ["#155e75", "#5eead4"],
+  ["#2f6db5", "#5b93d3"], ["#2c7f86", "#5aa7ab"], ["#3b8260", "#6fb08d"], ["#a8712a", "#cf9c54"],
+  ["#4a5f8a", "#7b90b8"], ["#a9573f", "#cd8a70"], ["#1f6f9c", "#559fc4"], ["#5f7a3a", "#92ab66"],
 ];
 
 const hash = (text: string) => [...text.replace(/^\[Mẫu\]\s*/, "")].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);

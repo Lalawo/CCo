@@ -84,7 +84,7 @@ const AI_TOOLS = [
     title: "AI Matching",
     subtitle: "Ghép cặp thông minh",
     description: "AI phân tích hồ sơ và đề xuất việc làm/thực tập phù hợp nhất với bạn.",
-    gradient: "from-brand-600 to-teal-800",
+    gradient: "from-brand-600 to-brand-700",
     iconBg: "bg-cyan-100 text-cyan-800",
   },
   {
@@ -93,7 +93,7 @@ const AI_TOOLS = [
     title: "AI CV Builder",
     subtitle: "Sinh CV tự động",
     description: "Tạo CV chuyên nghiệp với AI trong vài phút. Tối ưu hoá cho ATS tự động.",
-    gradient: "from-blue-600 to-cyan-700",
+    gradient: "from-blue-700 to-blue-600",
     iconBg: "bg-blue-100 text-blue-700",
   },
   {
@@ -102,7 +102,7 @@ const AI_TOOLS = [
     title: "AI Career Coach",
     subtitle: "Tư vấn nghề nghiệp 24/7",
     description: "Chat với AI để được tư vấn định hướng, chuẩn bị phỏng vấn và phát triển sự nghiệp.",
-    gradient: "from-emerald-600 to-teal-700",
+    gradient: "from-emerald-700 to-emerald-600",
     iconBg: "bg-emerald-100 text-emerald-700",
   },
   {
@@ -111,7 +111,7 @@ const AI_TOOLS = [
     title: "AI Job Recommendation",
     subtitle: "Đề xuất việc làm cá nhân hoá",
     description: "Hệ thống học máy liên tục cập nhật danh sách việc làm phù hợp nhất với bạn.",
-    gradient: "from-teal-600 to-brand-600",
+    gradient: "from-teal-700 to-teal-600",
     iconBg: "bg-orange-100 text-orange-700",
   },
 ];
@@ -495,13 +495,13 @@ export default function AiEngine() {
           <div className="absolute bottom-10 right-1/4 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl" />
         </div>
         <div className="container mx-auto px-4 relative z-10 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-cyan-600/20 border border-cyan-600/30 rounded-full px-4 py-1.5 text-sm text-cyan-300 mb-6">
+          <div className="inline-flex items-center gap-2 bg-cyan-600/20 border border-cyan-600/30 rounded-full px-4 py-1.5 text-sm text-sky-200 mb-6">
             <Sparkles className="w-4 h-4" />
             <span>AI Engine – Trí tuệ Nhân tạo cho nghề nghiệp</span>
           </div>
           <h1 className="text-4xl md:text-6xl font-display font-bold mb-6 leading-tight">
             AI hiểu bạn.<br />
-            <span className="bg-gradient-to-r from-brand-400 to-cyan-400 bg-clip-text text-transparent">Kết nối đúng cơ hội.</span>
+            <span className="bg-gradient-to-r from-brand-400 to-brand-500 bg-clip-text text-transparent">Kết nối đúng cơ hội.</span>
           </h1>
           <p className="text-slate-400 text-lg mb-8 max-w-xl mx-auto">
             4 công cụ AI mạnh mẽ giúp bạn tìm việc thông minh hơn, chuẩn bị tốt hơn và phát triển sự nghiệp nhanh hơn.

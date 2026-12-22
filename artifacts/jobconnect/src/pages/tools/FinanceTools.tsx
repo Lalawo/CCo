@@ -29,7 +29,7 @@ function ResultCard({ label, value, children, testId }: { label: string; value: 
   return (
     <Card className="bg-brand-950 text-white lg:sticky lg:top-24">
       <p className="text-xs font-semibold text-white/70">{label}</p>
-      <p className="mt-1 font-display text-3xl font-extrabold text-cyan-300" data-testid={testId}>{value}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold text-sky-200" data-testid={testId}>{value}</p>
       {children}
     </Card>
   );

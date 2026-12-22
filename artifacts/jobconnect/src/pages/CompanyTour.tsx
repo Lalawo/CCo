@@ -21,7 +21,7 @@ const MOCK_TOURS = [
     id: 1,
     company: "FPT Software",
     shortName: "FPT",
-    color: "from-teal-500 to-emerald-500",
+    color: "from-teal-700 to-teal-600",
     bg: "bg-orange-500",
     industry: "Công nghệ thông tin",
     location: "Tòa FPT Tower, Cầu Giấy, Hà Nội",
@@ -43,7 +43,7 @@ const MOCK_TOURS = [
     id: 2,
     company: "VNG Corporation",
     shortName: "VNG",
-    color: "from-blue-600 to-brand-600",
+    color: "from-blue-700 to-blue-600",
     bg: "bg-blue-600",
     industry: "Game & Công nghệ số",
     location: "Tòa nhà VNG, Tân Thuận, Quận 7, TP.HCM",
@@ -331,7 +331,7 @@ export default function CompanyTour() {
               </div>
 
               {/* Conversion funnel */}
-              <div className="bg-gradient-to-br from-teal-600 to-cyan-700 rounded-2xl p-5 text-white">
+              <div className="bg-gradient-to-br from-teal-700 to-teal-600 rounded-2xl p-5 text-white">
                 <h3 className="font-bold mb-1 text-sm">KPI Chuyển đổi</h3>
                 <p className="text-teal-100 text-xs mb-4">Từ Company Tour → Tuyển dụng</p>
                 {[["Tour","100 SV","bg-white/30"],["Thực tập","40 SV","bg-white/25"],["Job App","20 SV","bg-white/20"],["Tuyển dụng","10 SV","bg-white/15"]].map(([step, count, bg]) => (

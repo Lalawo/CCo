@@ -58,7 +58,7 @@ export default function StudentProfile() {
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-5">
               <div className="relative">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-2xl font-extrabold">NV</div>
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-600 flex items-center justify-center text-white text-2xl font-extrabold">NV</div>
                 <button className="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-white border border-slate-200 rounded-xl flex items-center justify-center shadow hover:shadow-md transition-shadow">
                   <Camera className="w-3.5 h-3.5 text-slate-600" />
                 </button>
@@ -96,7 +96,7 @@ export default function StudentProfile() {
               <span className="text-xs font-extrabold text-emerald-600">68%</span>
             </div>
             <div className="h-2 bg-slate-100 rounded-full">
-              <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style={{width:"68%"}} />
+              <div className="h-full bg-gradient-to-r from-emerald-700 to-emerald-600 rounded-full" style={{width:"68%"}} />
             </div>
             <p className="text-xs text-slate-400 mt-1.5">Thêm GitHub và 1 chứng chỉ để đạt 85%</p>
           </div>
@@ -151,7 +151,7 @@ export default function StudentProfile() {
                     <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">Loại Khá</Badge>
                   </div>
                   <div className="flex-1">
-                    <div className="h-2 bg-slate-100 rounded-full"><div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style={{width:`${(3.45/4)*100}%`}} /></div>
+                    <div className="h-2 bg-slate-100 rounded-full"><div className="h-full bg-gradient-to-r from-emerald-700 to-emerald-600 rounded-full" style={{width:`${(3.45/4)*100}%`}} /></div>
                   </div>
                 </div>
               </div>

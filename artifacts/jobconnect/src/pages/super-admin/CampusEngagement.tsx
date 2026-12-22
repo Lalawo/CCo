@@ -370,7 +370,7 @@ export default function SuperAdminCampusEngagement() {
       {selectedTour && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-teal-700 to-cyan-700 p-6 text-white">
+            <div className="bg-gradient-to-r from-teal-700 to-teal-600 p-6 text-white">
               <div className="flex items-center justify-between mb-3">
                 <Badge className={`${STATUS_CONFIG[getStatus(selectedTour)].bg} ${STATUS_CONFIG[getStatus(selectedTour)].color} border-0`}>
                   {STATUS_CONFIG[getStatus(selectedTour)].label}

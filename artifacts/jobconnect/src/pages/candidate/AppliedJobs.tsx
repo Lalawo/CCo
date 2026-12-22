@@ -101,12 +101,12 @@ export default function CandidateAppliedJobs() {
         <div className="flex items-center gap-2 flex-wrap">
           <Filter className="w-4 h-4 text-slate-400" />
           <span className="text-sm text-slate-500 font-medium">Lọc:</span>
-          <button onClick={() => setFilter("all")} className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${filter==="all" ? "bg-cyan-700 text-white border-cyan-700" : "border-slate-200 text-slate-600 hover:border-cyan-300"}`}>Tất cả ({jobs.length})</button>
+          <button onClick={() => setFilter("all")} className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${filter==="all" ? "bg-cyan-700 text-white border-cyan-700" : "border-slate-200 text-slate-600 hover:border-sky-200"}`}>Tất cả ({jobs.length})</button>
           {PIPELINE.map(p => {
             const count = jobs.filter(j => j.status === p.key).length;
             return count > 0 ? (
               <button key={p.key} onClick={() => setFilter(filter===p.key ? "all" : p.key)}
-                className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${filter===p.key ? `${p.bg} ${p.color} border-current` : "border-slate-200 text-slate-600 hover:border-cyan-300"}`}>
+                className={`px-3 py-1.5 rounded-xl text-sm font-semibold border transition-all ${filter===p.key ? `${p.bg} ${p.color} border-current` : "border-slate-200 text-slate-600 hover:border-sky-200"}`}>
                 {p.label} ({count})
               </button>
             ) : null;

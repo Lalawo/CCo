@@ -91,7 +91,7 @@ export default function CareerFairDetail() {
   return (
     <PublicLayout>
       {/* Hero */}
-      <div className="bg-gradient-to-br from-teal-600 via-brand-600 to-brand-700 text-white py-10">
+      <div className="bg-gradient-to-br from-teal-700 to-teal-600 text-white py-10">
         <div className="container mx-auto px-4">
           <button onClick={() => navigate("/career-fair")} className="flex items-center gap-1.5 text-orange-200 hover:text-white text-sm mb-5 transition-colors">
             <ChevronLeft className="w-4 h-4" />

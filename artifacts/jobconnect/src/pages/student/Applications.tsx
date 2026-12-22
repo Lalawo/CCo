@@ -50,7 +50,7 @@ const APPLICATIONS: Application[] = [
     stages:[{name:"Nộp đơn",done:true,date:"08/06"},{name:"Xét hồ sơ",done:false},{name:"Phỏng vấn",done:false},{name:"Offer",done:false},{name:"Onboarding",done:false}],
   },
   {
-    id:"ja-004", company:"VNG Corporation", logo:"VNG", logoColor:"from-brand-500 to-teal-800",
+    id:"ja-004", company:"VNG Corporation", logo:"VNG", logoColor:"from-brand-500 to-brand-700",
     position:"Product Engineer", dept:"Infrastructure", location:"TP.HCM",
     type:"Fulltime", salary:"18–25 triệu/tháng",
     appliedAt:"25/05/2026", updatedAt:"05/06/2026",

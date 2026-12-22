@@ -33,7 +33,7 @@ export default function EmployerBilling() {
         </div>
 
         {/* Current plan */}
-        <div className="bg-gradient-to-r from-blue-600 to-brand-700 text-white rounded-3xl p-6 mb-6 shadow-lg">
+        <div className="bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-3xl p-6 mb-6 shadow-lg">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-blue-200 text-sm mb-1">Gói đang sử dụng</p>

@@ -77,7 +77,7 @@ export default function CandidateNotifications() {
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           {FILTER_GROUPS.filter(f => (f.key !== "tour" || tourVisible) && (f.key !== "fair" || careerFairVisible) && (f.key !== "learning" || developmentVisible)).map(f => (
             <button key={f.key} onClick={() => setFilter(f.key)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${filter===f.key?"bg-cyan-700 text-white shadow-sm":"bg-white border border-slate-200 text-slate-600 hover:border-cyan-300"}`}>
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${filter===f.key?"bg-cyan-700 text-white shadow-sm":"bg-white border border-slate-200 text-slate-600 hover:border-sky-200"}`}>
               {f.label}
               {f.key !== "all" && <span className={`ml-1.5 text-xs ${filter===f.key?"text-white/70":"text-slate-400"}`}>{notifs.filter(n=>n.type===f.key).length}</span>}
             </button>

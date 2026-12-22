@@ -8,7 +8,7 @@ import { TrendingUp, Check, ChevronRight, Star, Bot, Sparkles, BookOpen, Briefca
 const PATHS = [
   {
     id:"fe", label:"Frontend Engineer",
-    color:"from-blue-500 to-cyan-500",
+    color:"from-blue-700 to-blue-600",
     current:true,
     match:94,
     steps:[
@@ -22,7 +22,7 @@ const PATHS = [
   },
   {
     id:"fs", label:"Fullstack Engineer",
-    color:"from-brand-500 to-teal-700",
+    color:"from-brand-500 to-brand-700",
     current:false,
     match:78,
     steps:[
@@ -64,7 +64,7 @@ export default function CandidateCareerPath() {
         <div className="flex gap-3 overflow-x-auto">
           {PATHS.map(p => (
             <button key={p.id} onClick={() => setSelectedPath(p.id)}
-              className={`flex-shrink-0 rounded-2xl border px-4 py-3 text-left transition-all ${selectedPath===p.id?"border-cyan-400 ring-2 ring-cyan-100 bg-cyan-50":"border-slate-200 bg-white hover:border-cyan-300"}`}>
+              className={`flex-shrink-0 rounded-2xl border px-4 py-3 text-left transition-all ${selectedPath===p.id?"border-cyan-400 ring-2 ring-cyan-100 bg-cyan-50":"border-slate-200 bg-white hover:border-sky-200"}`}>
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-extrabold text-slate-800 text-sm">{p.label}</span>
                 {p.current && <Badge className="bg-blue-100 text-blue-700 border-blue-200 text-xs">Đang theo</Badge>}
@@ -150,7 +150,7 @@ export default function CandidateCareerPath() {
         </div>
 
         {/* Salary benchmark */}
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-5 text-white">
+        <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 rounded-2xl p-5 text-white">
           <h3 className="font-bold mb-4 flex items-center gap-2"><DollarSign className="w-4 h-4" />Benchmark lương Frontend Developer tại Việt Nam</h3>
           <div className="grid grid-cols-3 gap-3">
             {[["Fresher/Junior","12–18tr","0–1 năm"],["Mid-level","20–35tr","2–4 năm"],["Senior+","40–80tr","5+ năm"]].map(([l,s,exp]) => (

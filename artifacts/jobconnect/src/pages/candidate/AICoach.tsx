@@ -10,12 +10,12 @@ import {
 } from "lucide-react";
 
 const FEATURES = [
-  { id:"cv",        icon:"📄", title:"Review CV",              badge:"Phổ biến",  badgeColor:"bg-amber-100 text-amber-700 border-amber-200", desc:"AI phân tích CV của bạn, chấm ATS score và gợi ý cải thiện từng phần", action:"Review ngay", color:"from-blue-500 to-cyan-500" },
+  { id:"cv",        icon:"📄", title:"Review CV",              badge:"Phổ biến",  badgeColor:"bg-amber-100 text-amber-700 border-amber-200", desc:"AI phân tích CV của bạn, chấm ATS score và gợi ý cải thiện từng phần", action:"Review ngay", color:"from-blue-700 to-blue-600" },
   { id:"linkedin",  icon:"💼", title:"Review LinkedIn",        badge:null,        badgeColor:"",  desc:"Tối ưu hóa hồ sơ LinkedIn để nhà tuyển dụng tìm thấy bạn nhiều hơn", action:"Kết nối LinkedIn", color:"from-blue-600 to-blue-800" },
-  { id:"career",    icon:"🗺️", title:"Tư vấn nghề nghiệp",     badge:"AI",       badgeColor:"bg-cyan-100 text-cyan-800 border-cyan-200", desc:"Hỏi đáp về định hướng nghề nghiệp, chọn ngành, học gì tiếp theo", action:"Bắt đầu chat", color:"from-brand-500 to-teal-700" },
-  { id:"salary",    icon:"💰", title:"Tư vấn lương",           badge:"Dữ liệu thị trường", badgeColor:"bg-emerald-100 text-emerald-700 border-emerald-200", desc:"So sánh mức lương hiện tại với thị trường, biết lúc nào nên thương lượng", action:"Xem phân tích", color:"from-emerald-500 to-teal-600" },
+  { id:"career",    icon:"🗺️", title:"Tư vấn nghề nghiệp",     badge:"AI",       badgeColor:"bg-cyan-100 text-cyan-800 border-cyan-200", desc:"Hỏi đáp về định hướng nghề nghiệp, chọn ngành, học gì tiếp theo", action:"Bắt đầu chat", color:"from-brand-500 to-brand-700" },
+  { id:"salary",    icon:"💰", title:"Tư vấn lương",           badge:"Dữ liệu thị trường", badgeColor:"bg-emerald-100 text-emerald-700 border-emerald-200", desc:"So sánh mức lương hiện tại với thị trường, biết lúc nào nên thương lượng", action:"Xem phân tích", color:"from-emerald-700 to-emerald-600" },
   { id:"interview", icon:"🎙️", title:"Mô phỏng phỏng vấn",    badge:"Hot",       badgeColor:"bg-red-100 text-red-700 border-red-200", desc:"Luyện phỏng vấn với AI đóng vai HR. Nhận phản hồi chi tiết về câu trả lời", action:"Bắt đầu luyện", color:"from-brand-500 to-brand-600" },
-  { id:"roadmap",   icon:"📈", title:"Roadmap nghề nghiệp",    badge:"Mới",       badgeColor:"bg-teal-100 text-teal-700 border-teal-200", desc:"AI tạo lộ trình học tập và phát triển career 1–5 năm dựa trên mục tiêu của bạn", action:"Tạo roadmap", color:"from-teal-500 to-green-600" },
+  { id:"roadmap",   icon:"📈", title:"Roadmap nghề nghiệp",    badge:"Mới",       badgeColor:"bg-teal-100 text-teal-700 border-teal-200", desc:"AI tạo lộ trình học tập và phát triển career 1–5 năm dựa trên mục tiêu của bạn", action:"Tạo roadmap", color:"from-teal-700 to-teal-600" },
 ];
 
 const CHAT_HISTORY = [
@@ -109,7 +109,7 @@ export default function CandidateAICoach() {
     <CandidateLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Hero */}
-        <div className="bg-gradient-to-br from-brand-600 via-blue-600 to-teal-500 rounded-2xl p-7 text-white text-center overflow-hidden relative">
+        <div className="bg-gradient-to-br from-brand-600 to-brand-700 rounded-2xl p-7 text-white text-center overflow-hidden relative">
           <div className="absolute inset-0 opacity-10" style={{backgroundImage:"radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)",backgroundSize:"40px 40px"}} />
           <div className="relative">
             <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center mx-auto mb-4">

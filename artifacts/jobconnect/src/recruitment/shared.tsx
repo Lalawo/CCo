@@ -89,7 +89,7 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
   const owner = posting.companyName ?? posting.schoolName ?? "Đơn vị tuyển dụng";
   return (
     <article className={`cc-card cc-card-hover group relative overflow-hidden p-5 ${posting.featured ? "!border-amber-300 ring-1 ring-amber-100" : ""}`}>
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-brand-600 via-teal-500 to-emerald-400 transition-transform duration-500 group-hover:scale-y-100" />
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-brand-600 to-brand-500 transition-transform duration-500 group-hover:scale-y-100" />
       <div className="flex gap-3">
         <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
         <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
             ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="text-sm text-slate-600 hover:underline">{owner}</Link>
             : <span className="text-sm text-slate-600">{owner}</span>}
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-            <span className="flex items-center gap-1 font-semibold text-brand-600"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
+            <span className="flex items-center gap-1 font-semibold text-orange-700"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
             {posting.provinceName && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{posting.provinceName}</span>}
             {posting.level && <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{LEVEL_LABEL[posting.level]}</span>}
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{timeAgo(posting.publishedAt)}</span>

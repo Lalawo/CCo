@@ -85,7 +85,7 @@ export function Article({ sections }: { sections: { heading: string; paragraphs:
   );
 }
 
-export function Bar({ label, value, color = "#1668dc", suffix = "%" }: { label: string; value: number; color?: string; suffix?: string }) {
+export function Bar({ label, value, color = "#1f5fb4", suffix = "%" }: { label: string; value: number; color?: string; suffix?: string }) {
   return (
     <div>
       <div className="flex justify-between text-xs font-semibold text-[#29364e]"><span>{label}</span><span>{value}{suffix}</span></div>

@@ -114,7 +114,7 @@ export default function BhxhCalculatorPage() {
         <div className="space-y-6">
           <Card className="bg-brand-950 text-white lg:sticky lg:top-24">
             <p className="text-xs font-semibold text-white/70">Tiền BHXH một lần ước tính</p>
-            <p className="mt-1 font-display text-3xl font-extrabold text-cyan-300" data-testid="bhxh-result">{formatVnd(result.benefit)}</p>
+            <p className="mt-1 font-display text-3xl font-extrabold text-sky-200" data-testid="bhxh-result">{formatVnd(result.benefit)}</p>
             <p className="mt-2 text-[11px] leading-5 text-white/60">Kết quả là ước tính tham khảo. Số tiền chính thức do cơ quan BHXH xác định khi giải quyết hồ sơ.</p>
           </Card>
           <Card>

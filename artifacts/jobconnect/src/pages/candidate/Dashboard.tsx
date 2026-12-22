@@ -42,8 +42,8 @@ const VIEWERS = [
 ];
 
 const SUGGEST_JOBS = [
-  { company: "Grab Vietnam",   pos: "Senior Frontend Engineer", salary: "30–45tr", match: 97, color: "from-green-500 to-teal-600" },
-  { company: "Shopee Vietnam", pos: "Software Engineer",        salary: "25–35tr", match: 93, color: "from-teal-500 to-brand-500" },
+  { company: "Grab Vietnam",   pos: "Senior Frontend Engineer", salary: "30–45tr", match: 97, color: "from-green-700 to-green-600" },
+  { company: "Shopee Vietnam", pos: "Software Engineer",        salary: "25–35tr", match: 93, color: "from-teal-700 to-teal-600" },
   { company: "VNPAY",          pos: "Frontend Developer",       salary: "18–25tr", match: 89, color: "from-blue-600 to-blue-800" },
 ];
 
@@ -63,12 +63,12 @@ export default function CandidateDashboard() {
 
   const kpis = [
     { label: "Hồ sơ hoàn thiện",  value: "82%",                                icon: Award,    color: "from-brand-500 to-blue-600",   href: "/candidate/profile" },
-    { label: "Lượt xem hồ sơ",    value: 234,                                  icon: Eye,      color: "from-blue-500 to-cyan-500",     href: "/candidate/profile-views" },
-    { label: "CV đã tạo",          value: 3,                                   icon: FileText, color: "from-brand-500 to-teal-700", href: "/candidate/cv" },
-    { label: "Việc đã lưu",        value: 6,                                   icon: Bookmark, color: "from-emerald-500 to-teal-500",  href: "/candidate/saved-jobs" },
-    { label: "Đã ứng tuyển",       value: stats?.totalApplications ?? 0,       icon: Briefcase,color: "from-teal-500 to-emerald-500",  href: "/candidate/applied-jobs" },
+    { label: "Lượt xem hồ sơ",    value: 234,                                  icon: Eye,      color: "from-blue-700 to-blue-600",     href: "/candidate/profile-views" },
+    { label: "CV đã tạo",          value: 3,                                   icon: FileText, color: "from-brand-500 to-brand-700", href: "/candidate/cv" },
+    { label: "Việc đã lưu",        value: 6,                                   icon: Bookmark, color: "from-emerald-700 to-emerald-600",  href: "/candidate/saved-jobs" },
+    { label: "Đã ứng tuyển",       value: stats?.totalApplications ?? 0,       icon: Briefcase,color: "from-teal-700 to-teal-600",  href: "/candidate/applied-jobs" },
     { label: "Lịch phỏng vấn",     value: stats?.interviewCount ?? 0,          icon: Calendar, color: "from-brand-500 to-brand-500",     href: "/candidate/interviews" },
-    { label: "Offer nhận được",    value: stats?.offerCount ?? 0,              icon: Star,     color: "from-emerald-500 to-green-600", href: "/candidate/offers" },
+    { label: "Offer nhận được",    value: stats?.offerCount ?? 0,              icon: Star,     color: "from-emerald-700 to-emerald-600", href: "/candidate/offers" },
     { label: "Thông báo mới",      value: 5,                                   icon: Bell,     color: "from-brand-500 to-brand-600",      href: "/candidate/notifications" },
   ];
 

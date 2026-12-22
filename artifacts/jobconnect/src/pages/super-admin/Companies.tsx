@@ -583,7 +583,7 @@ export default function SuperAdminCompanies() {
 
           {/* Header */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
-            <div className="bg-gradient-to-r from-blue-700 to-brand-700 h-20" />
+            <div className="bg-gradient-to-r from-blue-700 to-blue-600 h-20" />
             <div className="px-6 pb-5">
               <div className="flex items-end justify-between -mt-8 mb-4">
                 <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-blue-700 font-extrabold text-lg">{selected.short}</div>

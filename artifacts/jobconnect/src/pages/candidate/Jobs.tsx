@@ -32,24 +32,24 @@ const SC: Record<AppStatus,{label:string;color:string;dot:string}> = {
 };
 
 const SAVED = [
-  {id:"s1",company:"Grab Vietnam",    logo:"GRB",color:"from-green-500 to-teal-600",  pos:"Software Engineer",   loc:"TP.HCM",salary:"20–30tr",saved:"12/06",deadline:"30/06",hot:true},
-  {id:"s2",company:"Shopee",          logo:"SHP",color:"from-teal-500 to-brand-500",  pos:"Frontend Developer",  loc:"TP.HCM",salary:"18–25tr",saved:"10/06",deadline:"25/06",hot:true},
+  {id:"s1",company:"Grab Vietnam",    logo:"GRB",color:"from-green-700 to-green-600",  pos:"Software Engineer",   loc:"TP.HCM",salary:"20–30tr",saved:"12/06",deadline:"30/06",hot:true},
+  {id:"s2",company:"Shopee",          logo:"SHP",color:"from-teal-700 to-teal-600",  pos:"Frontend Developer",  loc:"TP.HCM",salary:"18–25tr",saved:"10/06",deadline:"25/06",hot:true},
   {id:"s3",company:"VNPAY",           logo:"VNP",color:"from-blue-600 to-blue-800",   pos:"Backend Developer",   loc:"Hà Nội", salary:"15–22tr",saved:"08/06",deadline:"28/06",hot:false},
   {id:"s4",company:"MoMo",            logo:"MOM",color:"from-brand-500 to-brand-700",   pos:"Mobile Developer",    loc:"TP.HCM",salary:"16–22tr",saved:"05/06",deadline:"20/06",hot:false},
-  {id:"s5",company:"VNG Corporation", logo:"VNG",color:"from-brand-500 to-teal-800",pos:"Product Engineer",  loc:"TP.HCM",salary:"18–25tr",saved:"03/06",deadline:"15/06",hot:false},
+  {id:"s5",company:"VNG Corporation", logo:"VNG",color:"from-brand-500 to-brand-700",pos:"Product Engineer",  loc:"TP.HCM",salary:"18–25tr",saved:"03/06",deadline:"15/06",hot:false},
 ];
 
 const APPS = [
   {id:"a1",company:"KMS Technology",logo:"KMS",color:"from-teal-500 to-teal-700",  pos:"React Developer",         status:"offer" as AppStatus,  applied:"01/06",match:96,salary:"15–20tr",stages:[1,1,1,1,0]},
   {id:"a2",company:"FPT Software",  logo:"FPT",color:"from-teal-500 to-teal-700",pos:"Junior Frontend Dev",    status:"interview" as AppStatus,applied:"12/06",match:94,salary:"12–18tr",stages:[1,1,0,0,0]},
   {id:"a3",company:"TMA Solutions", logo:"TMA",color:"from-blue-500 to-blue-700",  pos:"Software Engineer Intern",status:"screening" as AppStatus,applied:"08/06",match:88,salary:"7–10tr", stages:[1,0,0,0,0]},
-  {id:"a4",company:"VNG Corporation",logo:"VNG",color:"from-brand-500 to-teal-800",pos:"Product Engineer",     status:"rejected" as AppStatus, applied:"25/05",match:71,salary:"18–25tr",stages:[1,1,0,0,0]},
+  {id:"a4",company:"VNG Corporation",logo:"VNG",color:"from-brand-500 to-brand-700",pos:"Product Engineer",     status:"rejected" as AppStatus, applied:"25/05",match:71,salary:"18–25tr",stages:[1,1,0,0,0]},
   {id:"a5",company:"Techcombank",   logo:"TCB",color:"from-brand-500 to-brand-700",    pos:"IT Business Analyst",     status:"applied" as AppStatus,  applied:"20/05",match:82,salary:"10–14tr",stages:[1,0,0,0,0]},
 ];
 
 const AI_JOBS = [
-  {id:"ai1",company:"Grab Vietnam",  logo:"GRB",color:"from-green-500 to-teal-600",  pos:"Software Engineer",   loc:"TP.HCM",salary:"20–30tr",match:97,why:"React + TypeScript khớp 100%",new:true},
-  {id:"ai2",company:"Shopee",        logo:"SHP",color:"from-teal-500 to-brand-500",  pos:"Frontend Developer",  loc:"TP.HCM",salary:"18–25tr",match:93,why:"GPA 3.4 đáp ứng yêu cầu",    new:true},
+  {id:"ai1",company:"Grab Vietnam",  logo:"GRB",color:"from-green-700 to-green-600",  pos:"Software Engineer",   loc:"TP.HCM",salary:"20–30tr",match:97,why:"React + TypeScript khớp 100%",new:true},
+  {id:"ai2",company:"Shopee",        logo:"SHP",color:"from-teal-700 to-teal-600",  pos:"Frontend Developer",  loc:"TP.HCM",salary:"18–25tr",match:93,why:"GPA 3.4 đáp ứng yêu cầu",    new:true},
   {id:"ai3",company:"VNPAY",         logo:"VNP",color:"from-blue-600 to-blue-800",   pos:"Backend Developer",   loc:"Hà Nội", salary:"15–22tr",match:89,why:"Kinh nghiệm FPT phù hợp",    new:false},
   {id:"ai4",company:"Tiki",          logo:"TIK",color:"from-sky-500 to-sky-700",     pos:"Full-stack Developer",loc:"TP.HCM",salary:"16–24tr",match:85,why:"Node.js + React đều mạnh",    new:false},
   {id:"ai5",company:"Zalo",          logo:"ZLO",color:"from-blue-500 to-blue-700",   pos:"Frontend Engineer",   loc:"TP.HCM",salary:"20–28tr",match:84,why:"Match ngành CNTT Bách Khoa",  new:true},

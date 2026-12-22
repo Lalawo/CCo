@@ -45,7 +45,7 @@ export default function SalaryPage() {
       >
           <form onSubmit={submit} className="flex flex-wrap gap-2">
             <label className="relative min-w-[220px] flex-1"><span className="sr-only">Chức danh</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className={`${heroField} pl-9`} value={text} onChange={(e) => setText(e.target.value)} placeholder="VD: kế toán, backend, marketing" maxLength={80} /></label>
-            <select aria-label="Tỉnh thành" className="h-12 min-w-[160px] rounded-xl border-0 bg-white px-3 text-[15px] text-slate-900 outline-none focus:ring-2 focus:ring-cyan-300" value={province} onChange={(e) => setProvince(e.target.value)}><option value="">Toàn quốc</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+            <select aria-label="Tỉnh thành" className="h-12 min-w-[160px] rounded-xl border-0 bg-white px-3 text-[15px] text-slate-900 outline-none focus:ring-2 focus:ring-sky-200" value={province} onChange={(e) => setProvince(e.target.value)}><option value="">Toàn quốc</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
             <button type="submit" className={heroButton}>Tra cứu</button>
           </form>
       </PageHero>

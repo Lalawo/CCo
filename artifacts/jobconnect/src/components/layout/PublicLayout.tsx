@@ -126,7 +126,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <header ref={headerRef} className="sticky top-0 z-50 border-b border-[#e7e9ee] bg-white shadow-[0_2px_12px_rgba(20,31,52,.04)]">
         <div className="mx-auto flex h-16 max-w-[1500px] items-center gap-4 px-4 sm:px-7">
           <Link href="/" onClick={closeAll} className="group flex shrink-0 items-center gap-2" data-testid="link-public-home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-[0_4px_12px_-4px_rgba(22,104,220,.6)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-[0_4px_12px_-4px_rgba(31,95,180,.6)]">
               <BriefcaseBusiness className="h-[18px] w-[18px]" strokeWidth={2.3} />
             </span>
             <span className="font-display text-[1.08rem] font-extrabold tracking-[-.05em] text-[#172235]">
@@ -184,7 +184,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
               </button>
               {myCareerOpen && <PortalDropdown onNavigate={closeAll} />}
             </div>
-            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(22,104,220,.8)] transition hover:bg-brand-700" data-testid="link-header-sign-up">
+            <Link href="/sign-up" onClick={closeAll} className="ml-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-600 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(31,95,180,.8)] transition hover:bg-brand-700" data-testid="link-header-sign-up">
               <Sparkles className="h-3.5 w-3.5" /> <span className="hidden 2xl:inline">Bắt đầu miễn phí</span><span className="2xl:hidden">Đăng ký</span>
             </Link>
           </div>
@@ -213,14 +213,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
       <footer className="cc-grain relative isolate overflow-hidden bg-brand-950 text-[#c4ccda]">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl" />
-          <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-cyan-300/10 blur-3xl" />
           <p className="cc-accent absolute -bottom-10 right-4 select-none text-[160px] leading-none text-white/[.03] sm:text-[220px]">CareerConnect</p>
         </div>
         <div className="mx-auto max-w-[1200px] px-5 pt-10 sm:px-8 lg:pt-14">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-[28px] border border-white/10 bg-gradient-to-r from-brand-600/25 via-white/[.04] to-emerald-400/10 p-6 backdrop-blur sm:flex-row sm:items-center sm:p-8">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-[28px] border border-white/10 bg-white/[.06] p-6 backdrop-blur sm:flex-row sm:items-center sm:p-8">
             <div>
-              <p className="font-display text-xl font-bold tracking-[-.02em] text-white sm:text-2xl">Bước tiếp theo của bạn <span className="cc-accent text-cyan-300">bắt đầu từ đây</span></p>
+              <p className="font-display text-xl font-bold tracking-[-.02em] text-white sm:text-2xl">Bước tiếp theo của bạn <span className="cc-accent text-sky-200">bắt đầu từ đây</span></p>
               <p className="mt-1 text-sm text-[#aab6cc]">Tạo hồ sơ một lần, dùng cho cả thực tập, việc làm và cơ hội từ trường của bạn.</p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-3">
@@ -234,7 +232,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             <div className="col-span-2 lg:col-span-1">
               <Link href="/" className="inline-flex items-center gap-2 font-display text-sm font-bold text-white" data-testid="link-footer-home">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow-lg shadow-blue-900/50"><BriefcaseBusiness className="h-4 w-4" /></span>
-                <span>Career<span className="text-cyan-300">Connect</span><span className="font-medium text-white/50">.vn</span></span>
+                <span>Career<span className="text-sky-200">Connect</span><span className="font-medium text-white/50">.vn</span></span>
               </Link>
               <p className="mt-4 max-w-sm text-xs leading-6">{website.data?.document.footer.intro ?? "CareerConnect.vn — nền tảng kết nối việc làm, thực tập và tuyển sinh."}</p>
               <div className="mt-4 space-y-2 text-xs">

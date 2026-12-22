@@ -77,15 +77,15 @@ function AuthShell({
     <main className="auth-page min-h-[100dvh] overflow-hidden bg-slate-50 text-[#172235]">
       <div className="auth-grid pointer-events-none fixed inset-0 opacity-60" aria-hidden="true" />
       <div className="relative mx-auto grid min-h-[100dvh] max-w-[1500px] lg:grid-cols-[minmax(360px,0.82fr)_minmax(560px,1.18fr)]">
-        <aside className="auth-aside relative hidden overflow-hidden bg-[linear-gradient(160deg,#0a3d91_0%,#1161cf_55%,#0a7f93_100%)] px-10 py-10 text-slate-100 lg:flex lg:flex-col lg:justify-between xl:px-16">
+        <aside className="auth-aside relative hidden overflow-hidden bg-[linear-gradient(160deg,#1f4f93,#2b6bb8)] px-10 py-10 text-slate-100 lg:flex lg:flex-col lg:justify-between xl:px-16">
           <div className="auth-orbit absolute -left-44 top-24 h-[470px] w-[470px] rounded-full border border-[#82d2c8]/25" />
-          <div className="auth-orbit auth-orbit-delay absolute -bottom-52 -right-48 h-[580px] w-[580px] rounded-full border border-teal-300/25" />
+          <div className="auth-orbit auth-orbit-delay absolute -bottom-52 -right-48 h-[580px] w-[580px] rounded-full border border-sky-200/25" />
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-teal-300 text-brand-900 shadow-[0_8px_20px_rgba(45,212,191,.35)]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-sky-200 text-brand-900 shadow-[0_8px_20px_rgba(45,212,191,.35)]">
               <BriefcaseBusiness size={21} strokeWidth={2.2} />
             </div>
             <span className="font-display text-[21px] font-bold tracking-[-0.04em]">
-              CareerConnect<span className="text-teal-300">.vn</span>
+              CareerConnect<span className="text-sky-200">.vn</span>
             </span>
           </div>
 
@@ -97,7 +97,7 @@ function AuthShell({
             <h1 className="font-display text-[clamp(42px,4.4vw,72px)] font-semibold leading-[0.98] tracking-[-0.065em]">
               Mở lối cho
               <br />
-              <span className="text-teal-300">ngày mai.</span>
+              <span className="text-sky-200">ngày mai.</span>
             </h1>
             <p className="mt-7 max-w-[350px] text-[15px] leading-7 text-[#d5e5e3]">
               Một tài khoản để bạn gặp đúng cơ hội, đúng người và đi xa hơn trong sự nghiệp.
@@ -128,7 +128,7 @@ function AuthShell({
         <section className="relative flex min-h-[100dvh] flex-col px-5 py-6 sm:px-10 sm:py-9 lg:px-14 xl:px-24">
           <header className="flex items-center justify-between lg:justify-end">
             <Link href="/" className="group flex items-center gap-2.5 lg:hidden" data-testid="link-home-mobile">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-teal-300">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-sky-200">
                 <BriefcaseBusiness size={17} />
               </span>
               <span className="font-display text-[18px] font-bold tracking-[-0.04em] text-brand-900">
@@ -167,7 +167,7 @@ function AuthShell({
       </div>
       <style>{`
         .auth-grid {
-          background-image: linear-gradient(rgba(22,104,220,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(22,104,220,.035) 1px, transparent 1px);
+          background-image: linear-gradient(rgba(31,95,180,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(31,95,180,.035) 1px, transparent 1px);
           background-size: 44px 44px;
           mask-image: linear-gradient(to bottom, black, transparent 78%);
         }
@@ -188,7 +188,7 @@ function AuthShell({
 export function ClerkAppearance() {
   return {
     variables: {
-      colorPrimary: "#1668dc",
+      colorPrimary: "#1f5fb4",
       colorForeground: "#163b45",
       colorMutedForeground: "#668087",
       colorBackground: "#fbfbf8",
@@ -201,7 +201,7 @@ export function ClerkAppearance() {
     },
     elements: {
       rootBox: "w-full",
-      cardBox: "w-full overflow-hidden rounded-[22px] border border-slate-200 bg-slate-50 shadow-[0_18px_48px_rgba(22,104,220,.12)]",
+      cardBox: "w-full overflow-hidden rounded-[22px] border border-slate-200 bg-slate-50 shadow-[0_18px_48px_rgba(31,95,180,.12)]",
       card: "clerk-card w-full !bg-transparent p-0 !shadow-none",
       footer: "!bg-transparent !shadow-none",
       footerAction: "!bg-transparent",
@@ -211,7 +211,7 @@ export function ClerkAppearance() {
       socialButtonsBlockButtonText: "font-medium text-[#172235]",
       formFieldLabel: "text-[13px] font-semibold text-[#365962]",
       formFieldInput: "h-12 border-slate-200 bg-slate-50 shadow-none focus:border-brand-600 focus:ring-brand-600/15",
-      formButtonPrimary: "h-12 bg-brand-600 text-[14px] font-semibold shadow-[0_8px_18px_rgba(22,104,220,.16)] transition-all hover:-translate-y-0.5 hover:bg-brand-700",
+      formButtonPrimary: "h-12 bg-brand-600 text-[14px] font-semibold shadow-[0_8px_18px_rgba(31,95,180,.16)] transition-all hover:-translate-y-0.5 hover:bg-brand-700",
       footerActionLink: "font-semibold text-brand-600 hover:text-teal-700",
       footerActionText: "text-[#668087]",
       dividerLine: "bg-slate-200",
@@ -305,7 +305,7 @@ export function SignUpPage() {
                   key={value}
                   type="button"
                   onClick={() => { setAccountType(value); setSchoolId(""); }}
-                  className={`group relative flex min-h-[142px] flex-col items-start rounded-[20px] border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#82bdb8] hover:shadow-[0_14px_28px_rgba(22,104,220,.09)] ${
+                  className={`group relative flex min-h-[142px] flex-col items-start rounded-[20px] border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#82bdb8] hover:shadow-[0_14px_28px_rgba(31,95,180,.09)] ${
                     selected ? "border-brand-600 bg-brand-50 ring-2 ring-brand-600/15" : "border-slate-200 bg-slate-50"
                   }`}
                   data-testid={`button-account-type-${value}`}

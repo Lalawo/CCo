@@ -524,7 +524,7 @@ export default function EmployerInternships() {
                 <div key={fs.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                   <div className="flex items-start gap-4">
                     {/* Avatar */}
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-teal-700 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-700 to-blue-600 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0">
                       {fs.name.split(" ").slice(-1)[0].slice(0,2).toUpperCase()}
                     </div>
 

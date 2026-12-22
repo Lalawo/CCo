@@ -1080,14 +1080,14 @@ export default function SocialMarketing() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-brand-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-700 to-blue-600 flex items-center justify-center">
                 <Share2 className="w-4 h-4 text-white" />
               </div>
               Social Marketing Center
             </h1>
             <p className="text-slate-500 text-sm mt-1">AI tự động tạo và đăng nội dung tuyển dụng lên mạng xã hội</p>
           </div>
-          <Button className="bg-gradient-to-r from-blue-600 to-brand-600 text-white hover:opacity-90">
+          <Button className="bg-gradient-to-r from-blue-700 to-blue-600 text-white hover:opacity-90">
             <Zap className="w-4 h-4 mr-2" />Tạo chiến dịch mới
           </Button>
         </div>

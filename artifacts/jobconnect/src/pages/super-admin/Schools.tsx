@@ -516,7 +516,7 @@ export default function SuperAdminSchools() {
 
           {/* Header */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
-            <div className="bg-gradient-to-r from-brand-700 to-teal-800 h-20" />
+            <div className="bg-gradient-to-r from-brand-700 to-brand-700 h-20" />
             <div className="px-6 pb-5">
               <div className="flex items-end justify-between -mt-8 mb-4">
                 <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-cyan-800 font-extrabold text-lg">
@@ -743,7 +743,7 @@ export default function SuperAdminSchools() {
                   ] as [keyof SchoolEditForm,string][]).map(([key,label]) => (
                     <label key={key} className="block md:col-span-2">
                       <span className="text-sm font-medium text-slate-600 mb-1 block">{label}</span>
-                      <textarea rows={key === "description" ? 4 : 3} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-300" value={editForm[key]} onChange={e => setEditForm(f => ({ ...f, [key]: e.target.value }))} />
+                      <textarea rows={key === "description" ? 4 : 3} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-200" value={editForm[key]} onChange={e => setEditForm(f => ({ ...f, [key]: e.target.value }))} />
                     </label>
                   ))}
                 </div>

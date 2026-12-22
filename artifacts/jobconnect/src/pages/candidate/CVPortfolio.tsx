@@ -66,7 +66,7 @@ export default function CandidateCVPortfolio() {
         {tab === 0 && (
           <div className="space-y-4">
             {cvs.map(cv => (
-              <div key={cv.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden ${cv.isPrimary ? "border-cyan-300 ring-2 ring-cyan-100" : "border-slate-100"}`}>
+              <div key={cv.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden ${cv.isPrimary ? "border-sky-200 ring-2 ring-cyan-100" : "border-slate-100"}`}>
                 <div className="p-5 flex items-start gap-4">
                   {/* CV preview thumbnail */}
                   <div className="w-20 h-28 bg-gradient-to-br from-slate-100 to-slate-200 rounded-xl flex flex-col items-center justify-center shrink-0 border border-slate-200">
@@ -123,7 +123,7 @@ export default function CandidateCVPortfolio() {
             ))}
 
             {/* Create new */}
-            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center hover:border-cyan-300 cursor-pointer transition-colors" onClick={() => toast({ title:"🚀 Đang mở CV Builder..." })}>
+            <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center hover:border-sky-200 cursor-pointer transition-colors" onClick={() => toast({ title:"🚀 Đang mở CV Builder..." })}>
               <Plus className="w-8 h-8 text-slate-400 mx-auto mb-2" />
               <p className="font-semibold text-slate-600">Tạo CV mới</p>
               <p className="text-sm text-slate-400 mt-1">Dùng AI Builder hoặc chọn template có sẵn</p>
@@ -151,7 +151,7 @@ export default function CandidateCVPortfolio() {
                   </div>
                 </div>
               ))}
-              <div className="border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center p-8 hover:border-cyan-300 cursor-pointer transition-colors" onClick={() => toast({ title:"➕ Thêm dự án mới" })}>
+              <div className="border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center p-8 hover:border-sky-200 cursor-pointer transition-colors" onClick={() => toast({ title:"➕ Thêm dự án mới" })}>
                 <Plus className="w-8 h-8 text-slate-400 mb-2" />
                 <p className="text-sm text-slate-500">Thêm dự án</p>
               </div>
@@ -187,7 +187,7 @@ export default function CandidateCVPortfolio() {
 
         {/* Tab 3: AI Builder */}
         {tab === 3 && (
-          <div className="bg-gradient-to-br from-brand-600 via-blue-600 to-teal-500 rounded-2xl p-8 text-white text-center">
+          <div className="bg-gradient-to-br from-brand-600 to-brand-700 rounded-2xl p-8 text-white text-center">
             <Bot className="w-16 h-16 mx-auto mb-4 opacity-80" />
             <h2 className="text-2xl font-extrabold mb-2">CV Builder AI</h2>
             <p className="text-white/80 mb-6 max-w-md mx-auto">Tự động tạo CV chuyên nghiệp từ hồ sơ của bạn. AI phân tích JD và tối ưu từ khóa để qua vòng ATS.</p>

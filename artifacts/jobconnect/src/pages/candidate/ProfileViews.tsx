@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Eye, TrendingUp, Building2, Calendar, ChevronRight, ArrowUp, Users, Briefcase } from "lucide-react";
 
 const STATS = [
-  { label:"Tổng lượt xem",      value:234, change:"+18%", up:true, icon:Eye,        color:"from-blue-500 to-cyan-600" },
-  { label:"Tháng này",           value:47,  change:"+12%", up:true, icon:TrendingUp, color:"from-brand-500 to-teal-700" },
-  { label:"DN xem nhiều nhất",   value:"FPT Software",    icon:Building2, color:"from-emerald-500 to-teal-600", noChange:true },
-  { label:"Lượt xem hôm nay",    value:3,   change:"+2",   up:true, icon:Calendar,   color:"from-emerald-500 to-teal-500" },
+  { label:"Tổng lượt xem",      value:234, change:"+18%", up:true, icon:Eye,        color:"from-blue-700 to-blue-600" },
+  { label:"Tháng này",           value:47,  change:"+12%", up:true, icon:TrendingUp, color:"from-brand-500 to-brand-700" },
+  { label:"DN xem nhiều nhất",   value:"FPT Software",    icon:Building2, color:"from-emerald-700 to-emerald-600", noChange:true },
+  { label:"Lượt xem hôm nay",    value:3,   change:"+2",   up:true, icon:Calendar,   color:"from-emerald-700 to-emerald-600" },
 ];
 
 const VIEWS = [
@@ -45,7 +45,7 @@ export default function CandidateProfileViews() {
     <CandidateLayout>
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 via-cyan-700 to-teal-700 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-blue-700 to-blue-600 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1 flex items-center gap-2"><Eye className="w-6 h-6" />Nhà tuyển dụng xem hồ sơ</h1>
           <p className="text-blue-200 text-sm">Theo dõi ai đang quan tâm đến hồ sơ của bạn</p>
           <div className="flex gap-2 mt-4">
@@ -85,7 +85,7 @@ export default function CandidateProfileViews() {
               {CHART_DATA.map((d, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center gap-1">
                   <span className="text-xs text-slate-400">{d.views}</span>
-                  <div className="w-full bg-cyan-100 rounded-t-lg hover:bg-cyan-300 transition-colors cursor-pointer" style={{height:`${(d.views/maxViews)*100}%`, minHeight:"4px"}} />
+                  <div className="w-full bg-cyan-100 rounded-t-lg hover:bg-sky-200 transition-colors cursor-pointer" style={{height:`${(d.views/maxViews)*100}%`, minHeight:"4px"}} />
                   <span className="text-xs text-slate-300 -rotate-45 origin-top-left whitespace-nowrap" style={{fontSize:"9px"}}>{d.week}</span>
                 </div>
               ))}
@@ -98,10 +98,10 @@ export default function CandidateProfileViews() {
             <div className="space-y-3">
               {TOP_COMPANIES.map((c, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-teal-700 rounded-lg flex items-center justify-center text-white text-xs font-extrabold shrink-0">{c.logo.slice(0,2)}</div>
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-700 to-blue-600 rounded-lg flex items-center justify-center text-white text-xs font-extrabold shrink-0">{c.logo.slice(0,2)}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between mb-0.5"><p className="text-xs font-bold text-slate-700 truncate">{c.company}</p><span className="text-xs font-bold text-cyan-700 shrink-0 ml-2">{c.views}</span></div>
-                    <div className="h-1.5 bg-slate-100 rounded-full"><div className="h-full bg-gradient-to-r from-blue-500 to-teal-600 rounded-full" style={{width:`${(c.views/TOP_COMPANIES[0].views)*100}%`}} /></div>
+                    <div className="h-1.5 bg-slate-100 rounded-full"><div className="h-full bg-gradient-to-r from-blue-700 to-blue-600 rounded-full" style={{width:`${(c.views/TOP_COMPANIES[0].views)*100}%`}} /></div>
                   </div>
                 </div>
               ))}

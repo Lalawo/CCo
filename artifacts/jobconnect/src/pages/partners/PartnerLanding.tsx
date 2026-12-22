@@ -160,7 +160,7 @@ function Landing({ config }: { config: Config }) {
 
         <section className="grid gap-8 rounded-3xl bg-brand-950 p-8 text-white md:grid-cols-2">
           <div>
-            <ShieldCheck className="h-8 w-8 text-cyan-300" aria-hidden />
+            <ShieldCheck className="h-8 w-8 text-sky-200" aria-hidden />
             <h2 className="mt-3 font-display text-2xl font-bold">{config.promiseTitle}</h2>
           </div>
           <ul className="space-y-3">

@@ -26,7 +26,7 @@ export default function StudentCVPortfolio() {
   return (
     <StudentLayout>
       <div className="max-w-4xl mx-auto space-y-5">
-        <div className="bg-gradient-to-r from-brand-600 to-teal-700 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1">CV & Portfolio</h1>
           <p className="text-cyan-200 text-sm">Xây dựng hồ sơ ấn tượng để chinh phục nhà tuyển dụng</p>
         </div>
@@ -40,12 +40,12 @@ export default function StudentCVPortfolio() {
         {tab === 0 && (
           <div className="space-y-4">
             {/* AI Score */}
-            <div className="bg-gradient-to-r from-brand-50 to-teal-50 border border-cyan-200 rounded-2xl p-4 flex items-center gap-4">
-              <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-teal-700 rounded-2xl flex items-center justify-center text-white text-2xl font-extrabold shrink-0">82</div>
+            <div className="bg-gradient-to-r from-brand-50 to-brand-100 border border-cyan-200 rounded-2xl p-4 flex items-center gap-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-brand-700 rounded-2xl flex items-center justify-center text-white text-2xl font-extrabold shrink-0">82</div>
               <div className="flex-1">
                 <p className="font-bold text-slate-800">AI CV Score: 82/100</p>
                 <p className="text-xs text-slate-500 mb-2">Tốt hơn 74% sinh viên cùng ngành</p>
-                <div className="h-2 bg-cyan-100 rounded-full"><div className="h-full bg-gradient-to-r from-brand-500 to-teal-700 rounded-full" style={{width:"82%"}} /></div>
+                <div className="h-2 bg-cyan-100 rounded-full"><div className="h-full bg-gradient-to-r from-brand-500 to-brand-700 rounded-full" style={{width:"82%"}} /></div>
               </div>
               <div className="text-right">
                 <p className="text-xs text-slate-500">Để đạt 90+</p>
@@ -57,7 +57,7 @@ export default function StudentCVPortfolio() {
               <div key={cv.id} className="bg-white border border-slate-100 rounded-2xl p-5 hover:shadow-md transition-all">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-brand-100 to-teal-100 rounded-xl flex items-center justify-center">
+                    <div className="w-12 h-12 bg-gradient-to-br from-brand-100 to-brand-100 rounded-xl flex items-center justify-center">
                       <FileText className="w-6 h-6 text-cyan-700" />
                     </div>
                     <div>

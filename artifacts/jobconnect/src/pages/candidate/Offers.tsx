@@ -59,7 +59,7 @@ export default function CandidateOffers() {
     <CandidateLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1 flex items-center gap-2"><Star className="w-6 h-6" />Offer nhận được</h1>
           <p className="text-emerald-200 text-sm">Quản lý và so sánh các offer việc làm của bạn</p>
           <div className="flex gap-3 mt-4">
@@ -95,7 +95,7 @@ export default function CandidateOffers() {
                 <div key={o.id} className="flex items-center gap-3">
                   <div className="w-24 text-xs font-bold text-slate-700 truncate shrink-0">{o.company.split(" ")[0]}</div>
                   <div className="flex-1 h-2.5 bg-slate-100 rounded-full">
-                    <div className={`h-full rounded-full bg-gradient-to-r ${o.status==="accepted" ? "from-emerald-500 to-teal-500" : "from-blue-500 to-teal-600"}`} style={{width:`${pct}%`}} />
+                    <div className={`h-full rounded-full bg-gradient-to-r ${o.status==="accepted" ? "from-emerald-700 to-emerald-600" : "from-blue-700 to-blue-600"}`} style={{width:`${pct}%`}} />
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-sm font-extrabold text-slate-700">{o.salaryNum}tr</span>

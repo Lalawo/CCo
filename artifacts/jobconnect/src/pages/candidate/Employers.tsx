@@ -26,7 +26,7 @@ const VIEWED_EMP = [
 
 const FOLLOWING_EMP = [
   { name:"FPT Software",  logo:"FPT",color:"from-teal-500 to-teal-700", industry:"IT Services",   followers:"12.4K", newJobs:3 },
-  { name:"Grab Vietnam",  logo:"GRB",color:"from-green-500 to-teal-600",    industry:"Technology",    followers:"8.2K",  newJobs:7 },
+  { name:"Grab Vietnam",  logo:"GRB",color:"from-green-700 to-green-600",    industry:"Technology",    followers:"8.2K",  newJobs:7 },
   { name:"KMS Technology",logo:"KMS",color:"from-teal-500 to-teal-700",     industry:"Software",      followers:"5.6K",  newJobs:2 },
   { name:"Bosch Vietnam", logo:"BSH",color:"from-slate-600 to-slate-800",   industry:"Manufacturing", followers:"9.1K",  newJobs:1 },
 ];
@@ -41,14 +41,14 @@ const FEEDBACKS = [
   { company:"KMS Technology",  logo:"KMS",color:"from-teal-500 to-teal-700",    pos:"React Developer",       type:"offer",     result:"✅ Offer Letter",       date:"10/06/2026" },
   { company:"FPT Software",    logo:"FPT",color:"from-teal-500 to-teal-700",pos:"Frontend Developer",    type:"interview", result:"💬 Mời phỏng vấn R2",  date:"14/06/2026" },
   { company:"TMA Solutions",   logo:"TMA",color:"from-blue-500 to-blue-700",    pos:"Software Eng Intern",   type:"screening", result:"🔍 CV đang xét",       date:"08/06/2026" },
-  { company:"VNG Corporation", logo:"VNG",color:"from-brand-500 to-teal-800",pos:"Product Engineer",      type:"rejected",  result:"❌ CV không phù hợp",  date:"05/06/2026" },
+  { company:"VNG Corporation", logo:"VNG",color:"from-brand-500 to-brand-700",pos:"Product Engineer",      type:"rejected",  result:"❌ CV không phù hợp",  date:"05/06/2026" },
   { company:"Techcombank",     logo:"TCB",color:"from-brand-500 to-brand-700",      pos:"IT Business Analyst",   type:"applied",   result:"📝 Đã nhận đơn",       date:"20/05/2026" },
 ];
 
 const FAVORITES = [
-  { name:"Shopee",       logo:"SHP",color:"from-teal-500 to-brand-500",  industry:"E-commerce",   size:"10,000+",  newJobs:12 },
-  { name:"Grab Vietnam", logo:"GRB",color:"from-green-500 to-teal-600",  industry:"Technology",   size:"5,000+",   newJobs:7  },
-  { name:"VNG",          logo:"VNG",color:"from-brand-500 to-teal-800",industry:"Technology",  size:"3,000+",   newJobs:4  },
+  { name:"Shopee",       logo:"SHP",color:"from-teal-700 to-teal-600",  industry:"E-commerce",   size:"10,000+",  newJobs:12 },
+  { name:"Grab Vietnam", logo:"GRB",color:"from-green-700 to-green-600",  industry:"Technology",   size:"5,000+",   newJobs:7  },
+  { name:"VNG",          logo:"VNG",color:"from-brand-500 to-brand-700",industry:"Technology",  size:"3,000+",   newJobs:4  },
 ];
 
 export default function CandidateEmployers() {

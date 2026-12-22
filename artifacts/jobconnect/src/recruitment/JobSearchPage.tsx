@@ -23,7 +23,7 @@ import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Spinner, WORK_MODE_LAB
  * list and a right-hand column with alerts and tools. The URL stays the single source of truth.
  */
 
-const BRAND = "#1668dc";
+const BRAND = "#1f5fb4";
 const PAGE_SIZE = 20;
 const SALARY_OPTIONS: [number, string][] = [[5, "Từ 5 triệu"], [10, "Từ 10 triệu"], [15, "Từ 15 triệu"], [20, "Từ 20 triệu"], [30, "Từ 30 triệu"], [50, "Từ 50 triệu"]];
 const EXPERIENCE_OPTIONS: [number, string][] = [[0, "Chưa có kinh nghiệm"], [1, "Đến 1 năm"], [2, "Đến 2 năm"], [3, "Đến 3 năm"], [5, "Đến 5 năm"], [10, "Đến 10 năm"]];
@@ -155,7 +155,7 @@ function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSum
             </button>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <span className="font-semibold text-brand-600">{formatSalary(posting) === "Thỏa thuận" ? "Thương lượng" : `${formatSalary(posting)}/tháng`}</span>
+            <span className="font-semibold text-orange-700">{formatSalary(posting) === "Thỏa thuận" ? "Thương lượng" : `${formatSalary(posting)}/tháng`}</span>
             {posting.provinceName && <span className="inline-flex items-center gap-1 text-slate-600"><MapPin className="h-3.5 w-3.5 text-slate-400" />{posting.provinceName}</span>}
             {posting.minYearsExperience != null && posting.minYearsExperience > 0 && <span className="inline-flex items-center gap-1 text-slate-600"><Briefcase className="h-3.5 w-3.5 text-slate-400" />Từ {posting.minYearsExperience} năm</span>}
           </div>
@@ -330,8 +330,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
       {/* ── Search band ── */}
       <section className="cc-hero-bg relative isolate text-white" data-testid="job-search-band">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(46rem_18rem_at_95%_-30%,rgba(45,212,191,.45),transparent),radial-gradient(30rem_16rem_at_-5%_150%,rgba(20,184,166,.22),transparent)]" />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-500/60 to-emerald-400/60" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
         </div>
         <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
           <nav aria-label="Đường dẫn" className="mb-3 flex items-center gap-1 text-xs text-white/75">
@@ -485,7 +484,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
           <aside className="space-y-4 lg:sticky lg:top-[132px] lg:self-start">
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="bg-gradient-to-br from-brand-950 to-brand-950 px-5 py-4 text-white">
-                <BellPlus className="h-6 w-6 text-cyan-300" />
+                <BellPlus className="h-6 w-6 text-sky-200" />
                 <p className="mt-2 font-bold">Nhận việc làm mới qua thông báo</p>
                 <p className="mt-1 text-sm text-white/70">Lưu tìm kiếm này, chúng tôi báo ngay khi có tin phù hợp.</p>
               </div>

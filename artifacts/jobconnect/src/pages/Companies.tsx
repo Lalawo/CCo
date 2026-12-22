@@ -45,10 +45,10 @@ export function CompanyLogo({ src, name, className = "h-16 w-16" }: { src: strin
 /** Cover banner; without an uploaded image we draw a neutral brand pattern instead of a stock photo. */
 export function CompanyCover({ src, name = "", className = "" }: { src: string | null | undefined; name?: string; className?: string }) {
   const [from, to] = brandColors(name || "CareerConnect");
-  return <div className={`relative overflow-hidden bg-[#1f2a44] ${className}`}>
+  return <div className={`relative overflow-hidden bg-white ${className}`}>
     {src ? <img src={src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      : <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at 18% 20%, ${to}aa, transparent 45%), radial-gradient(circle at 88% 80%, ${from}cc, transparent 50%), linear-gradient(135deg, #111a2e, ${from})` }}>
-        <svg className="absolute -right-6 -top-10 h-44 w-44 text-white/15" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="46" stroke="currentColor" /><circle cx="50" cy="50" r="30" stroke="currentColor" strokeDasharray="3 5" /></svg>
+      : <div aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${from}59, ${to}33)` }}>
+        <svg className="absolute -right-6 -top-10 h-44 w-44 text-white/70" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="46" stroke="currentColor" /><circle cx="50" cy="50" r="30" stroke="currentColor" strokeDasharray="3 5" /></svg>
         <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(white_1px,transparent_1.3px)] [background-size:18px_18px] [mask-image:linear-gradient(90deg,transparent,black)]" />
       </div>}
   </div>;
@@ -138,7 +138,6 @@ export default function Companies() {
 
   return <PublicLayout>
     <section className="cc-hero-bg relative overflow-hidden text-white">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(48rem_22rem_at_92%_-20%,rgba(45,212,191,.45),transparent),radial-gradient(34rem_20rem_at_-8%_130%,rgba(56,189,248,.35),transparent)]" />
       <div className="container relative mx-auto px-4 pb-24 pt-14 text-center md:pb-28 md:pt-16">
         <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/80"><Building2 className="h-3.5 w-3.5" />Danh bạ doanh nghiệp</p>
         <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-5xl">Tìm hiểu nơi bạn muốn làm việc</h1>

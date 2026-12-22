@@ -50,7 +50,7 @@ export default function HutechAdmissionDetail() {
         <section className="rounded-2xl border bg-white p-5 sm:p-6">
           <div className="mb-4"><h2 className="text-xl font-bold">Chương trình đào tạo & tổ hợp xét tuyển</h2><p className="mt-1 text-sm text-slate-500">Mã, thời gian, tín chỉ, văn bằng và tổ hợp theo bảng Excel.</p></div>
           <div className="relative mb-3"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><Input aria-label="Tìm chương trình" className="pl-9" placeholder="Tìm ngành, mã xét tuyển hoặc tổ hợp..." value={query} onChange={event => setQuery(event.target.value)} /></div>
-          <div className="mb-4 flex gap-2 overflow-x-auto pb-2">{fields.map(item => <button key={item} onClick={() => setField(item)} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium ${field === item ? "border-cyan-700 bg-cyan-700 text-white" : "text-slate-600 hover:border-cyan-300"}`}>{item}</button>)}</div>
+          <div className="mb-4 flex gap-2 overflow-x-auto pb-2">{fields.map(item => <button key={item} onClick={() => setField(item)} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium ${field === item ? "border-cyan-700 bg-cyan-700 text-white" : "text-slate-600 hover:border-sky-200"}`}>{item}</button>)}</div>
           <p className="mb-3 text-xs text-slate-500">Hiển thị {programs.length}/{hutechPrograms.length} chương trình</p>
           <div className="space-y-3">{programs.map(program => <article key={program.code} className="rounded-xl border p-4">
             <p className="text-xs font-semibold text-cyan-800">{program.field}</p>

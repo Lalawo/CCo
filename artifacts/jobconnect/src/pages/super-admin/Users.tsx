@@ -232,7 +232,7 @@ export default function SuperAdminUsers() {
         {selectedUser && (
           <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-5" onClick={() => setSelectedUser(null)}>
             <div className="bg-white w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl" onClick={(event) => event.stopPropagation()}>
-              <div className={`p-6 sm:p-8 text-white relative ${selectedUser.profileType === "student" ? "bg-gradient-to-br from-emerald-700 to-teal-600" : "bg-gradient-to-br from-brand-800 to-brand-700"}`}>
+              <div className={`p-6 sm:p-8 text-white relative ${selectedUser.profileType === "student" ? "bg-gradient-to-br from-emerald-700 to-emerald-600" : "bg-gradient-to-br from-brand-800 to-brand-700"}`}>
                 <button className="absolute right-5 top-5 p-2 rounded-full bg-white/15 hover:bg-white/25" onClick={() => setSelectedUser(null)} aria-label="Đóng">
                   <X className="w-5 h-5" />
                 </button>

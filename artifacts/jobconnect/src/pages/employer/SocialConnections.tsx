@@ -85,7 +85,7 @@ export default function SocialConnections() {
         {/* Header */}
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-brand-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-700 to-blue-600 flex items-center justify-center">
               <Share2 className="w-4 h-4 text-white" />
             </div>
             Kết nối Mạng xã hội

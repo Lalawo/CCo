@@ -59,7 +59,7 @@ function Cover({ post, tall = false }: { post: BlogPost; tall?: boolean }) {
 /** Each post gets its own light spot on the category hue, so covers feel hand-made without stock photos. */
 function coverArt(title: string, accent: string) {
   const seed = [...title].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  return `radial-gradient(circle at ${20 + (seed % 60)}% ${10 + ((seed >> 3) % 50)}%, rgba(255,255,255,.35), transparent 42%), radial-gradient(circle at 100% 100%, #14b8a666, transparent 45%), linear-gradient(135deg, ${accent} 0%, #0a3d91 100%)`;
+  return `radial-gradient(circle at ${20 + (seed % 60)}% ${10 + ((seed >> 3) % 50)}%, rgba(255,255,255,.18), transparent 50%), linear-gradient(135deg, ${accent} 0%, ${accent}cc 100%)`;
 }
 
 function PostMeta({ post }: { post: BlogPost }) {
@@ -88,7 +88,7 @@ function PostCard({ post }: { post: BlogPost }) {
 function PostRow({ post }: { post: BlogPost }) {
   return (
     <Link href={`/blog/${post.slug}`} className="group flex gap-3 rounded-lg p-2 hover:bg-[#f7f8fa]">
-      <span className="mt-1 h-12 w-12 shrink-0 rounded-xl" style={{ background: coverArt(post.title, findCategory(post.category)?.accent ?? "#1668dc") }} />
+      <span className="mt-1 h-12 w-12 shrink-0 rounded-xl" style={{ background: coverArt(post.title, findCategory(post.category)?.accent ?? "#1f5fb4") }} />
       <span>
         <span className="line-clamp-2 text-[13px] font-semibold leading-5 text-[#172235] group-hover:text-brand-600">{post.title}</span>
         <span className="mt-1 block text-[11px] text-[#7a8495]">{formatBlogDate(post.publishedAt)}</span>

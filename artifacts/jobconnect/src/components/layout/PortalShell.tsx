@@ -134,7 +134,7 @@ export default function PortalShell(props: PortalShellProps) {
         data-testid={`portal-nav-${pathOf(item.href).split("/").filter(Boolean).join("-") || "home"}`}
         className={`group relative mb-0.5 flex items-center gap-2.5 rounded-lg px-3 ${dense ? "py-1.5" : "py-2"} text-[13px] font-medium transition-colors ${on ? "bg-white/[.09] text-white" : "text-slate-400 hover:bg-white/[.05] hover:text-white"}`}>
         {on && <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-brand-600" />}
-        <Icon className={`h-4 w-4 shrink-0 ${on ? "text-cyan-300" : ""}`} aria-hidden />
+        <Icon className={`h-4 w-4 shrink-0 ${on ? "text-sky-200" : ""}`} aria-hidden />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
         {item.external && <ExternalLink className="h-3 w-3 opacity-50" aria-hidden />}
         {badge !== undefined && <Badge value={badge} active={on} />}
@@ -150,7 +150,7 @@ export default function PortalShell(props: PortalShellProps) {
           <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5" aria-label="Về trang chủ CareerConnect.vn">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 font-display text-sm font-bold text-white">C</span>
             <span className="min-w-0">
-              <span className="block font-display text-[15px] font-bold leading-none tracking-tight text-white">CareerConnect<span className="text-cyan-300">.vn</span></span>
+              <span className="block font-display text-[15px] font-bold leading-none tracking-tight text-white">CareerConnect<span className="text-sky-200">.vn</span></span>
               <span className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-400"><span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />{meta.short}</span>
             </span>
           </Link>
@@ -174,7 +174,7 @@ export default function PortalShell(props: PortalShellProps) {
             {identity.extra && <div className="mt-2">{identity.extra}</div>}
           </div>
           {primaryAction && (
-            <Link href={primaryAction.href} className="mt-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[13px] font-semibold text-white shadow-[0_6px_20px_-8px_rgba(22,104,220,.8)] transition-colors hover:bg-brand-700">
+            <Link href={primaryAction.href} className="mt-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-600 text-[13px] font-semibold text-white shadow-[0_6px_20px_-8px_rgba(31,95,180,.8)] transition-colors hover:bg-brand-700">
               <primaryAction.icon className="h-4 w-4" aria-hidden />{primaryAction.label}
             </Link>
           )}
@@ -209,7 +209,7 @@ export default function PortalShell(props: PortalShellProps) {
           )}
           {onSignOut && (
             <button type="button" onClick={onSignOut} data-testid="portal-sign-out"
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate-400 hover:bg-brand-600/15 hover:text-cyan-300">
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate-400 hover:bg-brand-600/15 hover:text-sky-200">
               <LogOut className="h-4 w-4" aria-hidden />Đăng xuất
             </button>
           )}

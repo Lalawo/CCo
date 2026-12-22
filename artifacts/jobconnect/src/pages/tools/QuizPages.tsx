@@ -152,7 +152,7 @@ function ResultHeader({ eyebrow, title, subtitle, text }: { eyebrow: string; tit
   return (
     <Card className="bg-brand-950 text-white">
       <p className="text-xs font-semibold uppercase tracking-wider text-white/60">{eyebrow}</p>
-      <p className="mt-1 font-display text-3xl font-extrabold text-cyan-300" data-testid="quiz-result-title">{title}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold text-sky-200" data-testid="quiz-result-title">{title}</p>
       {subtitle && <p className="mt-1 text-sm font-semibold">{subtitle}</p>}
       <p className="mt-3 text-[13px] leading-6 text-white/80">{text}</p>
     </Card>
@@ -211,7 +211,7 @@ function EnneagramResult({ answers }: { answers: Answers }) {
     </Card>
     <Card>
       <h2 className="text-sm font-bold text-[#172235]">Điểm của cả 9 nhóm</h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">{ENNEAGRAM_ORDER.map(t => <Bar key={t} label={`${t}. ${ENNEAGRAM_PROFILES[t].name}`} value={scores[t]} color={t === primary ? "#1668dc" : "#2f3d57"} />)}</div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">{ENNEAGRAM_ORDER.map(t => <Bar key={t} label={`${t}. ${ENNEAGRAM_PROFILES[t].name}`} value={scores[t]} color={t === primary ? "#1f5fb4" : "#2f3d57"} />)}</div>
     </Card>
   </>;
 }

@@ -68,7 +68,7 @@ export default function StudentJobs() {
     <StudentLayout>
       <div className="max-w-5xl mx-auto space-y-5">
         {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-6 text-white">
+        <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 rounded-2xl p-6 text-white">
           <h1 className="text-xl font-extrabold mb-1">Việc làm sinh viên</h1>
           <p className="text-emerald-100 text-sm mb-4">Part-time · Internship · Campus Ambassador · Cộng tác viên · Fresher</p>
           <div className="flex gap-2 bg-white rounded-xl p-1.5">
@@ -102,7 +102,7 @@ export default function StudentJobs() {
 
             {/* AI badge */}
             <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-3 flex items-center gap-3">
-              <div className="w-9 h-9 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 bg-gradient-to-br from-emerald-700 to-emerald-600 rounded-xl flex items-center justify-center shrink-0">
                 <Bot className="w-5 h-5 text-white" />
               </div>
               <div className="flex-1 min-w-0">

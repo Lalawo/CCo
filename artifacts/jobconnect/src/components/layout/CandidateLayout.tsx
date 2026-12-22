@@ -116,7 +116,7 @@ export default function CandidateLayout({ children }: { children: ReactNode }) {
               <span className="text-slate-400">Hồ sơ hoàn thiện</span>
               <span className="font-bold text-white">{completeness}%</span>
             </div>
-            <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-teal-500" style={{ width: `${completeness}%` }} /></div>
+            <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-700" style={{ width: `${completeness}%` }} /></div>
             {(me.streakDays ?? 0) >= 2 && <Link href={`${base}/achievements`} className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-orange-300"><Flame className="h-3 w-3" />Chuỗi {me.streakDays} ngày hoạt động</Link>}
           </div>
         ),
