@@ -60,3 +60,19 @@ test("without a stored choice the default follows published data; an explicit ch
     Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow });
   }
 });
+
+test("real schools make the school list real by default, while the other admissions pages keep the demo fallback", () => {
+  const originalWindow = globalThis.window;
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: { getItem: () => null } } });
+  try {
+    setAdmissionsDefaultFromAvailability(false, true);
+    assert.equal(getAdmissionsDemoMode("/truong-hoc"), false);
+    assert.equal(getAdmissionsDemoMode("/truong-hoc/?q=BKA"), false);
+    for (const path of ["/diem-chuan", "/tuyen-sinh", "/truong-hoc/demo-001"]) assert.equal(getAdmissionsDemoMode(path), true);
+    setAdmissionsDefaultFromAvailability(false, false);
+    assert.equal(getAdmissionsDemoMode("/truong-hoc"), true, "no schools yet falls back to the demo");
+  } finally {
+    setAdmissionsDefaultFromAvailability(false);
+    Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow });
+  }
+});
