@@ -969,6 +969,10 @@ export const getPublishedWebsiteResponseDocumentHomeSearchSuggestionsItemMax = 4
 
 export const getPublishedWebsiteResponseDocumentHomeSearchSuggestionsMax = 5;
 
+export const getPublishedWebsiteResponseDocumentHomeHeroImagesItemMax = 1500000;
+
+export const getPublishedWebsiteResponseDocumentHomeHeroImagesMax = 5;
+
 export const getPublishedWebsiteResponseDocumentFooterIntroMax = 1000;
 
 export const getPublishedWebsiteResponseDocumentFooterCopyrightMax = 200;
@@ -1012,7 +1016,8 @@ export const GetPublishedWebsiteResponse = zod.object({
   "subtitle": zod.string().max(getPublishedWebsiteResponseDocumentHomeSubtitleMax),
   "ctaText": zod.string().max(getPublishedWebsiteResponseDocumentHomeCtaTextMax),
   "ctaHref": zod.string(),
-  "searchSuggestions": zod.array(zod.string().min(1).max(getPublishedWebsiteResponseDocumentHomeSearchSuggestionsItemMax)).max(getPublishedWebsiteResponseDocumentHomeSearchSuggestionsMax)
+  "searchSuggestions": zod.array(zod.string().min(1).max(getPublishedWebsiteResponseDocumentHomeSearchSuggestionsItemMax)).max(getPublishedWebsiteResponseDocumentHomeSearchSuggestionsMax),
+  "heroImages": zod.array(zod.string().max(getPublishedWebsiteResponseDocumentHomeHeroImagesItemMax)).max(getPublishedWebsiteResponseDocumentHomeHeroImagesMax).optional().describe('Ảnh nền cho từng slide trang chủ theo thứ tự. Chuỗi rỗng dùng ảnh mặc định. Nhận đường dẫn https, đường dẫn trong site (/...) hoặc ảnh tải lên dạng data URL.')
 }),
   "footer": zod.object({
   "intro": zod.string().max(getPublishedWebsiteResponseDocumentFooterIntroMax),
@@ -1055,6 +1060,10 @@ export const getAdminWebsiteResponseDraftHomeCtaTextMax = 80;
 export const getAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax = 40;
 
 export const getAdminWebsiteResponseDraftHomeSearchSuggestionsMax = 5;
+
+export const getAdminWebsiteResponseDraftHomeHeroImagesItemMax = 1500000;
+
+export const getAdminWebsiteResponseDraftHomeHeroImagesMax = 5;
 
 export const getAdminWebsiteResponseDraftFooterIntroMax = 1000;
 
@@ -1100,7 +1109,8 @@ export const GetAdminWebsiteResponse = zod.object({
   "subtitle": zod.string().max(getAdminWebsiteResponseDraftHomeSubtitleMax),
   "ctaText": zod.string().max(getAdminWebsiteResponseDraftHomeCtaTextMax),
   "ctaHref": zod.string(),
-  "searchSuggestions": zod.array(zod.string().min(1).max(getAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax)).max(getAdminWebsiteResponseDraftHomeSearchSuggestionsMax)
+  "searchSuggestions": zod.array(zod.string().min(1).max(getAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax)).max(getAdminWebsiteResponseDraftHomeSearchSuggestionsMax),
+  "heroImages": zod.array(zod.string().max(getAdminWebsiteResponseDraftHomeHeroImagesItemMax)).max(getAdminWebsiteResponseDraftHomeHeroImagesMax).optional().describe('Ảnh nền cho từng slide trang chủ theo thứ tự. Chuỗi rỗng dùng ảnh mặc định. Nhận đường dẫn https, đường dẫn trong site (/...) hoặc ảnh tải lên dạng data URL.')
 }),
   "footer": zod.object({
   "intro": zod.string().max(getAdminWebsiteResponseDraftFooterIntroMax),
@@ -1147,6 +1157,10 @@ export const saveAdminWebsiteBodyDocumentHomeSearchSuggestionsItemMax = 40;
 
 export const saveAdminWebsiteBodyDocumentHomeSearchSuggestionsMax = 5;
 
+export const saveAdminWebsiteBodyDocumentHomeHeroImagesItemMax = 1500000;
+
+export const saveAdminWebsiteBodyDocumentHomeHeroImagesMax = 5;
+
 export const saveAdminWebsiteBodyDocumentFooterIntroMax = 1000;
 
 export const saveAdminWebsiteBodyDocumentFooterCopyrightMax = 200;
@@ -1190,7 +1204,8 @@ export const SaveAdminWebsiteBody = zod.object({
   "subtitle": zod.string().max(saveAdminWebsiteBodyDocumentHomeSubtitleMax),
   "ctaText": zod.string().max(saveAdminWebsiteBodyDocumentHomeCtaTextMax),
   "ctaHref": zod.string(),
-  "searchSuggestions": zod.array(zod.string().min(1).max(saveAdminWebsiteBodyDocumentHomeSearchSuggestionsItemMax)).max(saveAdminWebsiteBodyDocumentHomeSearchSuggestionsMax)
+  "searchSuggestions": zod.array(zod.string().min(1).max(saveAdminWebsiteBodyDocumentHomeSearchSuggestionsItemMax)).max(saveAdminWebsiteBodyDocumentHomeSearchSuggestionsMax),
+  "heroImages": zod.array(zod.string().max(saveAdminWebsiteBodyDocumentHomeHeroImagesItemMax)).max(saveAdminWebsiteBodyDocumentHomeHeroImagesMax).optional().describe('Ảnh nền cho từng slide trang chủ theo thứ tự. Chuỗi rỗng dùng ảnh mặc định. Nhận đường dẫn https, đường dẫn trong site (/...) hoặc ảnh tải lên dạng data URL.')
 }),
   "footer": zod.object({
   "intro": zod.string().max(saveAdminWebsiteBodyDocumentFooterIntroMax),
@@ -1231,6 +1246,10 @@ export const saveAdminWebsiteResponseDraftHomeCtaTextMax = 80;
 export const saveAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax = 40;
 
 export const saveAdminWebsiteResponseDraftHomeSearchSuggestionsMax = 5;
+
+export const saveAdminWebsiteResponseDraftHomeHeroImagesItemMax = 1500000;
+
+export const saveAdminWebsiteResponseDraftHomeHeroImagesMax = 5;
 
 export const saveAdminWebsiteResponseDraftFooterIntroMax = 1000;
 
@@ -1276,7 +1295,8 @@ export const SaveAdminWebsiteResponse = zod.object({
   "subtitle": zod.string().max(saveAdminWebsiteResponseDraftHomeSubtitleMax),
   "ctaText": zod.string().max(saveAdminWebsiteResponseDraftHomeCtaTextMax),
   "ctaHref": zod.string(),
-  "searchSuggestions": zod.array(zod.string().min(1).max(saveAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax)).max(saveAdminWebsiteResponseDraftHomeSearchSuggestionsMax)
+  "searchSuggestions": zod.array(zod.string().min(1).max(saveAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax)).max(saveAdminWebsiteResponseDraftHomeSearchSuggestionsMax),
+  "heroImages": zod.array(zod.string().max(saveAdminWebsiteResponseDraftHomeHeroImagesItemMax)).max(saveAdminWebsiteResponseDraftHomeHeroImagesMax).optional().describe('Ảnh nền cho từng slide trang chủ theo thứ tự. Chuỗi rỗng dùng ảnh mặc định. Nhận đường dẫn https, đường dẫn trong site (/...) hoặc ảnh tải lên dạng data URL.')
 }),
   "footer": zod.object({
   "intro": zod.string().max(saveAdminWebsiteResponseDraftFooterIntroMax),
@@ -1329,6 +1349,10 @@ export const publishAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax = 40;
 
 export const publishAdminWebsiteResponseDraftHomeSearchSuggestionsMax = 5;
 
+export const publishAdminWebsiteResponseDraftHomeHeroImagesItemMax = 1500000;
+
+export const publishAdminWebsiteResponseDraftHomeHeroImagesMax = 5;
+
 export const publishAdminWebsiteResponseDraftFooterIntroMax = 1000;
 
 export const publishAdminWebsiteResponseDraftFooterCopyrightMax = 200;
@@ -1373,7 +1397,8 @@ export const PublishAdminWebsiteResponse = zod.object({
   "subtitle": zod.string().max(publishAdminWebsiteResponseDraftHomeSubtitleMax),
   "ctaText": zod.string().max(publishAdminWebsiteResponseDraftHomeCtaTextMax),
   "ctaHref": zod.string(),
-  "searchSuggestions": zod.array(zod.string().min(1).max(publishAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax)).max(publishAdminWebsiteResponseDraftHomeSearchSuggestionsMax)
+  "searchSuggestions": zod.array(zod.string().min(1).max(publishAdminWebsiteResponseDraftHomeSearchSuggestionsItemMax)).max(publishAdminWebsiteResponseDraftHomeSearchSuggestionsMax),
+  "heroImages": zod.array(zod.string().max(publishAdminWebsiteResponseDraftHomeHeroImagesItemMax)).max(publishAdminWebsiteResponseDraftHomeHeroImagesMax).optional().describe('Ảnh nền cho từng slide trang chủ theo thứ tự. Chuỗi rỗng dùng ảnh mặc định. Nhận đường dẫn https, đường dẫn trong site (/...) hoặc ảnh tải lên dạng data URL.')
 }),
   "footer": zod.object({
   "intro": zod.string().max(publishAdminWebsiteResponseDraftFooterIntroMax),

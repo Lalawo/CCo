@@ -260,6 +260,9 @@
 .cc-hero-slide.is-active .cc-hero-item { opacity: 1; transform: none; }
 .cc-hero-progress { width: 0; animation-name: cc-hero-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
 @keyframes cc-hero-progress { from { width: 0; } to { width: 100%; } }
+.cc-hero-image img { transform: scale(1.03); transition: transform 9s ease-out; }
+.cc-hero-image.is-active img { transform: scale(1.1); }
 @media (prefers-reduced-motion: reduce) {
   .cc-hero-slide .cc-hero-item { transform: none; transition: opacity .2s linear; }
+  .cc-hero-image img, .cc-hero-image.is-active img { transform: none; transition: none; }
 }

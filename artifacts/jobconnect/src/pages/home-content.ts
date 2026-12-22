@@ -277,77 +277,96 @@ export type HomeHeroSlide = {
   subtitle: string;
   /** Tailwind gradient stops for the accent line. */
   accentClass: string;
-  /** Two background glows, as CSS colours, so each slide has its own light. */
-  glow: [string, string];
   primary: { label: string; href: string };
   secondary?: { label: string; href: string };
+  /** Background picture. Defaults to the artwork in `public/hero/`; Website Management can replace it. */
+  image: string;
 };
+
+const heroArt = (id: string) => `${import.meta.env?.BASE_URL ?? "/"}hero/${id}.webp`;
+
+/** Same rule as the API: empty, a site path, an https URL, or an uploaded JPG/PNG/WebP. */
+export function isHeroImageSource(value: string): boolean {
+  if (/^\/(?!\/)[^\s"'<>]*$/.test(value)) return true;
+  if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return true;
+  return /^https:\/\/[^\s"'<>]+$/.test(value);
+}
 
 /** Slides after the first. Every link points to a page that exists today. */
 export const HOME_HERO_SLIDES: HomeHeroSlide[] = [
   {
     id: "internship",
+    image: heroArt("internship"),
     badge: "Dành cho sinh viên",
     title: "Thực tập đúng ngành.",
     accent: "Việc đầu tiên vững vàng.",
     subtitle: "Ứng tuyển thực tập tại doanh nghiệp, theo dõi hồ sơ trên một trang, chuẩn bị CV và phỏng vấn với cẩm nang miễn phí.",
     accentClass: "from-sky-400 via-cyan-300 to-emerald-300",
-    glow: ["rgba(14,165,233,.28)", "rgba(16,185,129,.18)"],
     primary: { label: "Tìm việc thực tập", href: "/thuc-tap" },
     secondary: { label: "Việc cho người mới", href: "/viec-lam?cap-bac=fresher" },
   },
   {
     id: "admissions",
+    image: heroArt("admissions"),
     badge: "Tuyển sinh đại học",
     title: "Chọn ngành, chọn trường.",
     accent: "Thấy trước cơ hội việc làm.",
     subtitle: "Tra điểm chuẩn nhiều năm, so sánh trường và xem ngành bạn chọn đang được doanh nghiệp tuyển dụng ra sao.",
     accentClass: "from-amber-300 via-orange-300 to-rose-300",
-    glow: ["rgba(245,158,11,.26)", "rgba(244,63,94,.16)"],
     primary: { label: "Tra cứu điểm chuẩn", href: "/diem-chuan" },
     secondary: { label: "So sánh trường", href: "/so-sanh/truong-hoc" },
   },
   {
     id: "tools",
+    image: heroArt("tools"),
     badge: "Công cụ miễn phí",
     title: "Hiểu mình hơn.",
     accent: "Biết giá trị của mình.",
     subtitle: "Trắc nghiệm MBTI, Holland để tìm nhóm nghề hợp với bạn. Tính lương Gross\u00a0–\u00a0Net và BHXH một lần theo quy định mới.",
     accentClass: "from-violet-300 via-fuchsia-300 to-pink-300",
-    glow: ["rgba(139,92,246,.30)", "rgba(236,72,153,.16)"],
     primary: { label: "Làm trắc nghiệm", href: "/cong-cu/trac-nghiem-tinh-cach" },
     secondary: { label: "Tính lương Gross – Net", href: "/cong-cu/tinh-luong-gross-net" },
   },
   {
     id: "employer",
+    image: heroArt("employer"),
     badge: "Dành cho nhà tuyển dụng",
     title: "Đăng tin miễn phí.",
     accent: "Gặp đúng người sớm hơn.",
     subtitle: "Đăng tin, quản lý hồ sơ theo từng vòng tuyển và tiếp cận sinh viên từ các trường đối tác.",
     accentClass: "from-[#ff8aa2] via-[#ff6a5e] to-[#ffa93e]",
-    glow: ["rgba(189,30,70,.30)", "rgba(255,122,89,.18)"],
     primary: { label: "Đăng tin tuyển dụng", href: "/dang-tin" },
     secondary: { label: "Giải pháp cho nhà tuyển dụng", href: "/nha-tuyen-dung" },
   },
 ];
 
 /** The full slide list: the saved hero copy first, then the rotating slides. */
-export function getHomeHeroSlides(hero: Pick<WebsiteDocumentHome, "title" | "accent" | "subtitle">): HomeHeroSlide[] {
-  return [
+export function getHomeHeroSlides(
+  hero: Pick<WebsiteDocumentHome, "title" | "accent" | "subtitle">,
+  images: readonly string[] = [],
+): HomeHeroSlide[] {
+  const slides: HomeHeroSlide[] = [
     {
       id: "main",
+      image: heroArt("main"),
       badge: "Nền tảng hướng nghiệp toàn diện tại Việt Nam",
       title: hero.title,
       accent: hero.accent,
       subtitle: hero.subtitle,
       accentClass: "from-[#e0264f] via-[#ff6a5e] to-[#ffa93e]",
-      glow: ["rgba(189,30,70,.22)", "rgba(49,46,129,.32)"],
-      primary: { label: "Xem việc làm mới", href: "/viec-lam" },
+        primary: { label: "Xem việc làm mới", href: "/viec-lam" },
       secondary: { label: "Tạo hồ sơ miễn phí", href: "/sign-up" },
     },
     ...HOME_HERO_SLIDES,
   ];
+  return slides.map((slide, index) => {
+    const custom = images[index]?.trim();
+    return custom && isHeroImageSource(custom) ? { ...slide, image: custom } : slide;
+  });
 }
+
+/** Names shown next to each image field in Website Management, in slide order. */
+export const HOME_HERO_SLIDE_NAMES = ["Slide 1: tiêu đề chính", "Slide 2: sinh viên, thực tập", "Slide 3: tuyển sinh", "Slide 4: công cụ miễn phí", "Slide 5: nhà tuyển dụng"];
 
 /** Seconds each slide stays before the next one; long enough to read two lines. */
 export const HOME_HERO_SLIDE_MS = 6500;

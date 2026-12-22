@@ -101,4 +101,18 @@ test("duplicate slugs and empty published pages fail, HTML remains plain text", 
   assert.ok(websiteDocumentIssues(doc, true).some(issue => issue.includes("chưa có nội dung")));
   page.body = "<script>alert(1)</script>";
   assert.equal(websiteDocumentSchema.parse({ ...doc, pages: [page] }).pages[0].body, page.body);
+});test("hero slide images accept site paths, https and uploaded pictures, and nothing else", () => {
+  const legacyDocument = JSON.parse(JSON.stringify(initialWebsiteDocument()));
+  delete legacyDocument.home.heroImages;
+  assert.deepEqual(websiteDocumentSchema.parse(legacyDocument).home.heroImages, []);
+
+  const doc = initialWebsiteDocument();
+  doc.home.heroImages = ["", "/hero/main.webp", "https://cdn.example.vn/banner.jpg", "data:image/webp;base64,UklGRg=="];
+  assert.equal(websiteDocumentSchema.safeParse(doc).success, true);
+  for (const bad of ["javascript:alert(1)", "http://example.vn/a.jpg", "//evil.example/a.jpg", "data:image/svg+xml;base64,PHN2Zz4=", "/a.jpg\" onerror=\"x"]) {
+    doc.home.heroImages = [bad];
+    assert.equal(websiteDocumentSchema.safeParse(doc).success, false, bad);
+  }
+  doc.home.heroImages = Array.from({ length: 6 }, () => "");
+  assert.equal(websiteDocumentSchema.safeParse(doc).success, false);
 });

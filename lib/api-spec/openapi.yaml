@@ -2147,6 +2147,11 @@ components:
               type: array
               maxItems: 5
               items: { type: string, minLength: 1, maxLength: 40 }
+            heroImages:
+              type: array
+              maxItems: 5
+              description: Ảnh nền cho từng slide trang chủ theo thứ tự. Chuỗi rỗng dùng ảnh mặc định. Nhận đường dẫn https, đường dẫn trong site (/...) hoặc ảnh tải lên dạng data URL.
+              items: { type: string, maxLength: 1500000 }
         footer:
           type: object
           required: [intro, copyright]

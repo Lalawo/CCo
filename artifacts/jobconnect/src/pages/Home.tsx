@@ -51,7 +51,7 @@ export default function Home() {
   return (
     <PublicLayout>
       <div className="overflow-hidden bg-white text-[#172235]">
-        <HeroSection heroContent={getHomepageHeroContent(website.data?.document.home)} statValue={statValue} />
+        <HeroSection heroContent={getHomepageHeroContent(website.data?.document.home)} heroImages={website.data?.document.home.heroImages} statValue={statValue} />
         <RolePathsSection />
         <FeaturedPostingsSection />
         <IndustriesSection />
@@ -138,8 +138,9 @@ function Monogram({ name, logo, className = "h-12 w-12 text-base" }: { name: str
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
 
-function HeroSection({ heroContent, statValue }: {
+function HeroSection({ heroContent, heroImages, statValue }: {
   heroContent: ReturnType<typeof getHomepageHeroContent>;
+  heroImages: string[] | undefined;
   statValue: (key: HeroStatKey) => string;
 }) {
   const [, navigate] = useLocation();
@@ -152,7 +153,7 @@ function HeroSection({ heroContent, statValue }: {
     const rest = all.filter((p) => !featured.includes(p)).sort((a, b) => a.name.localeCompare(b.name, "vi"));
     return { featured, rest };
   }, [meta.data]);
-  const slides = useMemo(() => getHomeHeroSlides(heroContent), [heroContent.title, heroContent.accent, heroContent.subtitle]);
+  const slides = useMemo(() => getHomeHeroSlides(heroContent, heroImages), [heroContent.title, heroContent.accent, heroContent.subtitle, heroImages]);
   const slider = useHeroSlider(slides.length);
 
   return (
@@ -165,18 +166,20 @@ function HeroSection({ heroContent, statValue }: {
       onFocusCapture={() => slider.setFocused(true)}
       onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) slider.setFocused(false); }}
     >
+      {/* One picture per slide, cross-fading; the active one drifts slowly so the hero never feels static. */}
       {slides.map((slide, index) => (
-        <div key={slide.id} aria-hidden className={`pointer-events-none absolute inset-0 -z-10 transition-opacity duration-1000 ${index === slider.index ? "opacity-100" : "opacity-0"}`}>
-          <div className="cc-float absolute -left-40 bottom-[-12rem] h-[30rem] w-[30rem] rounded-full blur-2xl" style={{ backgroundColor: slide.glow[1] }} />
-          <div className="absolute -right-32 top-0 h-[38rem] w-[38rem] rounded-full blur-2xl" style={{ backgroundColor: slide.glow[0] }} />
+        <div key={slide.id} aria-hidden className={`cc-hero-image pointer-events-none absolute inset-0 -z-20 hidden transition-opacity lg:block duration-1000 ${index === slider.index ? "is-active opacity-100" : "opacity-0"}`} data-testid={`home-hero-image-${slide.id}`}>
+          <img src={slide.image} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover object-right" />
         </div>
       ))}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[.06] [background-image:radial-gradient(white_1px,transparent_1.4px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+      {/* Keeps the words readable on any picture: dark on the text side, lighter where the picture shows. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden lg:block lg:bg-[linear-gradient(90deg,rgba(2,6,23,.92)_0%,rgba(2,6,23,.78)_34%,rgba(2,6,23,.25)_60%,rgba(2,6,23,0)_80%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-gradient-to-t from-slate-950/85 to-transparent" />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl pb-24 pt-12 sm:pb-28 sm:pt-16">
-        <div className="mx-auto max-w-4xl text-center">
+        <div className="mx-auto max-w-4xl text-center lg:max-w-none">
           <div
-            className="relative"
+            className="relative lg:max-w-[540px] lg:text-left"
             role="region"
             aria-roledescription="carousel"
             aria-label="Giới thiệu CareerConnect"
@@ -200,16 +203,17 @@ function HeroSection({ heroContent, statValue }: {
                     className={`cc-hero-slide [grid-area:1/1] ${active ? "is-active" : "pointer-events-none"}`}
                     data-testid={`home-hero-slide-${slide.id}`}
                   >
+                    <img src={slide.image} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" className="cc-hero-item mx-auto mb-5 aspect-[16/10] w-full max-w-md rounded-2xl object-cover object-right shadow-[0_24px_50px_-24px_rgba(0,0,0,.9)] ring-1 ring-white/10 sm:aspect-[16/9] lg:hidden" data-testid={`home-hero-banner-${slide.id}`} />
                     <span className="cc-hero-item inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-4 py-1.5 text-xs font-semibold text-white/85 sm:text-sm">
                       <span className="h-2 w-2 rounded-full bg-emerald-500" /> {slide.badge}
                     </span>
-                    <Heading id={index === 0 ? "home-hero-title" : undefined} className="cc-hero-item mx-auto mt-6 max-w-4xl font-display text-[38px] font-extrabold leading-[1.06] tracking-[-.05em] [transition-delay:80ms] sm:text-6xl lg:text-7xl">
+                    <Heading id={index === 0 ? "home-hero-title" : undefined} className="cc-hero-item mx-auto mt-5 max-w-4xl font-display text-[32px] font-extrabold leading-[1.06] tracking-[-.05em] [transition-delay:80ms] sm:text-6xl lg:mx-0 lg:text-[54px]">
                       {slide.title}
                       <br />
                       <span className={`bg-gradient-to-r ${slide.accentClass} bg-clip-text text-transparent`}>{slide.accent}</span>
                     </Heading>
-                    {slide.subtitle && <p className="cc-hero-item mx-auto mt-6 max-w-2xl whitespace-pre-line text-[15px] leading-7 text-[#b8c0d2] [transition-delay:160ms] sm:text-lg sm:leading-8">{slide.subtitle}</p>}
-                    <div className="cc-hero-item mt-7 flex flex-wrap items-center justify-center gap-2.5 [transition-delay:240ms] sm:gap-3">
+                    {slide.subtitle && <p className="cc-hero-item mx-auto mt-6 max-w-2xl whitespace-pre-line lg:mx-0 text-[15px] leading-7 text-[#b8c0d2] [transition-delay:160ms] sm:text-lg sm:leading-8">{slide.subtitle}</p>}
+                    <div className="cc-hero-item mt-7 flex flex-wrap items-center justify-center gap-2.5 [transition-delay:240ms] sm:gap-3 lg:justify-start">
                       <Link href={slide.primary.href} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0f1a33] shadow-[0_12px_30px_-12px_rgba(255,255,255,.5)] transition hover:-translate-y-0.5 hover:bg-white/90" data-testid={`link-home-hero-${slide.id}-primary`}>
                         {slide.primary.label} <ArrowRight className="h-4 w-4" />
                       </Link>
@@ -224,7 +228,7 @@ function HeroSection({ heroContent, statValue }: {
               })}
             </div>
 
-            <div className="mt-7 flex items-center justify-center gap-3">
+            <div className="mt-7 flex items-center justify-center gap-3 lg:justify-start">
               <button type="button" onClick={slider.prev} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:border-white/50 hover:text-white" aria-label="Slide trước" data-testid="button-home-hero-prev">
                 <ChevronLeft className="h-4 w-4" />
               </button>
