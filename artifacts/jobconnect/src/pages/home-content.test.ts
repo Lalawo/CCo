@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { applyTestimonialEdit, canApproveTestimonial } from "./super-admin/WebsiteManagement/testimonial-utils.ts";
 import {
@@ -144,4 +144,19 @@ test("hero slider can be paused and respects reduced motion", () => {
   assert.match(source, /prefers-reduced-motion: reduce/);
   assert.match(source, /button-home-hero-toggle/);
   assert.match(source, /inert=\{!active\}/);
+});
+
+test("each hero slide has a picture, and saved pictures replace the defaults only when they are safe", () => {
+  const hero = getHomepageHeroContent(undefined);
+  const defaults = getHomeHeroSlides(hero);
+  for (const slide of defaults) {
+    assert.match(slide.image, /hero\/[a-z]+\.webp$/);
+    assert.ok(existsSync(new URL(`../../public/hero/${slide.id}.webp`, import.meta.url)), `${slide.id}.webp is missing`);
+  }
+  const custom = getHomeHeroSlides(hero, ["https://cdn.example.vn/a.jpg", "", "javascript:alert(1)", "data:image/png;base64,iVBORw0KGgo="]);
+  assert.equal(custom[0].image, "https://cdn.example.vn/a.jpg");
+  assert.equal(custom[1].image, defaults[1].image);
+  assert.equal(custom[2].image, defaults[2].image);
+  assert.equal(custom[3].image, "data:image/png;base64,iVBORw0KGgo=");
+  assert.equal(custom[4].image, defaults[4].image);
 });

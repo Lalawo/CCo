@@ -9,6 +9,17 @@ export const DEFAULT_HOME_SEARCH_SUGGESTIONS = [
   "Marketing",
   "Phân tích dữ liệu",
 ];
+/** Empty (use the built-in artwork), an https URL, a site path, or an uploaded JPG/PNG/WebP as a data URL. */
+export function isHeroImageSource(value: string): boolean {
+  if (value === "") return true;
+  if (/^\/(?!\/)[^\s"'<>]*$/.test(value)) return true;
+  if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return true;
+  try {
+    return new URL(value).protocol === "https:" && !/[\s"'<>]/.test(value);
+  } catch {
+    return false;
+  }
+}
 const websiteTestimonialSchema = z.object({
   id: identifier,
   quote: z.string().max(1200),
@@ -36,6 +47,9 @@ export const websiteDocumentSchema = z.object({
     ctaHref: z.string().min(1).max(2048),
     searchSuggestions: z.array(z.string().trim().min(1).max(40)).max(5)
       .default(() => [...DEFAULT_HOME_SEARCH_SUGGESTIONS]),
+    heroImages: z.array(z.string().max(1_500_000).refine(isHeroImageSource, {
+      message: "Ảnh slide phải là đường dẫn https, đường dẫn trong site hoặc ảnh JPG, PNG, WebP tải lên.",
+    })).max(5).default([]),
   }).strict(),
   footer: z.object({ intro: z.string().max(1000), copyright: z.string().max(200) }).strict(),
   testimonials: z.array(websiteTestimonialSchema).max(50).default([]),
@@ -128,6 +142,7 @@ export function initialWebsiteDocument(): WebsiteDocument {
       subtitle: "Nền tảng kết nối Sinh viên ↔ Doanh nghiệp ↔ Trường học.\nKhám phá cơ hội học tập, Company Tour và tuyển dụng.",
       ctaText: "Khám phá tuyển sinh", ctaHref: "/tuyen-sinh",
       searchSuggestions: [...DEFAULT_HOME_SEARCH_SUGGESTIONS],
+      heroImages: [],
     },
     footer: { intro: "Kết nối thông tin học tập và cơ hội nghề nghiệp cho người học, ứng viên, trường học và doanh nghiệp.", copyright: "© 2026 CareerConnect.vn" },
     testimonials: [],

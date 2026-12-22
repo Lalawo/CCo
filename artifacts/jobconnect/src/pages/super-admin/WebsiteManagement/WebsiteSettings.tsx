@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { useWebsiteEditor, getErrorMessage, type EditorTab } from "./website-api";
 import { applyTestimonialEdit, canApproveTestimonial } from "./testimonial-utils";
+import { HeroImagesEditor, heroImagesInvalid } from "./HeroImagesEditor";
 
 const tabs: { id: EditorTab; label: string; icon: typeof MenuIcon }[] = [
   { id: "menus", label: "Điều hướng", icon: MenuIcon },
@@ -151,6 +152,7 @@ export default function WebsiteSettings() {
   const unsafeDestination = document && [...document.menus.map((menu) => menu.href), document.home.ctaHref]
     .some((href) => href !== null && href !== undefined && !/^https:\/\/[^/]+/i.test(href) && !validInternalLinks.has(href));
   const invalidHomeSearchSuggestions = Boolean(document?.home.searchSuggestions.some((term) => !term.trim()));
+  const invalidHeroImages = heroImagesInvalid(document?.home.heroImages);
 
   const updateMenu = (id: string, patch: Partial<WebsiteMenu>) =>
     editor.setDoc((current) => ({ ...current, menus: current.menus.map((menu) => menu.id === id ? { ...menu, ...patch } : menu) }));
@@ -219,7 +221,7 @@ export default function WebsiteSettings() {
   };
   const save = async () => {
     setSuccessMessage("");
-    if (!editor.canManage || editor.stale || unsafeDestination || invalidHomeSearchSuggestions) return;
+    if (!editor.canManage || editor.stale || unsafeDestination || invalidHomeSearchSuggestions || invalidHeroImages) return;
     const ok = await editor.commit();
     if (ok) {
       setSuccessMessage("Bản nháp website đã được lưu.");
@@ -228,7 +230,7 @@ export default function WebsiteSettings() {
   };
   const publish = async () => {
     setSuccessMessage("");
-    if (unsafeDestination || editor.stale || invalidHomeSearchSuggestions) return;
+    if (unsafeDestination || editor.stale || invalidHomeSearchSuggestions || invalidHeroImages) return;
     const ok = await editor.commit(true);
     if (ok) {
       setSuccessMessage("Phiên bản mới đã được xuất bản.");
@@ -256,10 +258,10 @@ export default function WebsiteSettings() {
           <Button variant="outline" size="sm" data-testid="button-reload-website" onClick={() => editor.dirty ? setConfirmReload(true) : editor.replaceFromServer()} disabled={!document} className="gap-2 border-[#d7dee8] text-[#394b63]">
             <RefreshCw className="h-4 w-4" /> Tải lại
           </Button>
-          <Button size="sm" data-testid="button-save-website" onClick={save} disabled={!editor.canManage || !editor.dirty || editor.isBusy || editor.stale || Boolean(unsafeDestination) || invalidHomeSearchSuggestions} className="gap-2 bg-[#14243d] text-white hover:bg-[#223958]">
+          <Button size="sm" data-testid="button-save-website" onClick={save} disabled={!editor.canManage || !editor.dirty || editor.isBusy || editor.stale || Boolean(unsafeDestination) || invalidHomeSearchSuggestions || invalidHeroImages} className="gap-2 bg-[#14243d] text-white hover:bg-[#223958]">
             {editor.saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Lưu nháp
           </Button>
-          <Button size="sm" data-testid="button-publish-website" onClick={publish} disabled={!editor.canManage || editor.isBusy || editor.stale || Boolean(unsafeDestination) || invalidHomeSearchSuggestions || (!editor.dirty && editor.adminQuery.data?.publishedRevision === editor.adminQuery.data?.revision)} className="gap-2 bg-[#b5323e] text-white hover:bg-[#982a35]">
+          <Button size="sm" data-testid="button-publish-website" onClick={publish} disabled={!editor.canManage || editor.isBusy || editor.stale || Boolean(unsafeDestination) || invalidHomeSearchSuggestions || invalidHeroImages || (!editor.dirty && editor.adminQuery.data?.publishedRevision === editor.adminQuery.data?.revision)} className="gap-2 bg-[#b5323e] text-white hover:bg-[#982a35]">
             <Globe2 className="h-4 w-4" /> Xuất bản
           </Button>
         </div>
@@ -289,6 +291,11 @@ export default function WebsiteSettings() {
       {invalidHomeSearchSuggestions && (
         <p className="rounded-lg border border-[#efd5d2] bg-[#fff7f6] p-3 text-sm text-[#8b3d39]" role="alert" data-testid="status-home-search-invalid">
           Hãy điền hoặc xóa từ khóa gợi ý đang để trống trước khi lưu hay xuất bản.
+        </p>
+      )}
+      {invalidHeroImages && (
+        <p className="rounded-lg border border-[#efd5d2] bg-[#fff7f6] p-3 text-sm text-[#8b3d39]" role="alert" data-testid="status-home-hero-images-invalid">
+          Đường dẫn ảnh slide phải bắt đầu bằng https:// hoặc /. Sửa hoặc xóa trước khi lưu hay xuất bản.
         </p>
       )}
       {(editor.saveError || editor.publishError) && (
@@ -419,6 +426,7 @@ export default function WebsiteSettings() {
                       <Plus className="mr-2 h-4 w-4" /> Thêm từ khóa
                     </Button>
                   </div>
+                  <HeroImagesEditor value={document.home.heroImages} onChange={(heroImages) => editor.setDoc((current) => ({ ...current, home: { ...current.home, heroImages } }))} />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Nhãn nút CTA"><Input data-testid="input-home-cta-text" maxLength={80} value={document.home.ctaText} onChange={(e) => editor.setDoc((current) => ({ ...current, home: { ...current.home, ctaText: e.target.value } }))} /></Field>
                     <Field label="Đường dẫn CTA"><DestinationInput testId="input-home-cta-href" value={document.home.ctaHref} onChange={(href) => editor.setDoc((current) => ({ ...current, home: { ...current.home, ctaHref: href } }))} pages={document.pages} /></Field>

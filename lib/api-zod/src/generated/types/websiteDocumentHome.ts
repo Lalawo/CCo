@@ -22,4 +22,10 @@ export type WebsiteDocumentHome = {
      * @items.maxLength 40
      */
   searchSuggestions: string[];
+  /**
+     * Ảnh nền cho từng slide trang chủ theo thứ tự. Chuỗi rỗng dùng ảnh mặc định. Nhận đường dẫn https, đường dẫn trong site (/...) hoặc ảnh tải lên dạng data URL.
+     * @maxItems 5
+     * @items.maxLength 1500000
+     */
+  heroImages?: string[];
 };
