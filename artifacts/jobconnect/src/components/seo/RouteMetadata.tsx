@@ -185,7 +185,7 @@ const PORTAL_LABELS: Record<string, string> = {
   "/super-admin/content-settings": "Cài đặt nội dung",
   "/super-admin/email-templates": "Mẫu email",
   "/super-admin/media": "Thư viện media",
-  "/super-admin/job-crawler": "Nguồn tin tuyển dụng",
+  "/super-admin/job-crawler": "Thu thập tin tuyển dụng",
   "/super-admin/content": "Quản lý nội dung",
   "/super-admin/website-content": "Nội dung website",
   "/super-admin/payments": "Thanh toán",
