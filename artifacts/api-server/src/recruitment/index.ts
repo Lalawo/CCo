@@ -11,6 +11,8 @@ import { internshipConfirmationRoutes, internshipEmployerRoutes, internshipMeRou
 import { internshipOpsEmployerRoutes, internshipOpsMeRoutes, internshipOpsPublicRoutes, internshipOpsSchoolRoutes } from "./internship-ops-routes";
 import { internshipRequestEmployerRoutes, internshipRequestMeRoutes, internshipRequestPublicRoutes } from "./internship-request-routes";
 import { socialPublicRoutes } from "./social-routes";
+import { admissionsEditorRoutes } from "./admissions-editor-routes";
+import { admissionsReviewRoutes } from "./admissions-review-routes";
 import { admissionsPublicRoutes, admissionsSchoolRoutes } from "./admissions-routes";
 
 /**
@@ -31,6 +33,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2/school", internshipSchoolRoutes(auth));
   router.use("/v2/school", internshipOpsSchoolRoutes(auth));
   router.use("/v2/school", admissionsSchoolRoutes(auth));
+  router.use("/v2/school", admissionsEditorRoutes(auth));
   router.use("/v2", admissionsPublicRoutes(auth));
   router.use("/v2", internshipConfirmationRoutes());
   router.use("/v2", internshipOpsPublicRoutes(auth));
@@ -44,6 +47,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   const me = meRoutes(auth);
   me.use(engagementMeRoutes()); // shares the sign-in requirement and write limit of the /me router
   router.use("/v2", me);
+  router.use("/admin/recruitment/admission-scores", admissionsReviewRoutes(auth));
   router.use("/admin/recruitment", adminRecruitmentRoutes());
   router.use(recruitmentErrorHandler);
   return router;

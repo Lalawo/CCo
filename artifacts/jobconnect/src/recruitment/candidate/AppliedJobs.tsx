@@ -42,7 +42,7 @@ function Content({ initialTab }: { initialTab: string }) {
       <div className="mb-4 flex flex-wrap gap-1.5" role="tablist">
         {TABS.map(([key, label, st]) => {
           const count = (applications.data ?? []).filter((a) => st.length === 0 || st.includes(a.stage)).length;
-          return <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${tab === key ? "border-violet-600 bg-violet-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>{label} ({count})</button>;
+          return <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${tab === key ? "border-[#141d2f] bg-[#141d2f] text-white" : "border-slate-300 bg-white text-slate-700"}`}>{label} ({count})</button>;
         })}
       </div>
       {applications.isLoading ? <Spinner /> : applications.isError ? <ErrorNote error={applications.error} onRetry={() => applications.refetch()} /> : rows.length === 0 ? (

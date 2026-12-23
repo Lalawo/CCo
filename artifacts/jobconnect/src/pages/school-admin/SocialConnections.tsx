@@ -68,7 +68,7 @@ export default function SocialConnections() {
         {/* Header */}
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#bd1e46] to-[#bd1e46] flex items-center justify-center">
               <Share2 className="w-4 h-4 text-white" />
             </div>
             Kết nối Mạng xã hội
@@ -79,9 +79,9 @@ export default function SocialConnections() {
         </div>
 
         {/* Info banner */}
-        <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 flex items-start gap-3">
-          <Info className="w-4 h-4 text-violet-600 shrink-0 mt-0.5" />
-          <div className="text-sm text-violet-700">
+        <div className="bg-[#fdf3f5] border border-[#efb8c5] rounded-2xl p-4 flex items-start gap-3">
+          <Info className="w-4 h-4 text-[#bd1e46] shrink-0 mt-0.5" />
+          <div className="text-sm text-[#a3193c]">
             <p className="font-semibold mb-0.5">Cách hoạt động</p>
             <p>Khi doanh nghiệp đăng tin tuyển dụng hoặc có sự kiện Campus liên quan đến trường bạn, hệ thống sẽ tự động đăng thông báo lên các kênh đã kết nối. Mọi nội dung được kiểm duyệt bởi CareerConnect Super Admin.</p>
           </div>
@@ -129,7 +129,7 @@ export default function SocialConnections() {
                   <div className="flex items-center gap-2 shrink-0">
                     {!p.connected && (
                       <Button size="sm" onClick={() => handleConnect(p.id)} disabled={connecting === p.id}
-                        className="bg-violet-600 hover:bg-violet-700 text-white">
+                        className="bg-[#bd1e46] hover:bg-[#a3193c] text-white">
                         {connecting === p.id
                           ? <><RefreshCw className="w-3.5 h-3.5 mr-1.5 animate-spin" />Đang kết nối...</>
                           : <><Plus className="w-3.5 h-3.5 mr-1.5" />Kết nối OAuth</>}

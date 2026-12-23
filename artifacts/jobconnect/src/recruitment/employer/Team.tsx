@@ -51,7 +51,7 @@ function Content() {
         <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {members.data?.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-3 p-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">{initials(m.fullName)}</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fdf0f3] text-sm font-bold text-[#bd1e46]">{initials(m.fullName)}</span>
               <div className="min-w-0 flex-1"><p className="font-semibold text-slate-900">{m.fullName}</p><p className="truncate text-sm text-slate-500">{m.email} · thêm ngày {formatDate(m.createdAt)}</p></div>
               {!m.joined && <Badge variant="outline">Chưa đăng nhập lần đầu</Badge>}
               <Badge variant="secondary">{ROLE_LABEL[m.role] ?? m.role}</Badge>

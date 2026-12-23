@@ -31,7 +31,7 @@ function Content() {
   const [posting, setPosting] = useState(params.get("posting") ?? "");
   const [openId, setOpenId] = useState<string | null>(params.get("application"));
   const list = useOwnerApplications(owner, { stage: stage || undefined, posting: posting || undefined, pageSize: 100 });
-  const postings = useOwnerPostings(owner, {});
+  const postings = useOwnerPostings(owner, { pageSize: 100 });
   const counts = list.data?.stageCounts ?? {};
   const total = Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
   const [view, setView] = useState<"list" | "board">(() => (localStorage.getItem("cc_ats_view") === "board" ? "board" : "list"));
@@ -52,18 +52,18 @@ function Content() {
       </div>
       {view === "board" ? (list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : <Board items={list.data?.items ?? []} counts={counts} onOpen={setOpenId} />) : <>
       <div className="mb-4 flex flex-wrap gap-1.5" role="tablist">
-        <button role="tab" aria-selected={stage === ""} onClick={() => setStage("")} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${stage === "" ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>Tất cả ({total})</button>
-        {STAGES.map((s) => <button key={s} role="tab" aria-selected={stage === s} onClick={() => setStage(s)} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${stage === s ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700"}`}>{STAGE_LABEL[s]} ({counts[s] ?? 0})</button>)}
+        <button role="tab" aria-selected={stage === ""} onClick={() => setStage("")} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${stage === "" ? "border-[#141d2f] bg-[#141d2f] text-white" : "border-slate-300 bg-white text-slate-700"}`}>Tất cả ({total})</button>
+        {STAGES.map((s) => <button key={s} role="tab" aria-selected={stage === s} onClick={() => setStage(s)} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${stage === s ? "border-[#141d2f] bg-[#141d2f] text-white" : "border-slate-300 bg-white text-slate-700"}`}>{STAGE_LABEL[s]} ({counts[s] ?? 0})</button>)}
       </div>
 
       {list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : !list.data?.items.length ? (
-        <Empty title="Chưa có hồ sơ ở mục này" hint="Hồ sơ xuất hiện khi ứng viên nộp vào tin đang hiển thị." action={<Button asChild variant="outline" size="sm"><Link href="/employer/jobs">Quản lý tin tuyển dụng</Link></Button>} />
+        <Empty title="Chưa có hồ sơ ở mục này" hint="Hồ sơ xuất hiện khi ứng viên nộp vào tin đang hiển thị." action={<Button asChild variant="outline" size="sm"><Link href={`${owner.base}/jobs`}>Quản lý tin tuyển dụng</Link></Button>} />
       ) : (
         <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {list.data.items.map((a) => (
             <li key={a.publicId}>
               <button type="button" onClick={() => setOpenId(a.publicId)} className="flex w-full items-center gap-3 p-4 text-left hover:bg-slate-50">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">{initials(a.candidateName)}</span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdf0f3] text-sm font-bold text-[#bd1e46]">{initials(a.candidateName)}</span>
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate ${a.employerViewedAt ? "font-medium text-slate-800" : "font-bold text-slate-900"}`}>{a.candidateName}{!a.employerViewedAt && <Badge className="ml-2 border-0 bg-red-100 text-red-700">Mới</Badge>}</span>
                   <span className="block truncate text-sm text-slate-600">{a.headline ?? "Chưa có chức danh"}{a.provinceName ? ` · ${a.provinceName}` : ""} · {a.yearsExperience} năm KN</span>

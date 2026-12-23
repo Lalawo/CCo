@@ -5,7 +5,7 @@ import { useSiteFeatures } from "@/hooks/use-site-features";
 import { DemoNotice } from "@/recruitment/shared";
 import { useAdminOverview } from "@/recruitment/api";
 import {
-  LayoutDashboard, Users, School, Building2, FileText, CreditCard, Shield, ClipboardList, Settings, BarChart3,
+  BadgeCheck, LayoutDashboard, Users, School, Building2, FileText, CreditCard, Shield, ClipboardList, Settings, BarChart3,
   Camera, Zap, Image, Mail, ListTree, Sliders, PanelLeft, Database, DownloadCloud, Share2, Compass, GraduationCap, Map,
   ShieldCheck, Globe, Megaphone,
 } from "lucide-react";
@@ -16,7 +16,7 @@ import PortalShell, { type PortalNavGroup } from "./PortalShell";
  * watch health → clear queues → manage partners → maintain catalogues and content → run the system.
  * See docs/thiet-ke-portal-theo-vai-tro.md §6.
  */
-export function adminNav(opts: { queue: number; companyTour: boolean; social: boolean }): PortalNavGroup[] {
+export function adminNav(opts: { queue: number; scores?: number; companyTour: boolean; social: boolean }): PortalNavGroup[] {
   return [
     { label: "Điều hành", items: [
       { href: "/super-admin", label: "Trung tâm điều hành", icon: LayoutDashboard, exact: true, keywords: "dashboard tổng quan" },
@@ -24,6 +24,7 @@ export function adminNav(opts: { queue: number; companyTour: boolean; social: bo
     ]},
     { label: "Kiểm duyệt", items: [
       { href: "/super-admin/recruitment-moderation", label: "Duyệt tin, đánh giá, lương", icon: ShieldCheck, badge: opts.queue || undefined, keywords: "hàng chờ moderation" },
+      { href: "/super-admin/admission-scores", label: "Duyệt điểm tuyển sinh", icon: BadgeCheck, badge: opts.scores || undefined, keywords: "điểm chuẩn điểm sàn trường" },
       { href: "/super-admin/content", label: "Kiểm duyệt nội dung", icon: ClipboardList },
     ]},
     { label: "Đối tác & người dùng", items: [
@@ -73,7 +74,7 @@ export default function SuperAdminLayout({ children, designPreview = false }: { 
   return (
     <PortalShell
       portal="admin"
-      groups={adminNav({ queue, companyTour: siteFeatures?.companyTourVisible === true, social: siteFeatures?.socialMarketingVisible === true })}
+      groups={adminNav({ queue, scores: t?.pending_scores, companyTour: siteFeatures?.companyTourVisible === true, social: siteFeatures?.socialMarketingVisible === true })}
       identity={{
         title: name,
         subtitle: designPreview ? "Xem và thử tự do" : user?.role?.replace(/_/g, " ") ?? "Quản trị nền tảng",

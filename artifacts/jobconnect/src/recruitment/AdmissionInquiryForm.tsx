@@ -44,22 +44,22 @@ export default function AdmissionInquiryForm({ schoolId, programs, methods, sour
 
   const year = new Date().getFullYear();
   return (
-    <form onSubmit={submit} noValidate className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm" data-testid="admission-inquiry-form">
-      <h2 className="flex items-center gap-2 font-bold"><MessageSquare className="h-5 w-5 text-violet-600" />Hỏi tư vấn tuyển sinh</h2>
+    <form onSubmit={submit} noValidate className="rounded-2xl border border-[#e6e8ed] bg-white p-6 shadow-sm" data-testid="admission-inquiry-form">
+      <h2 className="flex items-center gap-2 font-bold"><MessageSquare className="h-5 w-5 text-[#bd1e46]" />Hỏi tư vấn tuyển sinh</h2>
       <p className="mb-4 mt-1 text-xs text-slate-500">Câu hỏi chuyển thẳng tới phòng tuyển sinh của trường.{userId ? " Trả lời sẽ hiện ở “Tư vấn của tôi”." : " Đăng nhập trước khi gửi để xem trả lời ngay trong tài khoản."}</p>
       {done ? (
         <div className="py-6 text-center">
           <CheckCircle className="mx-auto mb-3 h-12 w-12 text-green-500" />
           <p className="font-semibold">Đã gửi câu hỏi</p>
           <p className="mt-1 text-sm text-slate-500">Trường sẽ gọi lại hoặc trả lời qua email.</p>
-          {done.signedIn && <Link href="/candidate/admission-inquiries" className="mt-3 inline-block text-sm font-semibold text-violet-700 hover:underline">Xem ở “Tư vấn của tôi”</Link>}
+          {done.signedIn && <Link href="/candidate/admission-inquiries" className="mt-3 inline-block text-sm font-semibold text-[#bd1e46] hover:underline">Xem ở “Tư vấn của tôi”</Link>}
         </div>
       ) : (
         <div className="space-y-3">
           <div className="flex gap-2" role="radiogroup" aria-label="Bạn là">
             {(Object.keys(ASKER_ROLE_LABEL) as AskerRole[]).map((r) => (
               <button key={r} type="button" role="radio" aria-checked={form.askerRole === r} onClick={() => set("askerRole", r)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${form.askerRole === r ? "border-violet-600 bg-violet-600 text-white" : "border-slate-200 text-slate-600"}`}>{ASKER_ROLE_LABEL[r]}</button>
+                className={`rounded-full border px-3 py-1 text-xs font-semibold ${form.askerRole === r ? "border-[#bd1e46] bg-[#bd1e46] text-white" : "border-slate-200 text-slate-600"}`}>{ASKER_ROLE_LABEL[r]}</button>
             ))}
           </div>
           <Field label="Họ và tên" required error={errors.name}><input className={inputClass} value={form.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" /></Field>
@@ -72,12 +72,18 @@ export default function AdmissionInquiryForm({ schoolId, programs, methods, sour
             </select>
           </Field>
           {programs.length > 0 && (
-            <Field label="Ngành quan tâm" hint="Chọn tối đa 3 ngành">
-              <select multiple aria-label="Ngành quan tâm" className={`${inputClass} h-24`} value={form.programIds}
-                onChange={(e) => set("programIds", Array.from(e.target.selectedOptions).map((o) => o.value).slice(0, 3))}>
-                {programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
-            </Field>
+            <div>
+              <Field label="Ngành quan tâm" hint={form.programIds.length >= 3 ? "Đã chọn đủ 3 ngành" : "Chọn tối đa 3 ngành"}>
+                <select className={inputClass} value="" disabled={form.programIds.length >= 3} onChange={(e) => e.target.value && set("programIds", [...form.programIds, e.target.value])}>
+                  <option value="">Thêm ngành…</option>
+                  {programs.filter((p) => !form.programIds.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </Field>
+              {form.programIds.length > 0 && <ul className="mt-2 flex flex-wrap gap-1.5">{form.programIds.map((id) => (
+                <li key={id}><button type="button" onClick={() => set("programIds", form.programIds.filter((x) => x !== id))} aria-label={`Bỏ ngành ${programs.find((p) => p.id === id)?.name}`}
+                  className="rounded-full bg-[#fdf0f3] px-2.5 py-1 text-xs font-semibold text-[#bd1e46] hover:bg-[#f9dfe6]">{programs.find((p) => p.id === id)?.name} ×</button></li>
+              ))}</ul>}
+            </div>
           )}
           {methods.length > 0 && (
             <Field label="Phương thức quan tâm">
@@ -92,7 +98,7 @@ export default function AdmissionInquiryForm({ schoolId, programs, methods, sour
             <input type="checkbox" className="mt-0.5" checked={form.consent} onChange={(e) => set("consent", e.target.checked)} />
             <span>Tôi đồng ý để trường dùng thông tin này liên hệ tư vấn tuyển sinh.{errors.consent && <span className="block text-red-600">{errors.consent}</span>}</span>
           </label>
-          <Button type="submit" className="w-full bg-violet-600 hover:bg-violet-500" disabled={send.isPending}>{send.isPending ? "Đang gửi..." : "Gửi câu hỏi"}</Button>
+          <Button type="submit" className="w-full bg-[#bd1e46] hover:bg-[#a3193c]" disabled={send.isPending}>{send.isPending ? "Đang gửi..." : "Gửi câu hỏi"}</Button>
         </div>
       )}
     </form>

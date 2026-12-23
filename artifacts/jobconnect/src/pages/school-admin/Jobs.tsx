@@ -110,7 +110,7 @@ export default function SchoolAdminJobs() {
       <div className="max-w-6xl mx-auto">
         <div className="flex items-start justify-between gap-3 mb-6">
           <div><h1 className="text-2xl font-bold text-slate-800">Tin tuyển dụng của trường</h1><p className="text-sm text-slate-500 mt-1">Đăng tuyển giảng viên, chuyên viên và nhân sự cho trường</p></div>
-          <Button className="bg-violet-600 hover:bg-violet-500" onClick={openCreate}><Plus className="w-4 h-4 mr-1.5" />Đăng tin tuyển dụng</Button>
+          <Button className="bg-[#bd1e46] hover:bg-[#a3193c]" onClick={openCreate}><Plus className="w-4 h-4 mr-1.5" />Đăng tin tuyển dụng</Button>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           {[["Tổng tin", jobs.length], ["Đang tuyển", jobs.filter(j => j.status === "active").length], ["Bản nháp", jobs.filter(j => j.status === "draft").length], ["Ứng viên", jobs.reduce((sum, job) => sum + job.applicationCount, 0)]].map(([label, value]) => <div key={label} className="bg-white border rounded-2xl p-4"><div className="text-2xl font-bold text-slate-800">{value}</div><div className="text-xs text-slate-500">{label}</div></div>)}
@@ -121,7 +121,7 @@ export default function SchoolAdminJobs() {
             <div className="divide-y">{filtered.map(job => {
               const cfg = STATUS[job.status] ?? STATUS.draft;
               return <div key={job.id} className="p-5 flex items-center gap-4 hover:bg-slate-50">
-                <div className="w-11 h-11 bg-violet-100 rounded-xl flex items-center justify-center"><Briefcase className="w-5 h-5 text-violet-600" /></div>
+                <div className="w-11 h-11 bg-[#fbe3e9] rounded-xl flex items-center justify-center"><Briefcase className="w-5 h-5 text-[#bd1e46]" /></div>
                 <div className="flex-1 min-w-0"><div className="flex items-center gap-2"><h3 className="font-bold text-slate-800 truncate">{job.title}</h3><Badge className={cfg.className}>{cfg.label}</Badge></div><p className="text-sm text-slate-500 mt-1">{job.location} · {job.jobType} · {job.industry}</p><p className="text-xs text-slate-400 mt-1">{job.applicationCount} ứng viên · Đăng {new Date(job.createdAt).toLocaleDateString("vi-VN")}</p></div>
                 <div className="flex gap-1">
                   {job.status === "active" && <Button variant="ghost" size="sm" asChild><a href={`/viec-lam/${job.id}`} target="_blank" rel="noreferrer"><Eye className="w-4 h-4" /></a></Button>}
@@ -150,7 +150,7 @@ export default function SchoolAdminJobs() {
             <label className="md:col-span-2 text-sm font-medium">Yêu cầu ứng viên *<textarea className="mt-1 w-full border rounded-xl p-3 min-h-28" value={form.requirements} onChange={e => setForm({ ...form, requirements: e.target.value })} /></label>
             <label className="text-sm font-medium">Trạng thái<select className="mt-1 w-full h-10 border rounded-md px-3 bg-white" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}><option value="draft">Lưu bản nháp</option><option value="active">Xuất bản công khai</option><option value="inactive">Tạm dừng</option></select></label>
           </div>
-          <div className="px-6 py-4 border-t flex justify-end gap-2"><Button variant="outline" onClick={() => setShowForm(false)}>Hủy</Button><Button className="bg-violet-600 hover:bg-violet-500" disabled={save.isPending} onClick={submit}>{save.isPending ? "Đang lưu..." : editingId ? "Lưu thay đổi" : "Đăng tin"}</Button></div>
+          <div className="px-6 py-4 border-t flex justify-end gap-2"><Button variant="outline" onClick={() => setShowForm(false)}>Hủy</Button><Button className="bg-[#bd1e46] hover:bg-[#a3193c]" disabled={save.isPending} onClick={submit}>{save.isPending ? "Đang lưu..." : editingId ? "Lưu thay đổi" : "Đăng tin"}</Button></div>
         </div>
       </div>}
     </SchoolAdminLayout>

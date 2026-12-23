@@ -66,7 +66,7 @@ export function schoolNav(opts: { pendingVerifications: number; internshipQueue?
     { label: "Việc làm & doanh nghiệp", items: [
       { href: R.careerOutcomes, label: "Kết quả việc làm", icon: TrendingUp, exact: true, keywords: "tỷ lệ có việc outcome" },
       { href: R.educationVerification, label: "Xác thực học vấn", icon: BadgeCheck, exact: true, badge: opts.pendingVerifications || undefined, keywords: "xác nhận sinh viên verify" },
-      { href: R.students, label: "Sinh viên trên nền tảng", icon: Users, exact: true },
+      { href: R.students, label: "Sinh viên của trường", icon: Users, exact: true },
       { href: R.jobs, label: "Tin tuyển dụng của trường", icon: BriefcaseBusiness, exact: true },
       { href: R.jobApplications, label: "Hồ sơ ứng tuyển", icon: Inbox, exact: true },
       { href: R.companies, label: "Doanh nghiệp đối tác", icon: Handshake, exact: true },

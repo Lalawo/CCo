@@ -156,4 +156,20 @@ test("internship requests: ask, talk, accept, choose, school approves", { skip: 
   const waiting = await call("GET", `/v2/school/${school}/internship-placements?view=queue`, "dean");
   assert.equal(waiting.body.items.length, 1);
   assert.equal(waiting.body.items[0].companyDecision, "confirmed");
+
+  // ── The school's student list and partner list come from these records, nothing else ──
+  const roster = await call("GET", `/v2/school/${school}/students-overview`, "dean");
+  assert.equal(roster.status, 200, JSON.stringify(roster.body));
+  assert.equal(roster.body.items.length, roster.body.counts.all);
+  assert.equal(roster.body.counts.interning, 1);
+  const interning = await call("GET", `/v2/school/${school}/students-overview?state=interning`, "dean");
+  assert.equal(interning.body.total, 1);
+  assert.equal(interning.body.items[0].internshipStatus, "confirmed");
+  assert.equal((await call("GET", `/v2/school/${school}/students-overview?q=SV102`, "dean")).body.items[0].internshipStatus, "pending");
+  const partners = await call("GET", `/v2/school/${school}/partners`, "dean");
+  assert.equal(partners.status, 200, JSON.stringify(partners.body));
+  assert.equal(partners.body.items.length, 2);
+  assert.equal(partners.body.items[0].current, 1);
+  assert.equal(partners.body.items[0].contactEmail, "mentor@kiemthu.vn");
+  for (const path of ["students-overview", "partners"]) assert.equal((await call("GET", `/v2/school/${school}/${path}`, "an")).status, 403);
 });

@@ -181,6 +181,10 @@ function Content() {
             <select className={inputClass} value="" onChange={(e) => { const id = Number(e.target.value); if (id && form.desiredProvinceIds.length < 5 && !form.desiredProvinceIds.includes(id)) set("desiredProvinceIds", [...form.desiredProvinceIds, id]); }}><option value="">Thêm tỉnh thành…</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
             <span className="mt-1.5 flex flex-wrap gap-1.5">{form.desiredProvinceIds.map((id) => <Badge key={id} variant="secondary" className="gap-1 font-normal">{meta?.provinces.find((p) => p.id === id)?.name ?? id}<button type="button" aria-label="Xóa" onClick={() => set("desiredProvinceIds", form.desiredProvinceIds.filter((x) => x !== id))}><X className="h-3 w-3" /></button></Badge>)}</span>
           </Field>
+          <Field label="Lĩnh vực mong muốn (tối đa 5)">
+            <select className={inputClass} value="" onChange={(e) => { const id = Number(e.target.value); if (id && form.desiredIndustryIds.length < 5 && !form.desiredIndustryIds.includes(id)) set("desiredIndustryIds", [...form.desiredIndustryIds, id]); }}><option value="">Thêm lĩnh vực…</option>{meta?.industries.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
+            <span className="mt-1.5 flex flex-wrap gap-1.5">{form.desiredIndustryIds.map((id) => <Badge key={id} variant="secondary" className="gap-1 font-normal">{meta?.industries.find((p) => p.id === id)?.label ?? id}<button type="button" aria-label="Xóa" onClick={() => set("desiredIndustryIds", form.desiredIndustryIds.filter((x) => x !== id))}><X className="h-3 w-3" /></button></Badge>)}</span>
+          </Field>
           <Field label="Lương mong muốn từ (triệu/tháng)"><input type="number" min={0} max={2000} className={inputClass} value={form.salaryMin} onChange={(e) => set("salaryMin", e.target.value)} /></Field>
           <Field label="Đến (triệu/tháng)" error={errors.salary}><input type="number" min={0} max={2000} className={inputClass} value={form.salaryMax} onChange={(e) => set("salaryMax", e.target.value)} /></Field>
         </div>

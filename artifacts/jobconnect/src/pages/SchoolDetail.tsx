@@ -6,6 +6,8 @@ import PublicLayout from "@/components/layout/PublicLayout";
 import { Building2, CalendarDays, ChevronRight, Clock, Globe, GraduationCap, Landmark, MapPin, Scale, Target, Users, Wallet, BookOpen } from "lucide-react";
 import HutechOverview from "@/components/schools/HutechOverview";
 import { HUTECH_SCHOOL_ID } from "@/data/hutech-admissions";
+import { shortMethod, tuitionText, viDate } from "@/components/admissions/AdmissionCycleView";
+import { useSchoolAdmissions } from "@/recruitment/admissions";
 import { DetailHero, DetailLayout, DetailSection, DetailText, FactList, SideCard, heroPrimary, heroSecondary } from "@/components/public/Detail";
 
 const EXPLORE_LINKS = [
@@ -53,7 +55,7 @@ export default function SchoolDetail() {
           ...(school.establishedYear ? [{ icon: CalendarDays, label: `Thành lập ${school.establishedYear}` }] : []),
         ]}
         actions={<>
-          <Link href="/tuyen-sinh" className={heroPrimary}><GraduationCap className="h-4 w-4" />Thông tin tuyển sinh</Link>
+          <Link href={`/tuyen-sinh/${school.id}`} className={heroPrimary}><GraduationCap className="h-4 w-4" />Thông tin tuyển sinh</Link>
           {school.website && <a href={school.website} target="_blank" rel="noopener noreferrer" className={heroSecondary}><Globe className="h-4 w-4" />Website trường</a>}
         </>}
       />
@@ -84,6 +86,8 @@ export default function SchoolDetail() {
       >
         <DetailSection title="Giới thiệu" icon={Building2}>{school.coverImage && <SchoolCover name={school.name} src={school.coverImage} className="mb-4 aspect-[21/9]" />}<DetailText text={school.description} empty="Trường chưa cập nhật phần giới thiệu." /></DetailSection>
 
+        <AdmissionSummary schoolId={school.id} />
+
         {isHutech && <HutechOverview />}
 
         <DetailSection title={`Cơ hội thực tập từ trường${internships.length ? ` (${internships.length})` : ""}`} icon={GraduationCap}>
@@ -109,5 +113,22 @@ export default function SchoolDetail() {
         </DetailSection>
       </DetailLayout>
     </PublicLayout>
+  );
+}
+
+/** Tóm tắt đợt tuyển sinh trường đang công bố; chưa có đợt nào thì không hiện mục này. */
+function AdmissionSummary({ schoolId }: { schoolId: number }) {
+  const cycle = useSchoolAdmissions(schoolId).data?.cycles[0];
+  if (!cycle) return null;
+  const fees = cycle.quotas.filter((q) => q.tuitionAmount != null).sort((a, b) => a.tuitionAmount! - b.tuitionAmount!);
+  const facts = [
+    ["Chỉ tiêu", cycle.totalQuota.toLocaleString("vi-VN")], ["Ngành tuyển", String(new Set(cycle.quotas.map((q) => q.programId)).size)],
+    ["Học phí từ", fees[0] ? tuitionText(fees[0].tuitionAmount!, fees[0].tuitionPeriod) : "Chưa công bố"], ["Hạn hồ sơ", viDate(cycle.endDate) || "Chưa công bố"],
+  ];
+  return (
+    <DetailSection title={cycle.cycleName} icon={GraduationCap} action={<Link href={`/tuyen-sinh/${schoolId}`} className="shrink-0 text-sm font-semibold text-[#bd1e46] hover:underline">Xem đầy đủ</Link>}>
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{facts.map(([label, value]) => <div key={label} className="rounded-xl bg-[#f8f9fb] p-3"><dt className="text-xs text-[#667085]">{label}</dt><dd className="mt-0.5 font-bold text-[#141d2f]">{value}</dd></div>)}</dl>
+      <ul className="mt-4 flex flex-wrap gap-2">{cycle.methods.map((m) => <li key={m.id} className="rounded-full bg-[#fdf0f3] px-3 py-1 text-xs font-semibold text-[#bd1e46]">{shortMethod(m.name)}</li>)}</ul>
+    </DetailSection>
   );
 }

@@ -14,16 +14,20 @@ export async function isPlatformAdmin(user: User): Promise<boolean> {
   return rows.length > 0;
 }
 
-/** Tenant check for schools: SCHOOL_ADMIN of this school, or a platform admin. */
-export async function requireSchoolAccess(user: User, schoolId: number) {
+/**
+ * Tenant check for schools: SCHOOL_ADMIN of this school, or a platform admin.
+ * `alsoAllow` opens one area to a narrower role of the same school, e.g. ADMISSION_OFFICER for admissions work.
+ */
+export async function requireSchoolAccess(user: User, schoolId: number, alsoAllow: string[] = []) {
   const denied = new HttpError(403, "Bạn không có quyền quản trị trường này.");
+  const ownRoles = ["SCHOOL_ADMIN", ...alsoAllow];
   if (!user.authProviderId) throw denied;
   const [memberships, [school]] = await Promise.all([
     db.select({ role: schoolMembershipsTable.role, schoolId: schoolMembershipsTable.schoolId }).from(schoolMembershipsTable)
-      .where(and(eq(schoolMembershipsTable.userId, user.authProviderId), inArray(schoolMembershipsTable.role, ["SCHOOL_ADMIN", ...PLATFORM_ADMIN_ROLES]))),
+      .where(and(eq(schoolMembershipsTable.userId, user.authProviderId), inArray(schoolMembershipsTable.role, [...ownRoles, ...PLATFORM_ADMIN_ROLES]))),
     db.select({ id: schoolsTable.id, name: schoolsTable.name, verification: schoolsTable.profileVerificationStatus }).from(schoolsTable).where(eq(schoolsTable.id, schoolId)),
   ]);
-  const allowed = memberships.some((m) => PLATFORM_ADMIN_ROLES.includes(m.role) || (m.role === "SCHOOL_ADMIN" && m.schoolId === schoolId));
+  const allowed = memberships.some((m) => PLATFORM_ADMIN_ROLES.includes(m.role) || (ownRoles.includes(m.role) && m.schoolId === schoolId));
   if (!allowed || !school) throw denied;
   return { schoolId, schoolName: school.name, verified: school.verification === "verified" };
 }

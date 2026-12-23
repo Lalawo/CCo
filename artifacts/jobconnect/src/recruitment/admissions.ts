@@ -5,6 +5,7 @@
 import { useAuth as useClerkAuth } from "@clerk/react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, toQuery } from "./api";
+import type { CycleDetails, MethodDetails } from "./admission-editor";
 
 export const INQUIRY_STAGES = ["new", "contacted", "appointment", "applied", "admitted", "enrolled", "dropped"] as const;
 export type InquiryStage = (typeof INQUIRY_STAGES)[number];
@@ -20,8 +21,9 @@ export type AskerRole = keyof typeof ASKER_ROLE_LABEL;
 
 export type PublicCycle = {
   id: string; admissionYear: number; cycleName: string; status: string; sourceUrl: string | null; sourceDate: string | null; verificationStatus: string; publishedAt: string | null;
-  methods: { id: string; code: string; name: string; description: string | null }[];
-  quotas: { methodId: string; programId: string; programCode: string; programName: string; combinationCode: string | null; quota: number | null; tuitionAmount: number | null; tuitionPeriod: string | null; scholarshipDetails: string | null }[];
+  startDate: string | null; endDate: string | null; applyUrl: string | null; details: CycleDetails; updatedAt: string;
+  methods: { id: string; code: string; name: string; description: string | null; startDate: string | null; endDate: string | null; details: MethodDetails }[];
+  quotas: { methodId: string; programId: string; programCode: string; programName: string; combinationCode: string | null; combinations: string[]; quota: number | null; tuitionAmount: number | null; tuitionPeriod: string | null; scholarshipDetails: string | null }[];
   totalQuota: number;
 };
 export type PublicScore = {
@@ -55,6 +57,12 @@ function useSignedIn() {
   const { isLoaded, userId } = useClerkAuth();
   return { ready: isLoaded && !!userId, userId };
 }
+
+export type PublicAdmissionSchool = {
+  schoolId: number; schoolName: string; schoolLogo: string | null; province: string; cycleName: string; admissionYear: number; startDate: string | null; endDate: string | null; highlights: string[] | null;
+  quota: number; programs: number; programNames: string[] | null; tuitionMin: number | null; tuitionMax: number | null; tuitionPeriod: string | null; methods: { code: string; name: string }[];
+};
+export const usePublicAdmissionSchools = () => useQuery({ queryKey: ["v2", "admissions", "schools"], queryFn: () => api<PublicAdmissionSchool[]>("/admissions/schools"), staleTime: 60_000 });
 
 // ── Public ───────────────────────────────────────────────────────────────────
 export const useSchoolAdmissions = (schoolId: number | null) =>
