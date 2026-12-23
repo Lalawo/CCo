@@ -22,3 +22,30 @@ export function safeNext(value: string | null | undefined): string | null {
 
 /** `/dang-tin` is a shortcut; send people straight to the real page after login. */
 export const resolveGateDestination = (path: string) => (path.startsWith("/dang-tin") ? "/employer/jobs/create" : path);
+
+
+/** Where to go after sign-in: `?next=`, Clerk's `redirect_url`, or the `next` inside the address Clerk carries through Google and back. */
+export function nextFromSearch(search: string, origin: string): string | null {
+  const params = new URLSearchParams(search);
+  const direct = safeNext(params.get("next")) ?? safeNext(params.get("redirect_url"));
+  if (direct) return direct;
+  for (const name of ["sign_in_force_redirect_url", "sign_up_force_redirect_url"]) {
+    const value = params.get(name);
+    if (!value) continue;
+    try {
+      const url = new URL(value, origin);
+      const next = url.origin === origin ? safeNext(url.searchParams.get("next")) : null;
+      if (next) return next;
+    } catch { /* not an address: ignore */ }
+  }
+  return null;
+}
+
+/**
+ * The sign-in dialog opens over any page, so Google returns to that page with `#/sso-callback?...`, where the dialog
+ * is closed and nothing finishes the sign-in. The full sign-in page can finish it.
+ */
+export function dialogCallbackTarget(hash: string): string | null {
+  const match = /^#\/sso-callback(\?.*)?$/.exec(hash);
+  return match ? `/sign-in/sso-callback${match[1] ?? ""}` : null;
+}

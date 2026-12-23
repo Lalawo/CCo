@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { ClerkFailed, ClerkLoading, SignIn, SignUp, useAuth as useClerkAuth, useUser } from "@clerk/react";
-import { safeNext } from "@/lib/auth-gate";
+import { nextFromSearch, safeNext } from "@/lib/auth-gate";
+import type { Me } from "@/recruitment/api";
 import {
   isSignUpCompletion,
   trackEmployerRegistrationSubmitted,
@@ -64,20 +65,75 @@ const signUpPath = appPath("/sign-up");
 const completePath = appPath("/auth/complete");
 const signUpCompletePath = `${completePath}?flow=signup`;
 
-/** Clerk draws nothing while it loads or when it cannot load, which looks like a dead page. Say what is happening. */
-function SignInServiceStatus() {
+const PROBLEM_TEXT: Record<string, string> = {
+  missing_keys: "Máy chủ chưa có khóa Clerk (CLERK_PUBLISHABLE_KEY và CLERK_SECRET_KEY).",
+  invalid_keys: "Khóa Clerk trên máy chủ không đúng định dạng.",
+  keys_mismatch: "Hai khóa Clerk trên máy chủ không cùng một ứng dụng hoặc khác môi trường test và live.",
+  wrong_domain: "Khóa Clerk loại live chỉ chạy trên tên miền đã khai báo trong Clerk, không chạy trên địa chỉ này. Dùng cặp khóa test hoặc gắn đúng tên miền.",
+  clerk_unreachable: "Địa chỉ Clerk ghi trong khóa không trả lời. Kiểm tra lại khóa và các bản ghi DNS của Clerk.",
+  secret_rejected: "Clerk từ chối CLERK_SECRET_KEY. Khóa này có thể đã bị đổi hoặc thu hồi.",
+  sign_up_closed: "Ứng dụng Clerk đang tắt đăng ký công khai (chế độ Restricted hoặc Waitlist).",
+};
+
+/** Clerk draws nothing while it loads or when it cannot load, which looks like a dead page. Say what is happening, and why. */
+function SignInServiceStatus({ mode }: { mode: "sign-in" | "sign-up" }) {
+  const [problems, setProblems] = useState<string[]>([]);
+  useEffect(() => {
+    let active = true;
+    fetch(appPath("/api/auth/status"))
+      .then((response) => (response.ok ? response.json() as Promise<{ problems?: string[] }> : null))
+      .then((status) => { if (active) setProblems(status?.problems ?? []); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  const reasons = problems.filter((p) => p in PROBLEM_TEXT && (p !== "sign_up_closed" || mode === "sign-up"));
   return (
     <>
       <ClerkLoading>
         <p className="mb-4 text-sm text-[#668087]" role="status">Đang tải biểu mẫu đăng nhập...</p>
       </ClerkLoading>
       <ClerkFailed>
-        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#efc2c9] bg-[#fff5f5] px-4 py-3 text-sm leading-6 text-[#a24757]" role="alert" data-testid="sign-in-unavailable">
+        {!reasons.length && <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#efc2c9] bg-[#fff5f5] px-4 py-3 text-sm leading-6 text-[#a24757]" role="alert" data-testid="sign-in-unavailable">
           <AlertCircle size={17} className="mt-1 shrink-0" />
-          <span>Chưa kết nối được dịch vụ đăng nhập. Vui lòng tải lại trang sau ít phút. Nếu bạn quản lý website, hãy kiểm tra khóa Clerk và tên miền trong cấu hình máy chủ.</span>
-        </div>
+          <span>Chưa kết nối được dịch vụ đăng nhập. Vui lòng tải lại trang, hoặc thử mạng khác và tắt tiện ích chặn quảng cáo.</span>
+        </div>}
       </ClerkFailed>
+      {reasons.length > 0 && (
+        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#efc2c9] bg-[#fff5f5] px-4 py-3 text-sm leading-6 text-[#a24757]" role="alert" data-testid="sign-in-misconfigured">
+          <AlertCircle size={17} className="mt-1 shrink-0" />
+          <div>
+            <p className="font-semibold">Đăng ký và đăng nhập đang tạm gián đoạn do cấu hình website.</p>
+            <ul className="mt-1 list-disc pl-4">{reasons.map((p) => <li key={p}>{PROBLEM_TEXT[p]}</li>)}</ul>
+          </div>
+        </div>
+      )}
     </>
+  );
+}
+
+function AccountTypeGrid({ selected, disabled, onSelect }: { selected?: AccountType | null; disabled?: boolean; onSelect: (type: AccountType) => void }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {accountOptions.map(({ value, title, description, icon: Icon, accent }) => (
+        <button
+          key={value}
+          type="button"
+          disabled={disabled}
+          onClick={() => onSelect(value)}
+          className={`group relative flex min-h-[142px] flex-col items-start rounded-[20px] border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#82bdb8] hover:shadow-[0_14px_28px_rgba(20,63,74,.09)] disabled:pointer-events-none disabled:opacity-60 ${
+            selected === value ? "border-[#126c68] bg-[#f0f8f6] ring-2 ring-[#126c68]/15" : "border-[#dbe5e1] bg-[#fbfbf8]"
+          }`}
+          data-testid={`button-account-type-${value}`}
+        >
+          <span className={`mb-4 flex h-10 w-10 items-center justify-center rounded-[13px] bg-gradient-to-br ${accent} transition-transform duration-300 group-hover:scale-105`}>
+            <Icon size={19} strokeWidth={2} />
+          </span>
+          <span className="font-display text-[16px] font-semibold tracking-[-0.02em] text-[#163b45]">{title}</span>
+          <span className="mt-1 pr-3 text-[12px] leading-5 text-[#71858a]">{description}</span>
+          {selected === value && <span className="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-[#126c68] text-white"><Check size={12} strokeWidth={3} /></span>}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -172,7 +228,7 @@ function AuthShell({
                   {isSignIn ? "Chào mừng bạn trở lại." : "Bắt đầu hành trình mới."}
                 </h1>
               </div>
-              <SignInServiceStatus />
+              <SignInServiceStatus mode={mode} />
               {children}
             </div>
           </div>
@@ -241,11 +297,7 @@ export function ClerkAppearance() {
   };
 }
 
-/** `?next=` (or Clerk's `redirect_url`) survives the sign-in round trip when it points inside the site. */
-function nextFromLocation() {
-  const params = new URLSearchParams(window.location.search);
-  return safeNext(params.get("next")) ?? safeNext(params.get("redirect_url"));
-}
+const nextFromLocation = () => nextFromSearch(window.location.search, window.location.origin);
 const withNext = (url: string, next: string | null) => (next ? `${url}${url.includes("?") ? "&" : "?"}next=${encodeURIComponent(next)}` : url);
 
 export function SignInPage() {
@@ -257,23 +309,39 @@ export function SignInPage() {
         path={signInPath}
         signUpUrl={withNext(signUpPath, next)}
         forceRedirectUrl={withNext(completePath, next)}
+        signUpForceRedirectUrl={withNext(signUpCompletePath, next)}
         appearance={ClerkAppearance()}
       />
     </AuthShell>
   );
 }
 
+const isAccountType = (value: unknown): value is AccountType => accountOptions.some((option) => option.value === value);
+
 export function SignUpPage() {
+  const [, navigate] = useLocation();
+  const { isLoaded, isSignedIn } = useClerkAuth();
   const [accountType, setAccountType] = useState<AccountType | null>(() => {
     const type = new URLSearchParams(window.location.search).get("type");
-    return type && accountOptions.some(option => option.value === type) ? type as AccountType : null;
+    return isAccountType(type) ? type : null;
   });
+  // Coming back from Google, or reloading while waiting for the e-mail code, opens a Clerk step such as
+  // /sign-up/sso-callback. The role was already sent to Clerk, so the form must continue instead of asking again.
+  const [resumingStep, setResumingStep] = useState(() => window.location.pathname.startsWith(`${signUpPath}/`));
   const next = useMemo(nextFromLocation, []);
   const [schools, setSchools] = useState<Array<{ id: number; name: string; province: string }>>([]);
   const [schoolsLoading, setSchoolsLoading] = useState(false);
   const [schoolsError, setSchoolsError] = useState("");
   const [schoolId, setSchoolId] = useState("");
   const appearance = useMemo(() => ClerkAppearance(), []);
+
+  // Someone who is already signed in has nothing to register: finish their account instead.
+  const checkedSession = useRef(false);
+  useEffect(() => {
+    if (!isLoaded || checkedSession.current) return;
+    checkedSession.current = true;
+    if (isSignedIn && !resumingStep) window.location.replace(withNext(completePath, next));
+  }, [isLoaded, isSignedIn, next, resumingStep]);
 
   useEffect(() => {
     if (!import.meta.env.DEV || accountType !== "school") return;
@@ -304,7 +372,7 @@ export function SignUpPage() {
 
   return (
     <AuthShell mode="sign-up">
-      {!accountType ? (
+      {!accountType && !resumingStep ? (
         <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
           <div className="mb-7">
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b17c21]">Bước 01 / 02</p>
@@ -315,29 +383,7 @@ export function SignUpPage() {
               Chọn một vai trò để CareerConnect cá nhân hóa trải nghiệm dành riêng cho bạn.
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {accountOptions.map(({ value, title, description, icon: Icon, accent }) => {
-              const selected = accountType === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => { setAccountType(value); setSchoolId(""); }}
-                  className={`group relative flex min-h-[142px] flex-col items-start rounded-[20px] border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#82bdb8] hover:shadow-[0_14px_28px_rgba(20,63,74,.09)] ${
-                    selected ? "border-[#126c68] bg-[#f0f8f6] ring-2 ring-[#126c68]/15" : "border-[#dbe5e1] bg-[#fbfbf8]"
-                  }`}
-                  data-testid={`button-account-type-${value}`}
-                >
-                  <span className={`mb-4 flex h-10 w-10 items-center justify-center rounded-[13px] bg-gradient-to-br ${accent} transition-transform duration-300 group-hover:scale-105`}>
-                    <Icon size={19} strokeWidth={2} />
-                  </span>
-                  <span className="font-display text-[16px] font-semibold tracking-[-0.02em] text-[#163b45]">{title}</span>
-                  <span className="mt-1 pr-3 text-[12px] leading-5 text-[#71858a]">{description}</span>
-                  {selected && <span className="absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full bg-[#126c68] text-white"><Check size={12} strokeWidth={3} /></span>}
-                </button>
-              );
-            })}
-          </div>
+          <AccountTypeGrid onSelect={(type) => { setAccountType(type); setSchoolId(""); }} />
           <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-[#e8dfc8] bg-[#fffaf0] px-4 py-3 text-[12px] leading-5 text-[#806629]">
             <UsersRound size={15} className="mt-0.5 shrink-0 text-[#b17c21]" />
             <span>Bạn có thể cập nhật thông tin hồ sơ chi tiết sau khi tạo tài khoản.</span>
@@ -347,7 +393,7 @@ export function SignUpPage() {
         <div className="animate-in fade-in slide-in-from-right-2 duration-500">
           <button
             type="button"
-            onClick={() => setAccountType(null)}
+            onClick={() => { setAccountType(null); setResumingStep(false); navigate("/sign-up"); }}
             className="mb-6 flex items-center gap-1.5 text-[12px] font-semibold text-[#668087] transition-colors hover:text-[#126c68]"
             data-testid="button-change-account-type"
           >
@@ -380,11 +426,12 @@ export function SignUpPage() {
               routing="path"
               path={signUpPath}
               signInUrl={signInPath}
-              unsafeMetadata={{
+              unsafeMetadata={accountType ? {
                 accountType,
                 ...(import.meta.env.DEV && accountType === "school" ? { schoolId: Number(schoolId) } : {}),
-              }}
+              } : undefined}
               forceRedirectUrl={withNext(signUpCompletePath, next)}
+              signInForceRedirectUrl={withNext(completePath, next)}
               appearance={appearance}
             />
           ) : (
@@ -417,6 +464,8 @@ export function AuthCompletePage() {
   const [selectedSchoolId, setSelectedSchoolId] = useState(0);
   const completionAttemptedFor = useRef("");
   const [retryAttempt, setRetryAttempt] = useState(0);
+  const [needsAccountType, setNeedsAccountType] = useState(false);
+  const [savingAccountType, setSavingAccountType] = useState(false);
 
   useEffect(() => {
     const accountType = user?.unsafeMetadata.accountType;
@@ -454,33 +503,50 @@ export function AuthCompletePage() {
       return;
     }
 
-    const accountType = user.unsafeMetadata.accountType;
-    if (typeof accountType !== "string" || !(accountType in ACCOUNT_DESTINATIONS)) return;
-    const typedAccount = accountType as AccountType;
     const isSignUpFlow = isSignUpCompletion(window.location.search);
     const metadataSchoolId = Number(user.unsafeMetadata.schoolId);
     const schoolIdToApprove = Number.isSafeInteger(metadataSchoolId) && metadataSchoolId > 0
       ? metadataSchoolId
       : selectedSchoolId;
-    if (import.meta.env.DEV && typedAccount === "school" && schoolIdToApprove < 1) {
+    const chosenType = isAccountType(user.unsafeMetadata.accountType) ? user.unsafeMetadata.accountType : null;
+    if (import.meta.env.DEV && chosenType === "school" && schoolIdToApprove < 1) {
       setNeedsSchoolSelection(true);
       return;
     }
-    if (completionAttemptedFor.current === user.id) return;
-    completionAttemptedFor.current = user.id;
+    const attempt = `${user.id}:${chosenType ?? ""}`;
+    if (completionAttemptedFor.current === attempt) return;
+    completionAttemptedFor.current = attempt;
 
     const complete = async () => {
+      const token = await getToken();
+      const authorization: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      const response = await fetch(appPath("/api/v2/me"), { credentials: "same-origin", headers: authorization }).catch(() => null);
+      const body = await response?.json().catch(() => null) as (Partial<Me> & { error?: string }) | null | undefined;
+      // The provider accepted the sign-in but this website did not: opening a portal would only show empty screens.
+      if (!response?.ok) {
+        setCompletionError(response?.status === 401
+          ? "Website chưa xác nhận được phiên đăng nhập của bạn. Vui lòng thử lại; nếu vẫn lỗi, quản trị viên cần kiểm tra khóa Clerk trên máy chủ."
+          : body?.error ?? "Không kết nối được máy chủ. Vui lòng thử lại.");
+        return;
+      }
+      const me = body as Me;
+      const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+      // Whether someone runs the platform is decided by the server, never by what the browser stored.
+      const typedAccount = chosenType ?? (isAccountType(me.user.accountType) ? me.user.accountType : me.companies.length ? "employer" : null);
+      if (!typedAccount && !me.isPlatformAdmin) {
+        setNeedsAccountType(true);
+        return;
+      }
       let approvedSchool: { schoolId: number; schoolName: string } | null = null;
       if (import.meta.env.DEV && typedAccount === "school") {
         setIsApprovingSchool(true);
         try {
-          const token = await getToken();
           const response = await fetch("/api/education/me/dev-school-approval", {
             method: "POST",
             credentials: "same-origin",
             headers: {
               "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              ...authorization,
             },
             body: JSON.stringify({ schoolId: schoolIdToApprove }),
           });
@@ -500,7 +566,9 @@ export function AuthCompletePage() {
           setIsApprovingSchool(false);
         }
       }
-      const role = typedAccount === "student"
+      const role = me.isPlatformAdmin
+        ? "SUPER_ADMIN"
+        : typedAccount === "student"
         ? "STUDENT"
         : typedAccount === "candidate"
           ? "CANDIDATE"
@@ -515,7 +583,7 @@ export function AuthCompletePage() {
         fullName,
         avatar: user.imageUrl || null,
         role,
-        tenantType: typedAccount === "employer" ? "COMPANY" : typedAccount === "school" ? "SCHOOL" : null,
+        tenantType: me.isPlatformAdmin ? "PLATFORM" : typedAccount === "employer" ? "COMPANY" : typedAccount === "school" ? "SCHOOL" : null,
         tenantId: approvedSchool ? String(approvedSchool.schoolId) : null,
         tenantName: approvedSchool?.schoolName ?? null,
         permissions: [],
@@ -527,14 +595,28 @@ export function AuthCompletePage() {
       if (typedAccount === "employer" && isSignUpFlow) {
         trackEmployerRegistrationSubmitted();
       }
-      const next = safeNext(new URLSearchParams(window.location.search).get("next"));
-      window.location.replace(appPath(next ?? ACCOUNT_DESTINATIONS[typedAccount]));
+      if (typedAccount && typedAccount !== "school" && !me.user.accountType) {
+        await fetch(appPath("/api/v2/me/onboarding"), {
+          method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", ...authorization }, body: JSON.stringify({ accountType: typedAccount }),
+        }).catch(() => undefined);
+      }
+      window.location.replace(appPath(next ?? (me.isPlatformAdmin || !typedAccount ? "/super-admin" : ACCOUNT_DESTINATIONS[typedAccount])));
     };
     void complete();
   }, [getToken, isLoaded, isSignedIn, retryAttempt, selectedSchoolId, user]);
 
-  const accountType = user?.unsafeMetadata.accountType;
-  const validAccountType = typeof accountType === "string" && accountType in ACCOUNT_DESTINATIONS;
+  const chooseAccountType = async (accountType: AccountType) => {
+    if (!user) return;
+    setSavingAccountType(true);
+    try {
+      await user.update({ unsafeMetadata: { ...user.unsafeMetadata, accountType } });
+      setNeedsAccountType(false);
+    } catch {
+      setCompletionError("Chưa lưu được vai trò. Vui lòng thử lại.");
+    } finally {
+      setSavingAccountType(false);
+    }
+  };
 
   return (
     <AuthShell mode="sign-in">
@@ -570,24 +652,21 @@ export function AuthCompletePage() {
             <AlertCircle className="mx-auto h-9 w-9 text-[#a24757]" />
             <h1 className="mt-4 font-display text-2xl font-semibold text-[#163b45]">Chưa thể hoàn tất tài khoản</h1>
             <p className="mt-2 text-sm leading-6 text-[#668087]" role="alert">{completionError}</p>
-            <button type="button" onClick={() => { setCompletionError(""); completionAttemptedFor.current = ""; setRetryAttempt(value => value + 1); }} className="mt-5 rounded-xl bg-[#126c68] px-4 py-2.5 text-sm font-semibold text-white">
+            <button type="button" onClick={() => { setCompletionError(""); completionAttemptedFor.current = ""; setNeedsAccountType(false); setRetryAttempt(value => value + 1); }} className="mt-5 rounded-xl bg-[#126c68] px-4 py-2.5 text-sm font-semibold text-white">
               Thử lại
             </button>
           </>
-        ) : !isLoaded || (isSignedIn && validAccountType) ? (
+        ) : needsAccountType ? (
+          <div data-testid="choose-account-type">
+            <h1 className="font-display text-2xl font-semibold text-[#163b45]">Bạn dùng CareerConnect với vai trò nào?</h1>
+            <p className="mb-6 mt-2 text-sm leading-6 text-[#668087]">Bạn đã đăng nhập. Chọn một vai trò để vào đúng không gian làm việc.</p>
+            <AccountTypeGrid disabled={savingAccountType} onSelect={(type) => { void chooseAccountType(type); }} />
+          </div>
+        ) : (
           <>
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#b8d8d4] border-t-[#126c68]" />
             <h1 className="mt-5 font-display text-2xl font-semibold text-[#163b45]">{isApprovingSchool ? "Đang duyệt tài khoản trường" : "Đang hoàn tất tài khoản"}</h1>
             <p className="mt-2 text-sm text-[#668087]">{isApprovingSchool ? "Đang cấp quyền development cho đúng trường đã chọn." : "CareerConnect đang đưa bạn đến không gian phù hợp."}</p>
-          </>
-        ) : (
-          <>
-            <AlertCircle className="mx-auto h-9 w-9 text-[#a24757]" />
-            <h1 className="mt-4 font-display text-2xl font-semibold text-[#163b45]">Chưa xác định được loại tài khoản</h1>
-            <p className="mt-2 text-sm leading-6 text-[#668087]">Vui lòng đăng ký lại và chọn một trong bốn nhóm người dùng.</p>
-            <Link href={signUpPath} className="mt-5 inline-flex rounded-xl bg-[#126c68] px-4 py-2.5 text-sm font-semibold text-white">
-              Quay lại đăng ký
-            </Link>
           </>
         )}
       </div>

@@ -18,6 +18,7 @@ import {
   SCHOOL_ADMIN_FEATURE_ROUTES,
   SCHOOL_ADMIN_ROUTES as R,
 } from "@/components/layout/school-admin-navigation";
+import SchoolAccessRequest from "@/components/school-admin/SchoolAccessRequest";
 import PortalShell, { type PortalNavGroup } from "./PortalShell";
 
 const SCHOOL_ROLE_LABELS: Record<string, string> = {
@@ -133,7 +134,10 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
       onSignOut={() => { void handleLogout(); }}
       signOutError={logoutError}
     >
-      <div data-testid="school-admin-main"><DemoNotice />{children}</div>
+      <div data-testid="school-admin-main">
+        {/* Without a school every screen below could only report "no access". */}
+        {schoolAccess.isSignedIn && schoolAccess.isError ? <SchoolAccessRequest fallback={children} onRefresh={() => { void schoolAccess.refetch(); }} /> : <><DemoNotice />{children}</>}
+      </div>
     </PortalShell>
   );
 }
