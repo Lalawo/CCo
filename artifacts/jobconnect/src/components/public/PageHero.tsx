@@ -36,7 +36,7 @@ export default function PageHero({
         <svg className="absolute right-[22%] top-8 hidden h-6 w-6 text-[#ff8aa2]/70 md:block" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.6 6 5.4 11.4 12 12-6.6.6-11.4 6-12 12-.6-6-5.4-11.4-12-12C6.6 11.4 11.4 6 12 0Z" /></svg>
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#e0264f]/60 to-[#ffa93e]/60" />
       </div>
-      <div className={`${containerClassName} ${compact ? "py-7 sm:py-8" : "py-9 sm:py-12"}`}>
+      <div className={`${containerClassName} ${compact ? "py-5 sm:py-8" : "py-6 sm:py-12"}`}>
         <div className={aside ? "grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end" : undefined}>
           <div className="min-w-0">
             {crumbs && crumbs.length > 0 && (
@@ -44,18 +44,18 @@ export default function PageHero({
                 {crumbs.map((crumb, index) => (
                   <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-1">
                     {index > 0 && <ChevronRight className="h-3 w-3 opacity-60" />}
-                    {crumb.href ? <Link href={crumb.href} className="hover:text-white">{crumb.label}</Link> : <span className="text-white/80">{crumb.label}</span>}
+                    {crumb.href ? <Link href={crumb.href} className="py-1 hover:text-white">{crumb.label}</Link> : <span className="text-white/80">{crumb.label}</span>}
                   </span>
                 ))}
               </nav>
             )}
             {eyebrow && <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.2em] text-[#ff8aa2]"><span aria-hidden className="h-px w-7 bg-current opacity-60" />{eyebrow}</p>}
-            <h1 className={`${eyebrow ? "mt-2" : ""} max-w-3xl font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.04em] sm:text-[42px]`}>{typeof title === "string" ? <HeroTitle text={title} /> : title}</h1>
-            {description && <div className="mt-3 max-w-2xl text-[15px] leading-7 text-[#c3cde0]">{description}</div>}
+            <h1 className={`${eyebrow ? "mt-2" : ""} max-w-3xl text-balance font-display text-[27px] font-extrabold leading-[1.15] tracking-[-.04em] sm:text-[42px]`}>{typeof title === "string" ? <HeroTitle text={title} /> : title}</h1>
+            {description && <div className="mt-2.5 max-w-2xl text-sm leading-6 sm:mt-3 sm:text-[15px] sm:leading-7 text-[#c3cde0]">{description}</div>}
           </div>
           {aside && <div className="shrink-0">{aside}</div>}
         </div>
-        {children && <div className="mt-6">{children}</div>}
+        {children && <div className="mt-5 sm:mt-6">{children}</div>}
       </div>
     </section>
   );

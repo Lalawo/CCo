@@ -64,7 +64,7 @@ export default function PromoBanner({ banner, layout = "wide" }: { banner: Promo
             <span key={chip} className="cc-float rounded-full bg-white/12 px-3 py-1 text-xs font-semibold ring-1 ring-white/25 backdrop-blur" style={{ animationDelay: `${index * -2.2}s` }}>{chip}</span>
           ))}
         </div>
-        <span className={`cc-promo-cta relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#061a3a] shadow-lg transition group-hover:-translate-y-0.5 ${tall ? "w-full" : ""}`}>
+        <span className={`cc-promo-cta relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-900 shadow-lg transition group-hover:-translate-y-0.5 ${tall ? "w-full" : ""}`}>
           {banner.cta.label} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </span>
       </div>

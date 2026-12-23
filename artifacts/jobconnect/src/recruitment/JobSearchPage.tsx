@@ -8,6 +8,7 @@ import PublicLayout from "@/components/layout/PublicLayout";
 import BrandAvatar from "@/components/public/BrandAvatar";
 import PromoBanner from "@/components/public/PromoBanner";
 import { PROMO_BANNERS } from "@/data/promo-banners";
+import ScrollRow from "@/components/public/ScrollRow";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
@@ -63,7 +64,7 @@ type Option<T> = { value: T; label: string };
 function OptionRow({ selected, single, label, onClick }: { selected: boolean; single?: boolean; label: string; onClick: () => void }) {
   return (
     <button type="button" role={single ? "menuitemradio" : "menuitemcheckbox"} aria-checked={selected} onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-slate-50 ${selected ? "font-semibold text-slate-900" : "text-slate-700"}`}>
+      className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-slate-50 max-lg:min-h-11 ${selected ? "font-semibold text-slate-900" : "text-slate-700"}`}>
       <span aria-hidden className={`grid h-4 w-4 shrink-0 place-items-center border ${single ? "rounded-full" : "rounded"} ${selected ? "border-[#bd1e49] bg-[#bd1e49] text-white" : "border-slate-300 bg-white"}`}>
         {selected && (single ? <span className="h-1.5 w-1.5 rounded-full bg-white" /> : <Check className="h-3 w-3" strokeWidth={3} />)}
       </span>
@@ -131,7 +132,7 @@ function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSum
     posting.kind === "internship" ? (posting.internshipTrack === "graduation_project" ? "Thực tập tốt nghiệp" : "Thực tập") : null,
   ].filter(Boolean) as string[];
   return (
-    <article className={`group relative rounded-xl border bg-white p-4 transition-all hover:border-[#bd1e49]/40 hover:shadow-[0_6px_24px_rgba(20,31,52,.08)] sm:p-5 ${posting.featured ? "border-amber-300 bg-gradient-to-r from-amber-50/70 to-white" : "border-slate-200"}`}
+    <article className={`group relative rounded-2xl border bg-white p-3.5 transition-all active:border-[#bd1e46]/40 sm:rounded-xl sm:p-4 hover:border-[#bd1e46]/40 hover:shadow-[0_6px_24px_rgba(20,31,52,.08)] lg:p-5 ${posting.featured ? "border-amber-300 bg-gradient-to-r from-amber-50/70 to-white" : "border-slate-200"}`}
       data-testid="job-row">
       <div className="flex gap-3 sm:gap-4">
         <Link href={href} className="shrink-0" tabIndex={-1} aria-hidden>
@@ -152,32 +153,32 @@ function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSum
                 : <p className="mt-0.5 line-clamp-1 text-sm text-slate-500">{owner}</p>}
             </div>
             <button type="button" onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? "Bỏ lưu việc làm" : "Lưu việc làm"} title={saved ? "Bỏ lưu" : "Lưu việc làm"}
-              className={`shrink-0 rounded-full p-2 transition-colors ${saved ? "text-[#bd1e49]" : "text-slate-400 hover:bg-[#fdf1f4] hover:text-[#bd1e49]"}`}>
+              className={`-mr-1.5 -mt-1.5 grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors sm:m-0 ${saved ? "text-[#bd1e49]" : "text-slate-400 hover:bg-[#fdf1f4] hover:text-[#bd1e49]"}`}>
               <Heart className="h-[18px] w-[18px]" fill={saved ? "currentColor" : "none"} />
             </button>
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:gap-x-4">
             <span className="font-semibold text-[#bd1e49]">{formatSalary(posting) === "Thỏa thuận" ? "Thương lượng" : `${formatSalary(posting)}/tháng`}</span>
             {posting.provinceName && <span className="inline-flex items-center gap-1 text-slate-600"><MapPin className="h-3.5 w-3.5 text-slate-400" />{posting.provinceName}</span>}
             {posting.minYearsExperience != null && posting.minYearsExperience > 0 && <span className="inline-flex items-center gap-1 text-slate-600"><Briefcase className="h-3.5 w-3.5 text-slate-400" />Từ {posting.minYearsExperience} năm</span>}
           </div>
           {posting.benefitCodes?.length > 0 && (
-            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+            <div className="mt-1.5 hidden flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 sm:flex">
               {posting.benefitCodes.slice(0, 3).map((code) => { const { label, icon: Icon } = BENEFITS[code]; return <span key={code} className="inline-flex items-center gap-1"><Icon className="h-3.5 w-3.5 text-slate-400" />{label}</span>; })}
               {posting.benefitCodes.length > 3 && <span className="text-slate-400">+{posting.benefitCodes.length - 3} phúc lợi</span>}
             </div>
           )}
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
+          <div className="mt-2.5 flex items-end justify-between gap-2 sm:mt-3 sm:flex-wrap">
             <div className="flex min-w-0 flex-wrap gap-1.5">
-              {tags.map((t) => <span key={t} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t}</span>)}
-              {posting.skills.slice(0, 4).map((s) => (
+              {tags.map((t, index) => <span key={t} className={`${index > 1 ? "hidden sm:inline" : ""} rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600`}>{t}</span>)}
+              {posting.skills.slice(0, 4).map((s, index) => (
                 <button key={s.id} type="button" onClick={() => onSkill(s.name)} title={`Tìm việc “${s.name}”`}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-600 hover:border-[#bd1e49]/50 hover:text-[#bd1e49]">{s.name}</button>
+                  className={`${index > 0 || tags.length > 1 ? "hidden sm:block" : ""} rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-600 hover:border-[#bd1e49]/50 hover:text-[#bd1e46]`}>{s.name}</button>
               ))}
             </div>
-            <div className="flex shrink-0 items-center gap-3 text-xs text-slate-500">
+            <div className={`${isNew(posting.publishedAt) ? "hidden sm:flex" : "flex"} shrink-0 items-center gap-3 text-xs text-slate-500`}>
               {posting.applyCount > 0 && <span className="hidden items-center gap-1 sm:inline-flex"><Users className="h-3.5 w-3.5" />{posting.applyCount} ứng viên</span>}
-              <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Đăng {timeAgo(posting.publishedAt).toLowerCase()}</span>
+              <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /><span className="hidden sm:inline">Đăng</span> <span className="first-letter:uppercase sm:first-letter:lowercase">{timeAgo(posting.publishedAt)}</span></span>
             </div>
           </div>
         </div>
@@ -196,7 +197,7 @@ function Pager({ page, pageCount, onGo }: { page: number; pageCount: number; onG
     if (n === 1 || n === pageCount || Math.abs(n - page) <= 2) pages.push(n);
     else if (pages[pages.length - 1] !== "…") pages.push("…");
   }
-  const cell = "grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm";
+  const cell = "grid h-10 min-w-10 sm:h-9 sm:min-w-9 place-items-center rounded-lg px-2 text-sm";
   return (
     <nav className="mt-6 flex flex-wrap items-center justify-center gap-1.5" aria-label="Phân trang">
       <button type="button" className={`${cell} border border-slate-200 bg-white text-slate-600 enabled:hover:border-slate-400 disabled:opacity-40`} disabled={page <= 1} onClick={() => onGo(page - 1)} aria-label="Trang trước"><ChevronLeft className="h-4 w-4" /></button>
@@ -335,7 +336,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
           <div className="absolute inset-0 bg-[radial-gradient(46rem_18rem_at_95%_-30%,rgba(197,30,75,.5),transparent),radial-gradient(30rem_16rem_at_-5%_150%,rgba(255,106,94,.22),transparent)]" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#e0264f]/60 to-[#ffa93e]/60" />
         </div>
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
           <nav aria-label="Đường dẫn" className="mb-3 flex items-center gap-1 text-xs text-white/55">
             <Link href="/" className="hover:text-white">Trang chủ</Link><Arrow className="h-3 w-3 opacity-60" />
             <Link href={basePath} className="hover:text-white">{kind === "internship" ? "Thực tập" : "Việc làm"}</Link><Arrow className="h-3 w-3 opacity-60" />
@@ -346,7 +347,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
             <div className="relative flex-1" ref={boxRef}>
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
               <input value={keyword} onChange={(e) => { setKeyword(e.target.value); setShowSuggest(true); }} onFocus={() => setShowSuggest(true)}
-                placeholder={kind === "internship" ? "Vị trí thực tập, kỹ năng, công ty…" : "Tìm kiếm việc làm, công ty, kỹ năng…"} aria-label="Từ khóa tìm kiếm" autoComplete="off"
+                placeholder={kind === "internship" ? "Vị trí thực tập, kỹ năng, công ty…" : "Việc làm, công ty, kỹ năng…"} aria-label="Từ khóa tìm kiếm" autoComplete="off"
                 className="h-12 w-full rounded-lg bg-transparent pl-11 pr-9 text-[15px] text-slate-900 outline-none placeholder:text-slate-400" />
               {keyword && <button type="button" aria-label="Xóa từ khóa" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" onClick={() => { setKeyword(""); if (params.q) searchFor(""); }}><X className="h-4 w-4" /></button>}
               {showSuggest && suggest.data && (suggest.data.titles.length > 0 || suggest.data.companies.length > 0) && (
@@ -422,9 +423,9 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
               </section>
             ))}
           </div>
-          <div className="flex gap-2 border-t border-slate-200 px-5 py-3">
-            <button type="button" onClick={clearAll} className="h-10 flex-1 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Xóa tất cả</button>
-            <button type="button" onClick={() => setDrawerOpen(false)} className="h-10 flex-1 rounded-lg text-sm font-semibold text-white" style={{ background: BRAND }}>
+          <div className="flex gap-2 border-t border-slate-200 px-5 pb-[calc(.75rem+env(safe-area-inset-bottom))] pt-3">
+            <button type="button" onClick={clearAll} className="h-11 flex-1 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Xóa tất cả</button>
+            <button type="button" onClick={() => setDrawerOpen(false)} className="h-11 flex-1 rounded-lg text-sm font-semibold text-white" style={{ background: BRAND }}>
               Xem {result.isLoading ? "" : total.toLocaleString("vi-VN")} kết quả
             </button>
           </div>
@@ -433,7 +434,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
 
       {/* ── Results ── */}
       <div className="bg-[#f4f5f8]">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_300px]">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <main className="min-w-0">
             <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl" aria-live="polite">
               {result.isLoading && !result.data ? "Đang tìm…" : <>
@@ -442,26 +443,26 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
             </h1>
 
             {related.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <ScrollRow className="-mx-4 mt-3 items-center gap-1.5 px-4 sm:mx-0 sm:px-0">
                 <span className="mr-1 text-sm text-slate-500">Gợi ý:</span>
                 {related.map((name) => (
-                  <button key={name} type="button" onClick={() => searchFor(name)} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:border-[#bd1e49]/50 hover:text-[#bd1e49]">{name}</button>
+                  <button key={name} type="button" onClick={() => searchFor(name)} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 hover:border-[#bd1e49]/50 hover:text-[#bd1e46] sm:py-1">{name}</button>
                 ))}
-              </div>
+              </ScrollRow>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" role="radiogroup" aria-label="Sắp xếp">
-                <span className="text-slate-500">Sắp xếp theo:</span>
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-2 py-1.5 sm:mt-4 sm:flex-wrap sm:px-4 sm:py-2.5">
+              <div className="flex min-w-0 items-center gap-1 text-[13px] sm:flex-wrap sm:gap-x-4 sm:gap-y-1 sm:text-sm" role="radiogroup" aria-label="Sắp xếp">
+                <span className="hidden text-slate-500 sm:inline">Sắp xếp theo:</span>
                 {SORTS.filter(([value]) => value !== "relevance" || params.q).map(([value, label]) => (
-                  <label key={value} className="inline-flex cursor-pointer items-center gap-1.5">
-                    <input type="radio" name="sort" className="h-4 w-4 accent-[#bd1e49]" checked={sort === value} onChange={() => update({ "sap-xep": value })} />
+                  <label key={value} className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#bd1e46] sm:min-h-0 sm:bg-transparent sm:px-0 ${sort === value ? "bg-[#fdf0f3]" : ""}`}>
+                    <input type="radio" name="sort" className="h-4 w-4 accent-[#bd1e46] max-sm:sr-only" checked={sort === value} onChange={() => update({ "sap-xep": value })} />
                     <span className={sort === value ? "font-semibold text-slate-900" : "text-slate-600"}>{label}</span>
                   </label>
                 ))}
               </div>
-              <button type="button" onClick={createAlert} disabled={actions.createAlert.isPending} className="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline disabled:opacity-50" style={{ color: BRAND }}>
-                <BellPlus className="h-4 w-4" />Nhận thông báo việc mới
+              <button type="button" onClick={createAlert} disabled={actions.createAlert.isPending} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 pr-2 text-[13px] font-semibold hover:underline disabled:opacity-50 sm:min-h-0 sm:pr-0 sm:text-sm" style={{ color: BRAND }}>
+                <BellPlus className="h-4 w-4" /><span className="sr-only sm:not-sr-only">Nhận thông báo việc mới</span><span aria-hidden className="max-[359px]:hidden sm:hidden">Báo việc mới</span>
               </button>
             </div>
 

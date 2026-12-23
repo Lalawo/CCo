@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { ArrowRight, BookOpen, ExternalLink, FileText, Search, Sparkles } from "lucide-react";
 import { usePublishedDesignContent, safeContentUrl, type DesignContentKind, type DesignContentRecord } from "@/lib/design-content";
 import { contentOrigin, publicationLabel, publicContentQueryState, withPublicationFields } from "@/lib/content-publication";
+import ScrollRow from "@/components/public/ScrollRow";
 import PageHero from "@/components/public/PageHero";
 
 export const discoveryNav = [
@@ -28,11 +29,11 @@ export function DiscoveryFrame({ eyebrow, title, intro, children }: { eyebrow: s
       title={title}
       description={intro}
     >
-      <div className="flex flex-wrap gap-2">
+      <ScrollRow className="-mx-4 gap-2 px-4 sm:mx-0 sm:px-0">
         {discoveryNav.map(item => <Link key={item.href} href={item.href} data-testid={`link-discovery-${item.href.split("/").pop()}`} aria-current={item.href === window.location.pathname ? "page" : undefined} className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${item.href === window.location.pathname ? "bg-white text-[#172235]" : "border border-white/20 text-white/80 hover:border-white/50 hover:text-white"}`}>{item.label}</Link>)}
-      </div>
+      </ScrollRow>
     </PageHero>
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</div>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>
   </main>;
 }
 

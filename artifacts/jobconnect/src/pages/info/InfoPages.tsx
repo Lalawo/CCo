@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Building2, GraduationCap, Mail, MessageSquareWarning, ShieldAlert, UserRound } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
 import PageHero from "@/components/public/PageHero";
+import ScrollRow from "@/components/public/ScrollRow";
 import { CONTACT_EMAIL, FAQ_GROUPS, findInfoPage, INFO_PAGES, type InfoPage } from "@/data/info-pages";
 
 const GROUP_LABELS: Record<InfoPage["group"], string> = { about: "Về CareerConnect", help: "Hỗ trợ", policy: "Chính sách" };
@@ -20,8 +21,15 @@ function InfoShell({ page, children }: { page: InfoPage; children: ReactNode }) 
         compact
       />
       <div className="cc-mesh">
-        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <nav aria-label="Trang thông tin" className="space-y-5 lg:sticky lg:top-24 lg:self-start" data-testid="info-nav">
+        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-6 sm:px-8 sm:py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <nav aria-label="Trang thông tin" className="-mb-2 lg:hidden">
+            <ScrollRow className="-mx-5 gap-2 px-5 sm:mx-0 sm:px-0">
+              {INFO_PAGES.map(p => (
+                <Link key={p.slug} href={p.path} aria-current={location === p.path ? "page" : undefined} className={`rounded-full border px-4 py-2 text-[13px] font-semibold ${location === p.path ? "border-[#bd1e46] bg-[#bd1e46] text-white" : "border-[#dfe3ea] bg-white text-[#4a556b]"}`}>{p.menuLabel}</Link>
+              ))}
+            </ScrollRow>
+          </nav>
+          <nav aria-label="Trang thông tin" className="hidden space-y-5 lg:block lg:sticky lg:top-24 lg:self-start" data-testid="info-nav">
             {(Object.keys(GROUP_LABELS) as InfoPage["group"][]).map(group => (
               <div key={group}>
                 <p className="px-3 text-[11px] font-bold uppercase tracking-wide text-[#98a1b2]">{GROUP_LABELS[group]}</p>
@@ -44,7 +52,7 @@ function InfoShell({ page, children }: { page: InfoPage; children: ReactNode }) 
 }
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`cc-card p-6 sm:p-8 ${className}`}>{children}</section>;
+  return <section className={`cc-card p-5 sm:p-8 ${className}`}>{children}</section>;
 }
 
 function Sections({ page }: { page: InfoPage }) {

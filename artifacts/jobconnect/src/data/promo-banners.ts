@@ -12,7 +12,7 @@ export type PromoBanner = {
   rotating: string[];
   description: string;
   cta: { label: string; href: string };
-  /** Three gradient stops for the slowly moving background (site palette: blue, teal, green on navy). */
+  /** Three gradient stops for the slowly moving background (crimson, violet and green on a dark base). */
   colors: [string, string, string];
   /** Colour of the rotating words. */
   accent: string;
@@ -29,8 +29,8 @@ export const PROMO_BANNERS: Record<"employer" | "quiz" | "salary", PromoBanner> 
     rotating: ["thực tập sinh", "nhân viên mới", "kỹ sư", "người phù hợp"],
     description: "Tin được duyệt nhanh, quản lý hồ sơ theo từng vòng và tiếp cận sinh viên từ các trường đối tác.",
     cta: { label: "Đăng tin ngay", href: "/dang-tin" },
-    colors: ["#1668dc", "#061a3a", "#0891b2"],
-    accent: "#7dd3fc",
+    colors: ["#bd1e46", "#1a0b1e", "#e4405f"],
+    accent: "#ffb3c1",
     chips: ["Miễn phí", "Duyệt nhanh", "Sinh viên trường đối tác"],
     icon: "megaphone",
   },
@@ -41,8 +41,8 @@ export const PROMO_BANNERS: Record<"employer" | "quiz" | "salary", PromoBanner> 
     rotating: ["Marketing?", "Kỹ sư?", "Giáo viên?", "Nhân sự?", "Thiết kế?"],
     description: "Làm trắc nghiệm MBTI 32 câu, nhận ngay nhóm tính cách và gợi ý nghề phù hợp với bạn.",
     cta: { label: "Làm trắc nghiệm", href: "/cong-cu/trac-nghiem/mbti" },
-    colors: ["#0891b2", "#061a3a", "#14b8a6"],
-    accent: "#5eead4",
+    colors: ["#7c3aed", "#1a0b2e", "#bd1e46"],
+    accent: "#e9d5ff",
     chips: ["MBTI", "Holland", "DISC"],
     icon: "sparkles",
   },

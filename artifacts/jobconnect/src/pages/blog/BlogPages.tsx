@@ -3,6 +3,7 @@ import { Link, useParams } from "wouter";
 import { ArrowRight, BookOpen, CalendarDays, ChevronRight, Clock, Search, Tag } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
 import PageHero from "@/components/public/PageHero";
+import ScrollRow from "@/components/public/ScrollRow";
 import {
   BLOG_CATEGORIES, findCategory, findPost, findSubCategory, formatBlogDate, sortedPosts,
   type BlogCategory, type BlogPost,
@@ -32,26 +33,26 @@ function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
 function BlogTabs({ active }: { active?: string }) {
   return (
     <div className="border-b border-[#e7e9ee] bg-white">
-      <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 sm:px-8" data-testid="blog-category-tabs">
+      <ScrollRow nowrap className="mx-auto max-w-7xl gap-1 px-3 sm:px-8" data-testid="blog-category-tabs">
         <TabLink href="/blog" active={!active}>Tất cả</TabLink>
         {BLOG_CATEGORIES.map(c => <TabLink key={c.slug} href={`/blog/chuyen-muc/${c.slug}`} active={active === c.slug}>{c.name}</TabLink>)}
-      </div>
+      </ScrollRow>
     </div>
   );
 }
 
 function TabLink({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
-  return <Link href={href} className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-semibold transition ${active ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#4a556b] hover:text-[#bd1e46]"}`}>{children}</Link>;
+  return <Link href={href} aria-current={active ? "page" : undefined} className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-semibold transition ${active ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#4a556b] hover:text-[#bd1e46]"}`}>{children}</Link>;
 }
 
 function Cover({ post, tall = false }: { post: BlogPost; tall?: boolean }) {
   const cat = findCategory(post.category)!;
   const sub = findSubCategory(post.category, post.subCategory);
   return (
-    <div className={`relative flex ${tall ? "h-64" : "h-44"} items-end overflow-hidden rounded-[20px] p-4 text-white shadow-[0_18px_40px_-28px_rgba(16,32,72,.6)] transition duration-500 group-hover:-translate-y-1`} style={{ background: coverArt(post.title, cat.accent) }}>
+    <div className={`relative flex ${tall ? "h-44 sm:h-64" : "h-24 w-28 shrink-0 sm:h-44 sm:w-auto"} items-end overflow-hidden rounded-[20px] p-3 sm:p-4 text-white shadow-[0_18px_40px_-28px_rgba(16,32,72,.6)] transition duration-500 group-hover:-translate-y-1`} style={{ background: coverArt(post.title, cat.accent) }}>
       <svg aria-hidden className="absolute -right-8 -top-8 h-44 w-44 text-white/15 transition duration-700 group-hover:rotate-45" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1" /><circle cx="50" cy="50" r="30" stroke="currentColor" strokeWidth="1" strokeDasharray="3 5" /><path d="M50 4v92M4 50h92" stroke="currentColor" strokeWidth=".6" /></svg>
       <BookOpen className="absolute left-4 top-4 h-6 w-6 opacity-40" />
-      <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">{sub?.name ?? cat.name}</span>
+      <span className={`${tall ? "" : "hidden sm:inline"} rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur`}>{sub?.name ?? cat.name}</span>
     </div>
   );
 }
@@ -73,12 +74,12 @@ function PostMeta({ post }: { post: BlogPost }) {
 
 function PostCard({ post }: { post: BlogPost }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="group flex flex-col gap-3" data-testid={`blog-card-${post.slug}`}>
+    <Link href={`/blog/${post.slug}`} className="group flex gap-3.5 sm:flex-col sm:gap-3" data-testid={`blog-card-${post.slug}`}>
       <Cover post={post} />
-      <div>
+      <div className="min-w-0">
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#bd1e46]">{findCategory(post.category)?.name}</p>
-        <h3 className="mt-1 text-[15px] font-bold leading-snug text-[#172235] group-hover:text-[#bd1e46]">{post.title}</h3>
-        <p className="mt-1.5 line-clamp-2 text-[13px] leading-6 text-[#5b6577]">{post.excerpt}</p>
+        <h3 className="mt-0.5 line-clamp-3 text-[15px] font-bold leading-snug sm:mt-1 sm:line-clamp-none text-[#172235] group-hover:text-[#bd1e46]">{post.title}</h3>
+        <p className="mt-1.5 hidden text-[13px] leading-6 text-[#5b6577] sm:line-clamp-2">{post.excerpt}</p>
         <div className="mt-2"><PostMeta post={post} /></div>
       </div>
     </Link>
@@ -161,11 +162,11 @@ export function BlogHome() {
         {filtered ? (
           <section>
             <h2 className="mb-4 text-lg font-bold text-[#172235]">{filtered.length} kết quả cho “{query}”</h2>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{filtered.map(p => <PostCard key={p.slug} post={p} />)}</div>
+            <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">{filtered.map(p => <PostCard key={p.slug} post={p} />)}</div>
           </section>
         ) : (
           <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
-            <div className="space-y-12">
+            <div className="space-y-9 sm:space-y-12">
               {lead && (
                 <section className="grid gap-6 md:grid-cols-[1.3fr_1fr]">
                   <Link href={`/blog/${lead.slug}`} className="group">
@@ -195,13 +196,13 @@ function CategorySection({ category }: { category: BlogCategory }) {
       <div className="mb-4 flex items-end justify-between gap-3 border-b border-[#eceef2] pb-2">
         <div>
           <h2 className="text-lg font-extrabold text-[#172235]"><span className="mr-2 inline-block h-4 w-1 rounded" style={{ background: category.accent }} />{category.name}</h2>
-          <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-[#7a8495]">
+          <div className="mt-1 hidden flex-wrap gap-x-3 text-xs sm:flex text-[#7a8495]">
             {category.children.map(s => <Link key={s.slug} href={`/blog/chuyen-muc/${category.slug}/${s.slug}`} className="hover:text-[#bd1e46]">{s.name}</Link>)}
           </div>
         </div>
         <Link href={`/blog/chuyen-muc/${category.slug}`} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#bd1e46]">Xem tất cả <ArrowRight className="h-3.5 w-3.5" /></Link>
       </div>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{posts.map(p => <PostCard key={p.slug} post={p} />)}</div>
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">{posts.map(p => <PostCard key={p.slug} post={p} />)}</div>
     </section>
   );
 }
@@ -287,7 +288,7 @@ export function BlogPostPage() {
           {related.length > 0 && (
             <section className="mt-10">
               <h2 className="mb-4 text-lg font-extrabold text-[#172235]">Bài viết liên quan</h2>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map(p => <PostCard key={p.slug} post={p} />)}</div>
+              <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">{related.map(p => <PostCard key={p.slug} post={p} />)}</div>
             </section>
           )}
         </article>

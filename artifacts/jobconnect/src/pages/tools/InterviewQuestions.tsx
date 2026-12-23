@@ -29,7 +29,7 @@ export function InterviewQuestionsPage() {
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#98a1b2]" />
               <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm câu hỏi, ví dụ: điểm yếu, lương, nghỉ việc…" className="w-full rounded-md border border-[#dfe2e9] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#bd1e46]" data-testid="interview-search" />
             </label>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [&>*]:shrink-0 sm:flex-wrap">
               {[{ id: "all", label: `Tất cả (${INTERVIEW_QUESTIONS.length})` }, ...INTERVIEW_GROUPS.map(g => ({ id: g.id, label: g.label }))].map(g => (
                 <button key={g.id} type="button" onClick={() => setGroup(g.id)} className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${group === g.id ? "border-[#bd1e46] bg-[#bd1e46] text-white" : "border-[#dfe2e9] bg-white text-[#4a556b] hover:border-[#bd1e46] hover:text-[#bd1e46]"}`}>{g.label}</button>
               ))}

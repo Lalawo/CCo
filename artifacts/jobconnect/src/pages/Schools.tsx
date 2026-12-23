@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BrandAvatar from "@/components/public/BrandAvatar";
 import SchoolCover from "@/components/public/SchoolCover";
 import { Link } from "wouter";
@@ -6,8 +6,11 @@ import { useListSchools, getListSchoolsQueryKey } from "@workspace/api-client-re
 import { GraduationCap, MapPin, Search, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PublicLayout from "@/components/layout/PublicLayout";
+import ScrollRow from "@/components/public/ScrollRow";
 import PageHero, { heroButton, heroField } from "@/components/public/PageHero";
 
+/** Cards shown at once; the directory has 150+ schools and rendering all of them makes an endless page on phones. */
+const PAGE_SIZE = 12;
 const REGIONS = ["Tất cả", "Hà Nội", "TP.HCM", "Đà Nẵng", "Cần Thơ"];
 
 function getInitialSearch() {
@@ -18,6 +21,9 @@ function getInitialSearch() {
 export default function Schools() {
   const [keyword, setKeyword] = useState(getInitialSearch);
   const [activeRegion, setActiveRegion] = useState("Tất cả");
+
+  const [shown, setShown] = useState(PAGE_SIZE);
+  useEffect(() => setShown(PAGE_SIZE), [keyword, activeRegion]);
 
   const params = {
     search: keyword.trim() || undefined,
@@ -40,19 +46,21 @@ export default function Schools() {
           <label className="relative flex-1">
             <span className="sr-only">Tên trường</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Tìm tên trường hoặc mã trường..." className={`${heroField} pl-9`} />
+            <input type="text" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Tên hoặc mã trường…" className={`${heroField} pl-9`} />
           </label>
           <button type="submit" className={heroButton}>Tìm kiếm</button>
         </form>
         <p className="mt-3 max-w-2xl text-xs leading-5 text-white/55">Việc xuất hiện trong danh mục không đồng nghĩa hồ sơ hoặc thông tin tuyển sinh đã được CareerConnect xác minh.</p>
       </PageHero>
 
-      <div className="container mx-auto px-4 py-10">
+      <div className="container mx-auto px-4 py-6 sm:py-10">
         {/* Region filter */}
-        <div className="flex gap-2 flex-wrap mb-8">
+        <ScrollRow className="-mx-4 mb-5 gap-2 px-4 sm:mx-0 sm:mb-8 sm:px-0">
           {REGIONS.map((region) => (
             <button
               key={region}
+              type="button"
+              aria-pressed={activeRegion === region}
               onClick={() => setActiveRegion(region)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 activeRegion === region
@@ -63,7 +71,7 @@ export default function Schools() {
               {region}
             </button>
           ))}
-        </div>
+        </ScrollRow>
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -82,14 +90,14 @@ export default function Schools() {
               </p>
               <p className="mt-1 text-xs text-[#7b847b]">Dữ liệu danh mục có thể chưa được xác minh.</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {schools.map((school, i) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              {schools.slice(0, shown).map((school, i) => (
                 <Link key={school.id} href={`/truong-hoc/${school.id}`} className="group block">
                   <div className="overflow-hidden rounded-2xl border border-[#e6e8ed] bg-[#ffffff] transition-all duration-300 hover:border-[#a9c0b0] hover:shadow-lg flex flex-col h-full">
                     {/* Header gradient */}
                     <div className={`h-2 ${i % 2 === 0 ? "bg-[#6e9a86]" : "bg-[#c47c5b]"}`} />
-                    <div className="p-5 flex-1 flex flex-col">
-                      <div className="flex items-start gap-4 mb-4">
+                    <div className="p-4 sm:p-5 flex-1 flex flex-col">
+                      <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
                         <BrandAvatar name={school.name} src={school.logo} kind="school" className="h-14 w-14" />
                         <div className="flex-1 min-w-0">
                           <h3 className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-[#141d2f] transition-colors group-hover:text-[#c51e4b]">{school.name}</h3>
@@ -99,18 +107,18 @@ export default function Schools() {
                         </div>
                       </div>
 
-                      <SchoolCover name={school.name} src={school.coverImage} className="mb-4 aspect-[16/9]" />
+                      <SchoolCover name={school.name} src={school.coverImage} className="mb-3 aspect-[21/9] sm:mb-4 sm:aspect-[16/9]" />
 
                       {school.description && (
-                        <p className="text-xs text-slate-500 line-clamp-3 mb-4 leading-relaxed">{school.description}</p>
+                        <p className="text-xs text-slate-500 line-clamp-2 sm:line-clamp-3 mb-3 sm:mb-4 leading-relaxed">{school.description}</p>
                       )}
 
                       <div className="mt-auto grid grid-cols-2 gap-3 mb-4">
-                        <div className="rounded-xl border border-[#e6e8ed] bg-[#f6f7f9] p-3 text-center">
+                        <div className="rounded-xl border border-[#e6e8ed] bg-[#f6f7f9] p-2 sm:p-3 text-center">
                           <p className="text-lg font-bold text-[#141d2f]">{school.studentCount == null ? "—" : school.studentCount.toLocaleString("vi-VN")}</p>
                           <p className="text-xs text-[#667085]">{school.studentCount == null ? "Chưa công khai" : "Sinh viên · theo dữ liệu"}</p>
                         </div>
-                        <div className="rounded-xl border border-[#e6e8ed] bg-[#f6f7f9] p-3 text-center">
+                        <div className="rounded-xl border border-[#e6e8ed] bg-[#f6f7f9] p-2 sm:p-3 text-center">
                           <p className="line-clamp-2 text-sm font-bold text-[#bd1e46]">{school.type || "—"}</p>
                           <p className="text-xs text-[#667085]">Loại trường</p>
                         </div>
@@ -124,6 +132,15 @@ export default function Schools() {
                 </Link>
               ))}
             </div>
+
+            {schools.length > shown && (
+              <div className="mt-8 text-center">
+                <Button variant="outline" size="lg" onClick={() => setShown((value) => value + PAGE_SIZE)} className="min-h-11 min-w-48 rounded-xl border-[#bd1e46] text-[#bd1e46] hover:bg-[#fdf0f3] hover:text-[#bd1e46]" data-testid="button-more-schools">
+                  Xem thêm trường
+                </Button>
+                <p className="mt-2 text-xs text-slate-500">Đang hiển thị {shown} / {schools.length} trường</p>
+              </div>
+            )}
 
             {schools.length === 0 && (
               <div className="rounded-2xl border border-[#e6e8ed] bg-[#ffffff] py-24 text-center">

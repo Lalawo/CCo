@@ -162,6 +162,26 @@
   }
 }
 
+/* The enlarged hero picture on phones: soft edges, so it melts into the hero instead of looking like a pasted box. */
+.cc-hero-art {
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 97%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(transparent, #000 14%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+
+/* Phones and tablets. Unlayered on purpose, so these win over utility classes. */
+@media (max-width: 1023px) {
+  /* A long word or label inside a grid must never push the page wider than the screen. */
+  :where(main .grid) > :where(*) { min-width: 0; }
+}
+@media (max-width: 1279px) and (pointer: coarse) {
+  /* iOS zooms the whole page when a field smaller than 16px gets focus. */
+  input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { font-size: 16px; }
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; }
+
 /* Print only the CV preview when the CV editor is open. */
 @media print {
   body:has(#cv-print) * { visibility: hidden; }
