@@ -1,4 +1,4 @@
--- Bài Fanpage do AI soạn: mỗi tin có 3 mẫu, quản trị viên chọn một mẫu rồi mẫu đó mới được đăng. Chỉ thêm mới.
+-- Bài Fanpage: mỗi tin có 3 mẫu, quản trị viên chọn một mẫu rồi mẫu đó mới được đăng. Bảng này giữ 3 mẫu do AI viết. Chỉ thêm mới.
 begin;
 
 create table if not exists social_page_drafts (

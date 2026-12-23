@@ -1,4 +1,4 @@
-/** Facebook distribution against a real PostgreSQL database with a fake Graph API and a fake Claude API. See recruitment.integration.test.ts for the set-up. */
+/** Facebook distribution against a real PostgreSQL database with a fake Graph API and a fake Gemini API. See recruitment.integration.test.ts for the set-up. */
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -16,9 +16,10 @@ const sent: { path: string; auth: string | undefined; body: URLSearchParams }[] 
 let graphAnswer: { status: number; body: unknown } | "hang-up" = { status: 200, body: { id: "123_1" } };
 
 const asked: any[] = [];
-const claudeSays = (text: string, stop = "end_turn") => ({ status: 200, body: { id: "msg_1", type: "message", role: "assistant", model: "claude-opus-5-6", content: [{ type: "text", text }], stop_reason: stop, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } });
-const three = (tag: string) => claudeSays(JSON.stringify({ quyen_loi: `${tag} quyền lợi: lương 12 – 15,5 triệu`, ngan_gon: `${tag} ngắn gọn: thưởng 99 triệu`, gan_gui: `${tag} gần gũi: gọi 0912 345 678` }));
-let claudeAnswer: { status: number; body: unknown } = three("A");
+const geminiSays = (text: string, finishReason = "STOP") => ({ status: 200, body: { candidates: [{ finishReason, content: { parts: [{ text: "nghĩ", thought: true }, { text }] } }] } });
+const outOfQuota = new Set<string>();
+const three = (tag: string) => geminiSays(JSON.stringify({ quyen_loi: `${tag} quyền lợi: lương 12 – 15,5 triệu`, ngan_gon: `${tag} ngắn gọn: thưởng 99 triệu`, gan_gui: `${tag} gần gũi: gọi 0912 345 678` }));
+let geminiAnswer: { status: number; body: unknown } = three("A");
 
 async function call(method: string, path: string, body?: unknown, as?: string): Promise<{ status: number; body: any }> {
   const response = await fetch(`${base}${path}`, { method, headers: { "content-type": "application/json", ...(as ? { "x-test-user": as } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -47,15 +48,17 @@ before(async () => {
   }).listen(0);
   process.env.FACEBOOK_GRAPH_URL = `http://127.0.0.1:${(graph.address() as AddressInfo).port}`;
 
-  const claude = createServer((req, res) => {
+  const gemini = createServer((req, res) => {
     let data = "";
     req.on("data", (c) => { data += c; }).on("end", () => {
-      asked.push({ key: req.headers.authorization, ...JSON.parse(data) });
-      setTimeout(() => res.writeHead(claudeAnswer.status, { "content-type": "application/json" }).end(JSON.stringify(claudeAnswer.body)), 30);
+      const model = /models\/(.+):generateContent$/.exec(req.url!)![1]!;
+      asked.push({ key: req.headers["x-goog-api-key"], model, ...JSON.parse(data) });
+      if (outOfQuota.has(model)) { res.writeHead(429, { "content-type": "application/json" }).end(JSON.stringify({ error: { message: "quota" } })); return; }
+      setTimeout(() => res.writeHead(geminiAnswer.status, { "content-type": "application/json" }).end(JSON.stringify(geminiAnswer.body)), 30);
     });
   }).listen(0);
-  process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${(claude.address() as AddressInfo).port}`;
-  delete process.env.ANTHROPIC_API_KEY;
+  process.env.GEMINI_API_URL = `http://127.0.0.1:${(gemini.address() as AddressInfo).port}`;
+  delete process.env.GEMINI_API_KEY;
 
   const { createRecruitmentRouter } = await import("./index");
   const { pool } = await import("@workspace/db");
@@ -68,7 +71,7 @@ before(async () => {
   }));
   const server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
-  close = async () => { server.close(); graph.close(); claude.close(); await pool.end(); };
+  close = async () => { server.close(); graph.close(); gemini.close(); await pool.end(); };
 
   await sql(`truncate users, job_postings, social_groups restart identity cascade`);
   await sql(`delete from companies where tax_code like '98%'`);
@@ -134,21 +137,36 @@ test("marking a posting as shared removes it once and can be undone", { skip: !u
 
 const noon = new Date("2026-12-23T05:00:00Z"), night = new Date("2026-12-23T18:00:00Z");
 const drafts = (method: string, key: string) => admin(method, `/page/postings/${ids[key]}/drafts`, method === "POST" ? {} : undefined);
-const pick = (key: string, text: string | null, when: "now" | "queue") => admin("POST", `/page/postings/${ids[key]}`, { text, when });
+const pick = (key: string, text: string, when: "now" | "queue") => admin("POST", `/page/postings/${ids[key]}`, { text, when });
+
+test("without a key every posting has three versions made from its own words", { skip: !url }, async () => {
+  const { body } = await drafts("GET", "hanoi");
+  assert.equal(body.configured, false);
+  assert.equal(body.byAi, false);
+  const texts = body.versions.map((v: any) => v.text);
+  assert.equal(new Set(texts).size, 3);
+  for (const t of texts) assert.match(t, /Kế toán <tổng hợp> \$& "A"[\s\S]*12 – 15,5 triệu/);
+  assert.match(texts[1], /Hà Nội[\s\S]*• Mô tả công việc[\s\S]*• Yêu cầu/);
+  const { points } = await import("./page-templates");
+  assert.deepEqual(points("- Lương tháng 13\n• Gọi 0912 345 678\n* Quyền lợi:\n+ Xe đưa đón.", 5), ["Lương tháng 13", "Xe đưa đón"]);
+  assert.deepEqual(points("Làm việc nhóm. Báo cáo hằng tuần; Hỗ trợ khách hàng", 2), ["Làm việc nhóm", "Báo cáo hằng tuần"]);
+});
 
 test("the AI writes three versions from the posting, and doubtful ones are flagged", { skip: !url }, async () => {
   assert.equal((await drafts("POST", "hanoi")).status, 409, "needs a key first");
-  assert.equal((await drafts("GET", "hanoi")).body.configured, false);
-  process.env.ANTHROPIC_API_KEY = "AI-SECRET";
+  process.env.GEMINI_API_KEY = "AI-SECRET";
 
   const both = await Promise.all([drafts("POST", "hanoi"), drafts("POST", "hanoi")]);
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 409], "one request at a time per posting");
   assert.equal(asked.length, 1);
-  assert.equal(asked[0].key, "Bearer AI-SECRET");
-  const told = asked[0].messages[0].content;
+  assert.equal(asked[0].key, "AI-SECRET");
+  const told = asked[0].contents[0].parts[0].text;
   assert.match(told, /Kế toán <tổng hợp> \$& "A"[\s\S]*Công ty "An & Bình"[\s\S]*Hà Nội[\s\S]*12 – 15,5 triệu[\s\S]*Mô tả công việc[\s\S]*Yêu cầu/);
 
+  assert.deepEqual(asked[0].generationConfig.responseJsonSchema.required, ["ngan_gon", "gan_gui", "quyen_loi"]);
+
   const { body } = await drafts("GET", "hanoi");
+  assert.equal(body.byAi, true);
   assert.deepEqual(body.versions.map((v: any) => [v.label, v.text.slice(0, 5)]), [["Ngắn gọn", "A ngắ"], ["Gần gũi", "A gần"], ["Nêu quyền lợi", "A quy"]]);
   assert.deepEqual(body.versions.map((v: any) => v.warnings.length > 0), [true, true, false]);
   assert.deepEqual(body.versions[0].warnings, [{ note: "Số không có trong tin", found: ["99"] }]);
@@ -156,9 +174,9 @@ test("the AI writes three versions from the posting, and doubtful ones are flagg
   assert.match(body.tail, /https:\/\/viec\.example\/viec-lam\/tin-hanoi\?.*utm_content=page/);
   assert.equal(JSON.stringify(body).includes("AI-SECRET"), false);
 
-  claudeAnswer = claudeSays("{\"ngan_gon\": \"dở", "max_tokens");
+  geminiAnswer = geminiSays("{\"ngan_gon\": \"dở", "MAX_TOKENS");
   assert.equal((await drafts("POST", "hanoi")).status, 502);
-  claudeAnswer = claudeSays("", "refusal");
+  geminiAnswer = geminiSays("{\"ngan_gon\": \"thiếu hai bài\"}");
   assert.equal((await drafts("POST", "hanoi")).status, 502);
   assert.equal((await drafts("GET", "hanoi")).body.versions.length, 3, "a failed rewrite keeps the previous versions");
   assert.equal((await drafts("POST", "sample")).status, 404, "sample postings are never sent to the AI");
@@ -166,19 +184,22 @@ test("the AI writes three versions from the posting, and doubtful ones are flagg
 
 test("new postings get their versions without being asked, within limits", { skip: !url }, async () => {
   const { runDraftWriter } = await import("./page-drafts");
-  claudeAnswer = { status: 401, body: { type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } } };
+  geminiAnswer = { status: 400, body: { error: { message: "API key not valid.", details: [{ reason: "API_KEY_INVALID" }] } } };
   asked.length = 0;
   assert.equal(await runDraftWriter(), 0);
   assert.equal(asked.length, 1, "a bad key stops the run");
   assert.equal(await runDraftWriter(), 0);
   assert.equal(asked.length, 1, "and is not tried again right away");
-  assert.match((await admin("GET", "/page")).body.settings.aiError, /Khóa API/);
+  assert.match((await admin("GET", "/page")).body.settings.aiError, /Khóa Gemini/);
 
-  claudeAnswer = three("B");
+  geminiAnswer = three("B");
   await sql(`update social_settings set ai_error_at = now() - interval '2 hours', auto_draft = false`);
   assert.equal(await runDraftWriter(), 0, "switched off");
   await sql(`update social_settings set auto_draft = true`);
-  assert.equal(await runDraftWriter(), 3);
+  outOfQuota.add("gemini-3.8-flash");
+  asked.length = 0;
+  assert.equal(await runDraftWriter(), 3, "the second model takes over when the first has no free calls left");
+  assert.deepEqual([...new Set(asked.map((a) => a.model))], ["gemini-3.8-flash", "gemini-3.5-flash-lite"]);
   assert.equal(await runDraftWriter(), 1);
   assert.equal(await runDraftWriter(), 0, "every live posting has its versions");
   const { body: page } = await admin("GET", "/page");
@@ -200,11 +221,11 @@ test("only the picked text reaches the Page, once, now or in its turn", { skip: 
   assert.equal(sent[0]!.body.get("access_token"), null);
   assert.match(sent[0]!.body.get("message")!, /^Bài đã chọn, giá \$& đậm\n\n👉 .*utm_content=page\n\nHotline 1900\n\n#TuyenDung/);
   assert.equal((await pick("hanoi", "Bài khác cho cùng một tin", "now")).status, 409, "already on the Page");
-  assert.equal((await pick("sample", null, "now")).status, 409, "sample postings never go out");
+  assert.equal((await pick("sample", "Bài viết cho một tin mẫu", "now")).status, 409, "sample postings never go out");
 
   await pick("hcm-it", "Bài chờ đăng của tin IT", "queue");
   await pick("vungtau", "Bài chờ đăng của tin Vũng Tàu", "queue");
-  await pick("intern", null, "queue");
+  await pick("intern", "Bài chờ đăng của tin thực tập", "queue");
   await pick("hcm-it", "Bài chờ đăng của tin IT, sửa lại", "queue");
   await sql(`update social_shares x set created_at = now() - interval '1 hour' from job_postings p where p.id = x.job_posting_id and p.slug = 'tin-hcm-it' and x.status = 'queued'`);
   assert.equal((await admin("POST", `/page/postings/${ids.intern}/unqueue`, {})).status, 200);
@@ -234,9 +255,9 @@ test("only the picked text reaches the Page, once, now or in its turn", { skip: 
   await later();
   graphAnswer = { status: 200, body: { id: "123_3" } };
   assert.equal(await runPagePublisher(noon), "idle");
-  assert.equal((await pick("vungtau", null, "now")).status, 200, "manual retry with the standard text");
-  assert.match(sent.at(-1)!.body.get("message")!, /^📢 TUYỂN DỤNG: Tin vungtau/);
-  await pick("intern", null, "queue"); await pick("noprovince", null, "queue");
+  assert.equal((await pick("vungtau", "Bài đăng lại cho tin Vũng Tàu", "now")).status, 200, "manual retry");
+  assert.match(sent.at(-1)!.body.get("message")!, /^Bài đăng lại cho tin Vũng Tàu/);
+  await pick("intern", "Bài chờ đăng của tin thực tập", "queue"); await pick("noprovince", "Bài chờ đăng của tin toàn quốc", "queue");
   await later();
   assert.equal(await runPagePublisher(noon), "posted");
   await later();

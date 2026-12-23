@@ -190,14 +190,14 @@ export async function testPage(): Promise<{ name: string; link: string | null }>
   }
 }
 
-type Claim = Row & { id: string; job_posting_id: string; message: string | null };
+type Claim = Row & { id: string; job_posting_id: string; message: string };
 /** Sends one claimed posting. The caller has already inserted its "publishing" row, so no other instance sends it too. */
 async function sendToPage(claim: Claim, queued: boolean): Promise<{ status: "posted" | "failed" | "released"; error?: string }> {
   const cred = pageCredentials()!;
   const { rows: [posting] } = await db.execute<PostingRow>(sql`select ${postingColumns} from job_postings p ${postingJoins} where p.id = ${claim.job_posting_id}`);
   const { footer } = await getSettings();
   const link = trackedLink(posting!, "page");
-  const message = `${claim.message ?? captionBody(posting!)}\n\n${captionTail(posting!, footer).replace("{link}", () => link)}`;
+  const message = `${claim.message}\n\n${captionTail(posting!, footer).replace("{link}", () => link)}`;
   try {
     const result = await graph<{ id: string }>("POST", `/${cred.pageId}/feed`, { message, link, access_token: cred.token });
     await db.execute(sql`update social_shares set status = 'posted', external_id = ${result.id}, error = null, updated_at = now() where id = ${claim.id}`);
@@ -220,7 +220,7 @@ async function sendToPage(claim: Claim, queued: boolean): Promise<{ status: "pos
 }
 
 /** The admin picked a text. "now" sends it at once; "queue" lets runPagePublisher send it in its turn. */
-export async function publishToPage(publicId: string, message: string | null, when: "now" | "queue"): Promise<void> {
+export async function publishToPage(publicId: string, message: string, when: "now" | "queue"): Promise<void> {
   if (!pageConfigured()) throw new HttpError(409, "Chưa khai báo FACEBOOK_PAGE_ID và FACEBOOK_PAGE_ACCESS_TOKEN trên máy chủ.");
   const status = when === "now" ? "publishing" : "queued";
   const { rows: [claim] } = await db.execute<Claim>(sql`
@@ -275,9 +275,9 @@ export async function runPagePublisher(now = new Date()): Promise<"posted" | "fa
 
 /** Recent postings with their Page status, newest first. */
 export async function pageBoard() {
-  const { rows } = await db.execute<PostingRow & { status: string | null; externalId: string | null; error: string | null; sharedAt: string | null; drafts: number; draftError: string | null }>(sql`
+  const { rows } = await db.execute<PostingRow & { status: string | null; externalId: string | null; error: string | null; sharedAt: string | null; drafts: number }>(sql`
     select ${postingColumns}, x.status, x.external_id as "externalId", x.error, x.updated_at as "sharedAt",
-      coalesce(cardinality(d.variants), 0) as drafts, d.error as "draftError"
+      coalesce(cardinality(d.variants), 0) as drafts
     from job_postings p ${postingJoins} left join social_shares x on x.job_posting_id = p.id and x.group_id is null
       left join social_page_drafts d on d.job_posting_id = p.id
     where (${shareable} and p.published_at > now() - make_interval(days => ${QUEUE_DAYS})) or x.created_at > now() - make_interval(days => ${QUEUE_DAYS})

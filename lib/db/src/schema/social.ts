@@ -26,7 +26,7 @@ export const socialSharesTable = pgTable("social_shares", {
   jobPostingId: bigint("job_posting_id", { mode: "number" }).notNull().references(() => jobPostingsTable.id, { onDelete: "cascade" }),
   groupId: integer("group_id").references(() => socialGroupsTable.id, { onDelete: "cascade" }),
   status: text("status").notNull(),
-  /** Page only: the text the admin picked, without the link, footer and hashtags. Null means the standard text. */
+  /** Page only: the text the admin picked, without the link, footer and hashtags. Null for groups. */
   message: text("message"),
   externalId: text("external_id"),
   error: text("error"),

@@ -314,7 +314,7 @@ function PageTab() {
       <AiStatus board={board.data} />
       <details className="group">
         <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-slate-700 hover:text-slate-900">Cài đặt soạn bài và lịch đăng<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" /></summary>
-        <div className="mt-3"><PageSettingsForm key={JSON.stringify(board.data.settings)} settings={board.data.settings} /></div>
+        <div className="mt-3"><PageSettingsForm key={JSON.stringify(board.data.settings)} settings={board.data.settings} aiConfigured={board.data.aiConfigured} /></div>
       </details>
       <PagePostings board={board.data} />
     </div>
@@ -353,22 +353,22 @@ function AiStatus({ board }: { board: PageBoard }) {
     <section className={`${card} p-4 text-sm`}>
       <h2 className="font-bold text-slate-900">AI soạn bài</h2>
       {board.aiConfigured ? <p className="text-red-700">{board.settings.aiError}</p> : (
-        <p className="mt-1 text-slate-700">Tạo khóa API tại <a className="font-medium text-[#bd1e49] hover:underline" href="https://platform.claude.com" target="_blank" rel="noreferrer">Claude Console</a>, thêm biến môi trường <code>ANTHROPIC_API_KEY</code> trên máy chủ rồi triển khai lại. Claude tính phí theo lượt soạn. Khi chưa có khóa, bạn vẫn đăng được mẫu có sẵn.</p>
+        <p className="mt-1 text-slate-700">Mỗi tin đã có 3 mẫu ghép từ nội dung tin. Muốn AI viết tự nhiên hơn mà không mất phí, hãy tạo khóa Gemini tại <a className="font-medium text-[#bd1e49] hover:underline" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> (không bật thanh toán), thêm biến môi trường <code>GEMINI_API_KEY</code> trên máy chủ rồi triển khai lại.</p>
       )}
     </section>
   );
 }
 
-function PageSettingsForm({ settings }: { settings: PageSettings }) {
+function PageSettingsForm({ settings, aiConfigured }: { settings: PageSettings; aiConfigured: boolean }) {
   const { savePage } = useSocialActions();
   const { toast } = useToast();
   const [s, setS] = useState<PageSettings>({ autoDraft: settings.autoDraft, pageDailyLimit: settings.pageDailyLimit, pageGapMinutes: settings.pageGapMinutes, footer: settings.footer });
   const set = (patch: Partial<PageSettings>) => setS((v) => ({ ...v, ...patch }));
   return (
     <section className={`${card} space-y-4 p-4`}>
-      <label className="flex items-start gap-2">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#bd1e49]" checked={s.autoDraft} onChange={(e) => set({ autoDraft: e.target.checked })} />
-        <span><span className="font-bold text-slate-900">AI soạn sẵn 3 mẫu cho tin mới</span><span className="block text-sm text-slate-600">Soạn cho tin được duyệt trong 3 ngày gần nhất. Bài chỉ lên Fanpage sau khi bạn chọn mẫu.</span></span>
+      <label className={`flex items-start gap-2 ${aiConfigured ? "" : "opacity-60"}`}>
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#bd1e49]" disabled={!aiConfigured} checked={s.autoDraft} onChange={(e) => set({ autoDraft: e.target.checked })} />
+        <span><span className="font-bold text-slate-900">AI viết sẵn 3 mẫu cho tin mới</span><span className="block text-sm text-slate-600">Viết cho tin được duyệt trong 3 ngày gần nhất. Bài chỉ lên Fanpage sau khi bạn chọn mẫu.</span></span>
       </label>
       <p className="text-sm text-slate-600">Bài đã xếp lịch được đăng lần lượt từ 7 giờ đến 22 giờ, theo hai giới hạn dưới đây.</p>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -398,7 +398,6 @@ function PagePostings({ board }: { board: PageBoard }) {
               <a href={p.path} target="_blank" rel="noreferrer" className="font-medium text-slate-900 hover:text-[#bd1e49]">{p.title}</a>
               <p className="text-slate-600">{facts(p)}</p>
               {p.status === "failed" && <p className="text-red-700">{p.error}</p>}
-              {!p.status && !p.drafts && p.draftError && <p className="text-amber-700">{p.draftError}</p>}
             </div>
             {p.status === "posted" ? <a href={p.url ?? undefined} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline"><Facebook className="h-4 w-4" />Đã đăng {p.sharedAt ? formatDateTime(p.sharedAt) : ""}</a>
               : p.status === "publishing" ? <span className="text-sm text-slate-500">Đang đăng…</span>
@@ -406,7 +405,7 @@ function PagePostings({ board }: { board: PageBoard }) {
                 <div className="flex items-center gap-1 text-sm text-slate-700">Đang chờ tới lượt
                   <Button size="sm" variant="ghost" disabled={unqueue.isPending} onClick={() => unqueue.mutate(p.publicId, { onError: (e) => toast({ title: "Chưa hủy được", description: e.message, variant: "destructive" }) })}>Hủy lịch</Button>
                 </div>
-              ) : <Button size="sm" variant={p.drafts ? "default" : "outline"} onClick={() => setOpen(p)}><Sparkles className="mr-1 h-4 w-4" />{p.drafts ? `Chọn trong ${p.drafts} mẫu` : "Soạn bài"}</Button>}
+              ) : <Button size="sm" variant="outline" onClick={() => setOpen(p)}>{p.drafts ? <Sparkles className="mr-1 h-4 w-4" /> : <Pencil className="mr-1 h-4 w-4" />}{p.drafts ? "Chọn mẫu AI viết" : "Chọn mẫu"}</Button>}
           </li>
         ))}
       </ul>

@@ -1,30 +1,35 @@
 /**
- * Page posts written by AI: three versions per posting, and the admin picks the one that is published.
+ * Three Page posts per posting; the admin picks the one that is published. They come from templates at no cost, or from
+ * Google Gemini when a key is set. A Google project without billing is never charged: past its allowance it only refuses.
  * The AI only writes the text. The link, the footer and the hashtags are added by `captionTail`, so it cannot break them.
  */
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { db } from "@workspace/db";
 import { HttpError } from "./http";
-import { captionBody, captionTail, dateText, getSettings, placeText, salaryText, shareable, trackedLink, type SharePosting } from "./social";
+import { CONTACT, templateVersions } from "./page-templates";
+import { captionTail, dateText, getSettings, placeText, salaryText, shareable, trackedLink, type SharePosting } from "./social";
 
 type Row = Record<string, unknown>;
-const MODEL = "claude-opus-5-6";
-/** Postings prepared without being asked: recent ones only, a few per run, with a ceiling on what a day can cost. */
+/** Google retires models often, so the list can be replaced without a new release. */
+const models = () => (process.env.GEMINI_MODELS || "gemini-3.8-flash,gemini-3.5-flash-lite").split(",").map((m) => m.trim()).filter((m) => /^[\w.-]+$/.test(m));
+/** Postings prepared without being asked: recent ones only, a few per run, within the free daily allowance. */
 const AUTO_DAYS = 3, AUTO_PER_RUN = 3, AUTO_PER_DAY = 60, MAX_ATTEMPTS = 2;
 export const POST_MAX = 3000;
 
 /** The key stays in the server environment, like the Page token. */
-export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+export const aiConfigured = () => Boolean(process.env.GEMINI_API_KEY?.trim());
 
-const post = z.string().describe("Toàn bộ nội dung bài viết, có xuống dòng");
+const post = z.string().trim().min(1).max(POST_MAX);
 const Versions = z.object({
   ngan_gon: post.describe("Bản ngắn gọn: 50 đến 80 từ, vào thẳng vị trí, nơi làm việc và mức lương"),
   gan_gui: post.describe("Bản gần gũi: 90 đến 140 từ, mở đầu bằng một câu hỏi hoặc tình huống quen thuộc với người đang tìm việc này"),
   quyen_loi: post.describe("Bản nêu quyền lợi: 90 đến 140 từ, mở đầu bằng điều hấp dẫn nhất có thật trong tin, rồi liệt kê quyền lợi và yêu cầu chính theo gạch đầu dòng"),
 });
+const SCHEMA = {
+  type: "object", required: Object.keys(Versions.shape),
+  properties: Object.fromEntries(Object.entries(Versions.shape).map(([name, field]) => [name, { type: "string", description: field.description }])),
+};
 
 const SYSTEM = `Bạn viết bài tuyển dụng tiếng Việt cho Fanpage Facebook của CareerConnect.vn, một trang việc làm và thực tập. Với mỗi tin, bạn viết ba bài khác hẳn nhau về cách mở đầu và cách trình bày, để quản trị viên chọn một bài.
 
@@ -92,45 +97,59 @@ export function warningsFor(text: string, source: string): { note: string; found
   const unknown = [...new Set(numbers(text).filter((n) => !known.has(n.plain)).map((n) => n.raw))];
   return [
     { note: "Số không có trong tin", found: unknown },
-    { note: "Link, email hoặc số điện thoại", found: text.match(/https?:\/\/\S+|www\.\S+|\S+@\S+\.\S+|(?:\+?84|\b0)(?:[ .-]?\d){8,}/gi) ?? [] },
+    { note: "Link, email hoặc số điện thoại", found: text.match(CONTACT) ?? [] },
   ].filter((w) => w.found.length);
 }
 
-/** The key, the balance or the service is at fault, not this posting. */
+/** The key, the allowance or the service is at fault, not this posting. */
 class AiUnavailable extends Error {}
 
-async function writeVersions(source: string): Promise<string[]> {
-  let reply;
+type GeminiReply = {
+  error?: { message?: string; details?: { reason?: string }[] };
+  candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+};
+async function ask(model: string, key: string, source: string): Promise<{ status: number; reply: GeminiReply }> {
+  const base = process.env.GEMINI_API_URL || "https://generativelanguage.googleapis.com/v1beta";
   try {
-    const client = new Anthropic({ timeout: 60_000, maxRetries: 1 });
-    reply = await client.beta.messages.parse({
-      model: MODEL,
-      max_tokens: 8000,
-      // If a safety filter declines by mistake, the API retries on another model within the same call.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low", format: betaZodOutputFormat(Versions) },
-      system: SYSTEM,
-      messages: [{ role: "user", content: `<tin_tuyen_dung>\n${source}\n</tin_tuyen_dung>\n\nViết ba bài cho tin này.` }],
+    const response = await fetch(`${base}/models/${model}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(45_000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: "user", parts: [{ text: `<tin_tuyen_dung>\n${source}\n</tin_tuyen_dung>\n\nViết ba bài cho tin này.` }] }],
+        generationConfig: { responseMimeType: "application/json", responseJsonSchema: SCHEMA, maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: "LOW" } },
+      }),
     });
-  } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new AiUnavailable("Khóa API của Claude không đúng hoặc đã bị thu hồi.");
-    if (e instanceof Anthropic.RateLimitError) throw new AiUnavailable("Claude đang giới hạn số lượt gọi, hãy thử lại sau ít phút.");
-    if (e instanceof Anthropic.APIConnectionError) throw new AiUnavailable("Không nhận được phản hồi từ Claude.");
-    // Includes an exhausted balance, which the API reports as a bad request.
-    if (e instanceof Anthropic.APIError && e.status) throw new AiUnavailable(`Claude báo lỗi ${e.status}: ${e.message}`);
-    // The answer was cut short or is not the JSON that was asked for.
-    throw new Error("AI trả về nội dung không dùng được.");
+    return { status: response.status, reply: await response.json() as GeminiReply };
+  } catch {
+    return { status: 0, reply: {} };
   }
-  const v = reply.stop_reason === "end_turn" ? reply.parsed_output : null;
-  const texts = v ? [v.ngan_gon, v.gan_gui, v.quyen_loi].map((t) => t.trim()) : [];
-  if (texts.length !== 3 || texts.some((t) => !t || t.length > POST_MAX)) throw new Error(reply.stop_reason === "refusal" ? "AI từ chối viết bài cho tin này." : "AI trả về nội dung không dùng được.");
-  return texts;
+}
+
+/** Tries the better model first. Each model has its own free daily allowance, so the next one takes over when it runs out. */
+async function writeVersions(source: string): Promise<string[]> {
+  const key = process.env.GEMINI_API_KEY!.trim();
+  let status = 0, reply: GeminiReply = {};
+  for (const model of models()) {
+    ({ status, reply } = await ask(model, key, source));
+    if (status === 200) break;
+    if (status === 401 || status === 403 || reply.error?.details?.some((d) => d.reason === "API_KEY_INVALID")) throw new AiUnavailable("Khóa Gemini không đúng, đã bị thu hồi hoặc không được phép dùng.");
+  }
+  if (status === 429) throw new AiUnavailable("Đã hết lượt AI miễn phí lúc này. Hãy thử lại sau, hoặc dùng mẫu có sẵn.");
+  if (status === 0) throw new AiUnavailable("Không nhận được phản hồi từ Gemini.");
+  if (status !== 200) throw new AiUnavailable(`Gemini báo lỗi ${status}: ${reply.error?.message ?? "không rõ lý do"}`);
+
+  const answer = reply.candidates?.[0];
+  if (answer?.finishReason !== "STOP") throw new Error("AI không viết được bài cho tin này.");
+  let parsed: unknown;
+  try { parsed = JSON.parse((answer.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("")); } catch { parsed = null; }
+  const v = Versions.safeParse(parsed);
+  if (!v.success) throw new Error("AI trả về nội dung không dùng được.");
+  return [v.data.ngan_gon, v.data.gan_gui, v.data.quyen_loi];
 }
 
 /** Writes three new versions. The previous ones stay until the new ones are ready. */
 export async function generateDrafts(publicId: string): Promise<void> {
-  if (!aiConfigured()) throw new HttpError(409, "Chưa khai báo ANTHROPIC_API_KEY trên máy chủ.");
+  if (!aiConfigured()) throw new HttpError(409, "Chưa khai báo GEMINI_API_KEY trên máy chủ.");
   const posting = await loadPosting(publicId);
   const { rows: [claim] } = await db.execute<Row>(sql`
     insert into social_page_drafts (job_posting_id, claimed_at) values (${posting.id}, now())
@@ -179,10 +198,10 @@ const LABELS = ["Ngắn gọn", "Gần gũi", "Nêu quyền lợi"];
 export async function draftsFor(publicId: string) {
   const [p, settings] = await Promise.all([loadPosting(publicId), getSettings()]);
   const source = brief(p);
+  const byAi = Boolean(p.variants?.length);
   return {
-    configured: aiConfigured(), busy: p.busy, error: p.error,
-    versions: (p.variants ?? []).map((text, i) => ({ label: LABELS[i]!, text, warnings: warningsFor(text, source) })),
-    standard: captionBody(p),
+    configured: aiConfigured(), busy: p.busy, error: p.error, byAi,
+    versions: (byAi ? p.variants! : templateVersions(p)).map((text, i) => ({ label: LABELS[i]!, text, warnings: byAi ? warningsFor(text, source) : [] })),
     tail: captionTail(p, settings.footer).replace("{link}", () => trackedLink(p, "page")),
   };
 }

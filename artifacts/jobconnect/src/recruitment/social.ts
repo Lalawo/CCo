@@ -16,12 +16,12 @@ export type SocialGroup = GroupInput & { id: number };
 export type PageSettings = { autoDraft: boolean; pageDailyLimit: number; pageGapMinutes: number; footer: string | null };
 export type PagePosting = SharedPosting & {
   status: "queued" | "publishing" | "posted" | "failed" | "skipped" | null; error: string | null; sharedAt: string | null; url: string | null;
-  drafts: number; draftError: string | null;
+  drafts: number;
 };
 export type PageBoard = {
   configured: boolean; aiConfigured: boolean; settings: PageSettings & { pagePaused: boolean; lastError: string | null; aiError: string | null }; postings: PagePosting[];
 };
-export type PageDrafts = { configured: boolean; busy: boolean; error: string | null; versions: { label: string; text: string; warnings: { note: string; found: string[] }[] }[]; standard: string; tail: string };
+export type PageDrafts = { configured: boolean; busy: boolean; error: string | null; byAi: boolean; versions: { label: string; text: string; warnings: { note: string; found: string[] }[] }[]; tail: string };
 export type ShareStat = { source: string; name: string; posts: number; visits: number; applications: number };
 
 const useSocial = <T,>(name: string) => useQuery({ queryKey: ["v2", "social", name], queryFn: () => adminApi<T>(`/social/${name}`), retry: false });

@@ -12,22 +12,32 @@ Facebook không cho phần mềm tự đăng vào group, kể cả group do bạ
 
 Group của tỉnh cũ đã sáp nhập (ví dụ Vũng Tàu nay thuộc TP.HCM) dùng thêm ô **Chỉ nhận tin có nhắc đến khu vực**, vì tin chỉ ghi tỉnh mới.
 
-## 2. Đăng Fanpage với 3 mẫu do AI soạn
+## 2. Đăng Fanpage: chọn 1 trong 3 mẫu
 
 Mỗi tin có 3 mẫu: **Ngắn gọn**, **Gần gũi**, **Nêu quyền lợi**. Không bài nào tự lên Fanpage khi bạn chưa chọn.
 
-1. Tab **Fanpage**: bấm **Chọn trong 3 mẫu** (hoặc **Soạn bài** nếu tin chưa có mẫu).
-2. Chọn một mẫu, sửa lại nếu cần. Dòng chữ màu cam báo những con số không có trong tin gốc; hãy kiểm tra trước khi đăng. AI vẫn có thể viết sai điều khác, nên hãy đọc hết bài.
+1. Tab **Fanpage**: bấm **Chọn mẫu** ở tin cần đăng.
+2. Chọn một mẫu, sửa lại nếu cần.
 3. Bấm **Đăng mẫu đã chọn** để đăng ngay, hoặc **Xếp lịch đăng** để hệ thống đăng lần lượt theo giới hạn mỗi ngày và khoảng cách giữa hai bài.
 
-### Bật AI (một lần)
+Có hai nguồn mẫu, đều không mất phí:
 
-1. Tạo khóa API tại <https://platform.claude.com> và nạp tiền vào tài khoản. Nên đặt mức chi tối đa mỗi tháng ở đó.
-2. Trên máy chủ, đặt `ANTHROPIC_API_KEY` rồi triển khai lại. Không gửi khóa này cho người khác.
+| | Mẫu có sẵn | AI viết (Gemini) |
+| --- | --- | --- |
+| Cần khóa | Không, dùng được ngay | Cần khóa miễn phí của Google |
+| Câu chữ | Ghép từ nội dung tin nên khá đều tay | Tự nhiên và đa dạng hơn |
+| Độ đúng | Chỉ có thông tin trong tin | Có thể viết sai, phải đọc lại; số không có trong tin được báo màu cam |
 
-Hệ thống dùng Claude Opus 5.6 (4 USD cho một triệu token đầu vào, 20 USD cho một triệu token đầu ra, giá tháng 12/2026). Ước tính khoảng 0,03 đến 0,06 USD cho mỗi lần soạn 3 mẫu. Hệ thống tự soạn sẵn cho tin mới, tối đa 60 tin mỗi 24 giờ; tắt trong **Cài đặt soạn bài và lịch đăng**. Chỉ nội dung tin đã công khai được gửi cho Claude, và Anthropic lưu dữ liệu này 30 ngày.
+### Bật AI miễn phí (một lần)
 
-Chưa có khóa thì vẫn đăng được mẫu có sẵn.
+1. Đăng nhập <https://aistudio.google.com/apikey>, tạo khóa trong một dự án **không bật thanh toán**. Dự án như vậy hết lượt thì Google từ chối, không tính tiền.
+2. Trên máy chủ, đặt `GEMINI_API_KEY` rồi triển khai lại. Không gửi khóa này cho người khác.
+
+Giới hạn cần biết:
+
+- Google không cam kết số lượt miễn phí. Theo một bài tổng hợp tháng 10/2026, Gemini 3.8 Flash có khoảng 20 lượt mỗi ngày và Gemini 3.5 Flash-Lite khoảng 500. Hệ thống dùng bản thứ nhất trước, hết lượt thì chuyển sang bản thứ hai. Số thật của bạn hiện trong Google AI Studio.
+- Ở gói miễn phí, Google được dùng nội dung gửi lên để cải thiện sản phẩm và người của Google có thể đọc. Hệ thống chỉ gửi nội dung tin đã công khai, không gửi hồ sơ ứng viên.
+- Google thay mẫu AI khá thường xuyên. Nếu gặp lỗi không tìm thấy mẫu, đặt tên mới vào `GEMINI_MODELS`.
 
 ### Kết nối Fanpage (một lần)
 

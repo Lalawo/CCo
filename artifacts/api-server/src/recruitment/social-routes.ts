@@ -84,8 +84,8 @@ export function socialAdminRoutes(): Router {
   router.post("/page/test", async (_req, res) => { res.json(await testPage()); });
   router.post("/page/postings/:publicId", async (req, res) => {
     const { publicId } = parse(uuidParam, req.params);
-    // text null: the standard text. Otherwise the version the admin picked, as they left it after editing.
-    const body = parse(z.object({ text: z.string().transform(plainText).pipe(z.string().min(20).max(POST_MAX)).nullable(), when: z.enum(["now", "queue"]) }), req.body);
+    // The version the admin picked, as they left it after editing.
+    const body = parse(z.object({ text: z.string().transform(plainText).pipe(z.string().min(20).max(POST_MAX)), when: z.enum(["now", "queue"]) }), req.body);
     await publishToPage(publicId, body.text, body.when);
     res.json({ ok: true });
   });
