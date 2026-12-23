@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, count, desc, eq, inArray, lte, notInArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, lte, notInArray, sql } from "drizzle-orm";
 import {
   companiesTable, db, jobCrawlerItemsTable, jobCrawlerRunsTable, jobCrawlerSettingsTable, jobCrawlerSourcesTable,
   jobIndustriesTable, jobPostingsTable, jobsTable, provincesTable, type JobCrawlerSettings, type JobCrawlerSource,
@@ -34,7 +34,7 @@ const SOURCE_DEFAULTS = [
     policyNote: "Tạm khóa crawl tự động cho đến khi có API hoặc chấp thuận chính thức từ nguồn.",
   },
 ];
-export const isBuiltIn = (key: string) => SOURCE_DEFAULTS.some((s) => s.key === key);
+const isBuiltIn = (key: string) => SOURCE_DEFAULTS.some((s) => s.key === key);
 
 const activeRunIds = new Set<number>();
 
@@ -99,7 +99,7 @@ export async function saveConfig({ sources, scheduleEnabled, ...schedule }: Craw
   await crawlerSettings();
   await db.transaction(async (tx) => {
     for (const { key, enabled, maxJobs } of sources) {
-      const [source] = await tx.update(jobCrawlerSourcesTable).set({ enabled, maxJobs }).where(eq(jobCrawlerSourcesTable.key, key)).returning();
+      const [source] = await tx.update(jobCrawlerSourcesTable).set({ enabled, maxJobs }).where(and(eq(jobCrawlerSourcesTable.key, key), isNull(jobCrawlerSourcesTable.removedAt))).returning();
       if (!source) throw new CrawlerError(404, "Trang web này không còn trong danh sách. Hãy tải lại trang.");
       if (enabled && source.policyStatus !== "allowed") throw new CrawlerError(409, source.policyNote);
     }
@@ -110,7 +110,7 @@ export async function saveConfig({ sources, scheduleEnabled, ...schedule }: Craw
 }
 
 /** Adds a site after reading a few of its pages, so a site we cannot read is refused here and not at 2 a.m. */
-export async function addSource(name: string, listingUrl: string): Promise<{ source: JobCrawlerSource; sampleTitle: string }> {
+export async function addSource(name: string, listingUrl: string): Promise<{ source: JobCrawlerSource; sampleTitle: string | null }> {
   await ensureCrawlerSources();
   let url: URL;
   try { url = new URL(listingUrl); } catch { throw new CrawlerError(400, "Địa chỉ trang web không hợp lệ."); }
@@ -118,6 +118,11 @@ export async function addSource(name: string, listingUrl: string): Promise<{ sou
   for (const known of await db.select().from(jobCrawlerSourcesTable)) {
     const host = new URL(known.baseUrl).host.replace(/^www\./, "");
     if (key !== host && !key.endsWith(`.${host}`)) continue;
+    // A removed site comes back as it was; a locked one stays locked, removed or not.
+    if (known.removedAt && known.policyStatus === "allowed") {
+      const [source] = await db.update(jobCrawlerSourcesTable).set({ removedAt: null, enabled: true }).where(eq(jobCrawlerSourcesTable.key, known.key)).returning();
+      return { source: source!, sampleTitle: null };
+    }
     throw new CrawlerError(409, known.policyStatus === "allowed" ? `${known.name} đã có trong danh sách.` : `${known.name}: ${known.policyNote}`);
   }
   const site = { key, name, baseUrl: url.origin, listingUrl: url.href, adapter: "jsonld" };
@@ -145,10 +150,14 @@ export async function addSource(name: string, listingUrl: string): Promise<{ sou
 }
 
 export async function removeSource(key: string): Promise<void> {
-  if (isBuiltIn(key)) throw new CrawlerError(409, "Không xóa được trang có sẵn. Bạn có thể bỏ chọn trang này.");
   await stopCrawler(key);
-  const removed = await db.delete(jobCrawlerSourcesTable).where(eq(jobCrawlerSourcesTable.key, key)).returning({ id: jobCrawlerSourcesTable.id });
+  const removed = isBuiltIn(key)
+    ? await db.update(jobCrawlerSourcesTable).set({ removedAt: new Date(), enabled: false })
+      .where(and(eq(jobCrawlerSourcesTable.key, key), isNull(jobCrawlerSourcesTable.removedAt))).returning({ id: jobCrawlerSourcesTable.id })
+    : await db.delete(jobCrawlerSourcesTable).where(eq(jobCrawlerSourcesTable.key, key)).returning({ id: jobCrawlerSourcesTable.id });
   if (!removed.length) throw new CrawlerError(404, "Không tìm thấy trang web này.");
+  const [picked] = await db.select({ n: count() }).from(jobCrawlerSourcesTable).where(eq(jobCrawlerSourcesTable.enabled, true));
+  if (!picked!.n) await db.update(jobCrawlerSettingsTable).set({ scheduleEnabled: false, nextRunAt: null });
 }
 
 // ── Import ───────────────────────────────────────────────────────────────────
@@ -267,7 +276,7 @@ async function closeOrphanedRuns() {
 export async function startCrawler(sourceKey: string, trigger: "manual" | "schedule" = "manual") {
   await ensureCrawlerSources();
   await closeOrphanedRuns();
-  const [source] = await db.select().from(jobCrawlerSourcesTable).where(eq(jobCrawlerSourcesTable.key, sourceKey)).limit(1);
+  const [source] = await db.select().from(jobCrawlerSourcesTable).where(and(eq(jobCrawlerSourcesTable.key, sourceKey), isNull(jobCrawlerSourcesTable.removedAt))).limit(1);
   if (!source) throw new CrawlerError(404, "Không tìm thấy trang web này.");
   if (source.policyStatus !== "allowed") throw new CrawlerError(409, source.policyNote || "Trang này chưa cho phép thu thập tự động.");
   if (source.maxJobs < 1) throw new CrawlerError(400, "Số tin tối đa mỗi lượt phải lớn hơn 0.");
@@ -340,7 +349,7 @@ export async function getCrawlerDashboard() {
   await closeOrphanedRuns();
   const settings = await crawlerSettings();
   const [sources, runs, [jobs], [companies], totals, items] = await Promise.all([
-    db.select().from(jobCrawlerSourcesTable).orderBy(jobCrawlerSourcesTable.id),
+    db.select().from(jobCrawlerSourcesTable).where(isNull(jobCrawlerSourcesTable.removedAt)).orderBy(jobCrawlerSourcesTable.id),
     db.select().from(jobCrawlerRunsTable).orderBy(desc(jobCrawlerRunsTable.startedAt)).limit(20),
     db.select({ value: count() }).from(jobsTable),
     db.select({ value: count() }).from(companiesTable),
@@ -349,7 +358,7 @@ export async function getCrawlerDashboard() {
         i.imported_at as "importedAt", ${problems} as problems ${pendingFrom} order by i.imported_at desc, i.id desc limit 50`),
   ]);
   return {
-    sources: sources.map((s) => ({ ...s, builtIn: isBuiltIn(s.key) })), runs, settings,
+    sources: sources, runs, settings,
     pending: { ...totals, items: items.rows },
     dataset: { jobs: jobs!.value, companies: companies!.value },
     adaptiveRate: chooseRate(jobs!.value, companies!.value),

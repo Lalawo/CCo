@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Empty, ErrorNote, Field, inputClass, PageTitle, Spinner } from "@/recruitment/shared";
 
 type Source = {
-  key: string; name: string; baseUrl: string; listingUrl: string; enabled: boolean; builtIn: boolean;
+  key: string; name: string; baseUrl: string; listingUrl: string; enabled: boolean;
   policyStatus: "allowed" | "restricted"; policyNote: string; maxJobs: number; lastRunAt: string | null;
 };
 type Run = {
@@ -150,8 +150,8 @@ function ConfigCard({ data, act, busy }: Section) {
                   <span className="mt-1 block text-xs text-slate-500">{source.policyNote}</span>
                 </span>
               </label>
-              {!locked && (
-                <div className="flex flex-wrap items-center gap-2 pl-7 md:pl-0">
+              <div className="flex flex-wrap items-center gap-2 pl-7 md:pl-0">
+                {!locked && <>
                   <label className="flex items-center gap-2 text-xs text-slate-500">Tối đa mỗi lượt
                     <input type="number" min={1} max={10000} className={`${inputClass} !w-24`} value={values.maxJobs || ""} onChange={(e) => setSite(source.key, { maxJobs: Number(e.target.value) })} />
                   </label>
@@ -165,9 +165,9 @@ function ConfigCard({ data, act, busy }: Section) {
                       <Play className="mr-1 h-4 w-4" />Chạy
                     </Button>
                   )}
-                  {!source.builtIn && <Button variant="ghost" size="icon" aria-label={`Xóa ${source.name}`} disabled={busy} onClick={() => setRemoving(source)}><Trash2 className="h-4 w-4" /></Button>}
-                </div>
-              )}
+                </>}
+                <Button variant="outline" className="text-red-600 hover:text-red-700" aria-label={`Xóa ${source.name}`} disabled={busy} onClick={() => setRemoving(source)}><Trash2 className="mr-1 h-4 w-4" />Xóa</Button>
+              </div>
             </li>
           );
         })}
@@ -223,7 +223,7 @@ function ConfigCard({ data, act, busy }: Section) {
 
       {adding && <AddSourceDialog act={act} busy={busy} close={() => setAdding(false)} />}
       {removing && (
-        <Confirm title={`Xóa ${removing.name}?`} text="Trang này sẽ không được thu thập nữa. Các tin đã lấy vẫn được giữ." close={() => setRemoving(null)}>
+        <Confirm title={`Xóa ${removing.name}?`} text={removing.policyStatus === "allowed" ? "Trang này sẽ không được thu thập nữa. Các tin đã lấy vẫn được giữ. Muốn dùng lại, bấm Thêm trang web và nhập địa chỉ của trang." : "Trang này sẽ không còn trong danh sách. Trang đang khóa nên không thêm lại được từ màn hình này."} close={() => setRemoving(null)}>
           <Button variant="destructive" disabled={busy} onClick={() => act(async () => { await send(`/sources/${encodeURIComponent(removing.key)}`, "DELETE"); return `Đã xóa ${removing.name}`; }, () => setRemoving(null))}>Xóa trang</Button>
         </Confirm>
       )}
@@ -243,7 +243,7 @@ function AddSourceDialog({ act, busy, close }: { act: Act; busy: boolean; close:
         </DialogHeader>
         <form id="add-source" className="space-y-4" onSubmit={(e) => {
           e.preventDefault();
-          act(async () => { const { sampleTitle } = await send<{ sampleTitle: string }>("/sources", "POST", { name, url }); return `Đã thêm ${name}. Tin đọc thử: ${sampleTitle}`; }, close);
+          act(async () => { const { source, sampleTitle } = await send<{ source: Source; sampleTitle: string | null }>("/sources", "POST", { name, url }); return sampleTitle ? `Đã thêm ${source.name}. Tin đọc thử: ${sampleTitle}` : `Đã khôi phục ${source.name}`; }, close);
         }}>
           <Field label="Tên trang" required><input className={inputClass} required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></Field>
           <Field label="Địa chỉ trang danh sách việc làm hoặc sitemap" required hint="Ví dụ: https://tenmien.vn/tuyen-dung hoặc https://tenmien.vn/sitemap-viec-lam.xml">

@@ -18,5 +18,5 @@ Màn hình: `/super-admin/*`. API: `/api/admin/*`. Mọi đường dẫn `/api/a
 | ADM-12 | Mẫu email, thư viện ảnh, cấu hình tuyển dụng | Lưu và áp dụng cấu hình | Demo | Ba màn hình dùng dữ liệu mẫu. GAP-12 |
 | ADM-13 | Duyệt tất cả tin thu thập đang chờ | Xác nhận trước khi đăng; báo số tin có cảnh báo và cho chọn chỉ duyệt tin không có cảnh báo; không đụng tới tin chờ duyệt của doanh nghiệp | Đạt | T1; thử trên trình duyệt với phiên giả lập |
 | ADM-14 | Duyệt tự động theo điều kiện | Bật tắt được; điều kiện về tên công ty, tỉnh thành, ngành nghề, độ dài mô tả, từ khóa cảnh báo; tin không đạt vẫn chờ và ghi rõ lý do | Đạt | T1; thử trên trình duyệt với phiên giả lập |
-| ADM-15 | Chọn trang web thu thập | Đánh dấu trang cần lấy; thêm trang mới có dữ liệu JobPosting, đọc thử trước khi thêm; từ chối trang đang khóa và địa chỉ mạng nội bộ | Đạt | T1 |
+| ADM-15 | Chọn trang web thu thập | Đánh dấu trang cần lấy; thêm trang mới có dữ liệu JobPosting, đọc thử trước khi thêm; từ chối trang đang khóa và địa chỉ mạng nội bộ; xóa được mọi trang, kể cả trang có sẵn, và trang đã xóa không tự hiện lại | Đạt | T1 |
 | ADM-16 | Chạy định kỳ | Mỗi 6 giờ, 12 giờ, hàng ngày, tuần, tháng theo giờ Việt Nam; nhiều máy chủ không chạy trùng; lỡ giờ do máy chủ tắt thì chạy khi bật lại; dừng được giữa chừng | Đạt | T1 |
