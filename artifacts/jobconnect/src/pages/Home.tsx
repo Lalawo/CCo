@@ -310,9 +310,8 @@ function HeroSection({ heroContent, heroImages, statValue }: {
             )}
           </form>
 
-          <div className="mx-auto mt-9 flex max-w-3xl flex-wrap justify-center gap-x-10 gap-y-4">
-            {/* A new site has no real postings yet: leave a zero out rather than advertise it. */}
-            {HERO_STATS.filter(({ key }) => statValue(key) !== "0").map(({ key, label, icon: Icon }) => (
+          <div className="mx-auto mt-9 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+            {HERO_STATS.map(({ key, label, icon: Icon }) => (
               <div key={key} className="flex items-center justify-center gap-3 sm:justify-start" data-testid={`home-hero-stat-${key}`}>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[.07] text-white/80"><Icon className="h-5 w-5" /></span>
                 <span className="text-left">

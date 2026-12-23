@@ -17,7 +17,11 @@ router.get("/dashboard/stats", async (_req, res): Promise<void> => {
   const [internships] = await db.select({ count: count() }).from(internshipsTable).where(and(eq(internshipsTable.status, "active"), notSample(internshipsTable.companyId)));
   const [companies] = await db.select({ count: count() }).from(companiesTable).where(eq(companiesTable.isSample, false));
   const [schools] = await db.select({ count: count() }).from(schoolsTable);
-  const [candidates] = await db.select({ count: count() }).from(candidatesTable);
+  // People who signed up as candidates or students, plus older candidate records that have no account yet.
+  const { rows: [candidates] } = await db.execute<{ count: number }>(sql`select (
+      (select count(*) from candidate_profiles cp join users u on u.id = cp.user_id where u.deleted_at is null and u.account_type is distinct from 'employer')
+      + (select count(*) from ${candidatesTable} c where not exists (select 1 from users u where lower(u.email) = lower(c.email)))
+    )::int as count`);
   const [applications] = await db.select({ count: count() }).from(applicationsTable);
   const [fairs] = await db.select({ count: count() }).from(careerFairsTable).where(eq(careerFairsTable.status, "upcoming"));
 
