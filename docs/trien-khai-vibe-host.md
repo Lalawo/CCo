@@ -84,3 +84,17 @@ Cơ sở dữ liệu mới chưa có doanh nghiệp, trường hay tin đăng n�
 ## 8. Cập nhật phiên bản
 
 Nếu build từ GitHub: đẩy mã lên nhánh `main` thì Vibe Host tự build và triển khai lại. Nếu dùng Docker image: đẩy mã lên `main`, chờ workflow `docker-image` chạy xong (khoảng vài phút), rồi bấm triển khai lại (redeploy) trong Vibe Host để tải image mới. Tệp SQL mới trong `lib/db/drizzle/` sẽ tự được áp dụng khi container khởi động. Muốn tắt việc tự chạy, đặt `RUN_MIGRATIONS=off`.
+
+## 9. Tài khoản super admin
+
+1. Thêm biến môi trường `SUPER_ADMIN_EMAIL` (email quản trị) và `SUPER_ADMIN_PASSWORD` (mật khẩu mạnh, chưa dùng ở nơi khác), rồi triển khai lại. Không ghi mật khẩu vào mã nguồn.
+2. Nhật ký có dòng `super admin: ready` là xong. Đăng nhập rồi mở `/super-admin`.
+3. Xóa `SUPER_ADMIN_PASSWORD` khỏi cấu hình.
+
+Nếu email đã có tài khoản, hệ thống chỉ cấp quyền và giữ nguyên mật khẩu cũ. Clerk từ chối mật khẩu quá ngắn hoặc đã lộ (ví dụ dãy số liên tiếp), khi đó nhật ký ghi `super admin: setup failed` kèm lý do. Để thu hồi quyền, xóa cả `SUPER_ADMIN_EMAIL` rồi xóa dòng `SUPER_ADMIN` của người đó trong bảng `school_memberships`; nếu còn biến này, quyền được cấp lại khi khởi động.
+
+## 10. Trang đăng nhập trống hoặc báo chưa kết nối được dịch vụ đăng nhập
+
+- Nhật ký có dòng `sign-in will not work: ...` thì sửa đúng biến được nêu tên.
+- Khóa `pk_live_` chỉ chạy trên tên miền đã khai báo trong Clerk (Production instance) và đã thêm các bản ghi DNS mà Clerk yêu cầu. Với tên miền tạm của Vibe Host, dùng cặp khóa `pk_test_` và `sk_test_`.
+- Hai khóa phải cùng một ứng dụng và cùng môi trường Clerk.

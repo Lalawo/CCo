@@ -4,9 +4,9 @@ import { existsSync, readFileSync } from "node:fs";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
-import { publishableKeyFromHost } from "@clerk/shared/keys";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { clerkPublishableKey } from "./lib/clerk-config";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -48,10 +48,7 @@ app.use("/api/education/schools", express.json({ limit: "2mb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 const clerk = clerkMiddleware((req) => ({
-  publishableKey: publishableKeyFromHost(
-    getClerkProxyHost(req) ?? "",
-    process.env.CLERK_PUBLISHABLE_KEY,
-  ),
+  publishableKey: clerkPublishableKey(getClerkProxyHost(req)),
 }));
 // Only API calls need a session. Running Clerk on page requests would answer every first visit with a
 // handshake redirect (307) before the page shell, which the browser-side Clerk already handles itself.
@@ -90,7 +87,7 @@ if (staticDir && existsSync(path.join(staticDir, "index.html"))) {
   );
   // Values the browser needs at run time. Only public values belong here.
   const runtimeEnv = JSON.stringify({
-    clerkPublishableKey: process.env["CLERK_PUBLISHABLE_KEY"] ?? "",
+    clerkPublishableKey: process.env["CLERK_PUBLISHABLE_KEY"]?.trim() ?? "",
     clerkProxyUrl: process.env["CLERK_PROXY_URL"] ?? "",
   }).replace(/</g, "\\u003c");
   const indexHtml = readFileSync(path.join(root, "index.html"), "utf8").replace(

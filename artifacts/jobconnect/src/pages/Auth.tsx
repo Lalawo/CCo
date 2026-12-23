@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { SignIn, SignUp, useAuth as useClerkAuth, useUser } from "@clerk/react";
+import { ClerkFailed, ClerkLoading, SignIn, SignUp, useAuth as useClerkAuth, useUser } from "@clerk/react";
 import { safeNext } from "@/lib/auth-gate";
 import {
   isSignUpCompletion,
@@ -63,6 +63,23 @@ const signInPath = appPath("/sign-in");
 const signUpPath = appPath("/sign-up");
 const completePath = appPath("/auth/complete");
 const signUpCompletePath = `${completePath}?flow=signup`;
+
+/** Clerk draws nothing while it loads or when it cannot load, which looks like a dead page. Say what is happening. */
+function SignInServiceStatus() {
+  return (
+    <>
+      <ClerkLoading>
+        <p className="mb-4 text-sm text-[#668087]" role="status">Đang tải biểu mẫu đăng nhập...</p>
+      </ClerkLoading>
+      <ClerkFailed>
+        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#efc2c9] bg-[#fff5f5] px-4 py-3 text-sm leading-6 text-[#a24757]" role="alert" data-testid="sign-in-unavailable">
+          <AlertCircle size={17} className="mt-1 shrink-0" />
+          <span>Chưa kết nối được dịch vụ đăng nhập. Vui lòng tải lại trang sau ít phút. Nếu bạn quản lý website, hãy kiểm tra khóa Clerk và tên miền trong cấu hình máy chủ.</span>
+        </div>
+      </ClerkFailed>
+    </>
+  );
+}
 
 function AuthShell({
   mode,
@@ -155,6 +172,7 @@ function AuthShell({
                   {isSignIn ? "Chào mừng bạn trở lại." : "Bắt đầu hành trình mới."}
                 </h1>
               </div>
+              <SignInServiceStatus />
               {children}
             </div>
           </div>

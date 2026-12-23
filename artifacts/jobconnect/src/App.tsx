@@ -492,11 +492,14 @@ const runtimeEnv: { clerkPublishableKey?: string; clerkProxyUrl?: string } =
 
 function App() {
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
-  const clerkPubKey = publishableKeyFromHost(
-    window.location.hostname,
-    runtimeEnv.clerkPublishableKey || import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-  );
+  const configuredKey = runtimeEnv.clerkPublishableKey || import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
   const clerkProxyUrl = runtimeEnv.clerkProxyUrl || import.meta.env.VITE_CLERK_PROXY_URL;
+  // The key names the Clerk host to load from, so it is used as configured. Deriving it from the page's
+  // address is only right when Clerk is proxied through that address. Without any key the derived one keeps
+  // the public pages working, and the sign-in page explains that sign-in is not set up.
+  const clerkPubKey = configuredKey && !clerkProxyUrl
+    ? configuredKey
+    : publishableKeyFromHost(window.location.hostname, configuredKey);
   const stripBase = (path: string) =>
     basePath && path.startsWith(basePath) ? path.slice(basePath.length) || "/" : path;
   const navigate = (path: string, replace = false) => {
