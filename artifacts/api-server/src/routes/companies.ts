@@ -58,7 +58,7 @@ router.get("/companies", async (req, res): Promise<void> => {
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .limit(limit ?? 20)
     .offset(offset ?? 0)
-    .orderBy(companiesTable.isSample, companiesTable.createdAt); // real companies first
+    .orderBy(companiesTable.isSample, sql`(${companiesTable.logo} is null or ${companiesTable.logo} = '')`, companiesTable.createdAt, companiesTable.id); // real companies first, those with a logo ahead
 
   res.json(companies.map(c => ({ ...c, openJobCount: Number(c.openJobCount) })));
 });
