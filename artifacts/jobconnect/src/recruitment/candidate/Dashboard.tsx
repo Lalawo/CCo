@@ -12,6 +12,7 @@ export default function CandidateDashboard() {
 
 function Content() {
   const ph = usePortalHref();
+  const student = ph("/candidate") === "/student";
   const { me } = useSession();
   const applications = useMyApplications();
   const interviews = useMyInterviews();
@@ -39,7 +40,9 @@ function Content() {
         </p>
         <div className="relative mt-4 flex flex-wrap gap-2">
           {completeness < 70 && <Button asChild variant="secondary" size="sm"><Link href={ph("/candidate/profile")}>Hoàn thiện hồ sơ</Link></Button>}
-          <Button asChild variant="secondary" size="sm"><Link href="/viec-lam">Tìm việc làm</Link></Button>
+          {student
+            ? <Button asChild variant="secondary" size="sm"><Link href="/student/internship-requests?muc=tim">Tìm nơi thực tập</Link></Button>
+            : <Button asChild variant="secondary" size="sm"><Link href="/viec-lam">Tìm việc làm</Link></Button>}
           <Button asChild size="sm" className="bg-white/15 hover:bg-white/25"><Link href={ph("/candidate/cv")}>Quản lý CV</Link></Button>
         </div>
       </section>
@@ -63,7 +66,7 @@ function Content() {
             <Link href={ph("/candidate/applied-jobs")} className="flex items-center gap-1 text-xs font-semibold text-[#bd1e46] hover:underline">Xem tất cả<ArrowRight className="h-3 w-3" /></Link>
           </div>
           {applications.isLoading ? <Spinner /> : !applications.data?.length ? (
-            <Empty title="Bạn chưa ứng tuyển vị trí nào" action={<Button asChild size="sm"><Link href="/viec-lam">Khám phá việc làm</Link></Button>} />
+            <Empty title="Bạn chưa ứng tuyển vị trí nào" action={<Button asChild size="sm"><Link href={student ? "/thuc-tap" : "/viec-lam"}>{student ? "Xem tin thực tập" : "Khám phá việc làm"}</Link></Button>} />
           ) : (
             <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
               {applications.data.slice(0, 5).map((a) => (
@@ -103,7 +106,7 @@ function Content() {
         <p className="mb-3 text-xs text-slate-500">Gợi ý dựa trên số kỹ năng trong hồ sơ trùng với yêu cầu của tin tuyển dụng. Chúng tôi không dùng điểm số ước lượng.</p>
         {recommended.isLoading ? <Spinner /> : recommended.data?.reason === "no_skills" ? (
           <Empty title="Thêm kỹ năng để nhận gợi ý" hint="Hãy khai báo ít nhất 3 kỹ năng trong hồ sơ." action={<Button asChild size="sm"><Link href={ph("/candidate/profile")}>Cập nhật kỹ năng</Link></Button>} />
-        ) : !recommended.data?.items.length ? <Empty title="Chưa có tin trùng kỹ năng của bạn" action={<Button asChild size="sm" variant="outline"><Link href="/viec-lam">Xem tất cả việc làm</Link></Button>} /> : (
+        ) : !recommended.data?.items.length ? <Empty title="Chưa có tin trùng kỹ năng của bạn" action={<Button asChild size="sm" variant="outline"><Link href={student ? "/thuc-tap" : "/viec-lam"}>{student ? "Xem tất cả tin thực tập" : "Xem tất cả việc làm"}</Link></Button>} /> : (
           <div className="grid gap-3 lg:grid-cols-2">
             {recommended.data.items.slice(0, 6).map((p) => (
               <PostingCard key={p.publicId} posting={p} footer={

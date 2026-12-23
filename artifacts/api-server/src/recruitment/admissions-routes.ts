@@ -25,6 +25,8 @@ const I = admissionInquiriesTable;
 const text = (max: number) => z.string().trim().max(max).transform(plainText);
 const schoolParam = z.object({ schoolId: z.coerce.number().int().positive() });
 const phone = z.string().trim().regex(/^(\+?84|0)[0-9 .-]{8,13}$/, "Số điện thoại không hợp lệ");
+/** Cán bộ tuyển sinh làm được việc tuyển sinh của trường mình, không mở thêm phần nào khác. */
+export const ADMISSION_ROLES = ["ADMISSION_OFFICER"];
 /** Đợt được xem là công khai khi trường đã công bố hoặc đang mở. */
 const PUBLIC_CYCLE = or(isNotNull(C.publishedAt), inArray(C.status, ["open", "published", "active"]));
 
@@ -63,17 +65,19 @@ export async function activateStudentByEmail(user: User): Promise<boolean> {
 
 // ── Dữ liệu công khai ────────────────────────────────────────────────────────
 async function publicCycles(schoolId: number) {
-  const cycles = await db.select({ id: C.id, admissionYear: C.admissionYear, cycleName: C.cycleName, status: C.status, sourceUrl: C.sourceUrl, sourceDate: C.sourceDate, verificationStatus: C.verificationStatus, publishedAt: C.publishedAt })
-    .from(C).where(and(eq(C.schoolId, schoolId), PUBLIC_CYCLE)).orderBy(desc(C.admissionYear), asc(C.cycleName));
+  const cycles = await db.select({ id: C.id, admissionYear: C.admissionYear, cycleName: C.cycleName, status: C.status, sourceUrl: C.sourceUrl, sourceDate: C.sourceDate, verificationStatus: C.verificationStatus, publishedAt: C.publishedAt,
+    startDate: C.startDate, endDate: C.endDate, applyUrl: C.applyUrl, details: C.details, updatedAt: C.updatedAt })
+    .from(C).where(and(eq(C.schoolId, schoolId), PUBLIC_CYCLE)).orderBy(desc(C.admissionYear), desc(C.publishedAt), asc(C.cycleName));
   if (!cycles.length) return [];
   const ids = cycles.map((c) => c.id);
   const [methods, quotas] = await Promise.all([
-    db.select({ id: admissionMethodsTable.id, cycleId: admissionMethodsTable.admissionCycleId, code: admissionMethodsTable.methodCode, name: admissionMethodsTable.methodName, description: admissionMethodsTable.description })
-      .from(admissionMethodsTable).where(inArray(admissionMethodsTable.admissionCycleId, ids)).orderBy(asc(admissionMethodsTable.methodCode)),
+    db.select({ id: admissionMethodsTable.id, cycleId: admissionMethodsTable.admissionCycleId, code: admissionMethodsTable.methodCode, name: admissionMethodsTable.methodName, description: admissionMethodsTable.description,
+      startDate: admissionMethodsTable.startDate, endDate: admissionMethodsTable.endDate, details: admissionMethodsTable.details })
+      .from(admissionMethodsTable).where(inArray(admissionMethodsTable.admissionCycleId, ids)).orderBy(asc(admissionMethodsTable.sortOrder), asc(admissionMethodsTable.methodCode)),
     // ADS-12: minimum_score is internal; only the published admission_scores are public.
     db.select({
       cycleId: admissionQuotasTable.admissionCycleId, methodId: admissionQuotasTable.methodId, programId: programsTable.id, programCode: programsTable.programCode, programName: programsTable.programName,
-      combinationCode: admissionQuotasTable.combinationCode, quota: admissionQuotasTable.quota, tuitionAmount: admissionQuotasTable.tuitionAmount, tuitionPeriod: admissionQuotasTable.tuitionPeriod,
+      combinationCode: admissionQuotasTable.combinationCode, combinations: admissionQuotasTable.combinations, quota: admissionQuotasTable.quota, tuitionAmount: admissionQuotasTable.tuitionAmount, tuitionPeriod: admissionQuotasTable.tuitionPeriod,
       scholarshipDetails: admissionQuotasTable.scholarshipDetails,
     }).from(admissionQuotasTable).innerJoin(programsTable, eq(programsTable.id, admissionQuotasTable.programId))
       .where(and(inArray(admissionQuotasTable.admissionCycleId, ids), sql`${admissionQuotasTable.reviewStatus} <> 'rejected'`)).orderBy(asc(programsTable.programName)),
@@ -127,6 +131,23 @@ export function admissionsPublicRoutes(auth: ReturnType<typeof createAuth>): Rou
     }).from(sql`(select 1) as one`);
     const total = (row?.cycles ?? 0) + (row?.seasons ?? 0) + (row?.scores ?? 0);
     res.set("Cache-Control", "public, max-age=300").json({ hasPublishedData: total > 0, ...row });
+  });
+
+  /** Danh sách trường đang công bố tuyển sinh: mỗi trường lấy đợt mới nhất. Số liệu tính từ bảng chỉ tiêu, không nhập tay. */
+  router.get("/admissions/schools", async (_req, res) => {
+    const { rows } = await db.execute(sql`
+      select distinct on (c.school_id) c.school_id as "schoolId", s.name as "schoolName", s.logo as "schoolLogo", s.province, c.cycle_name as "cycleName", c.admission_year as "admissionYear",
+        c.start_date as "startDate", c.end_date as "endDate", c.details->'highlights' as highlights, q.quota::int as quota, q.programs::int as programs, q.names as "programNames",
+        q.tuition_min::float as "tuitionMin", q.tuition_max::float as "tuitionMax", q.tuition_period as "tuitionPeriod",
+        coalesce((select json_agg(json_build_object('code', m.method_code, 'name', m.method_name) order by m.sort_order, m.method_code) from admission_methods m where m.admission_cycle_id = c.id), '[]') as methods
+      from admission_cycles c join schools s on s.id = c.school_id
+      left join lateral (
+        select coalesce(sum(aq.quota), 0) as quota, count(distinct aq.program_id) as programs, array_agg(distinct p.program_name) as names,
+          min(aq.tuition_amount) as tuition_min, max(aq.tuition_amount) as tuition_max, case when count(distinct aq.tuition_period) = 1 then min(aq.tuition_period) end as tuition_period
+        from admission_quotas aq join programs p on p.id = aq.program_id where aq.admission_cycle_id = c.id and aq.review_status <> 'rejected') q on true
+      where c.published_at is not null or c.status in ('open', 'published', 'active')
+      order by c.school_id, c.admission_year desc, c.published_at desc nulls last`);
+    res.set("Cache-Control", "public, max-age=60").json(rows);
   });
 
   router.get("/admissions/schools/:schoolId", async (req, res) => {
@@ -200,7 +221,7 @@ export function admissionsSchoolRoutes(auth: ReturnType<typeof createAuth>): Rou
   /** ADS-11: đợt chuẩn kèm số liệu tính từ dữ liệu (không nhập tay) và mùa cũ đã nối. */
   router.get("/:schoolId/admission-cycles", async (req, res) => {
     const { schoolId } = parse(schoolParam, req.params);
-    await requireSchoolAccess(userOf(res), schoolId);
+    await requireSchoolAccess(userOf(res), schoolId, ADMISSION_ROLES);
     const cycles = await db.select({
       id: C.id, admissionYear: C.admissionYear, cycleName: C.cycleName, status: C.status, publishedAt: C.publishedAt, verificationStatus: C.verificationStatus, sourceUrl: C.sourceUrl,
       methods: sql<number>`(select count(*)::int from admission_methods m where m.admission_cycle_id = admission_cycles.id)`,
@@ -220,7 +241,7 @@ export function admissionsSchoolRoutes(auth: ReturnType<typeof createAuth>): Rou
   /** Nối mùa cũ về đợt chuẩn (một lần), để số liệu và câu hỏi tư vấn cũ đi theo đợt chuẩn. */
   router.post("/:schoolId/admission-seasons/:seasonId/link", async (req, res) => {
     const { schoolId, seasonId } = parse(schoolParam.extend({ seasonId: z.coerce.number().int().positive() }), req.params);
-    await requireSchoolAccess(userOf(res), schoolId);
+    await requireSchoolAccess(userOf(res), schoolId, ADMISSION_ROLES);
     const { cycleId } = parse(z.object({ cycleId: z.uuid() }), req.body);
     const [cycle] = await db.select({ id: C.id }).from(C).where(and(eq(C.id, cycleId), eq(C.schoolId, schoolId)));
     if (!cycle) throw new HttpError(404, "Không tìm thấy đợt tuyển sinh của trường.");
@@ -233,7 +254,7 @@ export function admissionsSchoolRoutes(auth: ReturnType<typeof createAuth>): Rou
   /** ADS-13: hàng chờ tư vấn. */
   router.get("/:schoolId/admission-inquiries", async (req, res) => {
     const { schoolId } = parse(schoolParam, req.params);
-    await requireSchoolAccess(userOf(res), schoolId);
+    await requireSchoolAccess(userOf(res), schoolId, ADMISSION_ROLES);
     const q = parse(z.object({ stage: z.enum(ADMISSION_INQUIRY_STAGES).optional(), q: z.string().trim().max(100).optional(), page: z.coerce.number().int().min(1).max(500).default(1) }), req.query);
     const where = and(eq(I.schoolId, schoolId), q.stage ? eq(I.stage, q.stage) : undefined,
       q.q ? or(ilike(I.name, `%${q.q}%`), ilike(I.phone, `%${q.q}%`), ilike(I.email, `%${q.q}%`)) : undefined);
@@ -252,7 +273,7 @@ export function admissionsSchoolRoutes(auth: ReturnType<typeof createAuth>): Rou
   router.patch("/:schoolId/admission-inquiries/:publicId", async (req, res) => {
     const user = userOf(res);
     const { schoolId, publicId } = parse(schoolParam.extend({ publicId: z.uuid() }), req.params);
-    const school = await requireSchoolAccess(user, schoolId);
+    const school = await requireSchoolAccess(user, schoolId, ADMISSION_ROLES);
     const body = parse(inquiryUpdate, req.body);
     const [current] = await db.select().from(I).where(and(eq(I.publicId, publicId), eq(I.schoolId, schoolId)));
     if (!current) throw new HttpError(404, "Không tìm thấy câu hỏi tư vấn.");

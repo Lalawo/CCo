@@ -50,6 +50,7 @@ export function adminRecruitmentRoutes(): Router {
         (select count(*)::int from companies where status = 'pending') as pending_companies,
         (select count(*)::int from company_reviews where moderation_status = 'pending') as pending_reviews,
         (select count(*)::int from salary_reports where moderation_status = 'pending') as pending_salaries,
+        (select count(*)::int from admission_scores where status = 'UNVERIFIED' and score is not null and source_url is not null and source_title is not null and source_date is not null and source_excerpt is not null) as pending_scores,
         (select count(*)::int from job_postings where status = 'published' and deleted_at is null and ${notSamplePosting}) as live_postings,
         (select count(*)::int from job_postings where status = 'published' and deleted_at is null and ${notSamplePosting} and published_at > now() - interval '7 days') as new_postings_7d,
         (select count(*)::int from job_applications) as applications_total,

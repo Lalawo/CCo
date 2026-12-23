@@ -13,7 +13,7 @@ import {
 } from "@/recruitment/internships";
 
 const STATUS_STYLE: Record<TermStatus, string> = {
-  draft: "bg-slate-100 text-slate-600", open: "bg-emerald-50 text-emerald-700", closed: "bg-amber-50 text-amber-700", grading: "bg-violet-50 text-violet-700", archived: "bg-slate-100 text-slate-500",
+  draft: "bg-slate-100 text-slate-600", open: "bg-emerald-50 text-emerald-700", closed: "bg-amber-50 text-amber-700", grading: "bg-[#fdf3f5] text-[#a3193c]", archived: "bg-slate-100 text-slate-500",
 };
 const NEXT: Record<TermStatus, [TermStatus, string][]> = {
   draft: [["open", "Mở đăng ký"]], open: [["closed", "Đóng đăng ký"]], closed: [["open", "Mở lại"], ["grading", "Chuyển sang chấm điểm"]], grading: [["archived", "Lưu trữ"]], archived: [],

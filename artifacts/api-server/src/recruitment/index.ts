@@ -9,7 +9,10 @@ import { engagementMeRoutes, engagementPublicRoutes } from "./engagement-routes"
 import { schoolRoutes } from "./school-routes";
 import { internshipConfirmationRoutes, internshipEmployerRoutes, internshipMeRoutes, internshipSchoolRoutes } from "./internship-routes";
 import { internshipOpsEmployerRoutes, internshipOpsMeRoutes, internshipOpsPublicRoutes, internshipOpsSchoolRoutes } from "./internship-ops-routes";
+import { internshipRequestEmployerRoutes, internshipRequestMeRoutes, internshipRequestPublicRoutes } from "./internship-request-routes";
 import { socialPublicRoutes } from "./social-routes";
+import { admissionsEditorRoutes } from "./admissions-editor-routes";
+import { admissionsReviewRoutes } from "./admissions-review-routes";
 import { admissionsPublicRoutes, admissionsSchoolRoutes } from "./admissions-routes";
 
 /**
@@ -25,21 +28,26 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2/employer", employerRoutes(auth));
   router.use("/v2/employer", internshipEmployerRoutes(auth));
   router.use("/v2/employer", internshipOpsEmployerRoutes(auth));
+  router.use("/v2/employer", internshipRequestEmployerRoutes(auth));
   router.use("/v2/school", schoolRoutes(auth));
   router.use("/v2/school", internshipSchoolRoutes(auth));
   router.use("/v2/school", internshipOpsSchoolRoutes(auth));
   router.use("/v2/school", admissionsSchoolRoutes(auth));
+  router.use("/v2/school", admissionsEditorRoutes(auth));
   router.use("/v2", admissionsPublicRoutes(auth));
   router.use("/v2", internshipConfirmationRoutes());
   router.use("/v2", internshipOpsPublicRoutes(auth));
   router.use("/v2", internshipOpsMeRoutes(auth));
   router.use("/v2", internshipMeRoutes(auth));
+  router.use("/v2", internshipRequestPublicRoutes());
+  router.use("/v2", internshipRequestMeRoutes(auth));
   router.use("/v2", publicRoutes(auth));
   router.use("/v2", engagementPublicRoutes(auth));
   router.use("/v2", socialPublicRoutes());
   const me = meRoutes(auth);
   me.use(engagementMeRoutes()); // shares the sign-in requirement and write limit of the /me router
   router.use("/v2", me);
+  router.use("/admin/recruitment/admission-scores", admissionsReviewRoutes(auth));
   router.use("/admin/recruitment", adminRecruitmentRoutes());
   router.use(recruitmentErrorHandler);
   return router;

@@ -294,7 +294,7 @@ export function useCandidateActions() {
 export const useEmployerOverview = (companyId: number) => useAuthed<EmployerOverview>(["employer", "overview", companyId], `/employer/companies/${companyId}/overview`, companyId > 0);
 export const useEmployerPostings = (companyId: number, params: { status?: string; kind?: Kind; q?: string; page?: number }) =>
   useAuthed<{ items: EmployerPosting[]; total: number; page: number; pageSize: number }>(["employer", "postings", companyId, params], `/employer/companies/${companyId}/job-postings${toQuery(params)}`, companyId > 0);
-export const useOwnerPostings = (owner: OwnerRef, params: { status?: string; kind?: Kind; q?: string; page?: number }) =>
+export const useOwnerPostings = (owner: OwnerRef, params: { status?: string; kind?: Kind; q?: string; page?: number; pageSize?: number }) =>
   useAuthed<{ items: EmployerPosting[]; total: number; page: number; pageSize: number }>(["employer", "postings", owner.type, owner.id, params], `${ownerPath(owner)}/job-postings${toQuery(params)}`, owner.id > 0);
 export const useOwnerApplications = (owner: OwnerRef, params: { posting?: string; stage?: Stage; page?: number; pageSize?: number }) =>
   useAuthed<{ items: EmployerApplication[]; stageCounts: Partial<Record<Stage, number>> }>(["employer", "applications", owner.type, owner.id, params], `${ownerPath(owner)}/applications${toQuery(owner.type === "school" ? { ...params, pageSize: undefined } : params)}`, owner.id > 0);
@@ -360,7 +360,7 @@ export function useModerationActions() {
 // ── Portal workflows (0007): platform overview, school education verification and career outcomes ──
 export type AdminOverview = {
   totals: Record<
-    | "pending_postings" | "pending_companies" | "pending_reviews" | "pending_salaries" | "live_postings" | "new_postings_7d"
+    | "pending_postings" | "pending_companies" | "pending_reviews" | "pending_salaries" | "pending_scores" | "live_postings" | "new_postings_7d"
     | "applications_total" | "applications_7d" | "hires_total" | "unanswered_7d" | "users_total" | "users_7d"
     | "candidates_total" | "companies_active" | "verified_educations" | "expiring_7d", number>;
   daily: { day: string; applications: number; postings: number }[];
@@ -394,3 +394,20 @@ export type CareerOutcomes = {
 };
 export const useCareerOutcomes = (schoolId: number) =>
   useAuthed<CareerOutcomes>(["school", "outcomes", schoolId], `/school/${schoolId}/career-outcomes`, schoolId > 0);
+
+// ── Sinh viên và doanh nghiệp đối tác của trường (dữ liệu thật) ───────────────
+export type StudentState = "all" | "interning" | "completed" | "hired" | "none";
+export type SchoolStudentRow = {
+  id: number; studentCode: string; fullName: string; email: string; major: string; gpa: string | null; graduationYear: number | null; activated: boolean;
+  internshipCompany: string | null; internshipPosition: string | null; internshipStatus: "pending" | "confirmed" | "grading" | "completed" | null;
+  startDate: string | null; endDate: string | null; hiredCompany: string | null; hiredTitle: string | null;
+};
+export const useSchoolStudents = (schoolId: number, params: { state: StudentState; q?: string; page: number }) =>
+  useAuthed<{ items: SchoolStudentRow[]; total: number; counts: Record<StudentState, number>; page: number; pageSize: number }>(
+    ["school", "students", schoolId, params], `/school/${schoolId}/students-overview${toQuery(params)}`, schoolId > 0);
+export type SchoolPartner = {
+  companyId: number | null; name: string; industry: string | null; verified: boolean; pending: number; current: number; completed: number; openSlots: number;
+  contactName: string | null; contactEmail: string | null; contactPhone: string | null; lastActivityAt: string;
+};
+export const useSchoolPartners = (schoolId: number) =>
+  useAuthed<{ items: SchoolPartner[] }>(["school", "partners", schoolId], `/school/${schoolId}/partners`, schoolId > 0);

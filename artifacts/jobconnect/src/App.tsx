@@ -90,6 +90,7 @@ import SuperAdminProvinces from "./pages/super-admin/Provinces";
 import EmployerJobForm from "./recruitment/employer/JobForm";
 
 // Legacy backward-compat pages (still used on /ung-vien/* and /sinh-vien/*)
+import InternshipRequests from "./recruitment/candidate/InternshipRequests";
 import StudentInternships from "./recruitment/candidate/StudentInternships";
 import InternshipConfirmationPage from "./recruitment/InternshipConfirmationPage";
 import EmployerInterns from "./recruitment/employer/Interns";
@@ -110,6 +111,7 @@ import CompanyPage from "./recruitment/CompanyPage";
 import SalaryPage from "./recruitment/SalaryPage";
 import FacebookSharing from "./recruitment/admin/FacebookSharing";
 import RecruitmentModeration from "./recruitment/admin/Moderation";
+import AdmissionScoreReview from "./recruitment/admin/AdmissionScoreReview";
 import EmployerCompanySettings from "./recruitment/employer/CompanySettings";
 import SchoolJobs, { SchoolJobApplications, SchoolJobForm } from "./recruitment/school/SchoolJobs";
 
@@ -134,6 +136,7 @@ import {
 import SchoolAdminStudents from "./pages/school-admin/Students";
 import SchoolAdminInternships from "./pages/school-admin/Internships";
 import SchoolAdminCompanies from "./pages/school-admin/Companies";
+import SchoolNotifications from "./pages/school-admin/Notifications";
 import SchoolAdminReports from "./pages/school-admin/Reports";
 import SchoolAdminAdmissions from "./pages/school-admin/Admissions";
 import SchoolAdminAdmissionScores from "./pages/school-admin/AdmissionScores";
@@ -261,6 +264,7 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
   internshipAllocation: SchoolInternshipAllocation,
   companies: SchoolAdminCompanies,
   reports: SchoolAdminReports,
+  notifications: SchoolNotifications,
   admissions: SchoolAdminAdmissions,
   admissionNews: SchoolAdmissionNews,
   educationUnits: TrainingManagement,
@@ -364,10 +368,12 @@ function Router() {
         <Route path="/student/achievements" component={CandidateAchievements} />
         <Route path="/student/saved-jobs" component={CandidateSavedJobs} />
         <Route path="/student/applied-jobs">{() => <CandidateAppliedJobs />}</Route>
+        <Route path="/student/offers">{() => <CandidateAppliedJobs initialTab="offer" />}</Route>
         <Route path="/student/interviews" component={CandidateInterviews} />
         <Route path="/student/job-alerts" component={CandidateJobAlerts} />
         <Route path="/student/profile-views" component={CandidateProfileViews} />
         <Route path="/student/internships" component={StudentInternships} />
+        <Route path="/student/internship-requests" component={InternshipRequests} />
         <Route path="/student/company-tour" component={GatedStudentCompanyTour} />
         <Route path="/student/career-fair" component={GatedStudentCareerFair} />
         <Route path="/student/jobs">{() => <Redirect to="/viec-lam?cap-bac=intern,fresher" />}</Route>
@@ -432,6 +438,7 @@ function Router() {
 
         {/* Super Admin portal */}
         <Route path="/super-admin" component={SuperAdminDashboard} />
+        <Route path="/super-admin/admission-scores" component={AdmissionScoreReview} />
         <Route path="/super-admin/recruitment-moderation" component={RecruitmentModeration} />
         <Route path="/super-admin/facebook" component={FacebookSharing} />
         <Route path="/school-admin/jobs/create" component={SchoolJobForm} />

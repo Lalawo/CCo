@@ -9,7 +9,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { useSchoolAdminSchool } from "@/hooks/use-school-admin-school";
 import { DemoNotice } from "@/recruitment/shared";
-import { useEducationVerifications } from "@/recruitment/api";
+import { useEducationVerifications, useSession } from "@/recruitment/api";
+import { useSchoolInquiries } from "@/recruitment/admissions";
+import { useSchoolPlacements, useSchoolRegistrations } from "@/recruitment/internships";
 import {
   isSchoolAdminFeatureVisible,
   isSchoolAdminNavItemActive,
@@ -33,7 +35,7 @@ const SCHOOL_ROLE_LABELS: Record<string, string> = {
  * and getting them into work (việc làm & doanh nghiệp). The menu mirrors those offices so each officer
  * finds their own corner. See docs/thiet-ke-portal-theo-vai-tro.md §5.
  */
-export function schoolNav(opts: { pendingVerifications: number; features?: Parameters<typeof isSchoolAdminFeatureVisible>[1] }): PortalNavGroup[] {
+export function schoolNav(opts: { pendingVerifications: number; internshipQueue?: number; newInquiries?: number; features?: Parameters<typeof isSchoolAdminFeatureVisible>[1] }): PortalNavGroup[] {
   const gated = (feature: "companyTourVisible" | "socialMarketingVisible") => !isSchoolAdminFeatureVisible(feature, opts.features);
   return [
     { label: "Tổng quan", items: [
@@ -44,7 +46,7 @@ export function schoolNav(opts: { pendingVerifications: number; features?: Param
       { href: R.admissions, label: "Đợt & hồ sơ tuyển sinh", icon: GraduationCap, exact: true },
       { href: R.admissionScores, label: "Điểm chuẩn & điểm sàn", icon: TrendingUp, exact: true },
       { href: R.admissionNews, label: "Tin tuyển sinh", icon: Newspaper, exact: true },
-      { href: R.admissionInquiries, label: "Tư vấn tuyển sinh", icon: MessageCircleQuestion, exact: true, keywords: "hỏi đáp thí sinh phụ huynh câu hỏi" },
+      { href: R.admissionInquiries, label: "Tư vấn tuyển sinh", icon: MessageCircleQuestion, exact: true, badge: opts.newInquiries || undefined, keywords: "hỏi đáp thí sinh phụ huynh câu hỏi" },
     ]},
     { label: "Đào tạo", items: [
       { href: R.educationUnits, label: "Khoa / Viện", icon: Building2, exact: true },
@@ -56,7 +58,7 @@ export function schoolNav(opts: { pendingVerifications: number; features?: Param
     ]},
     { label: "Thực tập", items: [
       { href: R.internshipTerms, label: "Đợt thực tập", icon: CalendarDays, exact: true, keywords: "học kỳ thực tập tốt nghiệp mở đăng ký" },
-      { href: R.internshipQueue, label: "Hàng chờ duyệt", icon: ListChecks, exact: true, keywords: "duyệt nơi thực tập điều kiện" },
+      { href: R.internshipQueue, label: "Hàng chờ duyệt", icon: ListChecks, exact: true, badge: opts.internshipQueue || undefined, keywords: "duyệt nơi thực tập điều kiện" },
       { href: R.internshipAllocation, label: "Phân bổ theo chỉ tiêu", icon: Handshake, exact: true, keywords: "ghép sinh viên doanh nghiệp đối tác chỉ tiêu" },
       { href: R.internships, label: "Sinh viên thực tập", icon: FileText, exact: true, keywords: "đang thực tập thỏa thuận doanh nghiệp xác nhận" },
       { href: R.internshipGrades, label: "Theo dõi và chấm điểm", icon: BadgeCheck, exact: true, keywords: "nhật ký đánh giá điểm công bố báo cáo" },
@@ -64,7 +66,7 @@ export function schoolNav(opts: { pendingVerifications: number; features?: Param
     { label: "Việc làm & doanh nghiệp", items: [
       { href: R.careerOutcomes, label: "Kết quả việc làm", icon: TrendingUp, exact: true, keywords: "tỷ lệ có việc outcome" },
       { href: R.educationVerification, label: "Xác thực học vấn", icon: BadgeCheck, exact: true, badge: opts.pendingVerifications || undefined, keywords: "xác nhận sinh viên verify" },
-      { href: R.students, label: "Sinh viên trên nền tảng", icon: Users, exact: true },
+      { href: R.students, label: "Sinh viên của trường", icon: Users, exact: true },
       { href: R.jobs, label: "Tin tuyển dụng của trường", icon: BriefcaseBusiness, exact: true },
       { href: R.jobApplications, label: "Hồ sơ ứng tuyển", icon: Inbox, exact: true },
       { href: R.companies, label: "Doanh nghiệp đối tác", icon: Handshake, exact: true },
@@ -86,6 +88,11 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
   const schoolAccess = useSchoolAdminSchool();
   const schoolName = schoolAccess.school?.name ?? user?.tenantName ?? "Trường học";
   const pending = useEducationVerifications(schoolAccess.schoolId, { status: "unverified" });
+  const placements = useSchoolPlacements(schoolAccess.schoolId, { view: "queue" });
+  const registrations = useSchoolRegistrations(schoolAccess.schoolId, { status: "submitted" });
+  const inquiries = useSchoolInquiries(schoolAccess.schoolId || null, {});
+  const { me } = useSession();
+  const unread = me?.unreadNotifications ?? 0;
   const [logoutError, setLogoutError] = useState("");
 
   const handleLogout = async () => {
@@ -111,7 +118,7 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
   return (
     <PortalShell
       portal="school"
-      groups={schoolNav({ pendingVerifications: pending.data?.counts.unverified ?? 0, features: siteFeatures })}
+      groups={schoolNav({ pendingVerifications: pending.data?.counts.unverified ?? 0, internshipQueue: (placements.data?.counts.queue ?? 0) + (registrations.data?.counts.submitted ?? 0), newInquiries: inquiries.data?.counts.new, features: siteFeatures })}
       isActive={isSchoolAdminNavItemActive}
       identity={{
         title: schoolName,
@@ -120,6 +127,7 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
         href: R.settings,
       }}
       primaryAction={{ label: "Đăng tin cho sinh viên", href: "/school-admin/jobs/create", icon: PlusCircle }}
+      notifications={schoolAccess.isSignedIn ? { href: R.notifications, unread } : undefined}
       footerLinks={schoolAccess.schoolId ? [{ href: `/truong-hoc/${schoolAccess.schoolId}`, label: "Trang trường công khai", icon: Globe, external: true }] : []}
       user={{ name: user?.fullName ?? "Quản trị viên", detail: roleSummary }}
       onSignOut={() => { void handleLogout(); }}

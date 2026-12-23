@@ -147,10 +147,13 @@ export function Field({ label, hint, error, children, required }: { label: strin
     <label className="block">
       <span className="mb-1 block text-sm font-medium text-slate-700">{label}{required && <span className="text-red-500"> *</span>}</span>
       {children}
-      {error ? <span className="mt-1 block text-xs text-red-600">{error}</span> : hint ? <span className="mt-1 block text-xs text-slate-500">{hint}</span> : null}
+      {error ? <span data-field-error className="mt-1 block text-xs text-red-600">{error}</span> : hint ? <span className="mt-1 block text-xs text-slate-500">{hint}</span> : null}
     </label>
   );
 }
+
+/** Đưa người dùng tới ô sai đầu tiên sau khi biểu mẫu vẽ lại phần báo lỗi. */
+export const scrollToFirstError = () => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector("[data-field-error]")?.scrollIntoView({ block: "center", behavior: "smooth" })));
 
 export const inputClass = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#bd1e49] focus:ring-2 focus:ring-[#bd1e49]/20";
 

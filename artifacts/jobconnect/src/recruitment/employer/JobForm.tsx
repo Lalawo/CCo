@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useEmployerActions, useEmployerPosting, useJobFunctions, useMeta, useSkillSearch, type BenefitCode, type EmploymentType, type EmployerPostingDetail, type Kind, type Level, type PostingInput, type WorkMode } from "../api";
-import { EMPLOYMENT_LABEL, Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, Spinner, WORK_MODE_LABEL, formatSalary, inputClass } from "../shared";
+import { scrollToFirstError, EMPLOYMENT_LABEL, Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, Spinner, WORK_MODE_LABEL, formatSalary, inputClass } from "../shared";
 import { usePostingOwner } from "./company";
 import { BenefitTiles } from "../benefits";
 import { InternshipPostingSection, blankInternship, internshipFromDetail, internshipPayload, missingInternship, type InternshipForm } from "./InternshipPostingSection";
@@ -89,7 +89,7 @@ function Content() {
     if (/^[^a-zà-ỹ]*$/.test(f.title.trim()) && /[A-ZÀ-Ỹ]{6,}/.test(f.title)) problems.title = "Không viết hoa toàn bộ tiêu đề.";
     if (/(đặt cọc|dat coc|nộp phí|nop phi|phí giữ chỗ|phi giu cho)/i.test(`${f.description} ${f.requirements} ${f.benefits}`)) problems.description = "Tin không được yêu cầu ứng viên đặt cọc hoặc nộp phí.";
     setErrors(problems);
-    if (Object.keys(problems).length) { toast({ title: "Vui lòng kiểm tra các trường được đánh dấu", variant: "destructive" }); window.scrollTo({ top: 0, behavior: "smooth" }); return null; }
+    if (Object.keys(problems).length) { toast({ title: "Vui lòng kiểm tra các trường được đánh dấu", variant: "destructive" }); scrollToFirstError(); return null; }
     return {
       kind: f.kind, internshipTrack: f.kind === "internship" ? f.internshipTrack : null, title: f.title.trim(), industryId: Number(f.industryId), jobFunctionId: num(f.jobFunctionId), benefitCodes: f.benefitCodes, provinceId: Number(f.provinceId), address: f.address || null,
       level: (f.level || null) as Level | null, employmentType: f.employmentType, workMode: f.workMode, headcount: num(f.headcount),
@@ -187,7 +187,7 @@ function Content() {
           <Field label="Đến"><input type="number" min={0} max={2000} step={0.5} className={inputClass} disabled={form.salaryNegotiable} {...input("salaryMax")} /></Field>
           <label className="flex items-end gap-2 pb-2 text-sm text-slate-700"><input type="checkbox" checked={form.salaryNegotiable} onChange={(e) => setForm({ ...form, salaryNegotiable: e.target.checked, ...(e.target.checked ? { salaryMin: "", salaryMax: "" } : {}) })} />Thỏa thuận</label>
         </div>
-        {errors.salary && <p className="mt-1 text-xs text-red-600">{errors.salary}</p>}
+        {errors.salary && <p data-field-error className="mt-1 text-xs text-red-600">{errors.salary}</p>}
       </section>
 
       {isInternship && <InternshipPostingSection value={form.intern} onChange={(intern) => set("intern", intern)} />}
@@ -225,8 +225,8 @@ function Content() {
       </section>
 
       {preview && (
-        <section className="rounded-2xl border-2 border-dashed border-blue-200 bg-white p-5" aria-label="Xem trước tin">
-          <p className="mb-2 text-xs font-semibold uppercase text-blue-700">Xem trước: ứng viên sẽ thấy</p>
+        <section className="rounded-2xl border-2 border-dashed border-[#e3a3b4] bg-white p-5" aria-label="Xem trước tin">
+          <p className="mb-2 text-xs font-semibold uppercase text-[#bd1e46]">Xem trước: ứng viên sẽ thấy</p>
           <h2 className="text-xl font-extrabold text-slate-900">{form.title || "(Chưa có tiêu đề)"}</h2>
           <p className="text-sm text-slate-600">{owner.name}{owner.verified ? " · Đã xác minh" : ""}</p>
           <p className="mt-2 text-sm font-semibold text-emerald-700">{formatSalary({ salaryMin: num(form.salaryMin) != null ? num(form.salaryMin)! * 1_000_000 : null, salaryMax: num(form.salaryMax) != null ? num(form.salaryMax)! * 1_000_000 : null, salaryNegotiable: form.salaryNegotiable })}</p>

@@ -47,7 +47,7 @@ function BranchLabel({
   tone?: "violet" | "teal" | "amber";
 }) {
   const tones = {
-    violet: "border-violet-200 bg-violet-50 text-violet-800",
+    violet: "border-[#efb8c5] bg-[#fdf3f5] text-[#a3193c]",
     teal: "border-teal-200 bg-teal-50 text-teal-800",
     amber: "border-amber-200 bg-amber-50 text-amber-900",
   };
@@ -80,14 +80,14 @@ function DownstreamLink({
       href={href}
       className={`group flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
         muted
-          ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800"
-          : "border-violet-100 bg-white text-slate-700 shadow-sm hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800"
+          ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-[#efb8c5] hover:bg-[#fdf3f5] hover:text-[#a3193c]"
+          : "border-[#fbe3e9] bg-white text-slate-700 shadow-sm hover:border-[#efb8c5] hover:bg-[#fdf3f5] hover:text-[#a3193c]"
       }`}
       data-testid={`link-tree-${String(children).toLowerCase().replace(/\s+/g, "-")}`}
     >
-      <Icon className="h-4 w-4 shrink-0 text-violet-400 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      <Icon className="h-4 w-4 shrink-0 text-[#d9647f] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
       <span>{children}</span>
-      <Link2 className="ml-auto h-3.5 w-3.5 text-slate-300 group-hover:text-violet-400" aria-hidden="true" />
+      <Link2 className="ml-auto h-3.5 w-3.5 text-slate-300 group-hover:text-[#d9647f]" aria-hidden="true" />
     </Link>
   );
 }
@@ -102,9 +102,9 @@ function ProgramList({
   const unitPrograms = programs.filter((program) => (unit ? program.unitId === unit.id : !program.unitId));
   if (!unitPrograms.length) return null;
   return (
-    <div className="ml-3 border-l border-dashed border-violet-200 pl-3 sm:ml-5 sm:pl-4">
+    <div className="ml-3 border-l border-dashed border-[#efb8c5] pl-3 sm:ml-5 sm:pl-4">
       <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-        <BookOpen className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
+        <BookOpen className="h-3.5 w-3.5 text-[#d9647f]" aria-hidden="true" />
         NGÀNH/CHƯƠNG TRÌNH
         <span className="font-mono text-[11px] text-slate-400">{unitPrograms.length}</span>
       </div>
@@ -113,7 +113,7 @@ function ProgramList({
           <div key={program.id} className="rounded-lg border border-slate-200 bg-white px-3 py-2" data-testid={`tree-program-${program.id}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <span className="text-sm font-semibold text-slate-800">{program.programName}</span>
-              <span className="font-mono text-[11px] text-violet-600">{program.programCode}</span>
+              <span className="font-mono text-[11px] text-[#bd1e46]">{program.programCode}</span>
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
               {program.degreeLevel}
@@ -146,12 +146,12 @@ export default function SchoolEducationTree({
 
   return (
     <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm" aria-labelledby="education-tree-title">
-      <div className="border-b border-slate-100 bg-gradient-to-br from-violet-50 via-white to-slate-50 px-5 py-5 sm:px-7">
+      <div className="border-b border-slate-100 bg-gradient-to-br from-[#fdf3f5] via-white to-slate-50 px-5 py-5 sm:px-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-500">Bản đồ dữ liệu trường</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#bd1e46]">Bản đồ dữ liệu trường</p>
             <h2 id="education-tree-title" className="mt-1.5 flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900">
-              <Landmark className="h-5 w-5 text-violet-600" aria-hidden="true" />
+              <Landmark className="h-5 w-5 text-[#bd1e46]" aria-hidden="true" />
               Quan hệ giáo dục
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-slate-500">
@@ -167,17 +167,17 @@ export default function SchoolEducationTree({
       <div className="grid gap-5 p-4 sm:p-6 xl:grid-cols-[1.1fr_0.9fr]">
         <div className="min-w-0">
           <BranchLabel icon={Landmark} count={1}>TRƯỜNG</BranchLabel>
-           <div className="ml-3 mt-3 max-h-[620px] space-y-3 overflow-y-auto border-l-2 border-violet-100 pl-3 pr-2 sm:ml-5 sm:pl-5">
+           <div className="ml-3 mt-3 max-h-[620px] space-y-3 overflow-y-auto border-l-2 border-[#fbe3e9] pl-3 pr-2 sm:ml-5 sm:pl-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-              <Building2 className="h-3.5 w-3.5 text-violet-500" aria-hidden="true" />
+              <Building2 className="h-3.5 w-3.5 text-[#bd1e46]" aria-hidden="true" />
               ĐƠN VỊ/KHOA/VIỆN
               <span className="font-mono text-[11px] text-slate-400">{units.length}</span>
             </div>
             {units.map((unit) => (
               <div key={unit.id} className="space-y-2" data-testid={`tree-unit-${unit.id}`}>
-                <div className="rounded-xl border border-violet-200 bg-violet-50/60 px-3 py-2.5">
+                <div className="rounded-xl border border-[#efb8c5] bg-[#fdf3f5]/60 px-3 py-2.5">
                   <p className="text-sm font-semibold text-slate-800">{unit.unitName}</p>
-                  <p className="mt-0.5 text-xs text-violet-700">{unit.unitCode} · {unit.unitType}</p>
+                  <p className="mt-0.5 text-xs text-[#a3193c]">{unit.unitCode} · {unit.unitType}</p>
                 </div>
                 <ProgramList unit={unit} programs={programs} />
               </div>
@@ -262,7 +262,7 @@ export default function SchoolEducationTree({
 
       <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-5 sm:px-6">
         <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-          <ArrowDown className="h-4 w-4 text-violet-500" aria-hidden="true" />
+          <ArrowDown className="h-4 w-4 text-[#bd1e46]" aria-hidden="true" />
           DÒNG ĐỜI HỌC TẬP
         </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

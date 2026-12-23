@@ -98,7 +98,7 @@ export function CompanyOnboarding() {
   return (
     <form onSubmit={submit} className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6" noValidate>
       <div className="mb-4 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><Building2 className="h-5 w-5" /></span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46]"><Building2 className="h-5 w-5" /></span>
         <div><h1 className="text-lg font-extrabold text-slate-900">Đăng ký doanh nghiệp</h1><p className="text-sm text-slate-500">Tài khoản của bạn chưa thuộc doanh nghiệp nào. Nếu công ty đã có trên CareerConnect, hãy nhờ quản trị viên mời bạn bằng email đăng nhập.</p></div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">

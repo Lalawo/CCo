@@ -1,10 +1,26 @@
-import { date, integer, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { date, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { programsTable } from "./school-structure";
 import { schoolsTable } from "./schools";
 import { studentsTable } from "./students";
 import { admissionCohortsTable } from "./school-structure";
+
+/** Nội dung công khai của một đợt tuyển sinh (ADS-15). Mọi mục đều tùy chọn để trường điền dần. */
+export type AdmissionCycleDetails = {
+  intro?: string; highlights?: string[]; audience?: string; sourcingArea?: string;
+  tieBreak?: string; conversionRule?: string; priorityPolicy?: string; scholarships?: string;
+  hotline?: string; email?: string; address?: string;
+  milestones?: { label: string; date?: string | null; endDate?: string | null; note?: string }[];
+  documents?: { name: string; note?: string; required?: boolean }[];
+  faqs?: { q: string; a: string }[];
+};
+/** Cách xét của một phương thức. `components` chỉ dùng cho phương thức kết hợp, tổng trọng số bằng 1. */
+export type AdmissionMethodDetails = {
+  conditions?: string; threshold?: string; documents?: string; scaleMaximum?: number; scoringBasis?: string; bonusPolicy?: string;
+  components?: { label: string; weight: number }[];
+};
 
 export const admissionCyclesTable = pgTable("admission_cycles", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -18,6 +34,11 @@ export const admissionCyclesTable = pgTable("admission_cycles", {
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   verificationStatus: text("verification_status").notNull().default("unverified"),
   publishedAt: timestamp("published_at", { withTimezone: true }),
+  startDate: date("start_date", { mode: "string" }),
+  endDate: date("end_date", { mode: "string" }),
+  applyUrl: text("apply_url"),
+  details: jsonb("details").$type<AdmissionCycleDetails>().notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, table => [uniqueIndex("admission_cycles_school_year_name").on(table.schoolId, table.admissionYear, table.cycleName)]);
 
 export const admissionMethodsTable = pgTable("admission_methods", {
@@ -31,6 +52,10 @@ export const admissionMethodsTable = pgTable("admission_methods", {
   sourceDate: date("source_date", { mode: "string" }),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   verificationStatus: text("verification_status").notNull().default("unverified"),
+  startDate: date("start_date", { mode: "string" }),
+  endDate: date("end_date", { mode: "string" }),
+  details: jsonb("details").$type<AdmissionMethodDetails>().notNull().default({}),
+  sortOrder: integer("sort_order").notNull().default(0),
 }, table => [uniqueIndex("admission_methods_cycle_code").on(table.admissionCycleId, table.methodCode)]);
 
 export const admissionQuotasTable = pgTable("admission_quotas", {
@@ -54,6 +79,7 @@ export const admissionQuotasTable = pgTable("admission_quotas", {
   verificationStatus: text("verification_status").notNull().default("unverified"),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   reviewStatus: text("review_status").notNull().default("pending"),
+  combinations: text("combinations").array().notNull().default(sql`'{}'::text[]`),
 }, table => [uniqueIndex("admission_quotas_cycle_program_method_combination").on(table.admissionCycleId, table.programId, table.methodId, table.combinationCode)]);
 
 export const admissionCandidatesTable = pgTable("admission_candidates", {

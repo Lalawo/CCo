@@ -86,7 +86,7 @@ const sections: Array<{
 function PreviewPill({ small = false }: { small?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 font-semibold text-violet-700 ${
+      className={`inline-flex items-center gap-1.5 rounded-full border border-[#efb8c5] bg-[#fdf3f5] font-semibold text-[#a3193c] ${
         small ? "px-2 py-1 text-[10px]" : "px-2.5 py-1.5 text-xs"
       }`}
       data-testid="status-preview"
@@ -130,11 +130,11 @@ export default function TrainingManagementView({
   return (
     <SchoolAdminLayout>
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="relative overflow-hidden rounded-[28px] border border-violet-100 bg-[linear-gradient(120deg,#fff_0%,#f7f3ff_60%,#eee8ff_100%)] px-5 py-6 shadow-sm sm:px-8 sm:py-8">
-          <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full border-[24px] border-violet-100/70" />
+        <header className="relative overflow-hidden rounded-[28px] border border-[#fbe3e9] bg-[linear-gradient(120deg,#fff_0%,#f7f3ff_60%,#eee8ff_100%)] px-5 py-6 shadow-sm sm:px-8 sm:py-8">
+          <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full border-[24px] border-[#fbe3e9]/70" />
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-600">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#bd1e46]">
                 Trường / Quản lý đào tạo
               </p>
               <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
@@ -156,15 +156,15 @@ export default function TrainingManagementView({
 
         {(preview || notice) && (
           <div
-            className="flex items-start gap-3 rounded-2xl border border-violet-200 bg-violet-50/80 px-4 py-3.5 text-sm text-violet-950"
+            className="flex items-start gap-3 rounded-2xl border border-[#efb8c5] bg-[#fdf3f5]/80 px-4 py-3.5 text-sm text-[#a3193c]"
             data-testid="notice-training-access"
           >
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#bd1e46]" />
             <div className="leading-6">
               <p className="font-semibold">
                 {preview ? "Bạn đang xem dữ liệu công khai" : "Không gian quản lý của trường"}
               </p>
-              <p className="text-violet-900/75">
+              <p className="text-[#a3193c]/75">
                 {notice ??
                   (preview
                      ? "Dữ liệu danh mục công khai là dữ liệu thật, chưa mặc định đã xác minh. Nút Thêm tạo bản nháp tạm trong phiên xem thử, không ghi vào trường."
@@ -191,7 +191,7 @@ export default function TrainingManagementView({
                   key={section.key}
                   className={`rounded-2xl border p-3 transition-colors ${
                     selected
-                      ? "border-violet-200 bg-violet-50/80"
+                      ? "border-[#efb8c5] bg-[#fdf3f5]/80"
                       : "border-transparent bg-slate-50/70 hover:border-slate-200 hover:bg-white"
                   }`}
                   data-testid={`section-${section.key}`}
@@ -206,13 +206,13 @@ export default function TrainingManagementView({
                     >
                       <span
                         className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                          selected ? "bg-violet-600 text-white" : "bg-white text-slate-500"
+                          selected ? "bg-[#bd1e46] text-white" : "bg-white text-slate-500"
                         }`}
                       >
                         <Icon className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
-                        <span className="flex items-center gap-2 text-[11px] font-bold tracking-[0.15em] text-violet-500">
+                        <span className="flex items-center gap-2 text-[11px] font-bold tracking-[0.15em] text-[#bd1e46]">
                           {section.eyebrow}
                           {selected && <ArrowRight className="h-3 w-3" />}
                         </span>
@@ -223,7 +223,7 @@ export default function TrainingManagementView({
                     <button
                       type="button"
                        onClick={() => onAdd(section.key)}
-                      className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-100"
+                      className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#a3193c] hover:bg-[#fbe3e9]"
                       data-testid={`button-add-${section.key}`}
                       aria-label={`Thêm ${section.title}`}
                     >
@@ -239,11 +239,11 @@ export default function TrainingManagementView({
           <section className="min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" data-testid="training-records-panel">
             <div className="flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#fbe3e9] text-[#a3193c]">
                   <ActiveIcon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-500">Đang xem</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#bd1e46]">Đang xem</p>
                   <h2 className="mt-1 text-xl font-bold text-slate-950">{active.title}</h2>
                   <p className="mt-1 text-sm text-slate-500">{active.description}</p>
                 </div>
@@ -251,7 +251,7 @@ export default function TrainingManagementView({
               <Button
                 type="button"
                  onClick={() => onAdd(activeSection)}
-                className="w-full bg-violet-600 text-white shadow-sm hover:bg-violet-700 sm:w-auto"
+                className="w-full bg-[#bd1e46] text-white shadow-sm hover:bg-[#a3193c] sm:w-auto"
                 data-testid={`button-add-active-${activeSection}`}
               >
                 <Plus className="h-4 w-4" />
@@ -298,7 +298,7 @@ export default function TrainingManagementView({
                     type="button"
                     variant="outline"
                      onClick={() => onAdd(activeSection)}
-                    className="mt-5 border-violet-200 text-violet-700 hover:bg-violet-50"
+                    className="mt-5 border-[#efb8c5] text-[#a3193c] hover:bg-[#fdf3f5]"
                     data-testid={`button-add-empty-${activeSection}`}
                   >
                     <Plus className="h-4 w-4" />
@@ -310,7 +310,7 @@ export default function TrainingManagementView({
                   {rows.map((row) => (
                     <article
                       key={row.id}
-                      className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3.5 transition-colors hover:border-violet-100 hover:bg-violet-50/40"
+                      className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3.5 transition-colors hover:border-[#fbe3e9] hover:bg-[#fdf3f5]/40"
                       data-testid={`row-training-${row.id}`}
                     >
                       <div className="min-w-0 flex-1">

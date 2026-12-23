@@ -238,7 +238,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     await requireCompanyRole(userOf(res), companyId);
     const query = parse(z.object({
       status: z.string().optional(), kind: z.enum(JOB_KINDS).optional(), q: z.string().trim().max(100).optional(),
-      page: z.coerce.number().int().min(1).max(500).default(1),
+      page: z.coerce.number().int().min(1).max(500).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(20),
     }), req.query);
     const conditions: (SQL | undefined)[] = [eq(p.companyId, companyId), isNull(p.deletedAt)];
     if (query.status) conditions.push(eq(p.status, query.status));
@@ -252,10 +252,10 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
         publishedAt: p.publishedAt, expiresAt: p.expiresAt, viewCount: p.viewCount, applyCount: p.applyCount, createdAt: p.createdAt,
         newApplications: sql<number>`(select count(*)::int from job_applications ja where ja.job_posting_id = ${p.id} and ja.stage = 'new')`,
       }).from(p).leftJoin(provincesTable, eq(provincesTable.id, p.provinceId)).leftJoin(jobIndustriesTable, eq(jobIndustriesTable.id, p.industryId))
-        .where(where).orderBy(desc(p.createdAt)).limit(20).offset((query.page - 1) * 20),
+        .where(where).orderBy(desc(p.createdAt)).limit(query.pageSize).offset((query.page - 1) * query.pageSize),
       db.select({ n: sql<number>`count(*)::int` }).from(p).where(where),
     ]);
-    res.json({ items, total: total?.n ?? 0, page: query.page, pageSize: 20 });
+    res.json({ items, total: total?.n ?? 0, page: query.page, pageSize: query.pageSize });
   });
 
   router.post("/companies/:companyId/job-postings", async (req, res) => {

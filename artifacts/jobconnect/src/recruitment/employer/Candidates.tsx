@@ -39,7 +39,7 @@ function Content() {
         <ul className="space-y-3">
           {result.data.items.map((c) => (
             <li key={c.profileId} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">{initials(c.fullName)}</span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fdf0f3] text-sm font-bold text-[#bd1e46]">{initials(c.fullName)}</span>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-slate-900">{c.fullName}{c.jobSeekingStatus === "actively_looking" && <Badge className="ml-2 border-0 bg-emerald-100 text-emerald-800">Đang tìm việc</Badge>}{c.appliedToCompany && <Badge variant="outline" className="ml-2">Đã ứng tuyển công ty bạn</Badge>}</p>
                 <p className="text-sm text-slate-600">{c.headline ?? "Chưa có chức danh"} · {c.yearsExperience} năm KN{c.currentLevel ? ` · ${LEVEL_LABEL[c.currentLevel]}` : ""}{c.provinceName ? ` · ${c.provinceName}` : ""}</p>

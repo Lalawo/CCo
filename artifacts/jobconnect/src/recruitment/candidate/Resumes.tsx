@@ -72,7 +72,7 @@ function Content() {
           {resumes.data.map((r) => (
             <li key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><FileText className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46]"><FileText className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold text-slate-900">{r.title}</p>
                   <p className="text-xs text-slate-500">Cập nhật {formatDate(r.updatedAt)}</p>

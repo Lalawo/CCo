@@ -9,14 +9,14 @@
  * Một thỏa thuận (internship_placements) chỉ "confirmed" khi trường duyệt VÀ doanh nghiệp xác nhận (INT-06).
  */
 import { createHash, randomBytes } from "node:crypto";
-import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { Router, type Request } from "express";
 import { z } from "zod/v4";
 import {
   db, usersTable, candidateProfilesTable, candidateEducationsTable, resumesTable, studentsTable, schoolsTable, companiesTable,
   jobPostingsTable, jobApplicationsTable, programsTable, admissionCohortsTable, classesTable, studentPlacementsTable,
   notificationsTable, internshipTermsTable, internshipTermTargetsTable, internshipRegistrationsTable, internshipPlacementsTable,
-  internshipConfirmationTokensTable, INTERNSHIP_ROUTES, INTERNSHIP_TERM_KINDS, INTERNSHIP_TERM_STATUSES, REGISTRATION_STATUSES, WORK_SCHEDULES,
+  internshipConfirmationTokensTable, internshipRequestsTable, applicationEventsTable, INTERNSHIP_ROUTES, INTERNSHIP_TERM_KINDS, INTERNSHIP_TERM_STATUSES, REGISTRATION_STATUSES, WORK_SCHEDULES,
   type EvaluationCriterion, type InternshipPlacement, type InternshipTerm, type User,
 } from "@workspace/db";
 import { HttpError, parse, plainText, rateLimit } from "./http";
@@ -31,7 +31,7 @@ const text = (max: number) => z.string().trim().max(max).transform(plainText);
 const isoDate = z.iso.date();
 const schoolParam = z.object({ schoolId: z.coerce.number().int().positive() });
 const publicIdParam = z.object({ publicId: z.uuid() });
-const LIVE_PLACEMENT = ["pending", "confirmed", "grading"] as const;
+export const LIVE_PLACEMENT = ["pending", "confirmed", "grading"] as const;
 const TOKEN_DAYS = 14;
 const DAY = 86_400_000;
 
@@ -44,7 +44,7 @@ export const DEFAULT_EVALUATION_CRITERIA: EvaluationCriterion[] = [
 ];
 
 export const today = () => new Date().toISOString().slice(0, 10);
-const weeksBetween = (from: string, to: string) => Math.floor((Date.parse(to) - Date.parse(from)) / DAY / 7);
+export const weeksBetween = (from: string, to: string) => Math.floor((Date.parse(to) - Date.parse(from)) / DAY / 7);
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 // ── Notifications ─────────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ async function loadStudent(studentId: number): Promise<StudentRecord | null> {
  * The school record behind a signed-in student. A school e-mail that matches a student row links it on first use;
  * otherwise the student links with MSSV + ngày sinh (POST /me/student-link).
  */
-async function studentOf(user: User, profile: { id: number; studentId: number | null }): Promise<StudentRecord | null> {
+export async function studentOf(user: User, profile: { id: number; studentId: number | null }): Promise<StudentRecord | null> {
   if (profile.studentId) return loadStudent(profile.studentId);
   const [match] = await db.select({ id: studentsTable.id }).from(studentsTable)
     .where(and(sql`lower(${studentsTable.email}) = ${user.email.toLowerCase()}`,
@@ -165,11 +165,23 @@ export async function settle(placementId: number): Promise<InternshipPlacement> 
     await db.update(R).set({ status: "placed" }).where(eq(R.id, pl.registrationId));
     const note = { type: "internship_confirmed", title: `Thực tập tại ${pl.companyName} đã được xác nhận`, body: `Bắt đầu ngày ${pl.startDate.split("-").reverse().join("/")}. Trường và doanh nghiệp đều đã đồng ý.`, link: "/student/internships" };
     await notifyProfile(pl.profileId, note);
+    await closeOtherRequests(pl);
   } else {
     const who = pl.schoolDecision === "rejected" ? "Nhà trường" : pl.companyName;
     await notifyProfile(pl.profileId, { type: "internship_rejected", title: `${who} chưa đồng ý nơi thực tập ${pl.companyName}`, body: pl.schoolDecision === "rejected" ? pl.schoolNote : pl.companyNote, link: "/student/internships" });
   }
   return updated ?? pl;
+}
+
+/** INT-18: once a place is confirmed, the student's other open requests are withdrawn so those companies stop holding a seat. */
+async function closeOtherRequests(pl: InternshipPlacement) {
+  const closed = await db.update(internshipRequestsTable).set({ status: "withdrawn", decisionNote: "Sinh viên đã có nơi thực tập được xác nhận." })
+    .where(and(eq(internshipRequestsTable.profileId, pl.profileId), inArray(internshipRequestsTable.status, ["sent", "discussing", "accepted"]),
+      or(isNull(internshipRequestsTable.placementId), ne(internshipRequestsTable.placementId, pl.id))))
+    .returning({ companyId: internshipRequestsTable.companyId, position: internshipRequestsTable.position, publicId: internshipRequestsTable.publicId });
+  for (const r of closed) {
+    await notifyCompany(r.companyId, { type: "internship_request_withdrawn", title: "Sinh viên đã chốt nơi thực tập khác", body: r.position, link: `/employer/interns?de-nghi=${r.publicId}` });
+  }
 }
 
 /** New single-use link for the mentor; older unused links of the same placement stop working. */
@@ -196,7 +208,7 @@ export async function issueConfirmationLink(pl: InternshipPlacement, schoolName:
 }
 
 // ── Request bodies ────────────────────────────────────────────────────────────
-const phone = z.string().trim().regex(/^(\+?84|0)[0-9 .-]{8,13}$/, "Số điện thoại không hợp lệ");
+export const phone = z.string().trim().regex(/^(\+?84|0)[0-9 .-]{8,13}$/, "Số điện thoại không hợp lệ");
 const placementBody = z.object({
   companyId: z.number().int().positive().nullable().optional(),
   companyName: text(200).pipe(z.string().min(2, "Nhập tên doanh nghiệp")),
@@ -373,6 +385,7 @@ export function internshipMeRoutes(auth: ReturnType<typeof createAuth>): Router 
     if (!registration) throw new HttpError(409, "Bạn đã đăng ký đợt thực tập này.");
     if (body.route === "self_arranged" && body.placement) await createSelfArrangedPlacement(term, registration, body.placement);
     else await notifySchool(term.schoolId, { type: "internship_registration", title: `Đăng ký mới: ${term.name}`, body: user.fullName, link: "/school-admin/internship-queue" });
+    if (body.route === "apply") await linkEarlierHire(profile.id);
     res.status(201).json({ publicId: registration.publicId, status: registration.status });
   });
 
@@ -867,6 +880,19 @@ export async function onInternshipHired(applicationId: number, actor: User): Pro
   if (!pl) return;
   await notifySchool(reg.term.schoolId, { type: "internship_placement_submitted", title: `${row.companyName} nhận sinh viên thực tập, cần trường duyệt`, body: row.title, link: "/school-admin/internship-queue" });
   await notifyProfile(row.profileId, { type: "internship_company_confirmed", title: `${row.companyName} nhận bạn thực tập`, body: `Đã gửi nhà trường duyệt để tính vào ${reg.term.name}.`, link: "/student/internships" });
+}
+
+/** INT-05: a company may hire before the school opens its term, so registering afterwards must pick that result up. */
+async function linkEarlierHire(profileId: number): Promise<void> {
+  const [hire] = await db.select({ applicationId: jobApplicationsTable.id, actor: usersTable }).from(jobApplicationsTable)
+    .innerJoin(jobPostingsTable, eq(jobPostingsTable.id, jobApplicationsTable.jobPostingId))
+    .innerJoin(applicationEventsTable, and(eq(applicationEventsTable.applicationId, jobApplicationsTable.id), eq(applicationEventsTable.toStage, "hired")))
+    .innerJoin(usersTable, eq(usersTable.id, applicationEventsTable.actorUserId))
+    .where(and(eq(jobApplicationsTable.profileId, profileId), eq(jobApplicationsTable.stage, "hired"), eq(jobPostingsTable.kind, "internship"),
+      sql`${applicationEventsTable.createdAt} > now() - interval '180 days'`,
+      sql`not exists (select 1 from internship_placements p where p.job_application_id = ${jobApplicationsTable.id})`))
+    .orderBy(desc(applicationEventsTable.createdAt)).limit(1);
+  if (hire) await onInternshipHired(hire.applicationId, hire.actor);
 }
 
 /** What a company sees about the school side of an internship applicant (3.4 b). GPA only when the student allows it. */

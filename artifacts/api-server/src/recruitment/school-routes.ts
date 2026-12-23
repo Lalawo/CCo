@@ -38,7 +38,7 @@ export function schoolRoutes(auth: ReturnType<typeof createAuth>): Router {
   router.get("/:schoolId/job-postings", async (req, res) => {
     const { schoolId } = parse(schoolParam, req.params);
     const school = await requireSchoolAccess(userOf(res), schoolId);
-    const query = parse(z.object({ status: z.string().optional(), kind: z.enum(JOB_KINDS).optional(), page: z.coerce.number().int().min(1).max(500).default(1) }), req.query);
+    const query = parse(z.object({ status: z.string().optional(), kind: z.enum(JOB_KINDS).optional(), page: z.coerce.number().int().min(1).max(500).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(20) }), req.query);
     const where = and(eq(p.schoolId, schoolId), isNull(p.deletedAt), query.status ? eq(p.status, query.status) : undefined, query.kind ? eq(p.kind, query.kind) : undefined);
     const [items, [total]] = await Promise.all([
       db.select({
@@ -47,10 +47,10 @@ export function schoolRoutes(auth: ReturnType<typeof createAuth>): Router {
         publishedAt: p.publishedAt, expiresAt: p.expiresAt, viewCount: p.viewCount, applyCount: p.applyCount, createdAt: p.createdAt,
         newApplications: sql<number>`(select count(*)::int from job_applications ja where ja.job_posting_id = ${p.id} and ja.stage = 'new')`,
       }).from(p).leftJoin(provincesTable, eq(provincesTable.id, p.provinceId)).leftJoin(jobIndustriesTable, eq(jobIndustriesTable.id, p.industryId))
-        .where(where).orderBy(desc(p.createdAt)).limit(20).offset((query.page - 1) * 20),
+        .where(where).orderBy(desc(p.createdAt)).limit(query.pageSize).offset((query.page - 1) * query.pageSize),
       db.select({ n: sql<number>`count(*)::int` }).from(p).where(where),
     ]);
-    res.json({ school: { id: schoolId, name: school.schoolName, verified: school.verified }, items, total: total?.n ?? 0, page: query.page, pageSize: 20 });
+    res.json({ school: { id: schoolId, name: school.schoolName, verified: school.verified }, items, total: total?.n ?? 0, page: query.page, pageSize: query.pageSize });
   });
 
   router.post("/:schoolId/job-postings", async (req, res) => {
@@ -176,6 +176,88 @@ export function schoolRoutes(auth: ReturnType<typeof createAuth>): Router {
       byGraduationYear: byYear.rows,
       topEmployers: employers.rows.map((r) => ({ companyId: r.company_id, name: r.name, applications: r.applications, hired: r.hired })),
     });
+  });
+
+  /**
+   * SCH: danh sách sinh viên trường khai, kèm nơi thực tập gần nhất và việc làm đã trúng tuyển qua nền tảng.
+   * Chỉ lấy dữ liệu thật; ô chưa có thì để trống chứ không suy đoán.
+   */
+  router.get("/:schoolId/students-overview", async (req, res) => {
+    const { schoolId } = parse(schoolParam, req.params);
+    await requireSchoolAccess(userOf(res), schoolId);
+    const q = parse(z.object({
+      q: z.string().trim().max(100).optional(), state: z.enum(["all", "interning", "completed", "hired", "none"]).default("all"),
+      page: z.coerce.number().int().min(1).max(500).default(1),
+    }), req.query);
+    const base = sql`
+      with rows as (
+        select s.id, s.student_code, s.full_name, s.email, s.major, s.gpa, s.graduation_year, s.activated_user_id is not null as activated,
+          pl.company_name as internship_company, pl.position as internship_position, pl.status as internship_status, pl.start_date, pl.end_date,
+          job.company_name as hired_company, job.title as hired_title
+        from students s
+        left join candidate_profiles cp on cp.user_id = s.activated_user_id
+        left join lateral (
+          select p.company_name, p.position, p.status, p.start_date, p.end_date
+          from internship_placements p join internship_registrations r on r.id = p.registration_id
+          where p.school_id = s.school_id and (r.student_id = s.id or p.profile_id = cp.id) and p.status in ('pending', 'confirmed', 'grading', 'completed')
+          order by p.created_at desc limit 1) pl on true
+        left join lateral (
+          select coalesce(c.name, sc.name) as company_name, jp.title
+          from job_applications ja join job_postings jp on jp.id = ja.job_posting_id
+          left join companies c on c.id = jp.company_id left join schools sc on sc.id = jp.school_id
+          where ja.profile_id = cp.id and ja.stage = 'hired' and jp.kind = 'job'
+          order by ja.updated_at desc limit 1) job on true
+        where s.school_id = ${schoolId}
+      )`;
+    const state = {
+      all: sql`true`, interning: sql`internship_status in ('confirmed', 'grading')`, completed: sql`internship_status = 'completed'`,
+      hired: sql`hired_company is not null`, none: sql`internship_status is null and hired_company is null`,
+    }[q.state];
+    const like = `%${q.q ?? ""}%`;
+    const search = q.q ? sql`(full_name ilike ${like} or student_code ilike ${like} or email ilike ${like} or major ilike ${like})` : sql`true`;
+    const [items, counts] = await Promise.all([
+      db.execute<Record<string, unknown>>(sql`${base}
+        select id, student_code as "studentCode", full_name as "fullName", email, major, gpa, graduation_year as "graduationYear", activated,
+          internship_company as "internshipCompany", internship_position as "internshipPosition", internship_status as "internshipStatus",
+          start_date as "startDate", end_date as "endDate", hired_company as "hiredCompany", hired_title as "hiredTitle",
+          count(*) over ()::int as "matched"
+        from rows where ${state} and ${search} order by student_code limit 50 offset ${(q.page - 1) * 50}`),
+      db.execute<{ all: number; interning: number; completed: number; hired: number; none: number } & Record<string, unknown>>(sql`${base}
+        select count(*)::int as "all", count(*) filter (where internship_status in ('confirmed', 'grading'))::int as interning,
+          count(*) filter (where internship_status = 'completed')::int as completed, count(*) filter (where hired_company is not null)::int as hired,
+          count(*) filter (where internship_status is null and hired_company is null)::int as none
+        from rows`),
+    ]);
+    res.json({ items: items.rows.map(({ matched: _m, ...row }) => row), total: (items.rows[0]?.matched as number | undefined) ?? 0, counts: counts.rows[0], page: q.page, pageSize: 50 });
+  });
+
+  /** SCH: doanh nghiệp đã thực sự làm việc với trường, tổng hợp từ thỏa thuận thực tập và chỉ tiêu nhận sinh viên. */
+  router.get("/:schoolId/partners", async (req, res) => {
+    const { schoolId } = parse(schoolParam, req.params);
+    await requireSchoolAccess(userOf(res), schoolId);
+    const partners = await db.execute<Record<string, unknown>>(sql`
+      with links as (
+        select p.company_id, p.company_name, p.status, p.mentor_name, p.mentor_email, p.mentor_phone, p.created_at, 0 as slots
+        from internship_placements p where p.school_id = ${schoolId} and p.status in ('pending', 'confirmed', 'grading', 'completed')
+        union all
+        select o.company_id, c.name, 'offer', o.mentor_name, o.mentor_email, o.mentor_phone, o.created_at, case when o.status = 'open' then o.slots else 0 end
+        from company_internship_offers o join internship_terms t on t.id = o.term_id join companies c on c.id = o.company_id
+        where t.school_id = ${schoolId} and o.status <> 'withdrawn'
+      )
+      select l.company_id as "companyId", coalesce(max(c.name), max(l.company_name)) as name, max(c.industry) as industry,
+        coalesce(bool_or(c.status = 'active'), false) as verified,
+        count(*) filter (where l.status = 'pending')::int as pending,
+        count(*) filter (where l.status in ('confirmed', 'grading'))::int as current,
+        count(*) filter (where l.status = 'completed')::int as completed,
+        sum(l.slots)::int as "openSlots",
+        (array_agg(l.mentor_name order by l.created_at desc))[1] as "contactName",
+        (array_agg(l.mentor_email order by l.created_at desc))[1] as "contactEmail",
+        (array_agg(l.mentor_phone order by l.created_at desc))[1] as "contactPhone",
+        max(l.created_at) as "lastActivityAt"
+      from links l left join companies c on c.id = l.company_id
+      group by l.company_id, case when l.company_id is null then lower(trim(l.company_name)) end
+      order by current desc, completed desc, max(l.created_at) desc limit 200`);
+    res.json({ items: partners.rows });
   });
 
   return router;

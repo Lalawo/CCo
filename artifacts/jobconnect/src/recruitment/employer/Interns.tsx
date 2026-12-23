@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearch } from "wouter";
 import { GraduationCap, Mail, Phone } from "lucide-react";
 import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Button } from "@/components/ui/button";
@@ -7,10 +8,12 @@ import { Empty, ErrorNote, PageTitle, Spinner } from "../shared";
 import { CompanyDecisionForm, PhaseBadge, PlacementFacts, PlacementTracker } from "../internship-ui";
 import { ROUTE_LABEL, TERM_KIND_LABEL, formatDay, weeksBetween, useCompanyInternshipActions, useCompanyPlacements, type CompanyPlacement } from "../internships";
 import { canRecruit, canReview, useCompany } from "./company";
+import { useCompanyRequests } from "../internship-requests";
+import { CompanyInternshipRequests, CompanyRequestDetailView } from "./InternshipRequests";
 import { InternWork } from "./InternWork";
 import { InternshipOffers } from "./InternshipOffers";
 
-type View = "requests" | "current" | "closed" | "offers";
+type View = "students" | "requests" | "current" | "closed" | "offers";
 
 /** Thực tập sinh (F-DN2): đề nghị tiếp nhận từ nhà trường, sinh viên đang thực tập, đã kết thúc. */
 export default function EmployerInterns() {
@@ -19,22 +22,25 @@ export default function EmployerInterns() {
 
 function Content() {
   const company = useCompany();
-  const [view, setView] = useState<View>("requests");
-  const list = useCompanyPlacements(company.companyId, view === "offers" ? "requests" : view);
+  const openRequest = new URLSearchParams(useSearch()).get("de-nghi");
+  const [view, setView] = useState<View>("students");
+  const list = useCompanyPlacements(company.companyId, view === "offers" || view === "students" ? "requests" : view);
+  const students = useCompanyRequests(company.companyId, "open").data?.counts.open ?? 0;
   const counts = list.data?.counts ?? {};
-  const tabs: [View, string][] = [["requests", "Đề nghị chờ xác nhận"], ["current", "Đang và sắp thực tập"], ["closed", "Đã kết thúc"], ["offers", "Chỉ tiêu theo đợt của trường"]];
+  const tabs: [View, string, number?][] = [["students", "Đề nghị từ sinh viên", students], ["requests", "Đề nghị từ nhà trường", counts.requests], ["current", "Đang và sắp thực tập", counts.current], ["closed", "Đã kết thúc", counts.closed], ["offers", "Chỉ tiêu theo đợt của trường"]];
+  if (openRequest) return <CompanyRequestDetailView key={openRequest} publicId={openRequest} />;
   return (
     <div className="mx-auto max-w-5xl">
-      <PageTitle title="Thực tập sinh" subtitle="Nhà trường gửi đề nghị khi sinh viên khai nơi thực tập tại công ty bạn, hoặc khi bạn chọn sinh viên qua tin thực tập. Xác nhận để thỏa thuận ba bên có hiệu lực." />
+      <PageTitle title="Thực tập sinh" subtitle="Trả lời sinh viên xin thực tập, xác nhận với nhà trường và theo dõi các bạn đang thực tập." />
       <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e6e8ed]">
-        {tabs.map(([k, label]) => (
+        {tabs.map(([k, label, count]) => (
           <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${view === k ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#667085]"}`}>
-            {label}{k !== "offers" && counts[k] ? <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{counts[k]}</span> : null}
+            {label}{count ? <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{count}</span> : null}
           </button>
         ))}
       </div>
-      {view === "offers" ? <InternshipOffers companyId={company.companyId} canEdit={canRecruit(company.role)} /> : list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : !list.data?.items.length ? (
-        <Empty title={view === "requests" ? "Không có đề nghị nào đang chờ" : view === "current" ? "Chưa có thực tập sinh" : "Chưa có thỏa thuận nào kết thúc"}
+      {view === "students" ? <CompanyInternshipRequests /> : view === "offers" ? <InternshipOffers companyId={company.companyId} canEdit={canRecruit(company.role)} /> : list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : !list.data?.items.length ? (
+        <Empty title={view === "requests" ? "Không có đề nghị nào từ nhà trường đang chờ" : view === "current" ? "Chưa có thực tập sinh" : "Chưa có thỏa thuận nào kết thúc"}
           hint={view === "requests" ? "Đề nghị cũng được gửi qua email cho người hướng dẫn sinh viên khai. Một trong hai cách xác nhận là đủ." : undefined} />
       ) : (
         <ul className="space-y-3">{list.data.items.map((p) => <InternCard key={p.publicId} placement={p} companyId={company.companyId} canAnswer={canRecruit(company.role)} canReview={canReview(company.role)} />)}</ul>

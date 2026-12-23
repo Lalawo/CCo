@@ -39,7 +39,7 @@ function Content() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map(([label, value, Icon, href]) => (
           <Link key={label} href={href} className="rounded-2xl border border-slate-200 bg-white p-4 transition-shadow hover:shadow-md">
-            <Icon className="h-5 w-5 text-blue-600" /><p className="mt-2 text-2xl font-extrabold text-slate-900">{value}</p><p className="text-xs text-slate-500">{label}</p>
+            <Icon className="h-5 w-5 text-[#bd1e46]" /><p className="mt-2 text-2xl font-extrabold text-slate-900">{value}</p><p className="text-xs text-slate-500">{label}</p>
           </Link>
         ))}
       </div>
@@ -54,7 +54,7 @@ function Content() {
                 <li key={s}>
                   <Link href={`/employer/applications?stage=${s}`} className="block">
                     <div className="mb-0.5 flex justify-between text-xs"><span className="font-medium text-slate-700">{STAGE_LABEL[s]}</span><span className="text-slate-500">{stage(s)}</span></div>
-                    <div className="h-2.5 rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600" style={{ width: `${(stage(s) / max) * 100}%` }} /></div>
+                    <div className="h-2.5 rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#bd1e46]" style={{ width: `${(stage(s) / max) * 100}%` }} /></div>
                   </Link>
                 </li>
               ))}
@@ -64,13 +64,13 @@ function Content() {
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="mb-3 flex items-center justify-between"><h2 className="font-bold text-slate-900">Hồ sơ mới nhất</h2><Link href="/employer/applications" className="text-xs font-semibold text-blue-700 hover:underline">Xem tất cả</Link></div>
+          <div className="mb-3 flex items-center justify-between"><h2 className="font-bold text-slate-900">Hồ sơ mới nhất</h2><Link href="/employer/applications" className="text-xs font-semibold text-[#bd1e46] hover:underline">Xem tất cả</Link></div>
           {recent.isLoading ? <Spinner /> : !recent.data?.items.length ? <Empty title="Chưa có hồ sơ" hint="Hồ sơ sẽ xuất hiện khi ứng viên nộp vào tin đang hiển thị." /> : (
             <ul className="divide-y divide-slate-100">
               {recent.data.items.map((a) => (
                 <li key={a.publicId}>
                   <Link href={`/employer/applications?application=${a.publicId}`} className="flex items-center gap-3 py-2.5 hover:bg-slate-50">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">{initials(a.candidateName)}</span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdf0f3] text-xs font-bold text-[#bd1e46]">{initials(a.candidateName)}</span>
                     <span className="min-w-0 flex-1"><span className={`block truncate text-sm ${a.employerViewedAt ? "text-slate-800" : "font-bold text-slate-900"}`}>{a.candidateName}</span><span className="block truncate text-xs text-slate-500">{a.postingTitle} · {timeAgo(a.appliedAt)}</span></span>
                     <StageBadge stage={a.stage} />
                   </Link>
