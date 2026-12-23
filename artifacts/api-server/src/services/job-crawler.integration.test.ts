@@ -6,7 +6,7 @@ import test, { after, before } from "node:test";
 import express from "express";
 import { parseRobots, robotsAllow } from "./crawler-fetch";
 import { nextRunAt } from "./crawler-schedule";
-import { parseJobPage, plainText, provinceOf } from "./crawler-sources";
+import { externalIdOf, jobLinks, parseJobPage, plainText, provinceOf } from "./crawler-sources";
 
 const url = process.env.RECRUITMENT_TEST_DATABASE_URL;
 process.env.DATABASE_URL = url ?? "postgres://unused";
@@ -107,6 +107,25 @@ test("postings are read into clean text and today's provinces", () => {
   assert.equal(provinceOf("Việt Nam", all), null);
   const job = parseJobPage(jobPage({ employmentType: ["PART_TIME"], validThrough: "2026-12-23" }), { key: "x", name: "X", baseUrl: "https://x.vn", listingUrl: "https://x.vn", adapter: "jsonld" }, { url: "https://x.vn/1", title: "" }, new Date("2026-12-23T09:00:00Z"));
   assert.deepEqual([job.jobType, job.location, job.companyName], ["part-time", "Quận 1, Hồ Chí Minh", "Công ty Thật"]);
+});
+
+test("CareerViet is read from its public listing, not the API its robots.txt closes", async () => {
+  const cv = { key: "careerviet", name: "CareerViet", baseUrl: "https://careerviet.vn", listingUrl: "https://careerviet.vn/viec-lam/tat-ca-viec-lam-vi.html", adapter: "careerviet" };
+  const job = (code: string) => `/vi/tim-viec-lam/ke-toan-truong.${code}.html`;
+  const listing: Record<string, string> = {
+    "https://careerviet.vn/viec-lam/tat-ca-viec-lam-vi.html": `<a href="https://careerviet.vn${job("35C1A")}?ref=x"><img></a><a class="job_link" title="Kế toán trưởng" href="${job("35C1A")}">Kế toán trưởng (Mới)</a>
+      <a href="/vi/nha-tuyen-dung/cong-ty.35A1.html">Công ty</a><a href="/viec-lam/ke-toan-c2-vi.html">Ngành</a><a href="${job("35C1B")}">Kiểm toán</a>`,
+    "https://careerviet.vn/viec-lam/tat-ca-viec-lam-trang-2-vi.html": `<a href="${job("35C1C")}">Thủ quỹ</a>`,
+    "https://careerviet.vn/viec-lam/tat-ca-viec-lam-trang-3-vi.html": `<a href="${job("35C1C")}">Thủ quỹ</a>`,
+  };
+  const read: string[] = [];
+  const web = { get: async (url: string) => { read.push(url); return { url, body: listing[url] ?? "" }; } } as any;
+  const found = [];
+  for await (const links of jobLinks(web, cv)) found.push(...links);
+  assert.deepEqual(found.map((l) => [externalIdOf(cv, l.url), l.title]), [["35C1A", "Kế toán trưởng"], ["35C1B", "Kiểm toán"], ["35C1C", "Thủ quỹ"]]);
+  assert.equal(found[0]!.url, "https://careerviet.vn/vi/tim-viec-lam/ke-toan-truong.35C1A.html");
+  assert.deepEqual(read, Object.keys(listing), "stops when a page repeats");
+  await assert.rejects(async () => { for await (const _ of jobLinks({ get: async (url: string) => ({ url, body: "" }) } as any, cv)); }, /đổi giao diện/);
 });
 
 test("the server refuses to read its own network", { skip: !url }, async () => {

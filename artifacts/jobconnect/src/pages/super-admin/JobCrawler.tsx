@@ -410,7 +410,7 @@ function HistoryCard({ data }: { data: Dashboard }) {
                 return (
                   <tr key={run.id}>
                     <td className="px-5 py-3"><p className="font-semibold text-slate-800">{data.sources.find((s) => s.key === run.sourceKey)?.name ?? run.sourceKey}</p><p className="text-xs text-slate-500">{time(run.startedAt)} · {run.trigger === "schedule" ? "Theo lịch" : "Bấm chạy"}</p></td>
-                    <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${style}`}>{label}</span>{run.error && <p className="mt-1 max-w-xs whitespace-normal text-xs text-red-600">{run.error}</p>}</td>
+                    <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${style}`}>{label}</span>{run.error && <p className={`mt-1 max-w-xs whitespace-normal text-xs ${run.status === "failed" ? "text-red-600" : "text-slate-500"}`}>{run.error}</p>}</td>
                     {[run.scanned, run.imported, run.approved, run.duplicates, run.skipped, run.failed].map((n, i) => <td key={i} className={`px-4 py-3 text-right ${i === 1 ? "font-semibold text-slate-900" : "text-slate-600"}`}>{num(n)}</td>)}
                   </tr>
                 );

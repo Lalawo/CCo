@@ -10,7 +10,7 @@ Màn hình: `/super-admin/*`. API: `/api/admin/*`. Mọi đường dẫn `/api/a
 | ADM-04 | Duyệt đánh giá công ty và báo cáo lương | Chỉ nội dung đã duyệt mới công khai | Đạt | T1 |
 | ADM-05 | API quản trị từ chối người không phải quản trị | Người thường nhận 401 hoặc 403 | Đạt | T2 |
 | ADM-06 | Quản lý danh mục ngành nghề, tỉnh thành | Thêm, sửa, xóa ngành | Một phần | Có API; theo quét mã |
-| ADM-07 | Công cụ thu thập tin từ nguồn ngoài có duyệt | Tin thu thập chờ duyệt, trừ khi đạt điều kiện duyệt tự động (ADM-14); tin đã duyệt xuất hiện trong tìm kiếm kèm link tin gốc; tuân theo robots.txt; tin đã lấy không lấy lại | Một phần | T1 với trang tuyển dụng giả; chưa chạy thử với CareerViet thật |
+| ADM-07 | Công cụ thu thập tin từ nguồn ngoài có duyệt | Tin thu thập chờ duyệt, trừ khi đạt điều kiện duyệt tự động (ADM-14); tin đã duyệt xuất hiện trong tìm kiếm kèm link tin gốc; tuân theo robots.txt; tin đã lấy không lấy lại | Một phần | T1 với trang tuyển dụng giả; CareerViet đọc từ trang danh sách công khai vì robots.txt cấm API nội bộ; phần này chưa chạy thử với trang thật |
 | ADM-08 | Quản lý người dùng | Xem, khóa, mở khóa tài khoản | Demo | Màn hình chỉ đọc; thao tác khóa chưa có mutation. GAP-12 |
 | ADM-09 | Phân quyền | Cấp, thu hồi vai trò qua giao diện | Demo | `/super-admin/permissions` dùng dữ liệu mẫu. GAP-12 |
 | ADM-10 | Nhật ký thao tác | Xem ai đã làm gì, khi nào | Demo | Bảng `audit_logs` có, màn hình `/super-admin/logs` dùng dữ liệu mẫu. GAP-12 |

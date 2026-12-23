@@ -21,16 +21,29 @@ export function externalIdOf(site: SourceSite, url: string): string {
 }
 
 // ── Finding postings ─────────────────────────────────────────────────────────
-type CareerVietListing = { data?: { job_title?: string; job_link?: string }[]; metadata?: { hasNextPage?: boolean } };
+const CAREERVIET_JOB = /\/tim-viec-lam\/[^/]+\.[A-Z0-9]+\.html$/i;
 
-async function* careerVietLinks(web: PoliteFetcher): AsyncGenerator<JobLink[]> {
+/** The public listing, page by page. CareerViet's own API would be simpler, but its robots.txt closes it to programs. */
+async function* careerVietLinks(web: PoliteFetcher, site: SourceSite): AsyncGenerator<JobLink[]> {
+  const given = new Set<string>();
   for (let page = 1; ; page++) {
-    const { body } = await web.get(`https://internal-api.careerviet.vn/api/v1/js/jsk/jobs/public?limit=50&page=${page}`);
-    const listing = JSON.parse(body) as CareerVietListing;
-    const links = (listing.data ?? []).flatMap((j) => (j.job_link && j.job_title ? [{ url: j.job_link, title: j.job_title }] : []));
-    if (!links.length) return;
-    yield links;
-    if (!listing.metadata?.hasNextPage) return;
+    const { body, url } = await web.get(page === 1 ? site.listingUrl : site.listingUrl.replace(/-vi\.html$/, `-trang-${page}-vi.html`));
+    const $ = cheerio.load(body);
+    const links = new Map<string, string>();
+    for (const el of $("a[href]").toArray()) {
+      const found = cleanUrl($(el).attr("href")!, url, site.baseUrl);
+      if (!found) continue;
+      const address = new URL(found);
+      address.search = ""; // tracking only; the posting's code is in the path
+      if (!CAREERVIET_JOB.test(address.pathname) || given.has(address.href)) continue;
+      links.set(address.href, links.get(address.href) || $(el).attr("title")?.trim() || $(el).text().trim());
+    }
+    if (!links.size) {
+      if (page === 1) throw new Error("Không tìm thấy tin nào trên trang danh sách của CareerViet. Có thể trang đã đổi giao diện.");
+      return; // past the last page, or the site repeats one it already gave
+    }
+    for (const address of links.keys()) given.add(address);
+    yield [...links].map(([address, title]) => ({ url: address, title }));
   }
 }
 
@@ -83,7 +96,7 @@ async function* siteLinks(web: PoliteFetcher, site: SourceSite): AsyncGenerator<
   }
 }
 
-export const jobLinks = (web: PoliteFetcher, site: SourceSite) => (site.adapter === "careerviet" ? careerVietLinks(web) : siteLinks(web, site));
+export const jobLinks = (web: PoliteFetcher, site: SourceSite) => (site.adapter === "careerviet" ? careerVietLinks(web, site) : siteLinks(web, site));
 
 // ── Reading one posting ──────────────────────────────────────────────────────
 /** HTML, or HTML escaped once more inside JSON-LD, to plain text that keeps its line breaks. */
