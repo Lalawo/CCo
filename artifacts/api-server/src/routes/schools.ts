@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { asc, eq, ilike, and, or } from "drizzle-orm";
+import { asc, eq, ilike, and, or, sql } from "drizzle-orm";
 import { db, schoolsTable } from "@workspace/db";
 import {
   CreateSchoolBody,
@@ -54,7 +54,7 @@ router.get("/schools", async (req, res): Promise<void> => {
     .select(schoolPublicSelection)
     .from(schoolsTable)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(asc(schoolsTable.createdAt), asc(schoolsTable.id));
+    .orderBy(sql`(${schoolsTable.logo} is null or ${schoolsTable.logo} = '')`, asc(schoolsTable.createdAt), asc(schoolsTable.id)); // schools with a logo first
 
   res.json(schools.map(s => ({ ...s, partnerCompanyCount: 0 })));
 });
