@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
@@ -26,6 +27,10 @@ export const companiesTable = pgTable("companies", {
   reviewedBy: text("reviewed_by"),
   /** Fictional company from deploy/sample-data.sql: labelled, cannot receive applications, left out of statistics. */
   isSample: boolean("is_sample").notNull().default(false),
+  /** Nhận đề nghị thực tập sinh viên tự gửi (INT-15). */
+  internshipOpen: boolean("internship_open").notNull().default(true),
+  internshipMajors: text("internship_majors").array().notNull().default(sql`'{}'::text[]`),
+  internshipNote: text("internship_note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

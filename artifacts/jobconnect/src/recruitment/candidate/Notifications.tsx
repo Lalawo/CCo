@@ -15,13 +15,13 @@ export function NotificationList() {
       <PageTitle title="Thông báo" subtitle={unread ? `${unread} thông báo chưa đọc` : "Bạn đã đọc hết thông báo"}
         actions={unread > 0 ? <Button variant="outline" size="sm" onClick={() => actions.readNotifications.mutate(undefined)}><CheckCheck className="mr-1.5 h-4 w-4" />Đánh dấu đã đọc tất cả</Button> : undefined} />
       {notifications.isLoading ? <Spinner /> : notifications.isError ? <ErrorNote error={notifications.error} onRetry={() => notifications.refetch()} /> : !notifications.data?.length ? (
-        <Empty title="Chưa có thông báo" hint="Cập nhật về đơn ứng tuyển và lịch phỏng vấn sẽ hiển thị tại đây." />
+        <Empty title="Chưa có thông báo" hint="Cập nhật mới sẽ hiển thị tại đây." />
       ) : (
         <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {notifications.data.map((n) => {
             const body = (
-              <div className={`flex gap-3 p-4 ${n.readAt ? "" : "bg-violet-50/60"}`}>
-                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${n.readAt ? "bg-slate-100 text-slate-400" : "bg-violet-100 text-violet-700"}`}><Bell className="h-4 w-4" /></span>
+              <div className={`flex gap-3 p-4 ${n.readAt ? "" : "bg-[#fdf5f7]"}`}>
+                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${n.readAt ? "bg-slate-100 text-slate-400" : "bg-[#fbdbe3] text-[#bd1e46]"}`}><Bell className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm ${n.readAt ? "text-slate-700" : "font-semibold text-slate-900"}`}>{n.title}</p>
                   {n.body && <p className="mt-0.5 text-sm text-slate-600">{n.body}</p>}

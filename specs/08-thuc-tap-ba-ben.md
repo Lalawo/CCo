@@ -17,6 +17,7 @@ Thiết kế đầy đủ: tài liệu "Thiết kế tuyển sinh và thực t�
 | --- | --- | --- |
 | A. Ứng tuyển tin trên sàn | Sinh viên ứng tuyển, doanh nghiệp chọn "Trúng tuyển" | Doanh nghiệp chuyển hồ sơ sang Trúng tuyển; doanh nghiệp coi như đã xác nhận, chờ trường duyệt |
 | B. Tự liên hệ | Sinh viên khai doanh nghiệp và người hướng dẫn | Sinh viên gửi đăng ký; trường duyệt rồi gửi link xác nhận cho người hướng dẫn |
+| A2. Xin thực tập | Sinh viên gửi đề nghị thẳng cho doanh nghiệp, kể cả khi chưa có tin | Doanh nghiệp nhận kèm điều kiện, sinh viên chọn nơi đó; phần doanh nghiệp đã xác nhận, chờ trường duyệt |
 | C. Trường phân bổ | Doanh nghiệp khai chỉ tiêu, nhà trường ghép | Trường ghép sinh viên vào chỉ tiêu; người hướng dẫn xác nhận qua link |
 
 Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt và doanh nghiệp đã xác nhận. Một bên từ chối thì thỏa thuận thành `rejected` và đăng ký trở lại "Đủ điều kiện".
@@ -29,7 +30,7 @@ Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt v
 | INT-02 | Kiểm tra điều kiện khi đăng ký | Thiếu tín chỉ hoặc điểm TB thì bị chặn kèm lý do; thiếu dữ liệu thì vào hàng chờ cán bộ kiểm tra | Đạt | T1 |
 | INT-03 | Một thỏa thuận còn hiệu lực mỗi đăng ký | Khai thỏa thuận thứ hai khi cái đầu còn chờ hoặc đã xác nhận trả 409; chỉ mục duy nhất `internship_placements_live_idx` | Đạt | T1 |
 | INT-04 | Doanh nghiệp xác nhận không cần đăng nhập | Link hiệu lực 14 ngày, dùng một lần, lưu dạng băm; ghi họ tên, chức vụ, email nhận link, IP và thời điểm; tạo link mới làm link cũ hết hiệu lực | Đạt | T1 |
-| INT-05 | Đường A nối với đợt của trường | Doanh nghiệp chuyển sang Trúng tuyển hồ sơ của sinh viên có đăng ký đợt thì sinh ra thỏa thuận chờ trường duyệt | Đạt | T1 |
+| INT-05 | Đường A nối với đợt của trường | Doanh nghiệp chuyển sang Trúng tuyển hồ sơ của sinh viên có đăng ký đợt thì sinh ra thỏa thuận chờ trường duyệt; đăng ký đợt sau khi đã trúng tuyển cũng nối được | Đạt | T1 (`internship.integration.test.ts`, `internship-requests.integration.test.ts`) |
 | INT-06 | Chỉ "Đang thực tập" khi đủ hai xác nhận | Thiếu trường duyệt hoặc doanh nghiệp xác nhận thì không thành `confirmed` | Đạt | T1 |
 | INT-07 | Điểm TB chỉ hiện cho doanh nghiệp khi sinh viên cho phép | Hồ sơ ứng tuyển và danh sách thực tập sinh phía doanh nghiệp không trả điểm khi `share_gpa = false` | Đạt | T1 |
 | INT-08 | Nhật ký tuần và nhắc trễ | Tuần chưa nộp nhật ký sau 2 tuần là trễ; sinh viên nhận thông báo, giảng viên hướng dẫn nhận email; mỗi người tối đa một lần mỗi tuần; tuần chưa tới không nộp được; người hướng dẫn đã xác nhận thì khóa | Đạt | T1 (`internship.integration.test.ts`, test 2); tiến trình nền chạy mỗi giờ |
@@ -39,12 +40,17 @@ Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt v
 | INT-13 | Báo cáo cuối kỳ | Sinh viên nộp link https và tóm tắt; khóa sau khi công bố điểm | Đạt | T1 |
 | INT-14 | Giấy tờ in được | Giấy giới thiệu, phiếu tiếp nhận, phiếu đánh giá lấy dữ liệu từ thỏa thuận; chỉ ba bên của thỏa thuận xem được | Một phần | T1 kiểm tra quyền; mẫu in chưa chạy thử trên trình duyệt |
 | INT-11 | Tin thực tập đủ thông tin nhận sinh viên | Tin thực tập thiếu ngày bắt đầu, thời lượng, lịch làm, ngành nhận, loại thực tập hoặc người hướng dẫn không đăng được; nhận thực tập học phần hoặc tốt nghiệp thì phải đồng ý ký giấy của trường | Đạt | T1 (`recruitment.integration.test.ts`) |
+| INT-15 | Sinh viên tìm và xin thực tập ở doanh nghiệp chưa đăng tin | Chỉ liệt kê doanh nghiệp đã xác minh, không phải doanh nghiệp mẫu, có người tuyển dụng và đang bật nhận; mỗi doanh nghiệp một đề nghị còn hiệu lực, tối đa 10 đề nghị cùng lúc; phải đồng ý chia sẻ liên hệ | Đạt | T1 (`internship-requests.integration.test.ts`) |
+| INT-16 | Hai bên nhắn tin trong đề nghị | Chỉ sinh viên gửi và thành viên doanh nghiệp đó đọc được; trả lời cần vai trò Chuyên viên tuyển dụng trở lên; điểm TB ẩn khi sinh viên không chia sẻ; đề nghị đã kết thúc thì không nhắn thêm | Đạt | T1 |
+| INT-17 | Doanh nghiệp nhận kèm điều kiện, sinh viên chọn | Từ chối phải có lý do; sinh viên chọn thì thỏa thuận sinh ra với phần doanh nghiệp đã xác nhận; chưa đăng ký đợt hoặc không đủ số tuần của trường thì báo rõ và chưa tạo thỏa thuận | Đạt | T1; chạy thử trên trình duyệt với đăng nhập giả lập |
+| INT-18 | Chốt một nơi thì giải phóng các nơi còn lại | Thỏa thuận được xác nhận thì các đề nghị khác của sinh viên tự đóng và doanh nghiệp được báo | Đạt | T1 |
 
 ## Quyền và dữ liệu nhạy cảm
 
 - Sinh viên chỉ thấy đăng ký của mình. Liên kết hồ sơ với dữ liệu trường cần mã sinh viên và ngày sinh, giới hạn 5 lần mỗi 10 phút; tự liên kết khi email tài khoản trùng email trường đã khai.
 - Cán bộ trường chỉ thấy đăng ký và thỏa thuận của trường mình (`requireSchoolAccess`).
 - Doanh nghiệp chỉ thấy thỏa thuận có `company_id` của mình; trả lời cần vai trò Chuyên viên tuyển dụng trở lên.
+- Đề nghị thực tập chia sẻ email, số điện thoại và bản chụp CV của sinh viên với đúng một doanh nghiệp, sau khi sinh viên đồng ý.
 - Email người hướng dẫn trên tin thực tập không công khai; trang tin chỉ hiện tên và chức vụ.
 - Người liên hệ khẩn cấp của sinh viên chỉ cán bộ trường xem được. Hiện lưu dạng văn bản thường trong cơ sở dữ liệu (xem GAP-02).
 

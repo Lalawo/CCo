@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useListCompanies } from "@workspace/api-client-react";
 import {
-  BadgeCheck, Bell, BellOff, Briefcase, Building2, CalendarDays, Check, ChevronDown, ExternalLink, Globe, Link2, MapPin, MessageSquareText,
+  BadgeCheck, Bell, BellOff, Briefcase, Building2, CalendarDays, Check, ChevronDown, ExternalLink, Globe, GraduationCap, Link2, MapPin, MessageSquareText,
   Navigation, Star, ThumbsUp, Users,
 } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
@@ -11,6 +11,7 @@ import { DETAIL_CONTAINER, DetailHero, heroPrimary, heroSecondary } from "@/comp
 import { useToast } from "@/hooks/use-toast";
 import { CompanyCover, CompanyLogo } from "@/pages/Companies";
 import { useCandidateActions, useCompanyReviews, useJobSearch, usePublicCompany, useSession } from "./api";
+import { useHostCompanies } from "./internship-requests";
 import { Empty, ErrorNote, Field, PostingCard, SampleNotice, Spinner, formatDate, inputClass } from "./shared";
 
 const STATUS_LABEL: Record<string, string> = { current: "Nhân viên hiện tại", former: "Nhân viên cũ", intern: "Thực tập sinh", interviewed: "Đã phỏng vấn" };
@@ -57,6 +58,8 @@ export default function CompanyPage() {
   const reviews = useCompanyReviews(companyId);
   const postings = useJobSearch({ companyId: companyId || undefined, pageSize: 20, sort: "newest" });
   const { isSignedIn } = useSession();
+  const host = useHostCompanies({ id: companyId }, companyId > 0);
+  const acceptsInterns = host.data?.items[0]?.id === companyId;
   const actions = useCandidateActions();
   const { toast } = useToast();
   const [location, navigate] = useLocation();
@@ -110,6 +113,7 @@ export default function CompanyPage() {
             {following ? <><BellOff className="h-4 w-4" />Đang theo dõi</> : <><Bell className="h-4 w-4" />Theo dõi</>}
           </button>
           {c.openPostings > 0 && <a href="#viec-lam" className={heroSecondary}><Briefcase className="h-4 w-4" />Xem việc làm</a>}
+          {acceptsInterns && <Link href={`/student/internship-requests?cong-ty=${c.id}`} className={heroSecondary}><GraduationCap className="h-4 w-4" />Xin thực tập</Link>}
         </>}
         meta={`${c.followers.toLocaleString("vi-VN")} người theo dõi${c.reviewCount ? ` · ${c.reviewCount} đánh giá` : ""}`}
       />

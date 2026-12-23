@@ -12,9 +12,9 @@ export type RegistrationStatus = "submitted" | "eligible" | "ineligible" | "plac
 export type PlacementStatus = "pending" | "confirmed" | "grading" | "completed" | "rejected" | "cancelled" | "transferred";
 export type WorkSchedule = "full_time" | "part_time";
 
-export const ROUTE_LABEL: Record<InternshipRoute, string> = { apply: "Ứng tuyển tin trên sàn", self_arranged: "Tự liên hệ nơi thực tập", school_assigned: "Nhờ trường phân bổ" };
+export const ROUTE_LABEL: Record<InternshipRoute, string> = { apply: "Ứng tuyển hoặc xin thực tập trên CareerConnect", self_arranged: "Đã tự liên hệ được nơi thực tập", school_assigned: "Nhờ trường phân bổ" };
 export const ROUTE_HINT: Record<InternshipRoute, string> = {
-  apply: "Bạn ứng tuyển các tin thực tập. Khi doanh nghiệp chọn bạn, nơi đó tự chuyển về trường duyệt.",
+  apply: "Bạn chưa có nơi nhận. Ứng tuyển tin thực tập hoặc gửi đề nghị cho doanh nghiệp; nơi nhận bạn được chuyển về trường duyệt.",
   self_arranged: "Bạn đã có nơi nhận. Khai doanh nghiệp và người hướng dẫn; trường duyệt rồi gửi doanh nghiệp xác nhận.",
   school_assigned: "Bạn chưa tìm được nơi. Trường ghép bạn với doanh nghiệp đối tác nhận sinh viên đợt này.",
 };

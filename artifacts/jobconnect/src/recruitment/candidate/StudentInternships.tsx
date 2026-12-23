@@ -12,6 +12,7 @@ import {
   REGISTRATION_STATUS_LABEL, ROUTE_HINT, ROUTE_LABEL, TERM_KIND_LABEL, formatDay, useMyInternships, useStudentInternshipActions, weeksBetween,
   type InternshipRoute, type MyInternships, type PlacementInput, type RegistrationInput,
 } from "../internships";
+import { isChosen, isLive, useMyRequests } from "../internship-requests";
 import { StudentPlacementWork } from "./StudentPlacementWork";
 import { PhaseBadge, PlacementFacts, PlacementFields, PlacementTracker, ScheduleFields, emptyPlacement } from "../internship-ui";
 
@@ -30,6 +31,7 @@ function Content() {
   if (data.isLoading) return <Spinner />;
   if (data.isError) return <ErrorNote error={data.error} onRetry={() => data.refetch()} />;
   const { student, openTerms, registrations } = data.data!;
+  const newTerms = openTerms.filter((t) => !t.registered);
   const active = registrations.filter((r) => r.status !== "withdrawn");
 
   return (
@@ -38,16 +40,18 @@ function Content() {
 
       {student ? <StudentCard student={student} /> : <LinkCard />}
 
+      <Journey linked={!!student} registrations={active} />
+
       {active.map((reg) => <RegistrationCard key={reg.publicId} reg={reg} onDeclare={() => setDeclaring(reg)} />)}
 
       <section>
         <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-[#141d2f]"><CalendarDays className="h-5 w-5 text-[#bd1e46]" />Đợt thực tập đang mở</h2>
-        {openTerms.length === 0 ? (
-          <Empty title="Chưa có đợt thực tập nào đang mở cho bạn" hint={student ? "Khi trường mở đợt cho ngành, khóa hoặc lớp của bạn, đợt sẽ hiện ở đây và bạn nhận thông báo." : "Liên kết mã số sinh viên để thấy các đợt thực tập trường mở cho bạn."}
+        {newTerms.length === 0 ? (
+          <Empty title={openTerms.length ? "Bạn đã đăng ký tất cả các đợt đang mở" : "Chưa có đợt thực tập nào đang mở cho bạn"} hint={student ? "Khi trường mở đợt cho ngành, khóa hoặc lớp của bạn, đợt sẽ hiện ở đây và bạn nhận thông báo." : "Liên kết mã số sinh viên để thấy các đợt thực tập trường mở cho bạn."}
             action={<Button asChild variant="outline"><Link href="/thuc-tap"><Search className="mr-1.5 h-4 w-4" />Xem tin thực tập trên sàn</Link></Button>} />
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
-            {openTerms.map((term) => <TermCard key={term.publicId} term={term} onRegister={() => setRegistering(term)} />)}
+            {newTerms.map((term) => <TermCard key={term.publicId} term={term} onRegister={() => setRegistering(term)} />)}
           </ul>
         )}
       </section>
@@ -63,6 +67,35 @@ function Content() {
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+/** Năm bước từ lúc liên kết mã số sinh viên tới lúc đi thực tập, kèm việc cần làm ngay. */
+function Journey({ linked, registrations }: { linked: boolean; registrations: MyInternships["registrations"] }) {
+  const requests = useMyRequests();
+  const items = requests.data?.items ?? [];
+  const live = registrations.flatMap((r) => r.placements).find((p) => ["pending", "confirmed", "grading", "completed"].includes(p.status));
+  const registered = registrations.some((r) => r.status !== "ineligible");
+  const open = items.filter((r) => isLive(r.status));
+  const accepted = items.find((r) => r.status === "accepted" && !isChosen(r));
+  const done = [linked, registered, open.length > 0 || !!live, !!accepted || live?.companyDecision === "confirmed", !!live && live.status !== "pending"];
+  const labels = ["Liên kết mã sinh viên", "Đăng ký đợt", "Liên hệ doanh nghiệp", "Doanh nghiệp nhận", "Trường duyệt"];
+  const next = live ? (live.status !== "pending" ? null : live.schoolDecision === "pending" ? { text: "Nhà trường đang duyệt nơi thực tập của bạn.", href: null, label: "" } : { text: "Trường đã duyệt, đang chờ doanh nghiệp xác nhận.", href: null, label: "" })
+    : accepted ? (registered ? { text: `${accepted.companyName} đã nhận bạn. Chọn nơi này để gửi trường duyệt.`, href: `/student/internship-requests?de-nghi=${accepted.publicId}`, label: "Xem và chọn" } : { text: `${accepted.companyName} đã nhận bạn. Đăng ký đợt của trường bên dưới để gửi duyệt.`, href: null, label: "" })
+    : open.length ? { text: `Bạn đang chờ ${open.length} doanh nghiệp trả lời. Gửi thêm vài nơi để chắc có chỗ.`, href: "/student/internship-requests?muc=da-gui", label: "Xem đề nghị" }
+    : { text: "Tìm doanh nghiệp nhận thực tập và gửi đề nghị theo thư mẫu.", href: "/student/internship-requests?muc=tim", label: "Tìm doanh nghiệp" };
+  if (requests.isLoading || (live && live.status !== "pending")) return null;
+  return (
+    <section aria-label="Tiến trình tìm nơi thực tập" className="rounded-2xl border border-[#e6e8ed] bg-white p-5">
+      <ol className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5">
+        {labels.map((label, i) => (
+          <li key={label} className={`border-t-2 pt-2 text-sm ${done[i] ? "border-emerald-500 text-emerald-800" : "border-slate-200 text-[#667085]"}`}>
+            <span className="flex items-center gap-1.5 font-semibold">{done[i] ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <span className="h-3 w-3 shrink-0 rounded-full border-2 border-slate-300" />}{label}</span>
+          </li>
+        ))}
+      </ol>
+      {next && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3"><p className="text-sm text-[#344054]">{next.text}</p>{next.href && <Button asChild size="sm"><Link href={next.href}>{next.label}</Link></Button>}</div>}
+    </section>
   );
 }
 
@@ -173,8 +206,8 @@ function RegistrationCard({ reg, onDeclare }: { reg: MyInternships["registration
         </div>
       ) : reg.route === "apply" && ["submitted", "eligible"].includes(reg.status) ? (
         <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-[#475467]">
-          Ứng tuyển các tin thực tập trên sàn. Khi doanh nghiệp chọn bạn (trúng tuyển), nơi đó tự gửi về trường duyệt và hiện ở đây.
-          <div className="mt-3"><Button asChild size="sm"><Link href="/thuc-tap"><Search className="mr-1.5 h-4 w-4" />Tìm tin thực tập</Link></Button></div>
+          Gửi đề nghị thẳng tới doanh nghiệp hoặc ứng tuyển tin thực tập. Nơi nhận bạn sẽ được gửi về trường duyệt và hiện ở đây.
+          <div className="mt-3 flex flex-wrap gap-2"><Button asChild size="sm"><Link href="/student/internship-requests?muc=tim"><Search className="mr-1.5 h-4 w-4" />Tìm doanh nghiệp</Link></Button><Button asChild size="sm" variant="outline"><Link href="/thuc-tap">Xem tin thực tập</Link></Button></div>
         </div>
       ) : reg.route === "school_assigned" && ["submitted", "eligible"].includes(reg.status) ? (
         <p className="mt-4 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-[#475467]">Nhà trường sẽ ghép bạn với doanh nghiệp đối tác của đợt. Bạn nhận thông báo khi có kết quả.</p>

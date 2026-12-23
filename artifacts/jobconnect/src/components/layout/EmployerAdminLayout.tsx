@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { useOwnerApplications, useSession } from "@/recruitment/api";
+import { useCompanyRequests } from "@/recruitment/internship-requests";
 import { DemoNotice, RequireSignIn, Spinner } from "@/recruitment/shared";
 import { CompanyOnboarding, CompanyProvider, PendingBanner, ROLE_LABEL } from "@/recruitment/employer/company";
 import PortalShell, { type PortalNavGroup } from "./PortalShell";
@@ -14,7 +15,7 @@ import PortalShell, { type PortalNavGroup } from "./PortalShell";
  * Employer menu follows the hiring cycle: publish openings → screen applicants → build the employer brand → run the team.
  * See docs/thiet-ke-portal-theo-vai-tro.md §4.
  */
-export function employerNav(opts: { newApplications: number; companyId?: number; companyTour: boolean; social: boolean }): PortalNavGroup[] {
+export function employerNav(opts: { newApplications: number; newInternshipRequests?: number; companyId?: number; companyTour: boolean; social: boolean }): PortalNavGroup[] {
   return [
     { label: "Tổng quan", items: [
       { href: "/employer", label: "Hiệu quả tuyển dụng", icon: LayoutDashboard, exact: true, keywords: "dashboard thống kê phễu" },
@@ -22,7 +23,7 @@ export function employerNav(opts: { newApplications: number; companyId?: number;
     { label: "Tin đăng", items: [
       { href: "/employer/jobs", label: "Tin tuyển dụng", icon: Briefcase, keywords: "việc làm đăng tin" },
       { href: "/employer/internships", label: "Tin thực tập", icon: GraduationCap },
-      { href: "/employer/interns", label: "Thực tập sinh", icon: UserCheck, keywords: "xác nhận tiếp nhận sinh viên thực tập nhà trường" },
+      { href: "/employer/interns", label: "Thực tập sinh", icon: UserCheck, badge: opts.newInternshipRequests || undefined, keywords: "đề nghị xin thực tập xác nhận tiếp nhận sinh viên thực tập nhà trường" },
     ]},
     { label: "Ứng viên", items: [
       { href: "/employer/applications", label: "Hồ sơ ứng tuyển", icon: KanbanSquare, badge: opts.newApplications || undefined, keywords: "pipeline ats kanban đơn" },
@@ -48,6 +49,7 @@ export default function EmployerAdminLayout({ children }: { children: ReactNode 
   const [selected, setSelected] = useState<number>(() => Number(localStorage.getItem("cc_company")) || 0);
   const company = me?.companies.find((c) => c.companyId === selected) ?? me?.companies[0] ?? null;
   const fresh = useOwnerApplications({ type: "company", id: company?.companyId ?? 0 }, { stage: "new", pageSize: 1 });
+  const requests = useCompanyRequests(company?.companyId ?? 0, "open");
   const newApplications = fresh.data?.stageCounts.new ?? 0;
   const unread = me?.unreadNotifications ?? 0;
   const role = company ? ROLE_LABEL[company.role] ?? company.role : undefined;
@@ -56,7 +58,7 @@ export default function EmployerAdminLayout({ children }: { children: ReactNode 
   return (
     <PortalShell
       portal="employer"
-      groups={employerNav({ newApplications, companyId: company?.companyId, companyTour: siteFeatures?.companyTourVisible === true, social: siteFeatures?.socialMarketingVisible === true })}
+      groups={employerNav({ newApplications, newInternshipRequests: requests.data?.counts.unseen, companyId: company?.companyId, companyTour: siteFeatures?.companyTourVisible === true, social: siteFeatures?.socialMarketingVisible === true })}
       identity={{
         title: company?.name ?? "Chưa có doanh nghiệp",
         subtitle: company ? `${role} · ${company.status === "active" ? "Đã xác minh" : "Chờ xác minh"}` : "Tạo hồ sơ doanh nghiệp để bắt đầu",

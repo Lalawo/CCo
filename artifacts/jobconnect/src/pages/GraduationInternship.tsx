@@ -66,10 +66,10 @@ export default function GraduationInternship() {
               </p>
               <div className="flex flex-wrap gap-3 mt-7">
                 <Button asChild className="bg-emerald-500 hover:bg-emerald-400 text-white">
-                  <Link href="/student/internships">Sinh viên đăng ký <ArrowRight className="w-4 h-4 ml-2" /></Link>
+                  <Link href="/student/internship-requests?muc=tim">Tìm doanh nghiệp nhận thực tập <ArrowRight className="w-4 h-4 ml-2" /></Link>
                 </Button>
                 <Button asChild variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-                  <Link href="/thuc-tap">Xem thực tập việc làm</Link>
+                  <Link href="/student/internships">Đăng ký đợt của trường</Link>
                 </Button>
               </div>
             </div>

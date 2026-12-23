@@ -90,6 +90,7 @@ import SuperAdminProvinces from "./pages/super-admin/Provinces";
 import EmployerJobForm from "./recruitment/employer/JobForm";
 
 // Legacy backward-compat pages (still used on /ung-vien/* and /sinh-vien/*)
+import InternshipRequests from "./recruitment/candidate/InternshipRequests";
 import StudentInternships from "./recruitment/candidate/StudentInternships";
 import InternshipConfirmationPage from "./recruitment/InternshipConfirmationPage";
 import EmployerInterns from "./recruitment/employer/Interns";
@@ -134,6 +135,7 @@ import {
 import SchoolAdminStudents from "./pages/school-admin/Students";
 import SchoolAdminInternships from "./pages/school-admin/Internships";
 import SchoolAdminCompanies from "./pages/school-admin/Companies";
+import SchoolNotifications from "./pages/school-admin/Notifications";
 import SchoolAdminReports from "./pages/school-admin/Reports";
 import SchoolAdminAdmissions from "./pages/school-admin/Admissions";
 import SchoolAdminAdmissionScores from "./pages/school-admin/AdmissionScores";
@@ -261,6 +263,7 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
   internshipAllocation: SchoolInternshipAllocation,
   companies: SchoolAdminCompanies,
   reports: SchoolAdminReports,
+  notifications: SchoolNotifications,
   admissions: SchoolAdminAdmissions,
   admissionNews: SchoolAdmissionNews,
   educationUnits: TrainingManagement,
@@ -364,10 +367,12 @@ function Router() {
         <Route path="/student/achievements" component={CandidateAchievements} />
         <Route path="/student/saved-jobs" component={CandidateSavedJobs} />
         <Route path="/student/applied-jobs">{() => <CandidateAppliedJobs />}</Route>
+        <Route path="/student/offers">{() => <CandidateAppliedJobs initialTab="offer" />}</Route>
         <Route path="/student/interviews" component={CandidateInterviews} />
         <Route path="/student/job-alerts" component={CandidateJobAlerts} />
         <Route path="/student/profile-views" component={CandidateProfileViews} />
         <Route path="/student/internships" component={StudentInternships} />
+        <Route path="/student/internship-requests" component={InternshipRequests} />
         <Route path="/student/company-tour" component={GatedStudentCompanyTour} />
         <Route path="/student/career-fair" component={GatedStudentCareerFair} />
         <Route path="/student/jobs">{() => <Redirect to="/viec-lam?cap-bac=intern,fresher" />}</Route>

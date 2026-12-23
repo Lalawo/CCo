@@ -3,15 +3,16 @@ import { Link, useLocation } from "wouter";
 import { useClerk } from "@clerk/react";
 import {
   LayoutDashboard, User, FileText, Eye, Bookmark, Briefcase, Calendar, Bell, BellRing, Search, Trophy, Wallet,
-  GraduationCap, Camera, CalendarDays, BookOpen, Bot, Flame, Compass, Brain, Handshake, Calculator, MessageCircleQuestion,
+  GraduationCap, Camera, CalendarDays, BookOpen, Bot, Flame, Compass, Brain, Handshake, Calculator, MessageCircleQuestion, Send,
 } from "lucide-react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { REFERRAL_STORAGE_KEY, api, useMyApplications, useMyInterviews, useSession } from "@/recruitment/api";
+import { isChosen, useMyRequests } from "@/recruitment/internship-requests";
 import { DemoNotice, RequireSignIn, initials } from "@/recruitment/shared";
 import PortalShell, { type PortalNavGroup, type PortalNavItem } from "./PortalShell";
 
 type Features = { companyTour: boolean; careerFair: boolean; development: boolean };
-type Counts = { activeApplications: number; pendingInterviews: number; offers: number };
+type Counts = { activeApplications: number; pendingInterviews: number; offers: number; internshipReplies?: number };
 
 /**
  * Menu of the job-seeker workspaces, ordered by the job to be done:
@@ -31,7 +32,8 @@ export function candidateNav(student: boolean, features: Features, counts: Count
     { label: student ? "Thực tập & việc đầu tiên" : "Tìm việc", items: [
       ...(student ? [
         { href: "/student/internships", label: "Thực tập của tôi", icon: Handshake, keywords: "đăng ký thực tập tốt nghiệp học phần nơi thực tập trường duyệt" },
-        { href: "/thuc-tap", label: "Tìm thực tập", icon: GraduationCap, external: true },
+        { href: "/student/internship-requests", label: "Xin thực tập", icon: Send, badge: counts.internshipReplies || undefined, keywords: "liên hệ doanh nghiệp gửi thư đồ án tốt nghiệp nhắn tin" },
+        { href: "/thuc-tap", label: "Tin thực tập", icon: GraduationCap, external: true },
         { href: "/viec-lam?cap-bac=intern,fresher", label: "Việc cho sinh viên", icon: Search, external: true },
       ] as PortalNavItem[] : [
         { href: "/viec-lam", label: "Tìm việc làm", icon: Search, external: true },
@@ -42,7 +44,7 @@ export function candidateNav(student: boolean, features: Features, counts: Count
     { label: "Ứng tuyển", items: [
       { href: `${base}/applied-jobs`, label: "Đơn ứng tuyển", icon: Briefcase, badge: counts.activeApplications || undefined },
       { href: `${base}/interviews`, label: "Lịch phỏng vấn", icon: Calendar, badge: counts.pendingInterviews || undefined },
-      ...(student ? [] : [{ href: "/candidate/offers", label: "Lời mời nhận việc", icon: Handshake, badge: counts.offers || undefined, keywords: "offer" }]),
+      ...([{ href: `${base}/offers`, label: "Lời mời nhận việc", icon: Handshake, badge: counts.offers || undefined, keywords: "offer" }]),
     ]},
     { label: student ? "Định hướng & phát triển" : "Phát triển sự nghiệp", items: [
       { href: `${base}/achievements`, label: "Thành tích & mời bạn", icon: Trophy, keywords: "huy hiệu streak giới thiệu" },
@@ -77,10 +79,13 @@ export default function CandidateLayout({ children }: { children: ReactNode }) {
   const { data: siteFeatures } = useSiteFeatures();
   const applications = useMyApplications();
   const interviews = useMyInterviews();
+  const requests = useMyRequests(student);
   const counts: Counts = {
     activeApplications: (applications.data ?? []).filter((a) => !["rejected", "withdrawn", "hired"].includes(a.stage)).length,
     pendingInterviews: (interviews.data ?? []).filter((i) => i.status === "scheduled" && !i.candidateConfirmedAt && new Date(i.scheduledStart) > new Date()).length,
     offers: (applications.data ?? []).filter((a) => a.stage === "offer").length,
+    // What waits on the student: unread replies, and companies that said yes but have not been chosen yet.
+    internshipReplies: (requests.data?.items ?? []).filter((r) => r.unread > 0 || (r.status === "accepted" && !isChosen(r))).length,
   };
   const groups = candidateNav(student, {
     companyTour: siteFeatures?.companyTourVisible === true,
