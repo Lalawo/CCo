@@ -3,9 +3,10 @@ import { Router } from "express";
 import { z } from "zod/v4";
 import { db, JOB_KINDS, socialGroupsTable, socialSettingsTable } from "@workspace/db";
 import { HttpError, idParam, parse, plainText, rateLimit, uuidParam } from "./http";
+import { POST_MAX, aiConfigured, draftsFor, generateDrafts } from "./page-drafts";
 import { postingCardImage } from "./share-card";
 import {
-  SOURCE_RE, getSettings, markGroupShare, pageBoard, pageConfigured, publishToPageNow, recordVisit, shareQueue, shareStats, testPage, undoGroupShare,
+  SOURCE_RE, getSettings, markGroupShare, pageBoard, pageConfigured, publishToPage, recordVisit, shareQueue, shareStats, testPage, undoGroupShare, unqueuePagePost,
 } from "./social";
 
 /** Any way of writing a group address → https://www.facebook.com/groups/<id or name>. */
@@ -69,22 +70,34 @@ export function socialAdminRoutes(): Router {
 
   router.get("/page", async (_req, res) => {
     const [settings, postings] = await Promise.all([getSettings(), pageBoard()]);
-    res.json({ configured: pageConfigured(), settings, postings });
+    res.json({ configured: pageConfigured(), aiConfigured: aiConfigured(), settings, postings });
   });
   router.post("/page/settings", async (req, res) => {
     const body = parse(z.object({
-      autoPage: z.boolean(), pageDailyLimit: z.number().int().min(1).max(50), pageGapMinutes: z.number().int().min(5).max(1440),
+      autoDraft: z.boolean(), pageDailyLimit: z.number().int().min(1).max(50), pageGapMinutes: z.number().int().min(5).max(1440),
       footer: z.string().transform(plainText).pipe(z.string().max(500)).nullable(),
     }), req.body);
-    if (body.autoPage && !pageConfigured()) throw new HttpError(409, "Cần khai báo mã Fanpage và mã truy cập trên máy chủ trước khi bật tự động đăng.");
     await db.insert(socialSettingsTable).values({ id: 1, ...body, footer: body.footer || null })
-      .onConflictDoUpdate({ target: socialSettingsTable.id, set: { ...body, footer: body.footer || null, updatedAt: sql`now()`, ...(body.autoPage ? { lastError: null } : {}) } });
+      .onConflictDoUpdate({ target: socialSettingsTable.id, set: { ...body, footer: body.footer || null, updatedAt: sql`now()` } });
     res.json(await getSettings());
   });
   router.post("/page/test", async (_req, res) => { res.json(await testPage()); });
   router.post("/page/postings/:publicId", async (req, res) => {
-    await publishToPageNow(parse(uuidParam, req.params).publicId);
+    const { publicId } = parse(uuidParam, req.params);
+    // The version the admin picked, as they left it after editing.
+    const body = parse(z.object({ text: z.string().transform(plainText).pipe(z.string().min(20).max(POST_MAX)), when: z.enum(["now", "queue"]) }), req.body);
+    await publishToPage(publicId, body.text, body.when);
     res.json({ ok: true });
+  });
+  router.post("/page/postings/:publicId/unqueue", async (req, res) => {
+    await unqueuePagePost(parse(uuidParam, req.params).publicId);
+    res.json({ ok: true });
+  });
+  router.get("/page/postings/:publicId/drafts", async (req, res) => { res.json(await draftsFor(parse(uuidParam, req.params).publicId)); });
+  router.post("/page/postings/:publicId/drafts", async (req, res) => {
+    const { publicId } = parse(uuidParam, req.params);
+    await generateDrafts(publicId);
+    res.json(await draftsFor(publicId));
   });
 
   router.get("/stats", async (_req, res) => { res.json(await shareStats()); });

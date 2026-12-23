@@ -13,17 +13,27 @@ export type QueueGroup = { id: number; name: string; url: string; dailyLimit: nu
 export type ShareQueue = { truncated: boolean; groups: QueueGroup[]; postings: QueuePosting[] };
 export type GroupInput = GroupDraft & { dailyLimit: number; active: boolean };
 export type SocialGroup = GroupInput & { id: number };
-export type PageSettings = { autoPage: boolean; pageDailyLimit: number; pageGapMinutes: number; footer: string | null };
-export type PageBoard = {
-  configured: boolean; settings: PageSettings & { lastError: string | null };
-  postings: (SharedPosting & { status: "publishing" | "posted" | "failed" | "skipped" | null; error: string | null; sharedAt: string | null; url: string | null })[];
+export type PageSettings = { autoDraft: boolean; pageDailyLimit: number; pageGapMinutes: number; footer: string | null };
+export type PagePosting = SharedPosting & {
+  status: "queued" | "publishing" | "posted" | "failed" | "skipped" | null; error: string | null; sharedAt: string | null; url: string | null;
+  drafts: number;
 };
+export type PageBoard = {
+  configured: boolean; aiConfigured: boolean; settings: PageSettings & { pagePaused: boolean; lastError: string | null; aiError: string | null }; postings: PagePosting[];
+};
+export type PageDrafts = { configured: boolean; busy: boolean; error: string | null; byAi: boolean; versions: { label: string; text: string; warnings: { note: string; found: string[] }[] }[]; tail: string };
 export type ShareStat = { source: string; name: string; posts: number; visits: number; applications: number };
 
 const useSocial = <T,>(name: string) => useQuery({ queryKey: ["v2", "social", name], queryFn: () => adminApi<T>(`/social/${name}`), retry: false });
 export const useShareQueue = () => useSocial<ShareQueue>("queue");
 export const useSocialGroups = () => useSocial<SocialGroup[]>("groups");
 export const usePageBoard = () => useSocial<PageBoard>("page");
+export const usePageDrafts = (publicId: string) => useQuery({
+  queryKey: ["v2", "social", "drafts", publicId], queryFn: () => adminApi<PageDrafts>(`/social/page/postings/${publicId}/drafts`), retry: false,
+  // Refetching on focus would throw away what the admin is typing.
+  refetchOnWindowFocus: false, refetchOnReconnect: false,
+  refetchInterval: (q) => (q.state.data?.busy ? 4000 : false),
+});
 export const useShareStats = () => useSocial<ShareStat[]>("stats");
 
 export function useSocialActions() {
@@ -36,7 +46,9 @@ export function useSocialActions() {
     saveGroup: m(({ id, ...body }: SocialGroup) => adminApi(`/social/groups/${id}`, body)),
     savePage: m((v: PageSettings) => adminApi("/social/page/settings", v)),
     testPage: m((_: void) => adminApi<{ name: string; link: string | null }>("/social/page/test", {})),
-    publish: m((publicId: string) => adminApi(`/social/page/postings/${publicId}`, {})),
+    writeDrafts: m((publicId: string) => adminApi<PageDrafts>(`/social/page/postings/${publicId}/drafts`, {})),
+    publish: m(({ publicId, ...body }: { publicId: string; text: string; when: "now" | "queue" }) => adminApi(`/social/page/postings/${publicId}`, body)),
+    unqueue: m((publicId: string) => adminApi(`/social/page/postings/${publicId}/unqueue`, {})),
   };
 }
 
