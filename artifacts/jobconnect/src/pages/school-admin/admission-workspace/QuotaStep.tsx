@@ -78,11 +78,11 @@ export default function QuotaStep({ schoolId, data, onDirty, onNext }: StepProps
         {!rows.length ? <p className="border-t border-[#eef0f3] p-10 text-center text-sm text-[#667085]">Chưa có ngành nào. Bấm “Thêm ngành” để chọn, hoặc “Dán từ Excel” để đưa cả bảng vào một lần.</p> : <>
           <QuickFill rows={rows} set={set} />
           <div className="overflow-x-auto">
-            <table className="w-full text-sm" style={{ minWidth: 640 + methods.length * 92 }}>
+            <table className="w-full text-sm" style={{ minWidth: 700 + methods.length * 92 }}>
               <thead><tr className="border-y border-[#e6e8ed] bg-[#f8f9fb] text-left text-xs text-[#667085]">
                 <th className="sticky left-0 z-10 min-w-[190px] bg-[#f8f9fb] px-4 py-2.5 font-semibold">Ngành</th>
                 {methods.map((m) => <th key={m.id} title={m.name} className="w-[92px] px-1.5 font-semibold">Chỉ tiêu <span className="rounded bg-[#141d2f] px-1 py-0.5 text-[11px] text-white">{m.code}</span></th>)}
-                <th className="min-w-[190px] px-1.5 font-semibold">Tổ hợp</th><th className="w-[230px] px-1.5 font-semibold">Học phí (đồng)</th><th className="w-10" />
+                <th className="min-w-[190px] px-1.5 font-semibold">Tổ hợp</th><th className="w-[260px] px-1.5 font-semibold">Học phí (đồng)</th><th className="w-10" />
               </tr></thead>
               <tbody>{shown.map((r) => {
                 const p = byId.get(r.programId);
@@ -91,7 +91,7 @@ export default function QuotaStep({ schoolId, data, onDirty, onNext }: StepProps
                     <td className="sticky left-0 z-10 bg-white px-4 py-2.5"><p className="font-medium leading-snug text-[#141d2f]">{p?.name ?? "Ngành đã ẩn"}</p><p className="text-xs text-[#667085]">{p?.code}</p></td>
                     {methods.map((m) => <td key={m.id} className="px-1.5 py-2.5"><input aria-label={`Chỉ tiêu ${p?.name} phương thức ${m.code}`} inputMode="numeric" className={`${smallInput} text-right tabular-nums`} value={r.quotas[m.id] ?? ""} onChange={(e) => edit(r.programId, { quotas: { ...r.quotas, [m.id]: digits(e.target.value) } })} /></td>)}
                     <td className="px-1.5 py-2.5"><Combos label={p?.name ?? ""} value={r.combinations} onChange={(combinations) => edit(r.programId, { combinations })} /></td>
-                    <td className="px-1.5 py-2.5"><div className="flex gap-1.5"><input aria-label={`Học phí ${p?.name}`} inputMode="numeric" className={`${smallInput} text-right tabular-nums`} value={r.tuition?.toLocaleString("vi-VN") ?? ""} onChange={(e) => edit(r.programId, { tuition: digits(e.target.value) })} />
+                    <td className="px-1.5 py-2.5"><div className="flex gap-1.5"><input aria-label={`Học phí ${p?.name}`} inputMode="numeric" className={`${smallInput} !w-32 shrink-0 text-right tabular-nums`} value={r.tuition?.toLocaleString("vi-VN") ?? ""} onChange={(e) => edit(r.programId, { tuition: digits(e.target.value) })} />
                       <select aria-label={`Kỳ học phí ${p?.name}`} className={`${smallInput} !w-28 shrink-0 px-1.5`} value={r.period || PERIODS[0]} onChange={(e) => edit(r.programId, { period: e.target.value })}>{[...new Set([...PERIODS, r.period].filter(Boolean))].map((x) => <option key={x}>{x}</option>)}</select></div></td>
                     <td className="py-2.5 pr-2"><Button type="button" variant="ghost" size="icon" className="h-9 w-9" aria-label={`Bỏ ngành ${p?.name} khỏi đợt`} onClick={() => set(rows.filter((x) => x.programId !== r.programId))}><Trash2 className="h-4 w-4" /></Button></td>
                   </tr>
