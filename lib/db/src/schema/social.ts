@@ -1,4 +1,4 @@
-/** Sharing postings to a Facebook Page and to Facebook groups. DDL: `lib/db/drizzle/0015_social_distribution.sql`. */
+/** Sharing postings to a Facebook Page and to Facebook groups. DDL: `lib/db/drizzle/0015_social_distribution.sql`, `0016_page_drafts.sql`. */
 import { bigint, bigserial, boolean, date, integer, pgTable, primaryKey, serial, smallint, text, timestamp } from "drizzle-orm/pg-core";
 import { jobPostingsTable } from "./recruitment";
 
@@ -26,6 +26,8 @@ export const socialSharesTable = pgTable("social_shares", {
   jobPostingId: bigint("job_posting_id", { mode: "number" }).notNull().references(() => jobPostingsTable.id, { onDelete: "cascade" }),
   groupId: integer("group_id").references(() => socialGroupsTable.id, { onDelete: "cascade" }),
   status: text("status").notNull(),
+  /** Page only: the text the admin picked, without the link, footer and hashtags. Null means the standard text. */
+  message: text("message"),
   externalId: text("external_id"),
   error: text("error"),
   createdAt: createdAt(),
@@ -34,12 +36,28 @@ export const socialSharesTable = pgTable("social_shares", {
 
 export const socialSettingsTable = pgTable("social_settings", {
   id: smallint("id").primaryKey().default(1),
-  autoPage: boolean("auto_page").notNull().default(false),
+  /** Prepare the three AI versions for new postings without being asked. */
+  autoDraft: boolean("auto_draft").notNull().default(true),
+  /** Facebook refused the token: scheduled posts wait until the connection works again. */
+  pagePaused: boolean("page_paused").notNull().default(false),
   pageDailyLimit: smallint("page_daily_limit").notNull().default(8),
   pageGapMinutes: smallint("page_gap_minutes").notNull().default(60),
   footer: text("footer"),
   lastError: text("last_error"),
+  aiError: text("ai_error"),
+  aiErrorAt: timestamp("ai_error_at", { withTimezone: true }),
   updatedAt: updatedAt(),
+});
+
+/** Three AI versions of a Page post, waiting for the admin to pick one. */
+export const socialPageDraftsTable = pgTable("social_page_drafts", {
+  jobPostingId: bigint("job_posting_id", { mode: "number" }).primaryKey().references(() => jobPostingsTable.id, { onDelete: "cascade" }),
+  variants: text("variants").array().notNull().default([]),
+  error: text("error"),
+  attempts: smallint("attempts").notNull().default(0),
+  claimedAt: timestamp("claimed_at", { withTimezone: true }),
+  generatedAt: timestamp("generated_at", { withTimezone: true }),
+  createdAt: createdAt(),
 });
 
 export const socialVisitsTable = pgTable("social_visits", {

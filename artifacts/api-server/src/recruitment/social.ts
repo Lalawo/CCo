@@ -1,6 +1,6 @@
 /**
  * Facebook distribution of approved postings.
- *  - Page: published by this server through the official Pages API.
+ *  - Page: published by this server through the official Pages API, after an admin picked the text (see page-drafts.ts).
  *  - Groups: Meta closed the Groups API on 22/04/2024, so the server only prepares the text and the link and
  *    works out which posting fits which group; a person does the actual posting.
  */
@@ -12,7 +12,6 @@ import { HttpError } from "./http";
 type Row = Record<string, unknown>;
 /** How far back postings are still worth sharing. */
 const QUEUE_DAYS = 21;
-const AUTO_DAYS = 3;
 const QUEUE_PAIRS = 1500;
 /** Local time in which the Page may publish by itself. */
 const QUIET_BEFORE = 7, QUIET_FROM = 22;
@@ -50,7 +49,8 @@ const tag = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").re
 export const trackedLink = (p: { kind: string; slug: string }, source: string) =>
   appUrl(`${sharePath(p)}?utm_source=facebook&utm_medium=${source === "page" ? "page" : "group"}&utm_campaign=dang-tin&utm_content=${source}`);
 
-export function caption(p: SharePosting, footer?: string | null): string {
+/** Standard text, without the closing lines. */
+export function captionBody(p: SharePosting): string {
   const internship = p.kind === "internship";
   return [
     `📢 ${internship ? "TUYỂN THỰC TẬP SINH" : "TUYỂN DỤNG"}: ${p.title}`,
@@ -60,13 +60,19 @@ export function caption(p: SharePosting, footer?: string | null): string {
     `💰 ${internship ? "Trợ cấp" : "Mức lương"}: ${salaryText(p)}`,
     p.headcount && p.headcount > 1 ? `👥 Số lượng: ${p.headcount}` : null,
     p.expiresAt ? `⏰ Hạn nộp: ${dateText(p.expiresAt)}` : null,
-    "",
+  ].filter((l) => l !== null).join("\n");
+}
+/** Link, footer and hashtags. Every post ends with these, whoever wrote the text above them. */
+export function captionTail(p: Pick<SharePosting, "kind" | "provinceName">, footer?: string | null): string {
+  const internship = p.kind === "internship";
+  return [
     "👉 Xem chi tiết và ứng tuyển: {link}",
     footer?.trim() ? `\n${footer.trim()}` : null,
     "",
     [internship ? "#ThucTap" : "#TuyenDung", internship ? "#ThucTapSinh" : "#ViecLam", p.provinceName ? `#ViecLam${tag(p.provinceName)}` : null].filter(Boolean).join(" "),
   ].filter((l) => l !== null).join("\n");
 }
+export const caption = (p: SharePosting, footer?: string | null) => `${captionBody(p)}\n\n${captionTail(p, footer)}`;
 
 const postingColumns = sql`p.id, p.public_id as "publicId", p.slug, p.kind, p.title, coalesce(c.name, s.name, 'Đơn vị tuyển dụng') as owner,
   pr.name as "provinceName", p.province_id as "provinceId", p.salary_min_vnd::float8 as "salaryMin", p.salary_max_vnd::float8 as "salaryMax",
@@ -128,11 +134,14 @@ export async function undoGroupShare(publicId: string, groupId: number): Promise
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
-export type SocialSettings = { autoPage: boolean; pageDailyLimit: number; pageGapMinutes: number; footer: string | null; lastError: string | null };
+export type SocialSettings = {
+  autoDraft: boolean; pageDailyLimit: number; pageGapMinutes: number; footer: string | null; pagePaused: boolean; lastError: string | null; aiError: string | null;
+};
 export async function getSettings(): Promise<SocialSettings> {
   const { rows: [row] } = await db.execute<SocialSettings & Row>(sql`
-    select auto_page as "autoPage", page_daily_limit as "pageDailyLimit", page_gap_minutes as "pageGapMinutes", footer, last_error as "lastError" from social_settings where id = 1`);
-  return row ?? { autoPage: false, pageDailyLimit: 8, pageGapMinutes: 60, footer: null, lastError: null };
+    select auto_draft as "autoDraft", page_daily_limit as "pageDailyLimit", page_gap_minutes as "pageGapMinutes", footer,
+      page_paused as "pagePaused", last_error as "lastError", ai_error as "aiError" from social_settings where id = 1`);
+  return row ?? { autoDraft: true, pageDailyLimit: 8, pageGapMinutes: 60, footer: null, pagePaused: false, lastError: null, aiError: null };
 }
 
 /** The token stays in the server environment: it is never stored in the database or sent to a browser. */
@@ -174,53 +183,66 @@ export async function testPage(): Promise<{ name: string; link: string | null }>
   if (!cred) throw new HttpError(409, "Chưa khai báo FACEBOOK_PAGE_ID và FACEBOOK_PAGE_ACCESS_TOKEN trên máy chủ.");
   try {
     const page = await graph<{ name: string; link?: string }>("GET", `/${cred.pageId}`, { fields: "name,link", access_token: cred.token });
-    await db.execute(sql`update social_settings set last_error = null where id = 1`);
+    await db.execute(sql`update social_settings set last_error = null, page_paused = false where id = 1`);
     return { name: page.name, link: page.link ?? null };
   } catch (e) {
     throw new HttpError(502, `Facebook từ chối kết nối: ${(e as Error).message}`);
   }
 }
 
+type Claim = Row & { id: string; job_posting_id: string; message: string | null };
 /** Sends one claimed posting. The caller has already inserted its "publishing" row, so no other instance sends it too. */
-async function sendToPage(shareId: string, posting: PostingRow, settings: SocialSettings): Promise<{ status: "posted" | "failed" | "released"; error?: string }> {
+async function sendToPage(claim: Claim, queued: boolean): Promise<{ status: "posted" | "failed" | "released"; error?: string }> {
   const cred = pageCredentials()!;
-  const link = trackedLink(posting, "page");
+  const { rows: [posting] } = await db.execute<PostingRow>(sql`select ${postingColumns} from job_postings p ${postingJoins} where p.id = ${claim.job_posting_id}`);
+  const { footer } = await getSettings();
+  const link = trackedLink(posting!, "page");
+  const message = `${claim.message ?? captionBody(posting!)}\n\n${captionTail(posting!, footer).replace("{link}", () => link)}`;
   try {
-    const result = await graph<{ id: string }>("POST", `/${cred.pageId}/feed`, { message: caption(posting, settings.footer).replace("{link}", () => link), link, access_token: cred.token });
-    await db.execute(sql`update social_shares set status = 'posted', external_id = ${result.id}, error = null, updated_at = now() where id = ${shareId}`);
-    await db.execute(sql`update social_settings set last_error = null where id = 1`);
+    const result = await graph<{ id: string }>("POST", `/${cred.pageId}/feed`, { message, link, access_token: cred.token });
+    await db.execute(sql`update social_shares set status = 'posted', external_id = ${result.id}, error = null, updated_at = now() where id = ${claim.id}`);
+    await db.execute(sql`update social_settings set last_error = null, page_paused = false where id = 1`);
     return { status: "posted" };
   } catch (e) {
     if (!(e instanceof GraphError)) throw e;
     if (e.needsAdmin || e.temporary) {
-      // Not the posting's fault: give it back to the queue. A dead token also stops the automatic run.
-      await db.execute(sql`delete from social_shares where id = ${shareId}`);
-      await db.execute(sql`update social_settings set last_error = ${e.message}, auto_page = auto_page and ${!e.needsAdmin} where id = 1`);
+      // Not the posting's fault: put it back where it was. A dead token also stops the scheduled posts.
+      await db.execute(queued
+        ? sql`update social_shares set status = 'queued', updated_at = now() where id = ${claim.id}`
+        : sql`delete from social_shares where id = ${claim.id}`);
+      await db.execute(sql`update social_settings set last_error = ${e.message}, page_paused = page_paused or ${e.needsAdmin} where id = 1`);
       return { status: "released", error: e.message };
     }
     const error = e.answered ? e.message : "Không rõ Facebook đã nhận bài chưa. Hãy xem Fanpage trước khi đăng lại.";
-    await db.execute(sql`update social_shares set status = 'failed', error = ${error}, updated_at = now() where id = ${shareId}`);
+    await db.execute(sql`update social_shares set status = 'failed', error = ${error}, updated_at = now() where id = ${claim.id}`);
     return { status: "failed", error };
   }
 }
 
-const loadPosting = async (id: string) => (await db.execute<PostingRow>(sql`select ${postingColumns} from job_postings p ${postingJoins} where p.id = ${id}`)).rows[0]!;
-
-/** Admin pressed "Đăng lên Fanpage" (or retries a failed one). */
-export async function publishToPageNow(publicId: string): Promise<void> {
+/** The admin picked a text. "now" sends it at once; "queue" lets runPagePublisher send it in its turn. */
+export async function publishToPage(publicId: string, message: string | null, when: "now" | "queue"): Promise<void> {
   if (!pageConfigured()) throw new HttpError(409, "Chưa khai báo FACEBOOK_PAGE_ID và FACEBOOK_PAGE_ACCESS_TOKEN trên máy chủ.");
-  const { rows: [claim] } = await db.execute<{ id: string; job_posting_id: string } & Row>(sql`
-    insert into social_shares (job_posting_id, status) select p.id, 'publishing' from job_postings p where p.public_id = ${publicId} and ${shareable}
-    on conflict (job_posting_id, coalesce(group_id, 0)) do update set status = 'publishing', error = null, updated_at = now()
-      where social_shares.status in ('failed', 'skipped')
-    returning id, job_posting_id`);
+  const status = when === "now" ? "publishing" : "queued";
+  const { rows: [claim] } = await db.execute<Claim>(sql`
+    insert into social_shares (job_posting_id, status, message) select p.id, ${status}, ${message} from job_postings p where p.public_id = ${publicId} and ${shareable}
+    on conflict (job_posting_id, coalesce(group_id, 0)) do update set status = excluded.status, message = excluded.message, error = null, created_at = now(), updated_at = now()
+      where social_shares.status in ('failed', 'skipped', 'queued')
+    returning id, job_posting_id, message`);
   if (!claim) throw new HttpError(409, "Tin không còn hiển thị, đang được đăng hoặc đã có trên Fanpage.");
-  const result = await sendToPage(claim.id, await loadPosting(claim.job_posting_id), await getSettings());
+  if (when === "queue") return;
+  const result = await sendToPage(claim, false);
   if (result.status !== "posted") throw new HttpError(502, `Chưa đăng được: ${result.error}`);
 }
 
+/** Takes a scheduled post out of the queue. */
+export async function unqueuePagePost(publicId: string): Promise<void> {
+  const { rows } = await db.execute<Row>(sql`
+    delete from social_shares x using job_postings p where p.id = x.job_posting_id and p.public_id = ${publicId} and x.group_id is null and x.status = 'queued' returning x.id`);
+  if (!rows.length) throw new HttpError(409, "Bài này không còn trong lịch chờ đăng.");
+}
+
 /**
- * Automatic Page publishing: at most one posting per call, spaced out, in the daytime, oldest first.
+ * Sends the scheduled posts: at most one per call, spaced out, in the daytime, oldest first.
  * The settings row is locked while claiming, so several instances share one rhythm.
  */
 export async function runPagePublisher(now = new Date()): Promise<"posted" | "failed" | "released" | "idle"> {
@@ -233,29 +255,31 @@ export async function runPagePublisher(now = new Date()): Promise<"posted" | "fa
   const claim = await db.transaction(async (tx) => {
     // Lock first, look second: the check must see what the previous holder of the lock has just claimed.
     await tx.execute(sql`select 1 from social_settings where id = 1 for update`);
+    const sentToPage = sql`x.group_id is null and x.status in ('publishing', 'posted', 'failed')`;
     const { rows: [ready] } = await tx.execute<Row>(sql`
-      select 1 from social_settings s where s.id = 1 and s.auto_page
-        and not exists (select 1 from social_shares x where x.group_id is null and x.status <> 'skipped' and x.created_at > now() - make_interval(mins => s.page_gap_minutes))
-        and (select count(*) from social_shares x where x.group_id is null and x.status <> 'skipped' and x.created_at >= ${today}) < s.page_daily_limit`);
+      select 1 from social_settings s where s.id = 1 and not s.page_paused
+        and not exists (select 1 from social_shares x where ${sentToPage} and x.created_at > now() - make_interval(mins => s.page_gap_minutes))
+        and (select count(*) from social_shares x where ${sentToPage} and x.created_at >= ${today}) < s.page_daily_limit`);
     if (!ready) return null;
-    const { rows: [row] } = await tx.execute<{ id: string; job_posting_id: string } & Row>(sql`
-      insert into social_shares (job_posting_id, status)
-      select p.id, 'publishing' from job_postings p
-      where ${shareable} and p.published_at > now() - make_interval(days => ${AUTO_DAYS})
-        and not exists (select 1 from social_shares x where x.job_posting_id = p.id and x.group_id is null)
-      order by p.published_at, p.id limit 1
-      on conflict (job_posting_id, coalesce(group_id, 0)) do nothing returning id, job_posting_id`);
+    // From here on created_at is the time of sending, which the gap and the daily limit are measured by.
+    const { rows: [row] } = await tx.execute<Claim>(sql`
+      update social_shares set status = 'publishing', created_at = now(), updated_at = now() where status = 'queued' and id = (
+        select x.id from social_shares x join job_postings p on p.id = x.job_posting_id
+        where x.group_id is null and x.status = 'queued' and ${shareable} order by x.created_at, x.id limit 1)
+      returning id, job_posting_id, message`);
     return row ?? null;
   });
   if (!claim) return "idle";
-  return (await sendToPage(claim.id, await loadPosting(claim.job_posting_id), await getSettings())).status;
+  return (await sendToPage(claim, true)).status;
 }
 
 /** Recent postings with their Page status, newest first. */
 export async function pageBoard() {
-  const { rows } = await db.execute<PostingRow & { status: string | null; externalId: string | null; error: string | null; sharedAt: string | null }>(sql`
-    select ${postingColumns}, x.status, x.external_id as "externalId", x.error, x.updated_at as "sharedAt"
+  const { rows } = await db.execute<PostingRow & { status: string | null; externalId: string | null; error: string | null; sharedAt: string | null; drafts: number; draftError: string | null }>(sql`
+    select ${postingColumns}, x.status, x.external_id as "externalId", x.error, x.updated_at as "sharedAt",
+      coalesce(cardinality(d.variants), 0) as drafts, d.error as "draftError"
     from job_postings p ${postingJoins} left join social_shares x on x.job_posting_id = p.id and x.group_id is null
+      left join social_page_drafts d on d.job_posting_id = p.id
     where (${shareable} and p.published_at > now() - make_interval(days => ${QUEUE_DAYS})) or x.created_at > now() - make_interval(days => ${QUEUE_DAYS})
     order by p.published_at desc nulls last limit 100`);
   return rows.map(({ id: _id, externalId, ...p }) => ({ ...p, path: sharePath(p), url: externalId ? `https://www.facebook.com/${externalId}` : null }));

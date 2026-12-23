@@ -2,6 +2,7 @@ import { and, gt, sql } from "drizzle-orm";
 import { db, jobPostingsTable, notificationsTable, type JobAlertCriteria } from "@workspace/db";
 import { notSamplePosting, searchConditions, type JobSearchQuery } from "./job-search";
 import { notifyPostingOwners } from "./access";
+import { runDraftWriter } from "./page-drafts";
 import { runPagePublisher } from "./social";
 import { runInternshipReminders } from "./internship-ops-routes";
 
@@ -98,6 +99,7 @@ export function startJobAlertWorker(log: { error: (o: unknown, m: string) => voi
       // Internship reminders are deduplicated per person per week; once an hour is enough.
       if (Date.now() - lastInternshipRun > 3_600_000) { lastInternshipRun = Date.now(); await runInternshipReminders(); }
       await runPagePublisher();
+      await runDraftWriter();
     }
     catch (err) { log.error({ err }, "Job alert run failed"); }
     finally { running = false; }

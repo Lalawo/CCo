@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, Copy, Download, ExternalLink, Facebook, Pencil, Plus, Send } from "lucide-react";
+import { ChevronDown, Copy, Download, ExternalLink, Facebook, Pencil, Plus, Sparkles } from "lucide-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,15 +10,16 @@ import { parseGroupList, type GroupDraft } from "../group-detect";
 import { Empty, ErrorNote, PageTitle, Spinner, formatDateTime, formatSalary, inputClass, timeAgo } from "../shared";
 import {
   usePageBoard, useShareQueue, useShareStats, useSocialActions, useSocialGroups,
-  type PageBoard, type PageSettings, type QueueGroup, type QueuePosting, type SocialGroup,
+  type PageBoard, type PagePosting, type PageSettings, type QueueGroup, type QueuePosting, type SocialGroup,
 } from "../social";
+import PagePostPicker from "./PagePostPicker";
 
 type Tab = "queue" | "groups" | "page" | "stats";
 const TABS: [Tab, string][] = [["queue", "Hàng chờ đăng group"], ["groups", "Group của tôi"], ["page", "Fanpage"], ["stats", "Hiệu quả"]];
 const card = "rounded-2xl border border-slate-200 bg-white";
 const pill = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm font-medium ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`;
 
-/** Shares approved postings: the Page by API, the groups by hand because Facebook allows no software to post there. */
+/** Shares approved postings: the Page by API once an admin picked the text, the groups by hand because Facebook allows no software to post there. */
 export default function FacebookSharing() {
   const [tab, setTab] = useState<Tab>("queue");
   return (
@@ -310,7 +311,11 @@ function PageTab() {
   return (
     <div className="space-y-5">
       <Connection board={board.data} />
-      <PageSettingsForm key={JSON.stringify(board.data.settings)} settings={board.data.settings} configured={board.data.configured} />
+      <AiStatus board={board.data} />
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-slate-700 hover:text-slate-900">Cài đặt soạn bài và lịch đăng<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" /></summary>
+        <div className="mt-3"><PageSettingsForm key={JSON.stringify(board.data.settings)} settings={board.data.settings} /></div>
+      </details>
       <PagePostings board={board.data} />
     </div>
   );
@@ -334,7 +339,7 @@ function Connection({ board }: { board: PageBoard }) {
       <div className="min-w-0 flex-1">
         <h2 className="font-bold text-slate-900">Kết nối Fanpage</h2>
         {testPage.data ? <p className="text-emerald-700">Kết nối tốt: {testPage.data.name}</p>
-          : testPage.error || board.settings.lastError ? <p className="text-red-700">{testPage.error?.message ?? `Facebook báo lỗi: ${board.settings.lastError}`}</p>
+          : testPage.error || board.settings.lastError ? <p className="text-red-700">{testPage.error?.message ?? `Facebook báo lỗi: ${board.settings.lastError}${board.settings.pagePaused ? " Các bài đã xếp lịch đang tạm dừng cho tới khi kết nối lại." : ""}`}</p>
           : <p className="text-slate-600">Đã khai báo mã Fanpage trên máy chủ.</p>}
       </div>
       <Button size="sm" variant="outline" disabled={testPage.isPending} onClick={() => testPage.mutate()}>{testPage.isPending ? "Đang kiểm tra…" : "Kiểm tra kết nối"}</Button>
@@ -342,17 +347,30 @@ function Connection({ board }: { board: PageBoard }) {
   );
 }
 
-function PageSettingsForm({ settings, configured }: { settings: PageSettings; configured: boolean }) {
+function AiStatus({ board }: { board: PageBoard }) {
+  if (board.aiConfigured && !board.settings.aiError) return null;
+  return (
+    <section className={`${card} p-4 text-sm`}>
+      <h2 className="font-bold text-slate-900">AI soạn bài</h2>
+      {board.aiConfigured ? <p className="text-red-700">{board.settings.aiError}</p> : (
+        <p className="mt-1 text-slate-700">Tạo khóa API tại <a className="font-medium text-[#bd1e49] hover:underline" href="https://platform.claude.com" target="_blank" rel="noreferrer">Claude Console</a>, thêm biến môi trường <code>ANTHROPIC_API_KEY</code> trên máy chủ rồi triển khai lại. Claude tính phí theo lượt soạn. Khi chưa có khóa, bạn vẫn đăng được mẫu có sẵn.</p>
+      )}
+    </section>
+  );
+}
+
+function PageSettingsForm({ settings }: { settings: PageSettings }) {
   const { savePage } = useSocialActions();
   const { toast } = useToast();
-  const [s, setS] = useState<PageSettings>({ autoPage: settings.autoPage, pageDailyLimit: settings.pageDailyLimit, pageGapMinutes: settings.pageGapMinutes, footer: settings.footer });
+  const [s, setS] = useState<PageSettings>({ autoDraft: settings.autoDraft, pageDailyLimit: settings.pageDailyLimit, pageGapMinutes: settings.pageGapMinutes, footer: settings.footer });
   const set = (patch: Partial<PageSettings>) => setS((v) => ({ ...v, ...patch }));
   return (
     <section className={`${card} space-y-4 p-4`}>
-      <label className={`flex items-start gap-2 ${configured ? "" : "opacity-60"}`}>
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#bd1e49]" disabled={!configured} checked={s.autoPage} onChange={(e) => set({ autoPage: e.target.checked })} />
-        <span><span className="font-bold text-slate-900">Tự động đăng tin mới lên Fanpage</span><span className="block text-sm text-slate-600">Đăng lần lượt tin được duyệt trong 3 ngày gần nhất, từ 7 giờ đến 22 giờ. Tin mẫu và tin thu thập từ trang khác không được đăng.</span></span>
+      <label className="flex items-start gap-2">
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#bd1e49]" checked={s.autoDraft} onChange={(e) => set({ autoDraft: e.target.checked })} />
+        <span><span className="font-bold text-slate-900">AI soạn sẵn 3 mẫu cho tin mới</span><span className="block text-sm text-slate-600">Soạn cho tin được duyệt trong 3 ngày gần nhất. Bài chỉ lên Fanpage sau khi bạn chọn mẫu.</span></span>
       </label>
+      <p className="text-sm text-slate-600">Bài đã xếp lịch được đăng lần lượt từ 7 giờ đến 22 giờ, theo hai giới hạn dưới đây.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-slate-900">Tối đa mỗi ngày<input type="number" min={1} max={50} className={`${inputClass} mt-1`} value={s.pageDailyLimit} onChange={(e) => set({ pageDailyLimit: Number(e.target.value) })} /></label>
         <label className="block text-sm font-medium text-slate-900">Cách nhau ít nhất (phút)<input type="number" min={5} max={1440} className={`${inputClass} mt-1`} value={s.pageGapMinutes} onChange={(e) => set({ pageGapMinutes: Number(e.target.value) })} /></label>
@@ -366,8 +384,9 @@ function PageSettingsForm({ settings, configured }: { settings: PageSettings; co
 }
 
 function PagePostings({ board }: { board: PageBoard }) {
-  const { publish } = useSocialActions();
+  const { unqueue } = useSocialActions();
   const { toast } = useToast();
+  const [open, setOpen] = useState<PagePosting | null>(null);
   if (!board.postings.length) return <Empty title="Chưa có tin nào để đăng" hint="Tin của doanh nghiệp và trường được duyệt trong 21 ngày gần nhất sẽ hiện ở đây." />;
   return (
     <section className={card}>
@@ -379,15 +398,19 @@ function PagePostings({ board }: { board: PageBoard }) {
               <a href={p.path} target="_blank" rel="noreferrer" className="font-medium text-slate-900 hover:text-[#bd1e49]">{p.title}</a>
               <p className="text-slate-600">{facts(p)}</p>
               {p.status === "failed" && <p className="text-red-700">{p.error}</p>}
+              {!p.status && !p.drafts && p.draftError && <p className="text-amber-700">{p.draftError}</p>}
             </div>
             {p.status === "posted" ? <a href={p.url ?? undefined} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline"><Facebook className="h-4 w-4" />Đã đăng {p.sharedAt ? formatDateTime(p.sharedAt) : ""}</a>
               : p.status === "publishing" ? <span className="text-sm text-slate-500">Đang đăng…</span>
-              : <Button size="sm" variant="outline" disabled={!board.configured || publish.isPending} onClick={() => publish.mutate(p.publicId, {
-                  onSuccess: () => toast({ title: "Đã đăng lên Fanpage" }), onError: (e) => toast({ title: "Chưa đăng được", description: e.message, variant: "destructive" }),
-                })}><Send className="mr-1 h-4 w-4" />{p.status === "failed" ? "Đăng lại" : "Đăng lên Fanpage"}</Button>}
+              : p.status === "queued" ? (
+                <div className="flex items-center gap-1 text-sm text-slate-700">Đang chờ tới lượt
+                  <Button size="sm" variant="ghost" disabled={unqueue.isPending} onClick={() => unqueue.mutate(p.publicId, { onError: (e) => toast({ title: "Chưa hủy được", description: e.message, variant: "destructive" }) })}>Hủy lịch</Button>
+                </div>
+              ) : <Button size="sm" variant={p.drafts ? "default" : "outline"} onClick={() => setOpen(p)}><Sparkles className="mr-1 h-4 w-4" />{p.drafts ? `Chọn trong ${p.drafts} mẫu` : "Soạn bài"}</Button>}
           </li>
         ))}
       </ul>
+      {open && <PagePostPicker posting={open} pageReady={board.configured} onClose={() => setOpen(null)} />}
     </section>
   );
 }
