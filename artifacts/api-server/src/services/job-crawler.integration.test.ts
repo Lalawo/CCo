@@ -216,7 +216,22 @@ test("a run can be stopped, and a broken site ends its run with a reason", { ski
   assert.equal(failed.status, "failed");
   assert.match(failed.error, /10 trang liên tiếp/);
 
-  assert.equal((await call("DELETE", "/sources/careerviet")).status, 409);
   assert.equal((await call("DELETE", `/sources/${encodeURIComponent(key)}`)).status, 200);
   assert.equal((await board()).sources.length, 2);
+});
+
+test("built-in sites can be removed and do not come back by themselves", { skip: !url }, async () => {
+  const keys = async () => (await board()).sources.map((s: any) => s.key);
+  assert.equal((await call("PUT", "/config", config({ scheduleEnabled: true, sources: [{ key: "careerviet", enabled: true, maxJobs: 5 }] }))).status, 200);
+  assert.equal((await call("DELETE", "/sources/vietnamworks")).status, 200);
+  assert.deepEqual(await keys(), ["careerviet"]);
+  assert.equal((await board()).settings.scheduleEnabled, true);
+  assert.equal((await call("DELETE", "/sources/careerviet")).status, 200);
+  assert.deepEqual(await keys(), []);
+  assert.deepEqual([(await board()).settings.scheduleEnabled, (await board()).settings.nextRunAt], [false, null], "nothing left to run");
+  assert.equal((await call("DELETE", "/sources/careerviet")).status, 404);
+  assert.equal((await call("POST", "/sources/careerviet/run")).status, 404);
+  assert.equal((await call("POST", "/sources", { name: "VNW", url: "https://www.vietnamworks.com/viec-lam" })).status, 409, "removing does not unlock");
+  assert.equal((await call("POST", "/sources", { name: "CV", url: "careerviet.vn/viec-lam" })).body.sampleTitle, null);
+  assert.deepEqual(await keys(), ["careerviet"]);
 });

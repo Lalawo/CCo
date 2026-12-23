@@ -18,6 +18,8 @@ export const jobCrawlerSourcesTable = pgTable("job_crawler_sources", {
   /** Replaced by job_crawler_settings.auto_approve; kept so an older release still runs on this schema. */
   approvalMode: text("approval_mode").notNull().default("manual"),
   lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+  /** Built-in sites are seeded again on every start, so removing one hides its row instead of deleting it. */
+  removedAt: timestamp("removed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
