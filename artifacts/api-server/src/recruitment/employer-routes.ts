@@ -177,7 +177,8 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     size: text(40).pipe(z.string().min(1)), establishedYear: z.string().trim().regex(/^(18|19|20)\d{2}$/, "Năm thành lập gồm 4 chữ số").nullable().optional(),
     description: text(5000).pipe(z.string().min(20, "Giới thiệu tối thiểu 20 ký tự")),
     website: z.url({ protocol: /^https?$/ }).max(300).nullable().optional(),
-    logo: z.url({ protocol: /^https$/ }).max(500).nullable().optional(),
+    // Logos shipped with the site live under /logos; anything else must be an https URL.
+    logo: z.union([z.string().regex(/^\/logos\/[a-z0-9/-]+\.png$/), z.url({ protocol: /^https$/ }).max(500)]).nullable().optional(),
     coverImage: z.url({ protocol: /^https$/ }).max(500).nullable().optional(),
     contactName: text(120).nullable().optional(), contactEmail: z.email().max(200).nullable().optional(),
     contactPhone: z.string().trim().regex(/^[0-9+\s().-]{8,20}$/, "Số điện thoại không hợp lệ").nullable().optional(),

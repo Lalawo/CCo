@@ -46,7 +46,7 @@ function Content() {
     if (!f.size) problems.size = "Chọn quy mô.";
     if (f.description.trim().length < 20) problems.description = "Giới thiệu tối thiểu 20 ký tự.";
     if (f.website && !/^https?:\/\/.+\..+/.test(f.website)) problems.website = "Website cần bắt đầu bằng http:// hoặc https://";
-    for (const key of ["logo", "coverImage"] as const) if (f[key] && !/^https:\/\/.+\..+/.test(f[key])) problems[key] = "Dán đường dẫn ảnh bắt đầu bằng https://";
+    for (const key of ["logo", "coverImage"] as const) if (f[key] && !/^https:\/\/.+\..+/.test(f[key]) && !(key === "logo" && /^\/logos\/[a-z0-9/-]+\.png$/.test(f[key]))) problems[key] = "Dán đường dẫn ảnh bắt đầu bằng https://";
     if (f.establishedYear && !/^(18|19|20)\d{2}$/.test(f.establishedYear)) problems.establishedYear = "Năm gồm 4 chữ số.";
     if (f.contactPhone && !/^[0-9+\s().-]{8,20}$/.test(f.contactPhone)) problems.contactPhone = "Số điện thoại không hợp lệ.";
     if (f.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.contactEmail)) problems.contactEmail = "Email không hợp lệ.";

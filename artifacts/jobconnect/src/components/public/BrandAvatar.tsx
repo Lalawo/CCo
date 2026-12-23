@@ -38,7 +38,7 @@ export default function BrandAvatar({ name, src, kind = "company", label, classN
   const id = `ba-${seed}`;
   const size = text.length > 2 ? 30 : 38;
   return (
-    <span className={`${className} ${kind === "school" ? "" : rounded} relative flex shrink-0 items-center justify-center overflow-hidden ${kind === "school" ? "" : "shadow-[0_8px_20px_-10px_rgba(15,23,42,.55)] ring-2 ring-white"}`} role="img" aria-label={`Biểu trưng ${name}`}>
+    <span className={`${className} ${kind === "school" ? "" : rounded} flex shrink-0 items-center justify-center overflow-hidden ${kind === "school" ? "" : "shadow-[0_8px_20px_-10px_rgba(15,23,42,.55)] ring-2 ring-white"}`} role="img" aria-label={`Biểu trưng ${name}`}>
       <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
         <defs>
           <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={from} /><stop offset="1" stopColor={to} /></linearGradient>

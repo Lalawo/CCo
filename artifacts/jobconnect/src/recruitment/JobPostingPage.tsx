@@ -24,7 +24,7 @@ function jobPostingJsonLd(p: PostingDetail) {
     description: `${p.description}\n\n${p.requirements}${p.benefits ? `\n\n${p.benefits}` : ""}`,
     datePosted: p.publishedAt ?? undefined, validThrough: p.expiresAt ?? undefined, employmentType: employment[p.employmentType],
     identifier: { "@type": "PropertyValue", name: "CareerConnect", value: p.publicId },
-    hiringOrganization: { "@type": "Organization", name: p.companyName ?? p.schoolName, sameAs: p.companyWebsite ?? undefined, logo: p.companyLogo ?? undefined },
+    hiringOrganization: { "@type": "Organization", name: p.companyName ?? p.schoolName, sameAs: p.companyWebsite ?? undefined, logo: p.companyLogo ? new URL(p.companyLogo, SITE).href : undefined },
     jobLocation: p.provinceName ? { "@type": "Place", address: { "@type": "PostalAddress", streetAddress: p.address ?? undefined, addressRegion: p.provinceName, addressCountry: "VN" } } : undefined,
     jobLocationType: p.workMode === "remote" ? "TELECOMMUTE" : undefined,
     applicantLocationRequirements: p.workMode === "remote" ? { "@type": "Country", name: "VN" } : undefined,
