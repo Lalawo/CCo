@@ -10,9 +10,13 @@ Màn hình: `/super-admin/*`. API: `/api/admin/*`. Mọi đường dẫn `/api/a
 | ADM-04 | Duyệt đánh giá công ty và báo cáo lương | Chỉ nội dung đã duyệt mới công khai | Đạt | T1 |
 | ADM-05 | API quản trị từ chối người không phải quản trị | Người thường nhận 401 hoặc 403 | Đạt | T2 |
 | ADM-06 | Quản lý danh mục ngành nghề, tỉnh thành | Thêm, sửa, xóa ngành | Một phần | Có API; theo quét mã |
-| ADM-07 | Công cụ thu thập tin từ nguồn ngoài có duyệt | Tin thu thập phải được duyệt mới công khai; tin đã duyệt xuất hiện trong tìm kiếm | Một phần | Có API; tin đã duyệt vào danh mục chung qua đồng bộ (T1). Luồng thu thập chưa chạy thử |
+| ADM-07 | Công cụ thu thập tin từ nguồn ngoài có duyệt | Tin thu thập chờ duyệt, trừ khi đạt điều kiện duyệt tự động (ADM-14); tin đã duyệt xuất hiện trong tìm kiếm kèm link tin gốc; tuân theo robots.txt; tin đã lấy không lấy lại | Một phần | T1 với trang tuyển dụng giả; chưa chạy thử với CareerViet thật |
 | ADM-08 | Quản lý người dùng | Xem, khóa, mở khóa tài khoản | Demo | Màn hình chỉ đọc; thao tác khóa chưa có mutation. GAP-12 |
 | ADM-09 | Phân quyền | Cấp, thu hồi vai trò qua giao diện | Demo | `/super-admin/permissions` dùng dữ liệu mẫu. GAP-12 |
 | ADM-10 | Nhật ký thao tác | Xem ai đã làm gì, khi nào | Demo | Bảng `audit_logs` có, màn hình `/super-admin/logs` dùng dữ liệu mẫu. GAP-12 |
 | ADM-11 | Phân tích và thanh toán | Số liệu thật về lượt xem, doanh thu | Demo | `/super-admin/analytics`, `/payments` dùng dữ liệu mẫu. GAP-12 |
 | ADM-12 | Mẫu email, thư viện ảnh, cấu hình tuyển dụng | Lưu và áp dụng cấu hình | Demo | Ba màn hình dùng dữ liệu mẫu. GAP-12 |
+| ADM-13 | Duyệt tất cả tin thu thập đang chờ | Xác nhận trước khi đăng; báo số tin có cảnh báo và cho chọn chỉ duyệt tin không có cảnh báo; không đụng tới tin chờ duyệt của doanh nghiệp | Đạt | T1; thử trên trình duyệt với phiên giả lập |
+| ADM-14 | Duyệt tự động theo điều kiện | Bật tắt được; điều kiện về tên công ty, tỉnh thành, ngành nghề, độ dài mô tả, từ khóa cảnh báo; tin không đạt vẫn chờ và ghi rõ lý do | Đạt | T1; thử trên trình duyệt với phiên giả lập |
+| ADM-15 | Chọn trang web thu thập | Đánh dấu trang cần lấy; thêm trang mới có dữ liệu JobPosting, đọc thử trước khi thêm; từ chối trang đang khóa và địa chỉ mạng nội bộ | Đạt | T1 |
+| ADM-16 | Chạy định kỳ | Mỗi 6 giờ, 12 giờ, hàng ngày, tuần, tháng theo giờ Việt Nam; nhiều máy chủ không chạy trùng; lỡ giờ do máy chủ tắt thì chạy khi bật lại; dừng được giữa chừng | Đạt | T1 |

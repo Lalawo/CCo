@@ -1,86 +1,70 @@
-import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
-import { db, jobCrawlerSourcesTable, jobsTable } from "@workspace/db";
-import { getCrawlerDashboard, startCrawler } from "../services/job-crawler";
+import { Router, type IRouter, type Request, type Response } from "express";
+import { z } from "zod/v4";
+import { FREQUENCIES } from "../services/crawler-schedule";
+import {
+  addSource, approvePending, CrawlerError, getCrawlerDashboard, removeSource, reviewPending, saveAutoApproval, saveConfig,
+  startCrawler, startSelected, stopCrawler,
+} from "../services/job-crawler";
 
 const router: IRouter = Router();
 
-router.get("/admin/job-crawler", async (_req, res): Promise<void> => {
-  res.json(await getCrawlerDashboard());
+const Config = z.object({
+  scheduleEnabled: z.boolean(),
+  frequency: z.enum(FREQUENCIES),
+  runHour: z.int().min(0).max(23),
+  runMinute: z.int().min(0).max(59),
+  weekday: z.int().min(1).max(7),
+  monthDay: z.int().min(1).max(28),
+  sources: z.array(z.object({ key: z.string().max(253), enabled: z.boolean(), maxJobs: z.int("Số tin mỗi lượt phải từ 1 đến 10.000.").min(1, "Số tin mỗi lượt phải từ 1 đến 10.000.").max(10_000, "Số tin mỗi lượt phải từ 1 đến 10.000.") })).max(100),
 });
+const AutoApproval = z.object({
+  autoApprove: z.boolean(),
+  autoMinDescription: z.int("Độ dài mô tả phải từ 0 đến 5.000 ký tự.").min(0, "Độ dài mô tả phải từ 0 đến 5.000 ký tự.").max(5000, "Độ dài mô tả phải từ 0 đến 5.000 ký tự."),
+  autoRequireCompany: z.boolean(),
+  autoRequireProvince: z.boolean(),
+  autoRequireIndustry: z.boolean(),
+  autoBlockedKeywords: z.array(z.string().trim().min(2, "Mỗi từ khóa cần ít nhất 2 ký tự.").max(100)).max(100),
+  applyNow: z.boolean().default(false),
+});
+const NewSource = z.object({ name: z.string().trim().min(1, "Hãy nhập tên trang web.").max(100), url: z.string().trim().min(1, "Hãy nhập địa chỉ trang web.").max(2000) });
 
-router.put("/admin/job-crawler/sources/:key", async (req, res): Promise<void> => {
-  const key = Array.isArray(req.params.key) ? req.params.key[0] : req.params.key;
-  if (typeof req.body?.enabled !== "boolean") {
-    res.status(400).json({ error: "enabled phải là boolean" });
-    return;
+/** Known problems go back to the admin in words; anything else is a server fault and reaches the error handler. */
+const handle = (work: (req: Request) => Promise<unknown>, status = 200) => async (req: Request, res: Response): Promise<void> => {
+  try { res.status(status).json((await work(req)) ?? { ok: true }); }
+  catch (error) {
+    if (error instanceof z.ZodError) res.status(400).json({ error: error.issues[0]?.message ?? "Dữ liệu không hợp lệ." });
+    else if (error instanceof CrawlerError) res.status(error.status).json({ error: error.message });
+    else {
+      req.log?.error({ err: error }, "Job crawler request failed");
+      res.status(500).json({ error: "Hệ thống gặp lỗi. Hãy thử lại sau ít phút." });
+    }
   }
-  const [source] = await db.select().from(jobCrawlerSourcesTable).where(eq(jobCrawlerSourcesTable.key, key)).limit(1);
-  if (!source) {
-    res.status(404).json({ error: "Không tìm thấy nguồn crawl" });
-    return;
-  }
-  if (req.body.enabled && source.policyStatus !== "allowed") {
-    res.status(409).json({ error: source.policyNote || "Nguồn chưa cho phép crawl tự động" });
-    return;
-  }
-  const [updated] = await db.update(jobCrawlerSourcesTable).set({ enabled: req.body.enabled, updatedAt: new Date() })
-    .where(eq(jobCrawlerSourcesTable.key, key)).returning();
-  res.json(updated);
-});
+};
+const keyOf = (req: Request) => String(req.params["key"]);
 
-router.put("/admin/job-crawler/sources/:key/settings", async (req, res): Promise<void> => {
-  const key = Array.isArray(req.params.key) ? req.params.key[0] : req.params.key;
-  const maxJobs = Number(req.body?.maxJobs);
-  const approvalMode = req.body?.approvalMode;
-  if (!Number.isInteger(maxJobs) || maxJobs < 0 || maxJobs > 10000) {
-    res.status(400).json({ error: "Giới hạn tin phải là số nguyên từ 0 đến 10.000" });
-    return;
-  }
-  if (approvalMode !== "automatic" && approvalMode !== "manual") {
-    res.status(400).json({ error: "Chế độ duyệt phải là automatic hoặc manual" });
-    return;
-  }
-  const [updated] = await db.update(jobCrawlerSourcesTable)
-    .set({ maxJobs, approvalMode, updatedAt: new Date() })
-    .where(eq(jobCrawlerSourcesTable.key, key)).returning();
-  if (!updated) {
-    res.status(404).json({ error: "Không tìm thấy nguồn crawl" });
-    return;
-  }
-  res.json(updated);
-});
+router.get("/admin/job-crawler", handle(() => getCrawlerDashboard()));
+router.put("/admin/job-crawler/config", handle((req) => saveConfig(Config.parse(req.body))));
+router.put("/admin/job-crawler/auto-approval", handle(async (req) => {
+  const { applyNow, ...values } = AutoApproval.parse(req.body);
+  return { approved: await saveAutoApproval(values, applyNow) };
+}));
 
-router.patch("/admin/job-crawler/jobs/:id/review", async (req, res): Promise<void> => {
-  const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = Number(rawId);
-  const decision = req.body?.decision;
-  if (!Number.isInteger(id) || (decision !== "approve" && decision !== "reject")) {
-    res.status(400).json({ error: "Yêu cầu duyệt không hợp lệ" });
-    return;
-  }
-  const [updated] = await db.update(jobsTable)
-    .set({ status: decision === "approve" ? "active" : "inactive", updatedAt: new Date() })
-    .where(eq(jobsTable.id, id)).returning();
-  if (!updated) {
-    res.status(404).json({ error: "Không tìm thấy tin tuyển dụng" });
-    return;
-  }
-  res.json(updated);
-});
+router.post("/admin/job-crawler/sources", handle((req) => {
+  const { name, url } = NewSource.parse(req.body);
+  return addSource(name, /^[a-z]+:\/\//i.test(url) ? url : `https://${url}`);
+}, 201));
+router.delete("/admin/job-crawler/sources/:key", handle((req) => removeSource(keyOf(req))));
+router.post("/admin/job-crawler/sources/:key/run", handle((req) => startCrawler(keyOf(req)), 202));
+router.post("/admin/job-crawler/sources/:key/stop", handle((req) => stopCrawler(keyOf(req))));
+router.post("/admin/job-crawler/run", handle(() => startSelected("manual"), 202));
 
-router.post("/admin/job-crawler/run", async (req, res): Promise<void> => {
-  const sourceKey = typeof req.body?.sourceKey === "string" ? req.body.sourceKey : "";
-  if (!sourceKey) {
-    res.status(400).json({ error: "sourceKey là bắt buộc" });
-    return;
-  }
-  try {
-    res.status(202).json(await startCrawler(sourceKey));
-  } catch (error) {
-    req.log.warn({ sourceKey, error: error instanceof Error ? error.message : error }, "Job crawler run failed");
-    res.status(422).json({ error: error instanceof Error ? error.message : "Không thể chạy crawler" });
-  }
-});
+router.post("/admin/job-crawler/approve-all", handle(async (req) => {
+  const { onlyEligible } = z.object({ onlyEligible: z.boolean() }).parse(req.body);
+  return { approved: await approvePending({ onlyEligible }) };
+}));
+router.patch("/admin/job-crawler/jobs/:id/review", handle(async (req) => {
+  const { id, decision } = z.object({ id: z.coerce.number().int().positive(), decision: z.enum(["approve", "reject"]) }).parse({ ...req.body, id: req.params["id"] });
+  if (!(await reviewPending(id, decision))) throw new CrawlerError(404, "Tin này không còn trong hàng chờ duyệt.");
+}));
 
 export default router;

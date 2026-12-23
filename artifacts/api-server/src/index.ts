@@ -3,6 +3,7 @@ import { logger } from "./lib/logger";
 import { startJobAlertWorker } from "./recruitment/alert-worker";
 import { clerkConfigProblems } from "./lib/clerk-config";
 import { runSuperAdminBootstrap } from "./lib/super-admin-bootstrap";
+import { startCrawlerScheduler } from "./services/job-crawler";
 
 // Hosts that start the container without PORT (some PaaS panels) fall back to 8080, the port the
 // Docker image exposes.
@@ -22,6 +23,7 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
   startJobAlertWorker(logger);
+  startCrawlerScheduler(logger);
   for (const problem of clerkConfigProblems()) logger.error(`sign-in will not work: ${problem}`);
   void runSuperAdminBootstrap(logger);
 });
