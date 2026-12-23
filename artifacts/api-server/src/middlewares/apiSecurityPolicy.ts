@@ -4,6 +4,7 @@ function isPublicRead(method: string, path: string): boolean {
   if (method !== "GET" && method !== "HEAD") return false;
   return [
     /^\/healthz\/?$/,
+    /^\/auth\/status\/?$/,
     /^\/jobs(?:\/[^/]+)?\/?$/,
     /^\/internships(?:\/[^/]+)?\/?$/,
     /^\/companies(?:\/meta|\/[^/]+)?\/?$/,

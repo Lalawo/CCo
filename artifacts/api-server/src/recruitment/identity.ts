@@ -2,13 +2,18 @@ import { clerkClient, getAuth } from "@clerk/express";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Request, RequestHandler, Response } from "express";
 import {
-  db, usersTable, candidateProfilesTable, companyMembershipsTable, companiesTable,
+  db, usersTable, candidateProfilesTable, companyMembershipsTable, companiesTable, schoolMembershipsTable,
   type User, type CandidateProfile,
 } from "@workspace/db";
 import { HttpError } from "./http";
 
 export type ExternalProfile = { email: string; emailVerified: boolean; fullName: string; avatarUrl: string | null };
-export type ExternalIdentity = { authId: string; loadProfile: () => Promise<ExternalProfile> };
+export type ExternalIdentity = {
+  authId: string;
+  loadProfile: () => Promise<ExternalProfile>;
+  /** True only when the provider confirms that this other account no longer exists there. */
+  isGone?: (otherAuthId: string) => Promise<boolean>;
+};
 /** Returns who the request is authenticated as at the identity provider, or null. */
 export type IdentityResolver = (req: Request) => Promise<ExternalIdentity | null>;
 
@@ -23,12 +28,33 @@ export const clerkIdentityResolver: IdentityResolver = async (req) => {
       return {
         email: primary?.emailAddress ?? "",
         emailVerified: primary?.verification?.status === "verified",
-        fullName: [user.lastName, user.firstName].filter(Boolean).join(" ") || user.username || "Người dùng",
+        fullName: [user.lastName, user.firstName].filter(Boolean).join(" ") || user.username || primary?.emailAddress.split("@")[0] || "Người dùng",
         avatarUrl: user.imageUrl ?? null,
       };
     },
+    // Any other failure (network, wrong key) must not count as "gone": it would hand the account over.
+    isGone: (otherAuthId) => clerkClient.users.getUser(otherAuthId).then(() => false, (err: { status?: number }) => err?.status === 404),
   };
 };
+
+/**
+ * The same person signs up again after their provider account was deleted, or after the site moved to another
+ * Clerk application. They proved they own the address and the old sign-in cannot be used any more, so their
+ * profile, companies and school roles follow them to the new one.
+ */
+async function relinkUser(identity: ExternalIdentity, email: string): Promise<User | null> {
+  const [owner] = await db.select().from(usersTable).where(sql`lower(${usersTable.email}) = ${email}`);
+  const oldAuthId = owner?.authProviderId;
+  if (!owner || !oldAuthId || oldAuthId === identity.authId || !(await identity.isGone?.(oldAuthId))) return null;
+  return db.transaction(async (tx) => {
+    const [moved] = await tx.update(usersTable).set({ authProviderId: identity.authId, lastLoginAt: new Date() })
+      .where(and(eq(usersTable.id, owner.id), eq(usersTable.authProviderId, oldAuthId))).returning();
+    if (!moved) return null;
+    const old = await tx.delete(schoolMembershipsTable).where(eq(schoolMembershipsTable.userId, oldAuthId)).returning();
+    if (old.length) await tx.insert(schoolMembershipsTable).values(old.map((m) => ({ ...m, userId: identity.authId }))).onConflictDoNothing();
+    return moved;
+  });
+}
 
 /**
  * Maps the provider identity to exactly one `users` row.
@@ -59,6 +85,8 @@ async function provisionUser(identity: ExternalIdentity): Promise<User> {
   // Lost a race with a parallel first request, or the e-mail belongs to another account.
   const [raced] = await db.select().from(usersTable).where(eq(usersTable.authProviderId, identity.authId));
   if (raced) return raced;
+  const relinked = profile.emailVerified ? await relinkUser(identity, email) : null;
+  if (relinked) return relinked;
   throw new HttpError(409, "Email này đã gắn với một tài khoản khác. Vui lòng xác minh email hoặc liên hệ hỗ trợ.");
 }
 

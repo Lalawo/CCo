@@ -12,6 +12,7 @@ const url = process.env.RECRUITMENT_TEST_DATABASE_URL;
 process.env.DATABASE_URL = url ?? "postgres://unused";
 
 type Json = Record<string, any>;
+const goneAccounts = new Set<string>();
 let base = "";
 let close: () => Promise<void> = async () => {};
 
@@ -32,7 +33,9 @@ before(async () => {
   // Test identities: header "x-test-user: <id>" stands in for the identity provider.
   const router = createRecruitmentRouter(async (req) => {
     const id = req.header("x-test-user");
-    return id ? { authId: `test_${id}`, loadProfile: async () => ({ email: `${id}@test.local`, emailVerified: true, fullName: `User ${id}`, avatarUrl: null }) } : null;
+    // "x-test-login: 2" is the same person after their provider account was deleted and created again.
+    const login = req.header("x-test-login");
+    return id ? { authId: `test_${id}${login ? `_${login}` : ""}`, isGone: async (other: string) => goneAccounts.has(other), loadProfile: async () => ({ email: `${id}@test.local`, emailVerified: true, fullName: `User ${id}`, avatarUrl: null }) } : null;
   });
   const app = express();
   app.use(express.json());
@@ -407,4 +410,45 @@ test("sample postings are labelled, refuse applications and can be removed toget
   assert.equal((await pool.query(`select 1 from companies where is_sample`)).rowCount, 0);
   assert.equal((await pool.query(`select 1 from jobs where company_id = $1`, [company.id])).rowCount, 0);
   assert.equal((await pool.query(`select count(*)::int as n from job_postings p join companies c on c.id = p.company_id where not c.is_sample`)).rows[0].n, before, "real postings stay");
+});
+
+test("a school account gets access only after a platform admin approves it", { skip: !url }, async () => {
+  const { pool } = await import("@workspace/db");
+  const { rows: [school] } = await pool.query(`insert into schools(name, province, description, type) values ('Trường Xin Quyền', 'Hà Nội', 'Kiểm thử', 'university') returning id`);
+  const body = { schoolId: school.id, position: "Phòng Đào tạo", phone: "0901234567" };
+
+  assert.equal((await call("POST", "/v2/me/school-access", undefined, body)).status, 401);
+  assert.deepEqual((await call("GET", "/v2/me/school-access", "truong")).body, { hasAccess: false, request: null });
+  assert.equal((await call("POST", "/v2/me/school-access", "truong", { ...body, phone: "x" })).status, 400);
+  assert.equal((await call("POST", "/v2/me/school-access", "truong", { ...body, schoolId: 2_000_000_000 })).status, 404);
+  assert.equal((await call("POST", "/v2/me/school-access", "truong", body)).status, 201);
+  assert.equal((await call("POST", "/v2/me/school-access", "truong", body)).status, 409);
+  // Asking grants nothing.
+  assert.equal((await call("GET", `/v2/school/${school.id}/job-postings`, "truong")).status, 403);
+
+  const queue = await call("GET", "/admin/recruitment/school-access", "duyet");
+  const item = queue.body.find((r: Json) => r.schoolId === school.id);
+  assert.equal(item.email, "truong@test.local");
+  assert.equal((await call("POST", `/admin/recruitment/school-access/${item.id}/decision`, "duyet", { decision: "rejected" })).status, 400);
+  assert.equal((await call("POST", `/admin/recruitment/school-access/${item.id}/decision`, "duyet", { decision: "rejected", note: "Cần email của trường" })).status, 200);
+  assert.equal((await call("GET", "/v2/me/school-access", "truong")).body.request.decisionNote, "Cần email của trường");
+
+  const again = await call("POST", "/v2/me/school-access", "truong", body);
+  assert.equal(again.status, 201);
+  assert.equal((await call("POST", `/admin/recruitment/school-access/${again.body.id}/decision`, "duyet", { decision: "approved" })).status, 200);
+  assert.equal((await call("POST", `/admin/recruitment/school-access/${again.body.id}/decision`, "duyet", { decision: "approved" })).status, 404);
+  assert.equal((await call("GET", `/v2/school/${school.id}/job-postings`, "truong")).status, 200);
+  assert.equal((await call("GET", "/v2/me/school-access", "truong")).body.hasAccess, true);
+});
+
+test("an account follows its owner to a new sign-in only when the old one is gone", { skip: !url }, async () => {
+  const second = (path: string) => fetch(`${base}${path}`, { headers: { "x-test-user": "truong", "x-test-login": "2" } });
+  const before = (await call("GET", "/v2/me", "truong")).body.user.publicId;
+  // The first sign-in still exists: the second one must not take the account over.
+  assert.equal((await second("/v2/me")).status, 409);
+  goneAccounts.add("test_truong");
+  const moved = await second("/v2/me");
+  assert.equal(moved.status, 200);
+  assert.equal((await moved.json() as Json).user.publicId, before);
+  assert.equal(((await (await second("/v2/me/school-access")).json()) as Json).hasAccess, true);
 });

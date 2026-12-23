@@ -327,6 +327,26 @@ export function useEmployerActions(companyId: number, owner: OwnerRef = { type: 
 }
 
 
+// ── School accounts asking to manage their school ─────────────────────────────
+export type SchoolAccess = {
+  hasAccess: boolean;
+  request: { id: number; schoolId: number; schoolName: string; position: string; status: "pending" | "approved" | "rejected"; decisionNote: string | null; createdAt: string } | null;
+};
+export const useSchoolAccess = (enabled: boolean) => useAuthed<SchoolAccess>(["school-access"], "/me/school-access", enabled);
+export function useRequestSchoolAccess() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (body: { schoolId: number; position: string; phone: string; note: string | null }) => api<{ id: number }>("/me/school-access", { method: "POST", body }),
+    onSuccess: () => invalidate("school-access"),
+  });
+}
+export type SchoolAccessQueueItem = {
+  id: number; schoolId: number; schoolName: string; schoolWebsite: string | null; fullName: string; email: string;
+  position: string; phone: string; note: string | null; createdAt: string;
+};
+export const useSchoolAccessQueue = () =>
+  useQuery({ queryKey: ["v2", "moderation", "school-access"], queryFn: () => adminApi<SchoolAccessQueueItem[]>("/school-access"), retry: false });
+
 // ── Platform moderation (/api/admin/recruitment, guarded by the admin API policy) ──
 const adminBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/admin/recruitment`;
 export async function adminApi<T>(path: string, body?: unknown): Promise<T> {
@@ -353,6 +373,7 @@ export function useModerationActions() {
   return {
     decidePosting: m((v: { publicId: string; decision: "approved" | "rejected"; note?: string }) => adminApi(`/job-postings/${v.publicId}/decision`, { decision: v.decision, note: v.note })),
     decideReview: m((v: { id: number; decision: "approved" | "rejected" }) => adminApi(`/company-reviews/${v.id}/decision`, { decision: v.decision })),
+    decideSchoolAccess: m((v: { id: number; decision: "approved" | "rejected"; note?: string }) => adminApi(`/school-access/${v.id}/decision`, { decision: v.decision, note: v.note })),
     decideSalary: m((v: { id: number; decision: "approved" | "rejected" }) => adminApi(`/salary-reports/${v.id}/decision`, { decision: v.decision })),
   };
 }
@@ -360,7 +381,7 @@ export function useModerationActions() {
 // ── Portal workflows (0007): platform overview, school education verification and career outcomes ──
 export type AdminOverview = {
   totals: Record<
-    | "pending_postings" | "pending_companies" | "pending_reviews" | "pending_salaries" | "pending_scores" | "live_postings" | "new_postings_7d"
+    | "pending_postings" | "pending_companies" | "pending_reviews" | "pending_salaries" | "pending_school_access" | "pending_scores" | "live_postings" | "new_postings_7d"
     | "applications_total" | "applications_7d" | "hires_total" | "unanswered_7d" | "users_total" | "users_7d"
     | "candidates_total" | "companies_active" | "verified_educations" | "expiring_7d", number>;
   daily: { day: string; applications: number; postings: number }[];

@@ -98,3 +98,8 @@ Nếu email đã có tài khoản, hệ thống chỉ cấp quyền và giữ ng
 - Nhật ký có dòng `sign-in will not work: ...` thì sửa đúng biến được nêu tên.
 - Khóa `pk_live_` chỉ chạy trên tên miền đã khai báo trong Clerk (Production instance) và đã thêm các bản ghi DNS mà Clerk yêu cầu. Với tên miền tạm của Vibe Host, dùng cặp khóa `pk_test_` và `sk_test_`.
 - Hai khóa phải cùng một ứng dụng và cùng môi trường Clerk.
+- Mở `https://ten-mien/api/auth/status` để website tự kiểm tra. `"ok":true` là cấu hình đúng. Nếu không, `problems` nêu nguyên nhân: `missing_keys` (thiếu khóa), `invalid_keys` (sai định dạng), `keys_mismatch` (hai khóa khác ứng dụng hoặc khác môi trường), `wrong_domain` (khóa live chạy sai tên miền), `clerk_unreachable` (địa chỉ Clerk không trả lời), `secret_rejected` (secret key bị từ chối), `sign_up_closed` (Clerk đang tắt đăng ký công khai). Trang đăng nhập cũng hiện các lý do này. Kết quả được giữ lại một phút.
+
+## 11. Cấp quyền cho tài khoản nhà trường
+
+Tài khoản nhà trường mới đăng ký chọn trường và gửi yêu cầu ngay trong `/school-admin`. Super admin duyệt tại `/super-admin/recruitment-moderation`, thẻ "Tài khoản nhà trường". Chỉ duyệt khi chắc chắn người gửi thuộc trường đó, vì người được duyệt sửa được toàn bộ dữ liệu của trường.

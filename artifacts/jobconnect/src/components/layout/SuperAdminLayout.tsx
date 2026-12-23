@@ -68,7 +68,7 @@ export default function SuperAdminLayout({ children, designPreview = false }: { 
   const [, navigate] = useLocation();
   const overview = useAdminOverview(!designPreview);
   const t = overview.data?.totals;
-  const queue = t ? t.pending_postings + t.pending_reviews + t.pending_salaries : 0;
+  const queue = t ? t.pending_postings + t.pending_reviews + t.pending_salaries + t.pending_school_access : 0;
   const name = designPreview ? "Thiết kế giao diện" : user?.fullName ?? "Quản trị viên";
 
   return (

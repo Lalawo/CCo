@@ -6,6 +6,7 @@ import { clerkIdentityResolver, createAuth, type IdentityResolver } from "./iden
 import { meRoutes } from "./me-routes";
 import { publicRoutes } from "./public-routes";
 import { engagementMeRoutes, engagementPublicRoutes } from "./engagement-routes";
+import { schoolAccessAdminRoutes, schoolAccessMeRoutes } from "./school-access-routes";
 import { schoolRoutes } from "./school-routes";
 import { internshipConfirmationRoutes, internshipEmployerRoutes, internshipMeRoutes, internshipSchoolRoutes } from "./internship-routes";
 import { internshipOpsEmployerRoutes, internshipOpsMeRoutes, internshipOpsPublicRoutes, internshipOpsSchoolRoutes } from "./internship-ops-routes";
@@ -46,8 +47,10 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2", socialPublicRoutes());
   const me = meRoutes(auth);
   me.use(engagementMeRoutes()); // shares the sign-in requirement and write limit of the /me router
+  me.use(schoolAccessMeRoutes());
   router.use("/v2", me);
   router.use("/admin/recruitment/admission-scores", admissionsReviewRoutes(auth));
+  router.use("/admin/recruitment/school-access", schoolAccessAdminRoutes(auth));
   router.use("/admin/recruitment", adminRecruitmentRoutes());
   router.use(recruitmentErrorHandler);
   return router;

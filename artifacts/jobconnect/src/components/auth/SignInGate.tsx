@@ -4,7 +4,7 @@ import { SignIn, useAuth } from "@clerk/react";
 import { BriefcaseBusiness, GraduationCap, LockKeyhole, School, ShieldCheck, UserRound } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ClerkAppearance } from "@/pages/Auth";
-import { gateFor, resolveGateDestination, type GateTarget } from "@/lib/auth-gate";
+import { dialogCallbackTarget, gateFor, resolveGateDestination, type GateTarget } from "@/lib/auth-gate";
 
 const ICONS = { employer: BriefcaseBusiness, school: School, candidate: UserRound, student: GraduationCap, admin: ShieldCheck };
 const SIGN_UP_TYPE: Partial<Record<GateTarget["audience"], string>> = { employer: "employer", school: "school", candidate: "candidate", student: "student" };
@@ -17,6 +17,11 @@ const SIGN_UP_TYPE: Partial<Record<GateTarget["audience"], string>> = { employer
 export default function SignInGate() {
   const { isLoaded, isSignedIn } = useAuth();
   const [pending, setPending] = useState<{ path: string; gate: GateTarget } | null>(null);
+
+  useEffect(() => {
+    const target = dialogCallbackTarget(window.location.hash);
+    if (target) window.location.replace(`${import.meta.env.BASE_URL.replace(/\/$/, "")}${target}`);
+  }, []);
 
   useEffect(() => {
     if (!isLoaded || isSignedIn) return;
@@ -52,7 +57,7 @@ export default function SignInGate() {
           <DialogDescription className="relative mt-1 text-[13px] leading-6 text-white/70">{pending.gate.hint}</DialogDescription>
         </div>
         <div className="px-4 pb-5 pt-4">
-          <SignIn routing="hash" forceRedirectUrl={`/auth/complete?next=${next}`} signUpUrl={signUpUrl} appearance={ClerkAppearance()} />
+          <SignIn routing="hash" forceRedirectUrl={`/auth/complete?next=${next}`} signUpForceRedirectUrl={`/auth/complete?flow=signup&next=${next}`} signUpUrl={signUpUrl} appearance={ClerkAppearance()} />
           <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-[#667085]">
             <LockKeyhole className="h-3.5 w-3.5" />Chưa có tài khoản?
             <Link href={signUpUrl} onClick={() => setPending(null)} className="font-semibold text-[#bd1e46] hover:underline" data-testid="link-gate-sign-up">Đăng ký miễn phí</Link>
