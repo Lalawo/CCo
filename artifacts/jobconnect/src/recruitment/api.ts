@@ -275,7 +275,7 @@ export function useCandidateActions() {
     updateResume: m((v: { id: number; title: string; template: string; data: Record<string, unknown> }) => api(`/me/resumes/${v.id}`, { method: "PUT", body: { title: v.title, template: v.template, data: v.data } }), "resumes"),
     deleteResume: m((id: number) => api(`/me/resumes/${id}`, { method: "DELETE" }), "resumes"),
     setDefaultResume: m((id: number) => api(`/me/resumes/${id}/default`, { method: "POST" }), "resumes"),
-    apply: m((v: { publicId: string; resumeId?: number | null; coverLetter?: string | null }) => api(`/job-postings/${v.publicId}/apply`, { method: "POST", body: { resumeId: v.resumeId ?? null, coverLetter: v.coverLetter || null } }), "applications", "posting", "recommended", "postings"),
+    apply: m((v: { publicId: string; resumeId?: number | null; coverLetter?: string | null; source?: string }) => api(`/job-postings/${v.publicId}/apply`, { method: "POST", body: { resumeId: v.resumeId ?? null, coverLetter: v.coverLetter || null, source: v.source } }), "applications", "posting", "recommended", "postings"),
     withdraw: m((publicId: string) => api(`/me/applications/${publicId}/withdraw`, { method: "POST" }), "applications", "posting"),
     toggleSaved: m((v: { publicId: string; saved: boolean }) => api(`/me/saved-jobs/${v.publicId}`, { method: v.saved ? "PUT" : "DELETE" }), "saved", "posting"),
     createAlert: m((body: Omit<JobAlert, "id" | "createdAt">) => api("/me/job-alerts", { method: "POST", body }), "alerts"),
@@ -329,7 +329,7 @@ export function useEmployerActions(companyId: number, owner: OwnerRef = { type: 
 
 // ── Platform moderation (/api/admin/recruitment, guarded by the admin API policy) ──
 const adminBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/admin/recruitment`;
-async function adminApi<T>(path: string, body?: unknown): Promise<T> {
+export async function adminApi<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`${adminBase}${path}`, {
     method: body === undefined ? "GET" : "POST", credentials: "same-origin",
     headers: body === undefined ? undefined : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body),

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useToast } from "@/hooks/use-toast";
 import { InternshipPostingDetails } from "./InternshipPostingDetails";
 import { BenefitTiles } from "./benefits";
+import { shareSource, useShareVisit } from "./social";
 import { ApiError, api, useCandidateActions, usePosting, useResumes, useSession, type Kind, type PostingDetail } from "./api";
 import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Logo, PostingCard, SampleNotice, Spinner, StageBadge, WORK_MODE_LABEL, formatDate, formatSalary, inputClass, postingHref, usePortalHref } from "./shared";
 
@@ -69,6 +70,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
   const query = usePosting(isLegacyId ? "" : id);
   const posting = query.data;
   useSeo(posting);
+  useShareVisit(posting?.publicId);
   const { isSignedIn } = useSession();
   const ph = usePortalHref();
   const resumes = useResumes();
@@ -101,7 +103,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
     setApplyOpen(true);
   }
   function submit() {
-    actions.apply.mutate({ publicId: posting!.publicId, resumeId, coverLetter }, {
+    actions.apply.mutate({ publicId: posting!.publicId, resumeId, coverLetter, source: shareSource() }, {
       onSuccess: () => { setApplyOpen(false); toast({ title: "Đã gửi hồ sơ ứng tuyển", description: "Theo dõi trạng thái tại mục Việc đã ứng tuyển." }); },
       onError: (e) => toast({ title: "Chưa gửi được hồ sơ", description: e.message, variant: "destructive" }),
     });

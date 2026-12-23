@@ -8,6 +8,7 @@ import {
   companyMembershipsTable, companyReviewsTable, salaryReportsTable, profileViewsTable, provincesTable, schoolsTable,
   JOB_KINDS, JOB_LEVELS, WORK_MODES,
 } from "@workspace/db";
+import { SOURCE_RE } from "./social";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { getOrCreateProfile, userOf, type createAuth } from "./identity";
 import { attachSkills, postingListQuery, publicPostingCondition } from "./job-search";
@@ -254,7 +255,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
   router.post("/job-postings/:publicId/apply", applyLimit, async (req, res) => {
     const user = userOf(res);
     const { publicId } = parse(uuidParam, req.params);
-    const body = parse(z.object({ resumeId: z.number().int().positive().nullable().optional(), coverLetter: text(4000).nullable().optional() }), req.body ?? {});
+    const body = parse(z.object({ resumeId: z.number().int().positive().nullable().optional(), coverLetter: text(4000).nullable().optional(), source: z.string().regex(SOURCE_RE).optional() }), req.body ?? {});
     const [posting] = await db.select({ id: p.id, title: p.title, companyId: p.companyId, isSample: companiesTable.isSample }).from(p)
       .leftJoin(companiesTable, eq(companiesTable.id, p.companyId)).where(and(eq(p.publicId, publicId), publicPostingCondition));
     if (!posting) throw new HttpError(404, "Tin tuyển dụng không tồn tại hoặc đã hết hạn.");
@@ -274,7 +275,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const created = await db.transaction(async (tx) => {
       const [row] = await tx.insert(jobApplicationsTable).values({
         jobPostingId: posting.id, profileId: profile.id, resumeId: resume?.id ?? null,
-        resumeSnapshot: snapshot as Record<string, unknown>, coverLetter: body.coverLetter ?? null,
+        resumeSnapshot: snapshot as Record<string, unknown>, coverLetter: body.coverLetter ?? null, source: body.source ?? null,
       }).onConflictDoNothing().returning();
       if (!row) return null;
       await tx.insert(applicationEventsTable).values({ applicationId: row.id, actorUserId: user.id, eventType: "applied", toStage: "new" });

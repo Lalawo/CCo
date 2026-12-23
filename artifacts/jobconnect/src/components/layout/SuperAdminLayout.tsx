@@ -7,7 +7,7 @@ import { useAdminOverview } from "@/recruitment/api";
 import {
   LayoutDashboard, Users, School, Building2, FileText, CreditCard, Shield, ClipboardList, Settings, BarChart3,
   Camera, Zap, Image, Mail, ListTree, Sliders, PanelLeft, Database, DownloadCloud, Share2, Compass, GraduationCap, Map,
-  ShieldCheck, Globe,
+  ShieldCheck, Globe, Megaphone,
 } from "lucide-react";
 import PortalShell, { type PortalNavGroup } from "./PortalShell";
 
@@ -45,6 +45,7 @@ export function adminNav(opts: { queue: number; companyTour: boolean; social: bo
       { href: "/super-admin/internship-exchange", label: "Sàn thực tập", icon: Zap },
     ]},
     { label: "Website & truyền thông", items: [
+      { href: "/super-admin/facebook", label: "Đăng tin Facebook", icon: Megaphone, keywords: "fanpage group nhóm chia sẻ tỉnh" },
       { href: "/super-admin/website-content", label: "Trang & nội dung", icon: FileText },
       { href: "/super-admin/content-settings", label: "Cài đặt website", icon: PanelLeft, keywords: "menu hero tính năng" },
       { href: "/super-admin/email-templates", label: "Mẫu email", icon: Mail },

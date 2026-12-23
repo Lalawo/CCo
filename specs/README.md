@@ -34,6 +34,7 @@ Thư mục này là nguồn sự thật về việc hệ thống **phải làm g
 | `06-gan-ket-nguoi-dung.md` | Thông báo, theo dõi, thành tích, chuỗi ngày, mời bạn | `ENG` |
 | `07-tuyen-sinh-huong-nghiep-noi-dung.md` | Tuyển sinh, điểm chuẩn, hướng nghiệp, nội dung website | `ADS` |
 | `08-thuc-tap-ba-ben.md` | Đợt thực tập, đăng ký, duyệt và xác nhận ba bên, đánh giá | `INT` |
+| `09-dang-tin-facebook.md` | Đăng tin lên Fanpage, hàng chờ đăng group, thẻ xem trước, đo hiệu quả | `SOC` |
 | `90-so-khoang-lech.md` | Khoảng lệch giữa spec và mã, xếp theo mức ưu tiên | `GAP` |
 
 ## Cách chạy bằng chứng

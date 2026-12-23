@@ -101,6 +101,8 @@ async function buildAll() {
       "puppeteer-core",
       "electron",
     ],
+    // The share-card renderer and its fonts travel inside the bundle, so the image needs no extra packages.
+    loader: { ".ttf": "base64", ".wasm": "base64" },
     sourcemap: "linked",
     plugins: [
       // pino relies on workers to handle logging, instead of externalizing it we use a plugin to handle it

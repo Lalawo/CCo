@@ -9,6 +9,7 @@ import { engagementMeRoutes, engagementPublicRoutes } from "./engagement-routes"
 import { schoolRoutes } from "./school-routes";
 import { internshipConfirmationRoutes, internshipEmployerRoutes, internshipMeRoutes, internshipSchoolRoutes } from "./internship-routes";
 import { internshipOpsEmployerRoutes, internshipOpsMeRoutes, internshipOpsPublicRoutes, internshipOpsSchoolRoutes } from "./internship-ops-routes";
+import { socialPublicRoutes } from "./social-routes";
 import { admissionsPublicRoutes, admissionsSchoolRoutes } from "./admissions-routes";
 
 /**
@@ -35,6 +36,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2", internshipMeRoutes(auth));
   router.use("/v2", publicRoutes(auth));
   router.use("/v2", engagementPublicRoutes(auth));
+  router.use("/v2", socialPublicRoutes());
   const me = meRoutes(auth);
   me.use(engagementMeRoutes()); // shares the sign-in requirement and write limit of the /me router
   router.use("/v2", me);

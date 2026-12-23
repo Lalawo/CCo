@@ -108,6 +108,7 @@ import StudentLearningHub from "./pages/student/LearningHub";
 import CandidateAchievements from "./recruitment/candidate/Achievements";
 import CompanyPage from "./recruitment/CompanyPage";
 import SalaryPage from "./recruitment/SalaryPage";
+import FacebookSharing from "./recruitment/admin/FacebookSharing";
 import RecruitmentModeration from "./recruitment/admin/Moderation";
 import EmployerCompanySettings from "./recruitment/employer/CompanySettings";
 import SchoolJobs, { SchoolJobApplications, SchoolJobForm } from "./recruitment/school/SchoolJobs";
@@ -432,6 +433,7 @@ function Router() {
         {/* Super Admin portal */}
         <Route path="/super-admin" component={SuperAdminDashboard} />
         <Route path="/super-admin/recruitment-moderation" component={RecruitmentModeration} />
+        <Route path="/super-admin/facebook" component={FacebookSharing} />
         <Route path="/school-admin/jobs/create" component={SchoolJobForm} />
         <Route path="/school-admin/jobs/:publicId/edit" component={SchoolJobForm} />
         <Route path="/school-admin/job-applications" component={SchoolJobApplications} />

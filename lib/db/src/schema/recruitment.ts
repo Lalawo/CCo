@@ -306,6 +306,8 @@ export const jobApplicationsTable = pgTable("job_applications", {
   rating: smallint("rating"),
   employerViewedAt: timestamp("employer_viewed_at", { withTimezone: true }),
   legacyApplicationId: integer("legacy_application_id").unique(),
+  /** Facebook link the applicant came from: "page" or "g<social_groups.id>". */
+  source: text("source"),
   appliedAt: timestamp("applied_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: updatedAt(),
 }, (t) => [
