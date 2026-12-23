@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowRight, Compass, MapPin, Scale } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
+import ScrollRow from "@/components/public/ScrollRow";
 import PageHero from "@/components/public/PageHero";
 import { usePublishedDesignContent } from "@/lib/design-content";
 import type { DesignContentRecord } from "@/lib/design-content";
@@ -56,7 +57,7 @@ export default function ExploreFrame({ tool, eyebrow, title, description, childr
           title={title}
           description={description}
         >
-          <div className="flex flex-wrap gap-2" aria-label="Công cụ khám phá">
+          <ScrollRow className="-mx-4 gap-2 px-4 sm:mx-0 sm:px-0" aria-label="Công cụ khám phá">
             {([
               ["schools", "/so-sanh/truong-hoc", Scale],
               ["majors", "/so-sanh/nganh", Compass],
@@ -68,7 +69,7 @@ export default function ExploreFrame({ tool, eyebrow, title, description, childr
                 <Icon className="h-3.5 w-3.5" />{toolLabels[key]}
               </Link>
             ))}
-          </div>
+          </ScrollRow>
         </PageHero>
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-7 lg:py-9">
           {children}

@@ -6,7 +6,7 @@ import type { DemoUniversity } from "@/data/admissions-demo";
 
 export function DemoNotice() {
   return (
-    <aside className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-[#ecd5a8] bg-[#fff8e9] px-3 py-2 text-xs text-[#765f35]" role="note" data-testid="notice-demo-data">
+    <aside className="mb-5 hidden sm:flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-[#ecd5a8] bg-[#fff8e9] px-3 py-2 text-xs text-[#765f35]" role="note" data-testid="notice-demo-data">
       <DemoTag /><span>Nội dung giả lập, chưa xác minh; không dùng để quyết định tuyển sinh.</span>
     </aside>
   );
@@ -25,7 +25,7 @@ export function DemoShell({ title, eyebrow, description, children }: { title: st
         eyebrow={`${eyebrow} · Tuyển sinh 2026`}
         title={title}
         description={description}
-        aside={<DemoTag />}
+        aside={<span className="hidden sm:block"><DemoTag /></span>}
       />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-7 sm:py-8"><DemoNotice />{children}</div>
     </div>

@@ -9,6 +9,7 @@ import { BLOG_CATEGORIES, BLOG_MENU_ITEMS, sortedPosts } from "@/data/blog";
 import { useMeta } from "@/recruitment/api";
 import { TOOLS_MENU_ITEMS } from "@/data/tools";
 import AdmissionsDataMode from "@/components/AdmissionsDataMode";
+import MobileTabBar from "@/components/layout/MobileTabBar";
 import SignInGate from "@/components/auth/SignInGate";
 import { isAdmissionsDemoPath } from "@/pages/admissions-demo/paths";
 import {
@@ -190,6 +191,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="ml-auto flex items-center gap-1 xl:hidden">
+            <Link href="/sign-in" onClick={closeAll} className="mr-1 hidden h-10 items-center gap-1.5 rounded-full bg-[#bd1e46] px-4 text-[13px] font-semibold text-white sm:inline-flex" data-testid="link-tablet-sign-in"><LogIn className="h-4 w-4" /> Đăng nhập</Link>
             <Link href="/search" onClick={closeAll} aria-label="Tìm kiếm" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#333f55] hover:bg-[#f4f5f8]" data-testid="link-mobile-search">
               <Search className="h-5 w-5" />
             </Link>
@@ -204,6 +206,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         )}
       </header>
 
+      <MobileTabBar location={location} onNavigate={closeAll} />
       <SignInGate />
       <main className="flex-1">
         {website.isError && <p role="status" className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">Chưa tải được nội dung website đã xuất bản. Đang hiển thị cấu hình gốc.</p>}
@@ -217,47 +220,58 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-[#ff8aa2]/10 blur-3xl" />
           <p className="cc-accent absolute -bottom-10 right-4 select-none text-[160px] leading-none text-white/[.03] sm:text-[220px]">CareerConnect</p>
         </div>
-        <div className="mx-auto max-w-[1200px] px-5 pt-10 sm:px-8 lg:pt-14">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-[28px] border border-white/10 bg-gradient-to-r from-[#bd1e46]/25 via-white/[.04] to-[#ffa93e]/10 p-6 backdrop-blur sm:flex-row sm:items-center sm:p-8">
+        <div className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-8 sm:pt-10 lg:pt-14">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-[24px] border border-white/10 bg-gradient-to-r from-[#bd1e46]/25 via-white/[.04] to-[#ffa93e]/10 p-5 backdrop-blur sm:flex-row sm:items-center sm:p-8">
             <div>
               <p className="font-display text-xl font-bold tracking-[-.02em] text-white sm:text-2xl">Bước tiếp theo của bạn <span className="cc-accent text-[#ff8aa2]">bắt đầu từ đây</span></p>
               <p className="mt-1 text-sm text-[#aab6cc]">Tạo hồ sơ một lần, dùng cho cả thực tập, việc làm và cơ hội từ trường của bạn.</p>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              <Link href="/viec-lam" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0b1220] transition hover:-translate-y-0.5">Tìm việc ngay</Link>
-              <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">Tạo hồ sơ miễn phí</Link>
+            <div className="grid w-full shrink-0 grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:gap-3">
+              <Link href="/viec-lam" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0b1220] transition hover:-translate-y-0.5">Tìm việc ngay</Link>
+              <Link href="/sign-up" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/25 px-3 sm:px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">Tạo hồ sơ miễn phí</Link>
             </div>
           </div>
         </div>
-        <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 lg:py-14">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-9 border-b border-white/10 pb-9 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
-            <div className="col-span-2 lg:col-span-1">
+        <div className="mx-auto max-w-[1200px] px-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-8 sm:px-8 sm:pt-10 lg:py-14">
+          <div className="grid gap-x-6 border-b border-white/10 pb-5 sm:grid-cols-2 sm:gap-y-9 sm:pb-9 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+            <div className="pb-6 sm:col-span-2 sm:pb-0 lg:col-span-1">
               <Link href="/" className="inline-flex items-center gap-2 font-display text-sm font-bold text-white" data-testid="link-footer-home">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#d22a55] to-[#8e1a3b] text-white shadow-lg shadow-blue-900/50"><BriefcaseBusiness className="h-4 w-4" /></span>
                 <span>Career<span className="text-[#f15b78]">Connect</span><span className="font-medium text-white/50">.vn</span></span>
               </Link>
               <p className="mt-4 max-w-sm text-xs leading-6">{website.data?.document.footer.intro ?? "CareerConnect.vn — nền tảng kết nối việc làm, thực tập và tuyển sinh."}</p>
-              <div className="mt-4 space-y-2 text-xs">
-                <a href="tel:19000000" className="flex items-center gap-2 hover:text-[#bd1e46]"><Phone className="h-3.5 w-3.5" />1900 0000</a>
-                <a href="mailto:lienhe@careerconnect.vn" className="flex items-center gap-2 hover:text-[#bd1e46]"><Mail className="h-3.5 w-3.5" />lienhe@careerconnect.vn</a>
-                <span className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5" />Hà Nội, Việt Nam</span>
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[13px] lg:block lg:space-y-2 lg:text-xs">
+                <a href="tel:19000000" className="flex items-center gap-2 py-1.5 hover:text-white lg:py-0"><Phone className="h-3.5 w-3.5" />1900 0000</a>
+                <a href="mailto:lienhe@careerconnect.vn" className="flex items-center gap-2 py-1.5 hover:text-white lg:py-0"><Mail className="h-3.5 w-3.5" />lienhe@careerconnect.vn</a>
+                <span className="flex items-center gap-2 py-1.5 lg:py-0"><MapPin className="h-3.5 w-3.5" />Hà Nội, Việt Nam</span>
               </div>
             </div>
             {FOOTER_COLUMNS.map((column) => (
-              <div key={column.title}>
-                <h2 className="text-xs font-bold text-white">{column.title}</h2>
-                <ul className="mt-3 space-y-2">
-                  {column.links.map((item) => <li key={item.label}><Link href={item.href} className="text-xs leading-5 text-[#c4ccda] transition hover:text-white">{item.label}</Link></li>)}
-                </ul>
-              </div>
+              <FooterColumn key={column.title} title={column.title} links={column.links} />
             ))}
           </div>
           <div className="flex flex-col gap-2 pt-5 text-[11px] sm:flex-row sm:items-center sm:justify-between">
             <span>{website.data?.document.footer.copyright ?? "© 2026 CareerConnect.vn"}. Bảo lưu mọi quyền.</span>
-            <nav aria-label="Chính sách" className="flex flex-wrap gap-x-4 gap-y-1">{[["Giới thiệu", "/gioi-thieu"], ["Liên hệ", "/lien-he"], ["Hỏi đáp", "/hoi-dap"], ["Tìm việc an toàn", "/tim-viec-an-toan"], ["Quy chế hoạt động", "/quy-che-hoat-dong"], ["Điều khoản sử dụng", "/dieu-khoan-su-dung"], ["Chính sách bảo mật", "/chinh-sach-bao-mat"]].map(([label, href]) => <Link key={href} href={href} className="hover:text-white">{label}</Link>)}</nav>
+            <nav aria-label="Chính sách" className="flex flex-wrap gap-x-4 [&>a]:py-1.5 sm:gap-y-1 sm:[&>a]:py-0">{[["Giới thiệu", "/gioi-thieu"], ["Liên hệ", "/lien-he"], ["Hỏi đáp", "/hoi-dap"], ["Tìm việc an toàn", "/tim-viec-an-toan"], ["Quy chế hoạt động", "/quy-che-hoat-dong"], ["Điều khoản sử dụng", "/dieu-khoan-su-dung"], ["Chính sách bảo mật", "/chinh-sach-bao-mat"]].map(([label, href]) => <Link key={href} href={href} className="hover:text-white">{label}</Link>)}</nav>
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+/** Footer links: a tap-to-open list on phones (four long lists would be a screen and a half), always open from tablets up. */
+function FooterColumn({ title, links }: { title: string; links: Array<{ label: string; href: string }> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-t border-white/10 sm:border-0">
+      <h2 className="hidden text-xs font-bold text-white sm:block">{title}</h2>
+      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="flex min-h-12 w-full items-center justify-between text-left text-sm font-bold text-white sm:hidden">
+        {title}<ChevronDown className={`h-4 w-4 opacity-60 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+      <ul className={`${open ? "block" : "hidden"} pb-3 sm:mt-3 sm:block sm:space-y-2 sm:pb-0`}>
+        {links.map((item) => <li key={item.label}><Link href={item.href} className="block py-2 text-[13px] leading-5 text-[#c4ccda] transition hover:text-white sm:inline sm:py-0 sm:text-xs">{item.label}</Link></li>)}
+      </ul>
     </div>
   );
 }
@@ -346,7 +360,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
 }) {
   return (
     <div className="fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col border-t border-[#e8eaf0] bg-white xl:hidden" data-testid="mobile-menu-panel">
-      <div className="flex-1 overflow-y-auto px-4 pb-6 pt-4">
+      <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-4">
         <Link href="/search" onClick={onNavigate} className="flex items-center gap-2.5 rounded-full border border-[#e3e6ec] bg-[#f7f8fa] px-4 py-3 text-sm text-[#7d8797]" data-testid="link-mobile-search-bar">
           <Search className="h-4 w-4 text-[#bd1e46]" /> Tìm việc làm, công ty, trường học…
         </Link>
@@ -428,7 +442,7 @@ function MobileMenu({ menus, active, openGroup, onToggleGroup, onNavigate }: {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 border-t border-[#eceef2] bg-white px-4 py-3 shadow-[0_-8px_20px_-16px_rgba(20,31,52,.4)]">
+      <div className="grid grid-cols-2 gap-2 border-t border-[#eceef2] bg-white px-4 pb-[calc(.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_20px_-16px_rgba(20,31,52,.4)]">
         <Link href="/sign-in" onClick={onNavigate} className="rounded-full border border-[#dfe2e9] py-2.5 text-center text-sm font-semibold text-[#3c475b]" data-testid="link-mobile-sign-in">Đăng nhập</Link>
         <Link href="/sign-up" onClick={onNavigate} className="rounded-full bg-[#bd1e46] py-2.5 text-center text-sm font-semibold text-white" data-testid="link-mobile-sign-up">Đăng ký</Link>
       </div>

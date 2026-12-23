@@ -22,13 +22,13 @@ export function DetailHero({ crumbs, logo, title, subtitle, chips = [], actions,
 }) {
   return (
     <PageHero compact containerClassName={DETAIL_CONTAINER} crumbs={crumbs} testId="detail-hero"
-      title={<span className="flex items-start gap-4">{logo && <span className="shrink-0 rounded-2xl bg-white p-1">{logo}</span>}<span className="block pt-1 text-[24px] leading-tight sm:text-[32px]">{title}</span></span>}
+      title={<span className="flex items-center gap-3 sm:items-start sm:gap-4">{logo && <span className="shrink-0 rounded-2xl bg-white p-1">{logo}</span>}<span className="block min-w-0 text-[21px] sm:pt-1 leading-tight sm:text-[32px]">{title}</span></span>}
       description={subtitle ? <div className={logo ? "sm:pl-[72px]" : ""}>{subtitle}</div> : undefined}
     >
       {chips.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {chips.map(({ icon: ChipIcon, label, tone }, index) => (
-            <li key={index} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold ${tone === "brand" ? "bg-[#c51e4b] text-white" : "bg-white/10 text-white/90"}`}>
+            <li key={index} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] sm:px-3 sm:py-1.5 sm:text-[13px] font-semibold ${tone === "brand" ? "bg-[#c51e4b] text-white" : "bg-white/10 text-white/90"}`}>
               <ChipIcon className="h-4 w-4" />{label}
             </li>
           ))}
@@ -103,7 +103,7 @@ export function SideCard({ title, children }: { title: string; children: ReactNo
 /** Bottom bar on phones so the main action is always one tap away. */
 export function MobileActionBar({ children }: { children: ReactNode }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[#e6e8ed] bg-white/95 px-4 py-3 shadow-[0_-8px_20px_-16px_rgba(20,31,52,.4)] backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[#e6e8ed] bg-white/95 px-4 pb-[calc(.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_20px_-16px_rgba(20,31,52,.4)] backdrop-blur lg:hidden">
       {children}
     </div>
   );

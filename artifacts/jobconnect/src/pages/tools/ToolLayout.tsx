@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { ChevronRight, Info } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
 import PageHero from "@/components/public/PageHero";
+import ScrollRow from "@/components/public/ScrollRow";
 import { TOOLS_MENU_ITEMS } from "@/data/tools";
 
 export function usePageTitle(title: string) {
@@ -31,16 +32,16 @@ export function ToolTabs() {
   const isActive = (href: string) => location === href || location.startsWith(`${href}/`) || (href.endsWith("trac-nghiem-tinh-cach") && location.startsWith("/cong-cu/trac-nghiem/"));
   return (
     <div className="border-b border-[#e7e9ee] bg-white">
-      <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 sm:px-8" data-testid="tool-tabs">
+      <ScrollRow nowrap className="mx-auto max-w-7xl gap-1 px-3 sm:px-8" data-testid="tool-tabs">
         <TabLink href="/cong-cu" active={location === "/cong-cu"}>Tất cả công cụ</TabLink>
         {TOOLS_MENU_ITEMS.map(item => { const href = item.href ?? item.children![0].href!; return <TabLink key={item.id} href={href} active={isActive(href)}>{item.label}</TabLink>; })}
-      </div>
+      </ScrollRow>
     </div>
   );
 }
 
 function TabLink({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
-  return <Link href={href} className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-semibold transition ${active ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#4a556b] hover:text-[#bd1e46]"}`}>{children}</Link>;
+  return <Link href={href} aria-current={active ? "page" : undefined} className={`whitespace-nowrap border-b-2 px-3 py-3 text-[13px] font-semibold transition ${active ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#4a556b] hover:text-[#bd1e46]"}`}>{children}</Link>;
 }
 
 export function ToolPage({ title, description, crumbs, children, hero }: { title: string; description: string; crumbs: { label: string; href?: string }[]; children: ReactNode; hero?: ReactNode }) {
@@ -57,7 +58,7 @@ export function ToolPage({ title, description, crumbs, children, hero }: { title
       </PageHero>
       <ToolTabs />
       <div className="cc-mesh">
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">{children}</div>
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-10">{children}</div>
       </div>
     </PublicLayout>
   );
