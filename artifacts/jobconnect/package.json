@@ -10,6 +10,7 @@
     "test:school-admin": "node --test src/components/layout/school-admin-navigation.test.js src/pages/school-admin/school-admin-dashboard-policy.test.js src/pages/school-admin/organization-import-utils.test.js src/lib/school-portal-preview.test.ts",
     "test:homepage": "node --test src/pages/home-content.test.ts",
     "test:navigation": "node --test src/lib/header-navigation.test.ts src/lib/auth-gate.test.ts",
+    "test:facebook-groups": "node --test src/recruitment/group-detect.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

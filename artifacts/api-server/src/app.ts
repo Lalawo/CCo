@@ -13,6 +13,7 @@ import {
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
 import { apiSecurityMiddleware } from "./middlewares/apiSecurity";
+import { withPostingMeta } from "./recruitment/share-card";
 
 const app: Express = express();
 
@@ -96,14 +97,19 @@ if (staticDir && existsSync(path.join(staticDir, "index.html"))) {
     "<head>",
     `<head><script>window.__CCO_ENV__=${runtimeEnv}</script>`,
   );
-  app.get(/^\/(?!api(?:\/|$)).*/, (req, res) => {
+  app.get(/^\/(?!api(?:\/|$)).*/, async (req, res) => {
     // A missing fingerprinted file must not come back as the page shell.
     if (req.path.startsWith("/assets/")) {
       res.status(404).type("text/plain").send("Not found");
       return;
     }
     res.setHeader("Cache-Control", "no-cache");
-    res.type("html").send(indexHtml);
+    // Facebook and Zalo do not run scripts, so a posting's preview has to be in the page itself.
+    const html = await withPostingMeta(indexHtml, req.path).catch((err) => {
+      logger.error({ err }, "posting preview tags failed");
+      return indexHtml;
+    });
+    res.type("html").send(html);
   });
 }
 
