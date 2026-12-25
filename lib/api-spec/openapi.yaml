@@ -1463,6 +1463,30 @@ paths:
                 $ref: "#/components/schemas/Company"
         "404":
           description: Not found
+    put:
+      operationId: updateCompany
+      tags: [companies]
+      summary: Update company profile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "404":
+          description: Not found
 
   /admin/companies/{id}/review:
     post:
@@ -1497,30 +1521,6 @@ paths:
           description: Company not found
         "409":
           description: Company registration is no longer awaiting review
-    put:
-      operationId: updateCompany
-      tags: [companies]
-      summary: Update company profile
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema: { type: integer }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CompanyInput"
-      responses:
-        "200":
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Company"
-        "404":
-          description: Not found
 
   # ─── Schools ─────────────────────────────────────────────────────────────────
   /schools:
@@ -2462,7 +2462,8 @@ components:
         province: { type: string }
         address: { type: ["string", "null"] }
         website: { type: string }
-        logo: { type: string }
+        logo: { type: ["string", "null"] }
+        coverImage: { type: ["string", "null"] }
         description: { type: string }
         size: { type: string }
         establishedYear: { type: ["string", "null"] }
@@ -2857,7 +2858,7 @@ components:
         province: { type: string }
         address: { type: ["string", "null"] }
         website: { type: string }
-        logo: { type: string }
+        logo: { type: ["string", "null"] }
         coverImage: { type: ["string", "null"] }
         description: { type: string }
         type: { type: string }

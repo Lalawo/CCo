@@ -3295,7 +3295,8 @@ export const CreateCompanyBody = zod.object({
   "province": zod.string(),
   "address": zod.string().nullish(),
   "website": zod.string().optional(),
-  "logo": zod.string().optional(),
+  "logo": zod.string().nullish(),
+  "coverImage": zod.string().nullish(),
   "description": zod.string(),
   "size": zod.string(),
   "establishedYear": zod.string().nullish(),
@@ -3359,36 +3360,6 @@ export const GetCompanyResponse = zod.object({
 
 
 /**
- * @summary Review a company registration and notify its contact
- */
-
-
-
-export const ReviewCompanyRegistrationParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
-})
-
-export const reviewCompanyRegistrationBodyReasonMax = 1000;
-
-
-
-export const ReviewCompanyRegistrationBody = zod.object({
-  "decision": zod.enum(['approved', 'changes_requested', 'rejected']),
-  "reason": zod.string().max(reviewCompanyRegistrationBodyReasonMax).optional()
-})
-
-export const ReviewCompanyRegistrationResponse = zod.object({
-  "id": zod.number().int(),
-  "status": zod.string(),
-  "reviewDecision": zod.enum(['approved', 'changes_requested', 'rejected']),
-  "reviewNote": zod.string().nullable(),
-  "reviewedAt": zod.coerce.date(),
-  "emailDelivery": zod.enum(['sent', 'not_configured', 'failed', 'skipped']),
-  "message": zod.string()
-})
-
-
-/**
  * @summary Update company profile
  */
 export const UpdateCompanyParams = zod.object({
@@ -3403,7 +3374,8 @@ export const UpdateCompanyBody = zod.object({
   "province": zod.string(),
   "address": zod.string().nullish(),
   "website": zod.string().optional(),
-  "logo": zod.string().optional(),
+  "logo": zod.string().nullish(),
+  "coverImage": zod.string().nullish(),
   "description": zod.string(),
   "size": zod.string(),
   "establishedYear": zod.string().nullish(),
@@ -3433,6 +3405,36 @@ export const UpdateCompanyResponse = zod.object({
   "status": zod.string(),
   "openJobCount": zod.number().int().optional(),
   "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Review a company registration and notify its contact
+ */
+
+
+
+export const ReviewCompanyRegistrationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const reviewCompanyRegistrationBodyReasonMax = 1000;
+
+
+
+export const ReviewCompanyRegistrationBody = zod.object({
+  "decision": zod.enum(['approved', 'changes_requested', 'rejected']),
+  "reason": zod.string().max(reviewCompanyRegistrationBodyReasonMax).optional()
+})
+
+export const ReviewCompanyRegistrationResponse = zod.object({
+  "id": zod.number().int(),
+  "status": zod.string(),
+  "reviewDecision": zod.enum(['approved', 'changes_requested', 'rejected']),
+  "reviewNote": zod.string().nullable(),
+  "reviewedAt": zod.coerce.date(),
+  "emailDelivery": zod.enum(['sent', 'not_configured', 'failed', 'skipped']),
+  "message": zod.string()
 })
 
 
@@ -3485,7 +3487,7 @@ export const CreateSchoolBody = zod.object({
   "province": zod.string(),
   "address": zod.string().nullish(),
   "website": zod.string().optional(),
-  "logo": zod.string().optional(),
+  "logo": zod.string().nullish(),
   "coverImage": zod.string().nullish(),
   "description": zod.string(),
   "type": zod.string(),
@@ -3582,7 +3584,7 @@ export const UpdateSchoolBody = zod.object({
   "province": zod.string(),
   "address": zod.string().nullish(),
   "website": zod.string().optional(),
-  "logo": zod.string().optional(),
+  "logo": zod.string().nullish(),
   "coverImage": zod.string().nullish(),
   "description": zod.string(),
   "type": zod.string(),

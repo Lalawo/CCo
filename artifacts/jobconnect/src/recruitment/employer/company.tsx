@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from "react";
 import { AlertTriangle, Building2, Clock } from "lucide-react";
 import { Link } from "wouter";
+import ImageInput, { isImageAddress } from "@/components/ImageInput";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useCompanyProfile, useEmployerActions, useMeta, type Me, type OwnerRef } from "../api";
@@ -73,7 +74,7 @@ export function CompanyOnboarding() {
   const { data: meta } = useMeta();
   const actions = useEmployerActions(0);
   const { toast } = useToast();
-  const [form, setForm] = useState({ name: "", taxCode: "", industry: "", province: "", size: "", website: "", address: "", contactPhone: "", description: "" });
+  const [form, setForm] = useState({ name: "", taxCode: "", industry: "", province: "", size: "", website: "", address: "", contactPhone: "", description: "", logo: "", coverImage: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm({ ...form, [key]: e.target.value });
 
@@ -87,9 +88,10 @@ export function CompanyOnboarding() {
     if (!form.size) problems.size = "Chọn quy mô.";
     if (form.description.trim().length < 20) problems.description = "Giới thiệu tối thiểu 20 ký tự.";
     if (form.website && !/^https?:\/\/.+\..+/.test(form.website)) problems.website = "Website cần bắt đầu bằng http:// hoặc https://";
+    for (const key of ["logo", "coverImage"] as const) if (form[key] && !isImageAddress(form[key])) problems[key] = "Chọn ảnh từ máy hoặc dán đường dẫn bắt đầu bằng https://";
     setErrors(problems);
     if (Object.keys(problems).length) return;
-    actions.registerCompany.mutate({ ...form, taxCode: form.taxCode.trim(), website: form.website || null, address: form.address || null, contactPhone: form.contactPhone || null }, {
+    actions.registerCompany.mutate({ ...form, taxCode: form.taxCode.trim(), website: form.website || null, address: form.address || null, contactPhone: form.contactPhone || null, logo: form.logo || null, coverImage: form.coverImage || null }, {
       onSuccess: () => toast({ title: "Đã gửi hồ sơ doanh nghiệp", description: "Bạn có thể bắt đầu soạn tin tuyển dụng ngay." }),
       onError: (err) => toast({ title: "Chưa đăng ký được doanh nghiệp", description: err.message, variant: "destructive" }),
     });
@@ -112,6 +114,11 @@ export function CompanyOnboarding() {
         <Field label="Điện thoại liên hệ"><input className={inputClass} value={form.contactPhone} onChange={set("contactPhone")} inputMode="tel" /></Field>
       </div>
       <div className="mt-3"><Field label="Giới thiệu doanh nghiệp" required error={errors.description}><textarea rows={4} className={inputClass} value={form.description} onChange={set("description")} maxLength={5000} /></Field></div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <ImageInput kind="logo" label="Logo doanh nghiệp" value={form.logo} onChange={(logo) => setForm((f) => ({ ...f, logo }))} error={errors.logo} />
+        <ImageInput kind="cover" label="Ảnh bìa" value={form.coverImage} onChange={(coverImage) => setForm((f) => ({ ...f, coverImage }))} error={errors.coverImage} />
+      </div>
+      <p className="mt-2 text-xs text-slate-500">Logo và ảnh bìa hiện trên trang công ty, danh sách doanh nghiệp và mọi tin tuyển dụng của bạn.</p>
       <Button type="submit" className="mt-4 w-full" disabled={actions.registerCompany.isPending}>{actions.registerCompany.isPending ? "Đang gửi…" : "Đăng ký doanh nghiệp"}</Button>
     </form>
   );

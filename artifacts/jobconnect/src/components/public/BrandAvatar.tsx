@@ -26,10 +26,10 @@ export function brandColors(name: string) {
 export default function BrandAvatar({ name, src, kind = "company", label, className = "h-14 w-14", rounded = "rounded-2xl" }: {
   name: string; src?: string | null; kind?: "company" | "school"; label?: string; className?: string; rounded?: string;
 }) {
-  const [broken, setBroken] = useState(false);
-  if (src && !broken) {
+  const [broken, setBroken] = useState("");
+  if (src && broken !== src) {
     return <span className={`${className} ${rounded} flex shrink-0 items-center justify-center overflow-hidden border border-black/5 bg-white shadow-sm`}>
-      <img src={src} alt={`Logo ${name}`} loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-contain p-1.5" />
+      <img src={src} alt={`Logo ${name}`} loading="lazy" onError={() => setBroken(src)} className="h-full w-full object-contain p-1.5" />
     </span>;
   }
   const seed = hash(name);

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { BadgeCheck, ExternalLink, Star, Users } from "lucide-react";
 import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
+import ImageInput, { isImageAddress } from "@/components/ImageInput";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useCompanyProfile, useEmployerActions, useMeta, type CompanyProfile, type CompanyProfileInput } from "../api";
@@ -46,7 +47,7 @@ function Content() {
     if (!f.size) problems.size = "Chọn quy mô.";
     if (f.description.trim().length < 20) problems.description = "Giới thiệu tối thiểu 20 ký tự.";
     if (f.website && !/^https?:\/\/.+\..+/.test(f.website)) problems.website = "Website cần bắt đầu bằng http:// hoặc https://";
-    for (const key of ["logo", "coverImage"] as const) if (f[key] && !/^https:\/\/.+\..+/.test(f[key]) && !(key === "logo" && /^\/logos\/[a-z0-9/-]+\.png$/.test(f[key]))) problems[key] = "Dán đường dẫn ảnh bắt đầu bằng https://";
+    for (const key of ["logo", "coverImage"] as const) if (f[key] && !isImageAddress(f[key])) problems[key] = "Chọn ảnh từ máy hoặc dán đường dẫn bắt đầu bằng https://";
     if (f.establishedYear && !/^(18|19|20)\d{2}$/.test(f.establishedYear)) problems.establishedYear = "Năm gồm 4 chữ số.";
     if (f.contactPhone && !/^[0-9+\s().-]{8,20}$/.test(f.contactPhone)) problems.contactPhone = "Số điện thoại không hợp lệ.";
     if (f.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.contactEmail)) problems.contactEmail = "Email không hợp lệ.";
@@ -98,11 +99,11 @@ function Content() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="mb-3 font-bold text-slate-900">Hình ảnh</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Đường dẫn logo" error={errors.logo} hint="Ảnh vuông, nền sáng, tối thiểu 200×200."><input className={inputClass} inputMode="url" placeholder="https://" {...input("logo")} /></Field>
-          <Field label="Đường dẫn ảnh bìa" error={errors.coverImage} hint="Tỷ lệ ngang khoảng 4:1."><input className={inputClass} inputMode="url" placeholder="https://" {...input("coverImage")} /></Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <ImageInput kind="logo" label="Logo" value={form.logo} disabled={!editable} error={errors.logo} onChange={(logo) => setForm((f) => f && { ...f, logo })} />
+          <ImageInput kind="cover" label="Ảnh bìa" value={form.coverImage} disabled={!editable} error={errors.coverImage} onChange={(coverImage) => setForm((f) => f && { ...f, coverImage })} />
         </div>
-        {form.coverImage && /^https:\/\//.test(form.coverImage) && <img src={form.coverImage} alt="Ảnh bìa xem trước" className="mt-3 h-32 w-full rounded-xl object-cover" />}
+        <p className="mt-3 text-xs text-slate-500">Bấm Lưu hồ sơ để cập nhật trang công ty, danh sách doanh nghiệp và mọi tin tuyển dụng.</p>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">

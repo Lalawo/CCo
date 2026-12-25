@@ -36,7 +36,7 @@ Tin đang hiển thị → Tạm ẩn / Đóng / Hết hạn (tự động) → 
 | EMP-03 | Mã số thuế không tự đổi được | Gửi mã số thuế khác trong yêu cầu sửa thì giá trị cũ được giữ | Đạt | T1 |
 | EMP-04 | Đường dẫn website, logo phải an toàn | `javascript:` và giao thức lạ bị từ chối 400 | Đạt | T1 |
 | EMP-05 | Biết lý do khi hồ sơ cần bổ sung hoặc bị từ chối | Banner hiện ghi chú của người duyệt; lưu hồ sơ gửi xét duyệt lại | Một phần | API trong T1; banner chưa chạy thử phiên thật |
-| EMP-06 | Tải ảnh logo trực tiếp | Chọn tệp ảnh, hệ thống lưu và trả đường dẫn | Chưa có | Hiện dán đường dẫn https. GAP-08 |
+| EMP-06 | Tải ảnh logo, ảnh bìa trực tiếp | Chọn tệp ảnh khi đăng ký hoặc trong hồ sơ; hệ thống lưu, trả đường dẫn và hiện ở trang công ty, danh sách, tin tuyển dụng, trang quản trị; tệp không phải ảnh bị từ chối | Đạt | T1 |
 | EMP-07 | Soạn tin với đủ trường và kiểm tra hợp lệ | Thiếu tiêu đề, mô tả, yêu cầu, lương sai thứ tự, hạn quá khứ đều bị chặn kèm thông báo tiếng Việt | Đạt | T1 |
 | EMP-08 | Lưu nháp trước khi đăng | Tin mới luôn ở trạng thái Nháp và không công khai | Đạt | T1 |
 | EMP-09 | Xem trước và gợi ý chất lượng | Form có khung xem trước và 7 gợi ý (lương cụ thể, độ dài mô tả, kỹ năng...) tính từ nội dung đã nhập | Một phần | Có mã; chưa chạy thử phiên thật |

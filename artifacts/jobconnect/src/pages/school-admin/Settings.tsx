@@ -18,6 +18,7 @@ import SchoolAccessGate from "@/components/school-admin/SchoolAccessGate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import ImageInput, { isImageAddress } from "@/components/ImageInput";
 import { Form } from "@/components/ui/form";
 import { useSchoolAdminSchool } from "@/hooks/use-school-admin-school";
 import SchoolOrganizationRecords from "@/pages/school-admin/SchoolOrganizationRecords";
@@ -284,6 +285,10 @@ export default function SchoolAdminSettings() {
       form.setError("verificationSource", { message: "Cần ghi nguồn tham chiếu trước khi xác minh hồ sơ." });
       return;
     }
+    // An address saved long ago may be in an older form; only a new one is checked.
+    const wrong = (["logo", "coverImage"] as const).filter((key) => values[key] && values[key] !== (currentProfile?.[key] ?? "") && !isImageAddress(values[key]));
+    for (const key of wrong) form.setError(key, { message: "Chọn ảnh từ máy hoặc dán đường dẫn bắt đầu bằng https://" });
+    if (wrong.length) return;
     setSaveSucceeded(false);
     try {
       const updated = await updateProfile.mutateAsync({
@@ -293,6 +298,7 @@ export default function SchoolAdminSettings() {
       reset(toFormValues(updated));
       queryClient.setQueryData(getGetSchoolProfileQueryKey(schoolId), updated);
       await queryClient.invalidateQueries({ queryKey: getGetSchoolProfileQueryKey(schoolId) });
+      await queryClient.invalidateQueries({ queryKey: ["education", "me", "school"] }); // logo in the menu
       setSaveSucceeded(true);
     } catch {
       setSaveSucceeded(false);
@@ -381,8 +387,8 @@ export default function SchoolAdminSettings() {
                     <div className="pointer-events-none absolute -right-2 -top-12 h-40 w-40 rounded-full border-[1px] border-[#d5e6e1]" />
                     <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
                       <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-[22px] border border-[#c7ddd6] bg-white text-xl font-bold tracking-wide text-[#24736b] shadow-sm">
-                        {currentProfile.logo ? (
-                          <img src={currentProfile.logo} alt={`Logo ${schoolName}`} className="h-full w-full object-contain" data-testid="img-school-logo" />
+                        {form.watch("logo") ? (
+                          <img src={form.watch("logo")} alt={`Logo ${schoolName}`} className="h-full w-full object-contain" data-testid="img-school-logo" />
                         ) : monogram}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -466,9 +472,11 @@ export default function SchoolAdminSettings() {
                             <Field label="Địa chỉ" name="address" register={register} error={errors.address?.message} placeholder="Số nhà, đường, quận/huyện" maxLength={500} />
                           </div>
                           <Field label="Website chính thức" name="website" register={register} error={errors.website?.message} placeholder="https://..." inputMode="url" maxLength={300} />
-                          <Field label="Đường dẫn logo" name="logo" register={register} error={errors.logo?.message} placeholder="https://..." inputMode="url" maxLength={1000} />
-                          <div className="sm:col-span-2">
-                            <Field label="Ảnh trường (khuôn viên, cổng trường)" name="coverImage" register={register} error={errors.coverImage?.message} placeholder="https://... ảnh ngang, tối thiểu 1200×600" inputMode="url" maxLength={1000} />
+                          <ImageInput kind="logo" label="Logo trường" value={form.watch("logo")} disabled={isDemoPreview || !canEditProfile} error={errors.logo?.message}
+                            onChange={(value) => form.setValue("logo", value, { shouldDirty: true })} />
+                          <div>
+                            <ImageInput kind="cover" label="Ảnh trường (khuôn viên, cổng trường)" value={form.watch("coverImage")} disabled={isDemoPreview || !canEditProfile} error={errors.coverImage?.message}
+                              onChange={(value) => form.setValue("coverImage", value, { shouldDirty: true })} />
                             <p className="mt-1.5 text-xs text-[#788a8e]">Ảnh hiện dưới logo trên thẻ trường ở trang Trường học. Chưa có ảnh thì hệ thống vẽ hình minh họa theo tên trường.</p>
                           </div>
                         </div>

@@ -3,6 +3,7 @@ import { Router } from "express";
 import { z } from "zod/v4";
 import { auditLogsTable, db, notificationsTable, schoolAccessRequestsTable, schoolMembershipsTable, schoolsTable, usersTable } from "@workspace/db";
 import { HttpError, idParam, parse, plainText } from "./http";
+import { imageAddress } from "./image-routes";
 import { userOf, type createAuth } from "./identity";
 
 const r = schoolAccessRequestsTable;
@@ -13,6 +14,7 @@ const requestBody = z.object({
   position: line(2, 120),
   phone: z.string().trim().regex(/^[0-9+\s().-]{8,20}$/),
   note: z.string().trim().max(1000).transform(plainText).nullable().optional(),
+  logo: imageAddress.nullable().optional(), coverImage: imageAddress.nullable().optional(),
 });
 
 /** Mounted inside the signed-in /me router. A request never grants anything by itself. */
@@ -60,6 +62,7 @@ export function schoolAccessAdminRoutes(auth: ReturnType<typeof createAuth>): Ro
     res.json(await db.select({
       id: r.id, schoolId: r.schoolId, schoolName: schoolsTable.name, schoolWebsite: schoolsTable.website, fullName: usersTable.fullName, email: usersTable.email,
       position: r.position, phone: r.phone, note: r.note, createdAt: r.createdAt,
+      logo: r.logo, coverImage: r.coverImage, schoolLogo: schoolsTable.logo, schoolCoverImage: schoolsTable.coverImage,
     }).from(r).innerJoin(schoolsTable, eq(schoolsTable.id, r.schoolId)).innerJoin(usersTable, eq(usersTable.id, r.userId))
       .where(eq(r.status, "pending")).orderBy(r.createdAt).limit(100));
   });
@@ -82,6 +85,10 @@ export function schoolAccessAdminRoutes(auth: ReturnType<typeof createAuth>): Ro
           .from(schoolMembershipsTable).where(eq(schoolMembershipsTable.userId, user.authId));
         if (existing.some((m) => m.schoolId !== row.schoolId || PLATFORM_ADMIN_ROLES.includes(m.role))) throw new HttpError(409, "Tài khoản này đã có quyền ở nơi khác.");
         await tx.insert(schoolMembershipsTable).values({ userId: user.authId, schoolId: row.schoolId, role: "SCHOOL_ADMIN" }).onConflictDoNothing();
+        // Pictures sent with the request only fill gaps; the new admin can change the rest on the profile page.
+        if (row.logo || row.coverImage) await tx.update(schoolsTable).set({
+          logo: sql`coalesce(nullif(${schoolsTable.logo}, ''), ${row.logo})`, coverImage: sql`coalesce(nullif(${schoolsTable.coverImage}, ''), ${row.coverImage})`,
+        }).where(eq(schoolsTable.id, row.schoolId));
         // Requests from other people for the same school stay in the queue: a school may have several admins.
       }
       await tx.insert(auditLogsTable).values({

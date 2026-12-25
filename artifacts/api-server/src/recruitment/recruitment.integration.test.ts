@@ -458,6 +458,47 @@ test("a school account gets access only after a platform admin approves it", { s
   assert.equal((await call("GET", "/v2/me/school-access", "truong")).body.hasAccess, true);
 });
 
+test("logos and covers uploaded at registration appear wherever the company or school is shown", { skip: !url }, async () => {
+  const { pool } = await import("@workspace/db");
+  const send = async (body: Uint8Array | string, as?: string) => {
+    const response = await fetch(`${base}/v2/images`, { method: "POST", headers: { "content-type": "application/octet-stream", ...(as ? { "x-test-user": as } : {}) }, body });
+    return { status: response.status, body: await response.json() as Json };
+  };
+  const png = (fill: number) => Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(300, fill)]);
+  assert.equal((await send(png(1))).status, 401);
+  assert.equal((await send("<svg onload='x'></svg>", "anh")).status, 400);
+  assert.equal((await send("{}", "anh")).status, 400);
+  assert.equal((await send(Buffer.concat([png(1), Buffer.alloc(3 * 1024 * 1024)]), "anh")).status, 413);
+  const logo = (await send(png(1), "anh")).body.url as string, cover = (await send(png(2), "anh")).body.url as string;
+  assert.equal((await send(png(1), "khac")).body.url, logo, "the same picture is stored once");
+  const read = await fetch(`${base}${logo.replace(/^\/api/, "")}`);
+  assert.deepEqual([read.status, read.headers.get("content-type"), read.headers.get("x-content-type-options")], [200, "image/png", "nosniff"]);
+  assert.ok(Buffer.from(await read.arrayBuffer()).equals(png(1)));
+  assert.equal((await call("GET", `/v2/images/${"0".repeat(64)}`)).status, 404);
+
+  const profile = { name: "Công ty Có Logo", industry: "CNTT", province: "Hà Nội", size: "10-49", description: "Doanh nghiệp tự đăng ký kèm logo và ảnh bìa." };
+  const register = (extra: Json) => call("POST", "/v2/employer/companies", "anh", { ...profile, taxCode: "9900000077", ...extra });
+  assert.equal((await register({ logo: "javascript:alert(1)" })).status, 400);
+  const { status, body: { id } } = await register({ logo, coverImage: cover });
+  assert.equal(status, 201);
+  assert.equal((await call("GET", "/v2/me", "anh")).body.companies[0].logo, logo, "employer portal");
+  const page = (await call("GET", `/v2/companies/${id}/profile`)).body;
+  assert.deepEqual([page.logo, page.coverImage], [logo, cover], "public company page");
+  // A logo copied by the job crawler must survive the employer saving the profile.
+  const crawled = `/api/companies/${id}/logo?v=0123456789ab`;
+  assert.equal((await call("PUT", `/v2/employer/companies/${id}`, "anh", { ...profile, logo: crawled, coverImage: null })).body.logo, crawled);
+
+  const { rows: [school] } = await pool.query(`insert into schools(name, province, description, type, cover_image) values ('Trường Có Logo', 'Hà Nội', 'Kiểm thử', 'university', 'https://truong.vn/cu.jpg') returning id`);
+  const asked = await call("POST", "/v2/me/school-access", "truonganh", { schoolId: school.id, position: "Truyền thông", phone: "0901234567", logo, coverImage: cover });
+  assert.equal(asked.status, 201);
+  const current = async () => (await pool.query("select logo, cover_image from schools where id = $1", [school.id])).rows[0];
+  assert.equal((await current()).logo, null, "a request changes nothing by itself");
+  const item = (await call("GET", "/admin/recruitment/school-access", "duyet")).body.find((r: Json) => r.id === asked.body.id);
+  assert.deepEqual([item.logo, item.coverImage, item.schoolLogo], [logo, cover, null]);
+  await call("POST", `/admin/recruitment/school-access/${asked.body.id}/decision`, "duyet", { decision: "approved" });
+  assert.deepEqual(await current(), { logo, cover_image: "https://truong.vn/cu.jpg" }, "fills the gap, keeps what is there");
+});
+
 test("an account follows its owner to a new sign-in only when the old one is gone", { skip: !url }, async () => {
   const second = (path: string) => fetch(`${base}${path}`, { headers: { "x-test-user": "truong", "x-test-login": "2" } });
   const before = (await call("GET", "/v2/me", "truong")).body.user.publicId;

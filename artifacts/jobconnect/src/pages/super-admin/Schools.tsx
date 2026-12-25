@@ -8,6 +8,9 @@ import {
 } from "@workspace/api-client-react";
 import type { School as SchoolRecord } from "@workspace/api-client-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
+import ImageInput, { isImageAddress } from "@/components/ImageInput";
+import BrandAvatar from "@/components/public/BrandAvatar";
+import { CompanyCover } from "@/pages/Companies";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +37,7 @@ type SchoolEditForm = {
   address: string; website: string; type: string; ownership: string;
   establishedYear: string; studentCount: string; studentCountNote: string;
   contactName: string; contactPhone: string; faculties: string;
-  businessPartnerships: string; description: string;
+  businessPartnerships: string; description: string; logo: string; coverImage: string;
 };
 type SchoolDetailTab = "profile" | "contacts" | "faculties" | "majors" | "partnerships" | "crm";
 
@@ -42,7 +45,7 @@ const emptyEditForm: SchoolEditForm = {
   name: "", code: "", region: "", taxCode: "", province: "", address: "",
   website: "", type: "", ownership: "", establishedYear: "", studentCount: "",
   studentCountNote: "", contactName: "", contactPhone: "", faculties: "",
-  businessPartnerships: "", description: "",
+  businessPartnerships: "", description: "", logo: "", coverImage: "",
 };
 
 function parseCsvLine(line: string) {
@@ -228,6 +231,7 @@ interface DisplaySchool {
   taxCode: string;
   website: string;
   logo: string;
+  coverImage: string;
   description: string;
   yearEstablished: number | null;
   studentCount: number | null;
@@ -256,6 +260,7 @@ function mapDbSchool(s: SchoolRecord): DisplaySchool {
     taxCode: s.taxCode ?? "Chưa cập nhật",
     website: s.website ?? "",
     logo: s.logo ?? "",
+    coverImage: s.coverImage ?? "",
     description: s.description,
     yearEstablished: s.establishedYear && Number.isFinite(Number(s.establishedYear)) ? Number(s.establishedYear) : null,
     studentCount: s.studentCount ?? null,
@@ -351,6 +356,7 @@ export default function SuperAdminSchools() {
       studentCountNote: raw.studentCountNote ?? "", contactName: raw.contactName ?? "",
       contactPhone: raw.contactPhone ?? "", faculties: raw.faculties ?? "",
       businessPartnerships: raw.businessPartnerships ?? "", description: raw.description,
+      logo: raw.logo ?? "", coverImage: raw.coverImage ?? "",
     });
     setShowEditSchool(true);
   };
@@ -358,6 +364,10 @@ export default function SuperAdminSchools() {
   const submitEditSchool = () => {
     if (!selectedSchool || !editForm.name.trim() || !editForm.province.trim() || !editForm.description.trim()) {
       toast({ title: "Thiếu thông tin bắt buộc", description: "Tên trường, tỉnh/thành và giới thiệu không được để trống.", variant: "destructive" });
+      return;
+    }
+    if ((["logo", "coverImage"] as const).some((key) => editForm[key] && editForm[key] !== selectedSchool[key] && !isImageAddress(editForm[key]))) {
+      toast({ title: "Đường dẫn ảnh chưa đúng", description: "Chọn ảnh từ máy hoặc dán đường dẫn bắt đầu bằng https://", variant: "destructive" });
       return;
     }
     updateSchool.mutate({
@@ -380,6 +390,8 @@ export default function SuperAdminSchools() {
         contactPhone: editForm.contactPhone.trim() || null,
         faculties: editForm.faculties.trim() || null,
         businessPartnerships: editForm.businessPartnerships.trim() || null,
+        logo: editForm.logo || null,
+        coverImage: editForm.coverImage || null,
       },
     });
   };
@@ -516,12 +528,10 @@ export default function SuperAdminSchools() {
 
           {/* Header */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
-            <div className="bg-gradient-to-r from-violet-700 to-purple-700 h-20" />
+            {selectedSchool.coverImage ? <CompanyCover src={selectedSchool.coverImage} name={selectedSchool.name} className="h-36" /> : <div className="bg-gradient-to-r from-violet-700 to-purple-700 h-20" />}
             <div className="px-6 pb-5">
               <div className="flex items-end justify-between -mt-8 mb-4">
-                <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-violet-700 font-extrabold text-lg">
-                  {(selectedSchool.code || selectedSchool.name.slice(0, 1)).slice(0, 3).toUpperCase()}
-                </div>
+                <BrandAvatar name={selectedSchool.name} src={selectedSchool.logo} kind="school" className="relative h-16 w-16" />
                 <div className="flex gap-2 mt-2">
                   <Button variant="outline" size="sm" className="rounded-xl gap-1.5" onClick={openEditSchool}><Edit className="w-3.5 h-3.5" />Chỉnh sửa</Button>
                   <Button size="sm" variant="outline" disabled title="API chưa hỗ trợ quản lý gói">Gói chưa được hỗ trợ</Button>
@@ -727,6 +737,8 @@ export default function SuperAdminSchools() {
                   <button onClick={() => setShowEditSchool(false)} className="p-2 rounded-lg hover:bg-slate-100"><X className="w-5 h-5" /></button>
                 </div>
                 <div className="p-6 overflow-y-auto max-h-[72vh] grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <ImageInput kind="logo" label="Logo trường" value={editForm.logo} onChange={logo => setEditForm(f => ({ ...f, logo }))} />
+                  <ImageInput kind="cover" label="Ảnh trường" value={editForm.coverImage} onChange={coverImage => setEditForm(f => ({ ...f, coverImage }))} />
                   {([
                     ["name","Tên trường *"],["code","Mã trường"],["region","Khu vực"],["taxCode","Mã số thuế"],
                     ["province","Tỉnh/Thành phố *"],["address","Địa chỉ"],["website","Website"],["type","Loại trường"],
@@ -813,7 +825,7 @@ export default function SuperAdminSchools() {
                   <tr key={s.id} className="hover:bg-slate-50/50 transition-colors cursor-pointer" onClick={() => { setSelectedSchool(s); setDetailTab("profile"); }}>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-700 font-bold text-xs shrink-0">{(s.code || s.name.slice(0, 1)).slice(0, 3).toUpperCase()}</div>
+                        <BrandAvatar name={s.name} src={s.logo} kind="school" className="h-9 w-9" rounded="rounded-xl" />
                         <div>
                           <p className="font-semibold text-slate-800">{s.name}</p>
                           <p className="text-xs text-slate-400">{s.province} · {displayStudentCount(s, " SV")}</p>
