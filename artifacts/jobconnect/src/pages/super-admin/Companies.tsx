@@ -1,3 +1,4 @@
+import { useJobIndustries } from "@/hooks/use-job-industries";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
@@ -322,7 +323,6 @@ const EXPORT_FIELDS = [
   { key: "description",    label: "Mô tả công ty",   default: false },
 ];
 
-const INDUSTRIES = ["Tất cả","Công nghệ thông tin","Game & Internet","Đa ngành","Thương mại điện tử","Ngân hàng - Tài chính","Trí tuệ nhân tạo","Sản xuất","Logistics","Fintech"];
 const PROVINCES  = ["Tất cả","Hà Nội","TP.HCM","Đà Nẵng","Bình Dương","Đồng Nai","Cần Thơ"];
 const SIZE_OPTS   = ["Tất cả","<50","50-200","200-1000","1000+"];
 const STATUS_OPTS = ["Tất cả","active","pending","inactive"];
@@ -400,6 +400,9 @@ function csvCell(value: unknown) {
 export default function SuperAdminCompanies() {
   const [search, setSearch] = useState("");
   const [planFilter, setPlanFilter] = useState("Tất cả");
+  // The shared catalogue, so a company saved here is found by the public Ngành nghề filter.
+  const { data: jobIndustries = [] } = useJobIndustries();
+  const industryLabels = jobIndustries.map((industry) => industry.label);
   const [industryFilter, setIndustryFilter] = useState("Tất cả");
   const [provinceFilter, setProvinceFilter] = useState(
     () => new URLSearchParams(window.location.search).get("province") || "Tất cả"
@@ -905,7 +908,11 @@ export default function SuperAdminCompanies() {
                   ] as [keyof CompanyEditForm, string][]).map(([key, label]) => (
                     <label key={key} className="block">
                       <span className="text-sm font-medium text-slate-600 mb-1 block">{label}</span>
-                      <Input value={editForm[key]} onChange={event => setEditForm(form => ({ ...form, [key]: event.target.value }))} />
+                      {key === "industry"
+                        ? <select value={editForm.industry} onChange={event => setEditForm(form => ({ ...form, industry: event.target.value }))} className="h-9 w-full rounded-md border border-input bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                          {[...new Set([editForm.industry, ...industryLabels])].map(i => <option key={i} value={i}>{i || "Chọn ngành"}</option>)}
+                        </select>
+                        : <Input value={editForm[key]} onChange={event => setEditForm(form => ({ ...form, [key]: event.target.value }))} />}
                     </label>
                   ))}
                   <label className="block md:col-span-2">
@@ -1247,7 +1254,7 @@ export default function SuperAdminCompanies() {
           {showFilters && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-100">
               {[
-                ["Ngành nghề", INDUSTRIES, industryFilter, setIndustryFilter],
+                ["Ngành nghề", ["Tất cả", ...industryLabels], industryFilter, setIndustryFilter],
                 ["Tỉnh/TP", PROVINCES, provinceFilter, setProvinceFilter],
                 ["Quy mô", SIZE_OPTS, sizeFilter, setSizeFilter],
                 ["Trạng thái", STATUS_OPTS, statusFilter, setStatusFilter],
@@ -1840,7 +1847,7 @@ export default function SuperAdminCompanies() {
                   <div>
                     <label className="text-xs font-medium text-slate-500 mb-1 block">Ngành chính <span className="text-red-500">*</span></label>
                     <select value={addForm.industry} onChange={e => setAddForm(f => ({ ...f, industry: e.target.value }))} className="w-full border border-input rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                      {INDUSTRIES.filter(i => i !== "Tất cả").map(i => <option key={i} value={i}>{i}</option>)}
+                      {[...new Set([addForm.industry, ...industryLabels])].filter(Boolean).map(i => <option key={i} value={i}>{i}</option>)}
                     </select>
                   </div>
                   <div>

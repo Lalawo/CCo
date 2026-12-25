@@ -88,6 +88,11 @@ router.delete("/admin/job-industries/:id", async (req, res): Promise<void> => {
     res.status(409).json({ error: `Ngành nghề đang được dùng bởi ${usage.value} tin tuyển dụng. Hãy ẩn thay vì xóa.` });
     return;
   }
+  const [companies] = await db.select({ value: count() }).from(companiesTable).where(eq(companiesTable.industryId, id));
+  if (Number(companies.value) > 0) {
+    res.status(409).json({ error: `Ngành nghề đang được dùng bởi ${companies.value} doanh nghiệp. Hãy ẩn thay vì xóa.` });
+    return;
+  }
   await db.delete(jobIndustriesTable).where(eq(jobIndustriesTable.id, id));
   res.sendStatus(204);
 });

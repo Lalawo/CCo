@@ -1,8 +1,8 @@
 # CAT: Danh mục việc làm công khai
 
 Người dùng: khách chưa đăng nhập, sinh viên, ứng viên.
-Màn hình: `/viec-lam`, `/thuc-tap`, `/viec-lam/:slug`, `/thuc-tap/:slug`, `/doanh-nghiep/:id`, `/luong`.
-API: `GET /api/v2/job-postings`, `/job-postings/suggest`, `/job-postings/:ref`, `/companies/:id/profile`, `/companies/:id/reviews`, `/salaries`, `/meta`, `/skills`.
+Màn hình: `/viec-lam`, `/thuc-tap`, `/viec-lam/:slug`, `/thuc-tap/:slug`, `/doanh-nghiep`, `/doanh-nghiep/:id`, `/luong`.
+API: `GET /api/v2/job-postings`, `/job-postings/suggest`, `/job-postings/:ref`, `/companies`, `/companies/facets`, `/companies/:id/profile`, `/companies/:id/reviews`, `/salaries`, `/meta`, `/skills`.
 
 | Mã | Yêu cầu | Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
 | --- | --- | --- | --- | --- |
@@ -19,3 +19,4 @@ API: `GET /api/v2/job-postings`, `/job-postings/suggest`, `/job-postings/:ref`, 
 | CAT-11 | Tra cứu lương chỉ hiện số tổng hợp | Mỗi cấp bậc cần từ 3 chia sẻ đã duyệt; không xem được chia sẻ riêng lẻ | Đạt | T1, B1 |
 | CAT-12 | Cảnh báo an toàn trên mọi tin | Trang chi tiết có dòng cảnh báo không đặt cọc, không nộp phí | Một phần | Có trên trang chi tiết; chưa có nút "Báo cáo tin" (xem GAP-09) |
 | CAT-13 | Tin hết hạn không còn trong danh sách, mở lại thì hiện mờ | Quá hạn nộp là rời ngay tìm kiếm, trang chủ và các số đếm; liên kết trực tiếp và mục Đã lưu vẫn mở được, hiện mờ kèm nhãn "Đã hết hạn", không nhận hồ sơ, không cho công cụ tìm kiếm lập chỉ mục | Đạt | T1, B1 |
+| CAT-14 | Danh bạ doanh nghiệp dùng chung danh mục với tin tuyển dụng | Lọc theo đủ 29 nhóm ngành nghề, các chuyên môn và mọi tỉnh thành; doanh nghiệp khớp khi ngành (tỉnh) trong hồ sơ hoặc của tin còn hạn đúng lựa chọn; số đếm bằng số kết quả; từ khóa không dấu tìm theo tên, lĩnh vực, vị trí đang tuyển; hồ sơ bị từ chối không hiện | Đạt | T1, B1 (khóa ngoại và trigger ở migration 0026) |

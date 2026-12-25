@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { useCompaniesInIndustry } from "./company-directory";
 import { Link, useLocation, useParams } from "wouter";
-import { useListCompanies } from "@workspace/api-client-react";
 import {
   BadgeCheck, Bell, BellOff, Briefcase, Building2, CalendarDays, Check, ChevronDown, ExternalLink, Globe, GraduationCap, Link2, MapPin, MessageSquareText,
   Navigation, Star, ThumbsUp, Users,
@@ -68,7 +68,7 @@ export default function CompanyPage() {
   const [copied, setCopied] = useState(false);
   const activeSection = useActiveSection(SECTIONS.map((s) => s.id));
   const industry = company.data?.industry;
-  const related = useListCompanies(industry ? { industry, limit: 6 } : undefined, { query: { enabled: !!industry, queryKey: ["related-companies", industry] } });
+  const related = useCompaniesInIndustry(industry);
 
   if (!companyId) return <PublicLayout><div className="container mx-auto px-4 py-16"><Empty title="Không tìm thấy doanh nghiệp" action={<Button asChild size="sm"><Link href="/doanh-nghiep">Xem danh sách doanh nghiệp</Link></Button>} /></div></PublicLayout>;
   if (company.isLoading) return <PublicLayout><div className="container mx-auto px-4 py-16"><Spinner /></div></PublicLayout>;
@@ -78,7 +78,7 @@ export default function CompanyPage() {
   const following = c.viewer?.following ?? false;
   const jobs = postings.data?.items ?? [];
   const visibleJobs = showAllJobs ? jobs : jobs.slice(0, JOBS_PREVIEW);
-  const relatedCompanies = (related.data ?? []).filter((item) => item.id !== c.id).slice(0, 5);
+  const relatedCompanies = (related.data?.items ?? []).filter((item) => item.id !== c.id).slice(0, 5);
   const pageUrl = typeof window !== "undefined" ? window.location.href : "";
   const mapQuery = encodeURIComponent([c.address, c.province].filter(Boolean).join(", ") || c.name);
 
@@ -220,7 +220,7 @@ export default function CompanyPage() {
                   {relatedCompanies.map((item) => <li key={item.id}>
                     <Link href={`/doanh-nghiep/${item.id}`} className="group flex items-center gap-3">
                       <CompanyLogo src={item.logo} name={item.name} className="h-12 w-12" />
-                      <span className="min-w-0"><span className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-[#c51e4b]">{item.name}</span><span className="flex items-center gap-1 text-xs text-slate-500"><Briefcase className="h-3 w-3" />{item.openJobCount ? `${item.openJobCount} việc làm` : item.province}</span></span>
+                      <span className="min-w-0"><span className="line-clamp-1 text-sm font-semibold text-slate-900 group-hover:text-[#c51e4b]">{item.name}</span><span className="flex items-center gap-1 text-xs text-slate-500"><Briefcase className="h-3 w-3" />{item.openPostings ? `${item.openPostings} việc làm` : item.province}</span></span>
                     </Link>
                   </li>)}
                 </ul>
