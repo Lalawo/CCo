@@ -6,6 +6,7 @@ import { SCHEDULE_LABEL, formatDay, formatVnd, weeksBetween } from "./internship
 import { REQUEST_STATUS_LABEL, isChosen, type RequestMessage, type RequestOffer, type RequestSummary } from "./internship-requests";
 
 const TONE: Record<string, string> = {
+  invited: "border-[#f3c4d1] bg-[#fdf0f3] text-[#bd1e46]",
   sent: "border-slate-200 bg-slate-50 text-slate-700", discussing: "border-amber-200 bg-amber-50 text-amber-800", accepted: "border-emerald-200 bg-emerald-50 text-emerald-700",
   declined: "border-red-200 bg-red-50 text-red-700", withdrawn: "border-slate-200 bg-slate-100 text-slate-500",
 };
@@ -50,13 +51,14 @@ export function ResumeSnapshot({ resume }: { resume: { title: string; data: Reco
 
 /** Lời giới thiệu và các tin nhắn, đọc như một cuộc trò chuyện. `me` là phía đang xem. */
 export function Conversation({ me, intro, introAt, introName, messages, canWrite, busy, quickReplies, onSend, closedNote }: {
-  me: "student" | "company"; intro: string; introAt: string; introName: string; messages: RequestMessage[]; canWrite: boolean; busy: boolean; quickReplies: string[];
+  /** null khi doanh nghiệp là bên mở lời: cuộc trò chuyện bắt đầu bằng lời mời. */
+  me: "student" | "company"; intro: string | null; introAt: string; introName: string; messages: RequestMessage[]; canWrite: boolean; busy: boolean; quickReplies: string[];
   onSend: (body: string, done: () => void) => void; closedNote?: string;
 }) {
   const [draft, setDraft] = useState("");
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => { if (list.current) list.current.scrollTop = messages.length ? list.current.scrollHeight : 0; }, [messages.length]);
-  const all = [{ id: 0, sender: "student" as const, body: intro, createdAt: introAt, authorName: introName }, ...messages];
+  const all = [...(intro ? [{ id: 0, sender: "student" as const, body: intro, createdAt: introAt, authorName: introName }] : []), ...messages];
   const send = () => { const body = draft.trim(); if (body) onSend(body, () => setDraft("")); };
   return (
     <section aria-label="Trao đổi" className="rounded-2xl border border-[#e6e8ed] bg-[#f8f9fb]">

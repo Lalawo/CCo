@@ -32,7 +32,8 @@ export function candidateNav(student: boolean, features: Features, counts: Count
     { label: student ? "Thực tập & việc đầu tiên" : "Tìm việc", items: [
       ...(student ? [
         { href: "/student/internships", label: "Thực tập của tôi", icon: Handshake, keywords: "đăng ký thực tập tốt nghiệp học phần nơi thực tập trường duyệt" },
-        { href: "/student/internship-requests", label: "Xin thực tập", icon: Send, badge: counts.internshipReplies || undefined, keywords: "liên hệ doanh nghiệp gửi thư đồ án tốt nghiệp nhắn tin" },
+        { href: "/student/internship-listing", label: "Đơn xin thực tập", icon: FileText, keywords: "đăng đơn cv nguyện vọng thực tập doanh nghiệp xem lời mời" },
+        { href: "/student/internship-requests", label: "Đề nghị và lời mời", icon: Send, badge: counts.internshipReplies || undefined, keywords: "liên hệ doanh nghiệp gửi thư đồ án tốt nghiệp nhắn tin" },
         { href: "/thuc-tap", label: "Tin thực tập", icon: GraduationCap, external: true },
         { href: "/viec-lam?cap-bac=intern,fresher", label: "Việc cho sinh viên", icon: Search, external: true },
       ] as PortalNavItem[] : [
@@ -84,8 +85,8 @@ export default function CandidateLayout({ children }: { children: ReactNode }) {
     activeApplications: (applications.data ?? []).filter((a) => !["rejected", "withdrawn", "hired"].includes(a.stage)).length,
     pendingInterviews: (interviews.data ?? []).filter((i) => i.status === "scheduled" && !i.candidateConfirmedAt && new Date(i.scheduledStart) > new Date()).length,
     offers: (applications.data ?? []).filter((a) => a.stage === "offer").length,
-    // What waits on the student: unread replies, and companies that said yes but have not been chosen yet.
-    internshipReplies: (requests.data?.items ?? []).filter((r) => r.unread > 0 || (r.status === "accepted" && !isChosen(r))).length,
+    // What waits on the student: invitations, unread replies, and companies that said yes but have not been chosen yet.
+    internshipReplies: (requests.data?.items ?? []).filter((r) => r.unread > 0 || r.status === "invited" || (r.status === "accepted" && !isChosen(r))).length,
   };
   const groups = candidateNav(student, {
     companyTour: siteFeatures?.companyTourVisible === true,

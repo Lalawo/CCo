@@ -9,10 +9,10 @@ import { CompanyLogo } from "@/pages/Companies";
 import { useResumes } from "../api";
 import { Empty, ErrorNote, Field, PageTitle, Spinner, inputClass, timeAgo } from "../shared";
 import { ScheduleFields } from "../internship-ui";
-import { weeksBetween, useMyInternships } from "../internships";
+import { formatVnd, weeksBetween, useMyInternships } from "../internships";
 import {
   LETTER_BLANK, PURPOSE_LABEL, isChosen, isLive, letterTemplate, useHostCompanies, useMyRequest, useMyRequestActions, useMyRequests,
-  type HostCompany, type MyRequests, type RequestInput, type RequestPurpose,
+  type HostCompany, type MyRequests, type RequestDetail, type RequestInput, type RequestPurpose,
 } from "../internship-requests";
 import { Conversation, Facts, OfferFacts, RequestBadge, ResumeSnapshot, periodText, scheduleText } from "../internship-request-ui";
 
@@ -44,9 +44,10 @@ function Content() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageTitle title="Xin thực tập" subtitle="Gửi đề nghị thẳng tới doanh nghiệp, kể cả khi họ chưa đăng tin. Bạn trao đổi, nhận trả lời và gửi trường duyệt ngay tại đây." />
+      <PageTitle title="Đề nghị và lời mời thực tập" subtitle="Gửi đề nghị thẳng tới doanh nghiệp, kể cả khi họ chưa đăng tin. Bạn trao đổi, nhận trả lời và gửi trường duyệt ngay tại đây." />
+      <p className="mb-4 rounded-xl border border-[#f3c4d1] bg-[#fdf0f3] p-3 text-sm text-[#344054]">Muốn doanh nghiệp tự tìm đến bạn? <Link href="/student/internship-listing" className="font-semibold text-[#bd1e46] underline">Đăng một đơn xin thực tập kèm CV</Link> để các doanh nghiệp đã xác minh cùng xem và mời.</p>
       <div role="tablist" className="mb-5 flex flex-wrap gap-1 border-b border-[#e6e8ed]">
-        {([["tim", "Tìm doanh nghiệp", showFind], ["da-gui", `Đề nghị của tôi (${data.items.length})`, !showFind]] as const).map(([k, label, on]) => (
+        {([["tim", "Tìm doanh nghiệp", showFind], ["da-gui", `Đề nghị và lời mời (${data.items.length})`, !showFind]] as const).map(([k, label, on]) => (
           <button key={k} role="tab" aria-selected={on} onClick={() => navigate(`${BASE}?muc=${k}`)} className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${on ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#667085]"}`}>{label}</button>
         ))}
       </div>
@@ -122,9 +123,9 @@ function SentList({ data }: { data: MyRequests }) {
               <CompanyLogo src={r.companyLogo} name={r.companyName} className="h-11 w-11 shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-semibold text-[#141d2f]">{r.companyName}</p><RequestBadge request={r} /></div>
-                <p className="text-sm text-[#475467]">{r.position}</p>
+                <p className="text-sm text-[#475467]">{r.invite?.position ?? r.position}</p>
                 {r.lastMessage && <p className={`mt-1 truncate text-sm ${r.unread ? "font-semibold text-[#141d2f]" : "text-[#667085]"}`}>{r.lastMessage.sender === "student" ? "Bạn: " : ""}{r.lastMessage.body}</p>}
-                <p className="mt-1 text-xs text-[#667085]">Gửi {timeAgo(r.createdAt).toLowerCase()}{r.unread ? ` · ${r.unread} tin nhắn mới` : ""}{r.status === "accepted" && !isChosen(r) ? " · Cần bạn quyết định" : ""}</p>
+                <p className="mt-1 text-xs text-[#667085]">{r.initiatedBy === "company" ? "Mời bạn" : "Gửi"} {timeAgo(r.createdAt).toLowerCase()}{r.unread ? ` · ${r.unread} tin nhắn mới` : ""}{r.status === "invited" ? " · Cần bạn trả lời" : ""}{r.status === "accepted" && !isChosen(r) ? " · Cần bạn quyết định" : ""}</p>
               </div>
             </Link>
           </li>
@@ -221,12 +222,14 @@ function Detail({ publicId }: { publicId: string }) {
   const chosen = isChosen(r);
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <Link href={`${BASE}?muc=da-gui`} className="inline-flex items-center gap-1 text-sm font-semibold text-[#475467] hover:text-[#bd1e46]"><ArrowLeft className="h-4 w-4" />Đề nghị của tôi</Link>
+      <Link href={`${BASE}?muc=da-gui`} className="inline-flex items-center gap-1 text-sm font-semibold text-[#475467] hover:text-[#bd1e46]"><ArrowLeft className="h-4 w-4" />Đề nghị và lời mời</Link>
       <div className="flex flex-wrap items-center gap-3">
         <CompanyLogo src={r.companyLogo} name={r.companyName} className="h-12 w-12" />
-        <div className="min-w-0 flex-1"><h1 className="font-display text-xl font-bold text-[#141d2f]">{r.companyName}</h1><p className="text-sm text-[#667085]">{r.position} · {PURPOSE_LABEL[r.purpose]}</p></div>
+        <div className="min-w-0 flex-1"><h1 className="font-display text-xl font-bold text-[#141d2f]">{r.companyName}</h1><p className="text-sm text-[#667085]">{r.invite?.position ?? r.position} · {PURPOSE_LABEL[r.purpose]}</p></div>
         <RequestBadge request={r} />
       </div>
+
+      {r.status === "invited" && <InviteAnswer request={r} />}
 
       {r.status === "accepted" && r.offer && (
         <section className="rounded-2xl border border-emerald-200 bg-white p-5">
@@ -242,16 +245,40 @@ function Detail({ publicId }: { publicId: string }) {
       {r.status === "withdrawn" && r.decisionNote && <p className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{r.decisionNote}</p>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <Conversation me="student" intro={r.introduction} introAt={r.createdAt} introName="Bạn" messages={r.messages} canWrite={isLive(r.status)} busy={actions.message.isPending} closedNote="Đề nghị đã kết thúc."
+        <Conversation me="student" intro={r.initiatedBy === "company" ? null : r.introduction} introAt={r.createdAt} introName="Bạn" messages={r.messages} canWrite={isLive(r.status)} busy={actions.message.isPending} closedNote={r.status === "invited" ? "Đồng ý trao đổi ở trên để nhắn tin với doanh nghiệp." : "Đề nghị đã kết thúc."}
           quickReplies={["Dạ, em có thể phỏng vấn vào thời gian anh/chị sắp xếp ạ.", "Anh/chị cho em hỏi công ty đã xem đề nghị của em chưa ạ?", "Công ty có thể hướng dẫn đề tài đồ án của em không ạ?"]}
           onSend={(body, done) => actions.message.mutate({ publicId, body }, { onSuccess: done, onError: fail("Chưa gửi được") })} />
         <aside className="h-fit space-y-4 rounded-2xl border border-[#e6e8ed] bg-white p-4">
-          <h2 className="font-semibold text-[#141d2f]">Đề nghị của bạn</h2>
-          <Facts rows={[["Thời gian", periodText(r)], ["Lịch", scheduleText(r)], ...(r.thesisTopic ? [["Đề tài", r.thesisTopic] as [string, string]] : []), ["Doanh nghiệp xem", r.companyViewedAt ? timeAgo(r.companyViewedAt) : "Chưa xem"]]} />
+          <h2 className="font-semibold text-[#141d2f]">{r.initiatedBy === "company" ? "Đơn của bạn" : "Đề nghị của bạn"}</h2>
+          <Facts rows={[["Thời gian", periodText(r)], ["Lịch", scheduleText(r)], ...(r.thesisTopic ? [["Đề tài", r.thesisTopic] as [string, string]] : []), ...(r.initiatedBy === "student" ? [["Doanh nghiệp xem", r.companyViewedAt ? timeAgo(r.companyViewedAt) : "Chưa xem"] as [string, string]] : [])]} />
           {r.resumeSnapshot && <ResumeSnapshot resume={r.resumeSnapshot} />}
           {isLive(r.status) && !chosen && <Button variant="ghost" size="sm" className="w-full text-red-600" disabled={actions.withdraw.isPending} onClick={() => window.confirm(`Rút đề nghị với ${r.companyName}?`) && actions.withdraw.mutate(publicId, { onSuccess: () => toast({ title: "Đã rút đề nghị" }), onError: fail("Không rút được") })}>Rút đề nghị</Button>}
         </aside>
       </div>
     </div>
+  );
+}
+
+/** Lời mời từ doanh nghiệp đã đọc đơn (INT-21): sinh viên đồng ý thì liên hệ và tin nhắn mới mở. */
+function InviteAnswer({ request: r }: { request: RequestDetail }) {
+  const actions = useMyRequestActions();
+  const { toast } = useToast();
+  const [declining, setDeclining] = useState(false);
+  const [note, setNote] = useState("");
+  const answer = (accept: boolean) => actions.respond.mutate({ publicId: r.publicId, accept, note: note.trim() || null }, {
+    onSuccess: () => { setDeclining(false); toast({ title: accept ? "Đã mở trao đổi" : "Đã trả lời", description: accept ? `${r.companyName} liên hệ được với bạn. Bạn có thể nhắn tin ngay bên dưới.` : `${r.companyName} đã được báo.` }); },
+    onError: (e) => toast({ title: "Chưa gửi được", description: e.message, variant: "destructive" }),
+  });
+  return (
+    <section className="rounded-2xl border border-[#f3c4d1] bg-white p-5">
+      <h2 className="font-display text-lg font-bold text-[#141d2f]">{r.companyName} đã xem đơn và mời bạn thực tập</h2>
+      <div className="my-4"><Facts rows={[["Vị trí", r.invite?.position ?? r.position], ["Phụ cấp dự kiến", r.invite?.stipendVnd ? formatVnd(r.invite.stipendVnd) : "Chưa nêu, bạn nên hỏi"], ["Địa điểm", r.invite?.workAddress ?? "Chưa nêu, bạn nên hỏi"], ["Hết hạn trả lời", new Date(Date.parse(r.createdAt) + 14 * 86_400_000).toLocaleDateString("vi-VN")]]} /></div>
+      <Field label={declining ? "Lý do (không bắt buộc)" : "Lời nhắn cho doanh nghiệp (không bắt buộc)"}><textarea rows={2} maxLength={1000} className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} placeholder={declining ? "VD: Em đã có nơi khác phù hợp với đề tài hơn." : "VD: Em phỏng vấn được các buổi chiều thứ 3 và thứ 5."} /></Field>
+      <p className="mt-3 text-sm text-[#475467]">{declining ? "Doanh nghiệp không nhận được email, số điện thoại của bạn và không giữ CV từ lời mời này." : `Khi đồng ý, bạn cho ${r.companyName} xem email và số điện thoại để hẹn phỏng vấn. Bạn chưa bị ràng buộc nhận nơi này.`}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {declining ? <><Button variant="destructive" disabled={actions.respond.isPending} onClick={() => answer(false)}>Xác nhận chưa nhận lời mời</Button><Button variant="ghost" onClick={() => setDeclining(false)}>Quay lại</Button></>
+          : <><Button disabled={actions.respond.isPending} onClick={() => answer(true)}>Đồng ý trao đổi</Button><Button variant="outline" onClick={() => setDeclining(true)}>Chưa nhận lời mời</Button><Button asChild variant="ghost"><Link href={`/doanh-nghiep/${r.companyId}`}>Xem trang công ty</Link></Button></>}
+      </div>
+    </section>
   );
 }

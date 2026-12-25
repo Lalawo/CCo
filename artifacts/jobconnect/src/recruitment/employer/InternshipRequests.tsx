@@ -14,7 +14,7 @@ import {
 import { Conversation, Facts, OfferFacts, RequestBadge, ResumeSnapshot, periodText, scheduleText } from "../internship-request-ui";
 import { canRecruit, useCompany } from "./company";
 
-const VIEWS: [CompanyRequestView, string][] = [["open", "Chờ trả lời"], ["accepted", "Đã nhận"], ["closed", "Đã đóng"]];
+const VIEWS: [CompanyRequestView, string][] = [["open", "Chờ trả lời"], ["invited", "Đã mời"], ["accepted", "Đã nhận"], ["closed", "Đã đóng"]];
 
 /** Đề nghị thực tập sinh viên tự gửi: danh sách và cài đặt nhận đề nghị (INT-15, INT-16). */
 export function CompanyInternshipRequests() {
@@ -31,18 +31,19 @@ export function CompanyInternshipRequests() {
         {intake.data && canRecruit(company.role) && <Button size="sm" variant="outline" onClick={() => setEditing(true)}><Settings2 className="mr-1.5 h-4 w-4" />{intake.data.open ? "Đang nhận đề nghị" : "Đang tạm dừng nhận"}</Button>}
       </div>
       {list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : !list.data?.items.length ? (
-        <Empty title={view === "open" ? "Chưa có đề nghị nào chờ trả lời" : view === "accepted" ? "Bạn chưa nhận sinh viên nào" : "Chưa có đề nghị nào đã đóng"}
-          hint={view === "open" ? (intake.data?.open === false ? "Bạn đang tạm dừng nhận đề nghị, nên sinh viên không thấy công ty trong danh sách." : "Ghi ngành và yêu cầu ở nút Đang nhận đề nghị để sinh viên phù hợp tìm thấy công ty.") : undefined} />
+        <Empty title={view === "open" ? "Chưa có đề nghị nào chờ trả lời" : view === "invited" ? "Không có lời mời nào đang chờ sinh viên" : view === "accepted" ? "Bạn chưa nhận sinh viên nào" : "Chưa có đề nghị nào đã đóng"}
+          hint={view === "open" ? (intake.data?.open === false ? "Bạn đang tạm dừng nhận đề nghị, nên sinh viên không thấy công ty trong danh sách." : "Ghi ngành và yêu cầu ở nút Đang nhận đề nghị để sinh viên phù hợp tìm thấy công ty.") : view === "invited" ? "Mở Tìm sinh viên thực tập để xem đơn kèm CV và mời các bạn phù hợp." : undefined}
+          action={view === "open" || view === "invited" ? <Button size="sm" onClick={() => navigate("/employer/internship-students")}>Tìm sinh viên thực tập</Button> : undefined} />
       ) : (
         <ul className="space-y-3">{list.data.items.map((r) => (
           <li key={r.publicId}><button type="button" onClick={() => navigate(`/employer/interns?de-nghi=${r.publicId}`)} className="flex w-full gap-3 rounded-2xl border border-[#e6e8ed] bg-white p-4 text-left hover:border-[#bd1e46]">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fdecef] text-sm font-bold text-[#bd1e46]">{initials(r.fullName)}</span>
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-start justify-between gap-2"><span className="font-semibold text-[#141d2f]">{r.fullName}{!r.companyViewedAt && <span className="ml-2 rounded-full bg-[#fdecef] px-2 py-0.5 text-xs text-[#bd1e46]">Mới</span>}</span><RequestBadge request={r} /></span>
-              <span className="block text-sm text-[#344054]">{r.position}{r.thesisTopic ? ` · Đề tài: ${r.thesisTopic}` : ""}</span>
+              <span className="block text-sm text-[#344054]">{r.invite?.position ?? r.position}{r.thesisTopic ? ` · Đề tài: ${r.thesisTopic}` : ""}</span>
               <span className="block text-xs text-[#667085]">{r.major}, {r.schoolName} · {periodText(r)}</span>
               {r.lastMessage && <span className={`mt-1 block truncate text-sm ${r.unread ? "font-semibold text-[#141d2f]" : "text-[#667085]"}`}>{r.lastMessage.sender === "company" ? "Bạn: " : ""}{r.lastMessage.body}</span>}
-              <span className="mt-1 block text-xs text-[#667085]">Gửi {timeAgo(r.createdAt).toLowerCase()}{r.unread ? ` · ${r.unread} tin nhắn mới` : ""}</span>
+              <span className="mt-1 block text-xs text-[#667085]">{r.initiatedBy === "company" ? "Công ty mời" : "Gửi"} {timeAgo(r.createdAt).toLowerCase()}{r.unread ? ` · ${r.unread} tin nhắn mới` : ""}</span>
             </span>
           </button></li>
         ))}</ul>
@@ -88,28 +89,31 @@ export function CompanyRequestDetailView({ publicId }: { publicId: string }) {
   if (query.isError || !query.data) return <ErrorNote error={query.error} onRetry={() => query.refetch()} />;
   const r = query.data;
   const chosen = isChosen(r);
+  const invited = r.initiatedBy === "company";
   const canAnswer = canRecruit(company.role) && isLive(r.status) && !chosen;
   const fail = (e: Error) => toast({ title: "Chưa gửi được", description: e.message, variant: "destructive" });
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <button type="button" onClick={() => navigate("/employer/interns")} className="inline-flex items-center gap-1 text-sm font-semibold text-[#475467] hover:text-[#bd1e46]"><ArrowLeft className="h-4 w-4" />Đề nghị từ sinh viên</button>
+      <button type="button" onClick={() => navigate("/employer/interns")} className="inline-flex items-center gap-1 text-sm font-semibold text-[#475467] hover:text-[#bd1e46]"><ArrowLeft className="h-4 w-4" />Thực tập sinh</button>
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#fdecef] font-bold text-[#bd1e46]">{initials(r.fullName)}</span>
-        <div className="min-w-0 flex-1"><h1 className="font-display text-xl font-bold text-[#141d2f]">{r.fullName}</h1><p className="text-sm text-[#667085]">{r.position} · {PURPOSE_LABEL[r.purpose]}</p></div>
+        <div className="min-w-0 flex-1"><h1 className="font-display text-xl font-bold text-[#141d2f]">{r.fullName}</h1><p className="text-sm text-[#667085]">{r.invite?.position ?? r.position} · {PURPOSE_LABEL[r.purpose]}</p></div>
         <RequestBadge request={r} />
         {canAnswer && <div className="flex gap-2"><Button variant="outline" onClick={() => setAnswer("decline")}>Từ chối</Button><Button onClick={() => setAnswer("accept")}>{r.status === "accepted" ? "Sửa điều kiện" : "Nhận thực tập"}</Button></div>}
       </div>
       {r.status === "accepted" && r.offer && <section className="rounded-2xl border border-emerald-200 bg-white p-5"><h2 className="mb-3 font-semibold text-emerald-800">{chosen ? (r.placementStatus === "pending" ? "Sinh viên đã chọn công ty bạn, đang chờ nhà trường duyệt" : "Đã xác nhận ba bên, xem ở mục Đang và sắp thực tập") : "Đã nhận, chờ sinh viên chọn"}</h2><OfferFacts offer={r.offer} /></section>}
+      {r.status === "invited" && <p className="rounded-2xl border border-[#f3c4d1] bg-[#fdf0f3] p-4 text-sm text-[#344054]">Đã gửi lời mời, đang chờ sinh viên trả lời. Email, số điện thoại và phần nhắn tin mở khi sinh viên đồng ý. Lời mời hết hạn sau 14 ngày.</p>}
       {(r.status === "declined" || r.status === "withdrawn") && r.decisionNote && <p className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{r.status === "declined" ? "Lý do từ chối: " : ""}{r.decisionNote}</p>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <Conversation me="company" intro={r.introduction} introAt={r.createdAt} introName={r.fullName} messages={r.messages} canWrite={isLive(r.status) && canRecruit(company.role)} busy={actions.message.isPending} closedNote={isLive(r.status) ? "Cần quyền Chuyên viên tuyển dụng trở lên để trả lời." : "Đề nghị đã kết thúc."}
+        <Conversation me="company" intro={invited ? null : r.introduction} introAt={r.createdAt} introName={r.fullName} messages={r.messages} canWrite={isLive(r.status) && canRecruit(company.role)} busy={actions.message.isPending} closedNote={r.status === "invited" ? "Chờ sinh viên đồng ý trao đổi." : isLive(r.status) ? "Cần quyền Chuyên viên tuyển dụng trở lên để trả lời." : "Đề nghị đã kết thúc."}
           quickReplies={["Chào em, công ty đã nhận đề nghị và sẽ trả lời em sớm.", "Em gửi thêm sản phẩm hoặc bài tập lớn đã làm giúp anh/chị nhé.", "Em có thể phỏng vấn vào khung giờ nào trong tuần này?"]}
           onSend={(body, done) => actions.message.mutate({ publicId, body }, { onSuccess: done, onError: fail })} />
         <aside className="h-fit space-y-4 rounded-2xl border border-[#e6e8ed] bg-white p-4">
           <h2 className="font-semibold text-[#141d2f]">Sinh viên</h2>
-          <div className="space-y-1 text-sm"><a href={`mailto:${r.email}`} className="flex items-center gap-1.5 break-all hover:text-[#bd1e46]"><Mail className="h-3.5 w-3.5 shrink-0" />{r.email}</a>{r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1.5 hover:text-[#bd1e46]"><Phone className="h-3.5 w-3.5" />{r.phone}</a>}{r.verifiedBySchool && <p className="flex items-center gap-1.5 text-emerald-700"><BadgeCheck className="h-3.5 w-3.5" />Trường đã xác nhận</p>}</div>
+          <div className="space-y-1 text-sm">{r.email ? <a href={`mailto:${r.email}`} className="flex items-center gap-1.5 break-all hover:text-[#bd1e46]"><Mail className="h-3.5 w-3.5 shrink-0" />{r.email}</a> : <p className="text-[#667085]">Liên hệ chưa mở: sinh viên chưa đồng ý trao đổi.</p>}{r.phone && <a href={`tel:${r.phone}`} className="flex items-center gap-1.5 hover:text-[#bd1e46]"><Phone className="h-3.5 w-3.5" />{r.phone}</a>}{r.verifiedBySchool && <p className="flex items-center gap-1.5 text-emerald-700"><BadgeCheck className="h-3.5 w-3.5" />Trường đã xác nhận</p>}</div>
           <Facts rows={[["Trường", r.schoolName], ["Ngành", r.major], ...(r.academicYearNo ? [["Sinh viên năm", r.academicYearNo] as [string, number]] : []), ["Điểm trung bình", r.shareGpa && r.gpa ? r.gpa : "Không chia sẻ"], ["Thời gian", periodText(r)], ["Lịch", scheduleText(r)], ...(r.thesisTopic ? [["Đề tài đồ án", r.thesisTopic] as [string, string]] : [])]} />
-          {r.resumeSnapshot ? <ResumeSnapshot resume={r.resumeSnapshot} /> : <p className="text-sm text-[#667085]">Sinh viên không đính kèm CV.</p>}
+          {invited && r.introduction && <details className="rounded-xl border border-[#e6e8ed] p-3 text-sm"><summary className="cursor-pointer font-semibold text-[#141d2f]">Nội dung đơn</summary><p className="mt-2 whitespace-pre-line text-[#344054]">{r.introduction}</p></details>}
+          {r.resumeSnapshot ? <ResumeSnapshot resume={r.resumeSnapshot} /> : <p className="text-sm text-[#667085]">{invited ? "CV không còn được chia sẻ với công ty." : "Sinh viên không đính kèm CV."}</p>}
         </aside>
       </div>
       <Sheet open={!!answer} onOpenChange={(open) => !open && setAnswer(null)}><SheetContent className="w-full overflow-y-auto sm:max-w-2xl">{answer === "accept" ? <AcceptForm request={r} onDone={() => setAnswer(null)} /> : answer === "decline" ? <DeclineForm request={r} onDone={() => setAnswer(null)} /> : null}</SheetContent></Sheet>
@@ -121,8 +125,8 @@ function AcceptForm({ request: r, onDone }: { request: CompanyRequestDetail; onD
   const actions = useCompanyRequestActions(r.companyId);
   const { toast } = useToast();
   const [f, setF] = useState<RequestOffer>(r.offer ?? {
-    position: `Thực tập sinh ${r.position}`.slice(0, 160), department: "", workAddress: r.companyAddress ?? "", jobDescription: "", startDate: r.startDate, endDate: r.endDate, workSchedule: r.workSchedule, daysPerWeek: r.daysPerWeek,
-    stipendVnd: null, mentorName: "", mentorTitle: "", mentorEmail: "", mentorPhone: "",
+    position: (r.invite?.position ?? `Thực tập sinh ${r.position}`).slice(0, 160), department: "", workAddress: r.invite?.workAddress ?? r.companyAddress ?? "", jobDescription: "", startDate: r.startDate, endDate: r.endDate, workSchedule: r.workSchedule, daysPerWeek: r.daysPerWeek,
+    stipendVnd: r.invite?.stipendVnd ?? null, mentorName: "", mentorTitle: "", mentorEmail: "", mentorPhone: "",
   });
   const [note, setNote] = useState(r.decisionNote ?? "");
   const set = <K extends keyof RequestOffer>(k: K, v: RequestOffer[K]) => setF((x) => ({ ...x, [k]: v }));

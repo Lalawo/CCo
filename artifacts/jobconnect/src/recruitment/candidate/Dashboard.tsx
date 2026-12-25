@@ -41,7 +41,7 @@ function Content() {
         <div className="relative mt-4 flex flex-wrap gap-2">
           {completeness < 70 && <Button asChild variant="secondary" size="sm"><Link href={ph("/candidate/profile")}>Hoàn thiện hồ sơ</Link></Button>}
           {student
-            ? <Button asChild variant="secondary" size="sm"><Link href="/student/internship-requests?muc=tim">Tìm nơi thực tập</Link></Button>
+            ? <Button asChild variant="secondary" size="sm"><Link href="/student/internship-listing">Đăng đơn xin thực tập</Link></Button>
             : <Button asChild variant="secondary" size="sm"><Link href="/viec-lam">Tìm việc làm</Link></Button>}
           <Button asChild size="sm" className="bg-white/15 hover:bg-white/25"><Link href={ph("/candidate/cv")}>Quản lý CV</Link></Button>
         </div>

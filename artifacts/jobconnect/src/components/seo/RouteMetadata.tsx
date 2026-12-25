@@ -32,6 +32,11 @@ const PUBLIC_PAGES: Record<string, Omit<PageMetadata, "indexable">> = {
     description:
       "Khám phá thông tin thực tập tốt nghiệp dành cho sinh viên trên CareerConnect. Tìm cơ hội và xem yêu cầu chương trình trước khi chuẩn bị hồ sơ ứng tuyển.",
   },
+  "/thuc-tap/sinh-vien": {
+    title: "Sinh viên đang tìm nơi thực tập",
+    description:
+      "Doanh nghiệp xem nhu cầu thực tập của sinh viên theo ngành, kỹ năng và thời gian. Thông tin ẩn danh; doanh nghiệp đã xác minh xem được đơn kèm CV và gửi lời mời.",
+  },
   "/doanh-nghiep": {
     title: "Hồ sơ doanh nghiệp",
     description:
@@ -125,6 +130,8 @@ const PORTAL_LABELS: Record<string, string> = {
   "/student/profile": "Hồ sơ sinh viên",
   "/student/cv": "CV và hồ sơ năng lực",
   "/student/internships": "Thực tập của tôi",
+  "/student/internship-listing": "Đơn xin thực tập",
+  "/student/internship-requests": "Đề nghị và lời mời thực tập",
   "/student/company-tour": "Tham quan doanh nghiệp",
   "/student/career-fair": "Ngày hội nghề nghiệp",
   "/student/jobs": "Việc làm",
@@ -148,6 +155,7 @@ const PORTAL_LABELS: Record<string, string> = {
   "/employer/applications": "Hồ sơ ứng tuyển",
   "/employer/candidates": "Ứng viên",
   "/employer/internships": "Quản lý thực tập",
+  "/employer/internship-students": "Tìm sinh viên thực tập",
   "/employer/analytics": "Phân tích tuyển dụng",
   "/employer/campus-tours": "Tham quan doanh nghiệp",
   "/employer/team": "Thành viên doanh nghiệp",
@@ -179,7 +187,7 @@ const PORTAL_LABELS: Record<string, string> = {
   "/super-admin/schools": "Quản lý trường học",
   "/super-admin/companies": "Quản lý doanh nghiệp",
   "/super-admin/campus-engagement": "Hoạt động kết nối trường học",
-  "/super-admin/internship-exchange": "Trao đổi thực tập",
+  "/super-admin/internship-exchange": "Sàn thực tập",
   "/super-admin/provinces": "Quản lý tỉnh thành",
   "/super-admin/recruitment-settings": "Cài đặt tuyển dụng",
   "/super-admin/recruitment-categories": "Danh mục tuyển dụng",
