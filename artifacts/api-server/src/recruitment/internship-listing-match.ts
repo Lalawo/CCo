@@ -2,6 +2,8 @@
  * Mức phù hợp giữa đơn xin thực tập và nhu cầu của doanh nghiệp (INT-20). Hàm thuần, không đọc cơ sở dữ liệu.
  * Kết quả luôn kèm lý do bằng lời để doanh nghiệp tự đánh giá; không có điểm phần trăm và không dùng điểm trung bình.
  */
+import { titlesAlike } from "./match-text";
+
 export type ListingFacts = { major: string; position: string; skills: string[]; provinceIds: number[]; remoteOk: boolean; startDate: string; purpose: string };
 export type PostingDemand = { title: string; majors: string[]; skills: string[]; provinceId: number | null; startDate: string | null; startFlexible: boolean; types: string[]; remote: boolean };
 export type CompanyDemand = { majors: string[]; provinceId: number | null; postings: PostingDemand[] };
@@ -25,12 +27,16 @@ export function matchListing(listing: ListingFacts, company: CompanyDemand): Lis
     if (shared.length) reasons.push(`Có kỹ năng công ty cần: ${shared.slice(0, 4).join(", ")}`);
     const place = need.remote ? listing.remoteOk : need.provinceId != null && listing.provinceIds.includes(need.provinceId);
     if (place) reasons.push(need.remote ? "Làm từ xa được" : "Muốn thực tập ở tỉnh của công ty");
+    // Shared core with job matching: the position the student wants against the posting title.
+    const title = !!need.title && !!listing.position && (titlesAlike(need.title, listing.position) || titlesAlike(listing.position, need.title));
+    if (title) reasons.push(`Vị trí muốn làm hợp với tin "${need.title}"`);
     const time = !!need.startDate && Math.abs(Date.parse(need.startDate) - Date.parse(listing.startDate)) <= NEAR_DAYS * 86_400_000;
     if (time) reasons.push("Thời gian bắt đầu gần nhau");
     const type = need.types.includes(listing.purpose);
     if (type && listing.purpose === "graduation") reasons.push("Công ty nhận thực tập tốt nghiệp");
-    const tier: ListingMatch["tier"] = major && (shared.length > 0 || place) ? "strong" : major || shared.length >= 2 ? "good" : "other";
-    const points = (major ? 5 : 0) + Math.min(shared.length, 3) * 2 + (place ? 2 : 0) + (time ? 1 : 0) + (type ? 1 : 0);
+    const tier: ListingMatch["tier"] = major && (shared.length > 0 || place || title) ? "strong"
+      : major || shared.length >= 2 || (title && (shared.length > 0 || place)) ? "good" : "other";
+    const points = (major ? 5 : 0) + Math.min(shared.length, 3) * 2 + (title ? 2 : 0) + (place ? 2 : 0) + (time ? 1 : 0) + (type ? 1 : 0);
     return { tier, points, reasons, postingTitle: need.title || null };
   });
   const rank = { strong: 2, good: 1, other: 0 };

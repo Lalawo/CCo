@@ -4,7 +4,7 @@ import CandidateLayout from "@/components/layout/CandidateLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MatchNote } from "../MatchNote";
-import { useMyApplications, useMyInterviews, useProfileViews, useRecommended, useSavedIds, useSession, useAchievements } from "../api";
+import { useCandidateActions, useJobInvitations, useMyApplications, useMyInterviews, useProfileViews, useRecommended, useSavedIds, useSession, useAchievements } from "../api";
 import { Empty, PostingCard, Spinner, StageBadge, formatDateTime, postingHref, timeAgo, usePortalHref } from "../shared";
 
 export default function CandidateDashboard() {
@@ -102,6 +102,8 @@ function Content() {
         </section>
       </div>
 
+      <Invitations />
+
       <section>
         <h2 className="mb-1 font-bold text-slate-900">Việc làm gợi ý cho bạn</h2>
         <p className="mb-3 text-xs text-slate-500">Gợi ý xét cả hai chiều: bạn có đáp ứng yêu cầu của tin không, và tin có hợp với nơi làm, mức lương, vị trí bạn mong muốn không. Tin rất phù hợp sẽ được báo cho bạn ngay.</p>
@@ -134,6 +136,34 @@ function NextStep() {
       <p className="min-w-0 basis-full text-sm text-slate-600 sm:basis-0 sm:flex-1">{next ? <>Bước tiếp theo cho hồ sơ: <strong className="text-slate-900">{next.label}</strong></> : "Hồ sơ đã đủ thông tin. Hãy bật thông báo việc làm để không bỏ lỡ tin mới."}</p>
       <Button asChild size="sm" variant="outline"><Link href={ph(next ? "/candidate/profile" : "/candidate/job-alerts")}>{next ? "Làm ngay" : "Tạo thông báo"}</Link></Button>
       <Link href={ph("/candidate/achievements")} className="text-sm font-semibold text-[#bd1e46] hover:underline">Xem thành tích</Link>
+    </section>
+  );
+}
+
+/** Employers who found the profile a strong fit and asked the candidate to apply. */
+function Invitations() {
+  const ph = usePortalHref();
+  const invitations = useJobInvitations();
+  const actions = useCandidateActions();
+  const open = (invitations.data ?? []).filter((i) => i.status === "sent" && i.posting.open);
+  if (!open.length) return null;
+  return (
+    <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+      <h2 className="mb-1 font-bold text-slate-900">Nhà tuyển dụng mời bạn ứng tuyển</h2>
+      <p className="mb-3 text-xs text-slate-600">Các doanh nghiệp này thấy hồ sơ của bạn rất phù hợp. Họ chỉ thấy thông tin liên hệ khi bạn ứng tuyển.</p>
+      <ul className="space-y-2">
+        {open.map((i) => (
+          <li key={i.publicId} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-slate-900">{i.posting.title}</p>
+              <p className="text-sm text-slate-600">{i.posting.companyName ?? "Doanh nghiệp"} · {timeAgo(i.createdAt)}</p>
+              {i.message && <p className="mt-1 text-sm italic text-slate-600">“{i.message}”</p>}
+            </div>
+            <Button asChild size="sm"><Link href={ph(i.posting.path)}>Xem tin và ứng tuyển</Link></Button>
+            <Button size="sm" variant="ghost" disabled={actions.declineInvitation.isPending} onClick={() => actions.declineInvitation.mutate(i.publicId)}>Không quan tâm</Button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

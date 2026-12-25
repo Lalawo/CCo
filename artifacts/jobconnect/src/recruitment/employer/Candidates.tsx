@@ -4,8 +4,9 @@ import { Search } from "lucide-react";
 import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useCandidateActions, useEmployerPostings, useMeta, useNotificationPreferences, useRecommendedCandidates, useTalentSearch, type Level, type RecommendedCandidate, type TalentCandidate } from "../api";
+import { useCandidateActions, useEmployerActions, useEmployerPostings, useMeta, useNotificationPreferences, useRecommendedCandidates, useTalentSearch, type Level, type RecommendedCandidate, type TalentCandidate } from "../api";
 import { MatchNote } from "../MatchNote";
+import { useToast } from "@/hooks/use-toast";
 import { Empty, ErrorNote, LEVEL_LABEL, PageTitle, Spinner, initials, inputClass, timeAgo } from "../shared";
 import { canReview, useCompany } from "./company";
 
@@ -50,7 +51,7 @@ function Content() {
   );
 }
 
-function CandidateRow({ c }: { c: TalentCandidate | RecommendedCandidate }) {
+function CandidateRow({ c, action }: { c: TalentCandidate | RecommendedCandidate; action?: React.ReactNode }) {
   return (
     <li className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fdf0f3] text-sm font-bold text-[#bd1e46]">{initials(c.fullName)}</span>
@@ -61,7 +62,10 @@ function CandidateRow({ c }: { c: TalentCandidate | RecommendedCandidate }) {
         {"tier" in c && <MatchNote match={c} />}
         <p className="mt-1 text-xs text-slate-400">Cập nhật {timeAgo(c.updatedAt)}</p>
       </div>
-      {c.appliedToCompany && <Button asChild variant="outline" size="sm"><Link href="/employer/applications">Xem hồ sơ</Link></Button>}
+      <div className="flex shrink-0 flex-col items-end gap-2">
+        {c.appliedToCompany && <Button asChild variant="outline" size="sm"><Link href="/employer/applications">Xem hồ sơ</Link></Button>}
+        {action}
+      </div>
     </li>
   );
 }
@@ -76,6 +80,13 @@ function Recommended({ companyId }: { companyId: number }) {
   const result = useRecommendedCandidates(publicId);
   const prefs = useNotificationPreferences();
   const actions = useCandidateActions();
+  const employer = useEmployerActions(companyId);
+  const { toast } = useToast();
+  const invite = (c: RecommendedCandidate) => employer.inviteToApply.mutate({ publicId: publicId!, profileId: c.profileId }, {
+    onSuccess: () => toast({ title: `Đã mời ${c.fullName} ứng tuyển`, description: "Ứng viên nhận thông báo kèm đường dẫn tới tin. Thông tin liên hệ mở khi họ ứng tuyển." }),
+    onError: (e) => toast({ title: "Chưa gửi được lời mời", description: e instanceof Error ? e.message : undefined, variant: "destructive" }),
+  });
+  const INVITATION_LABEL = { sent: "Đã mời, chờ trả lời", applied: "Đã ứng tuyển theo lời mời", declined: "Ứng viên không quan tâm" } as const;
   if (postings.isLoading) return <Spinner />;
   if (!live.length && !fromLink) return null;
   return (
@@ -91,7 +102,10 @@ function Recommended({ companyId }: { companyId: number }) {
       {result.isLoading ? <Spinner /> : result.isError ? <ErrorNote error={result.error} onRetry={() => result.refetch()} /> : !result.data?.items.length ? (
         <Empty title="Chưa có ứng viên phù hợp với tin này" hint="Thêm kỹ năng yêu cầu hoặc mức lương rõ ràng giúp gợi ý chính xác hơn." />
       ) : (
-        <ul className="space-y-3">{result.data.items.slice(0, 10).map((c) => <CandidateRow key={c.profileId} c={c} />)}</ul>
+        <ul className="space-y-3">{result.data.items.slice(0, 10).map((c) => (
+          <CandidateRow key={c.profileId} c={c} action={c.invitation ? <span className="text-xs text-slate-500">{INVITATION_LABEL[c.invitation]}</span>
+            : !c.appliedToCompany && <Button size="sm" disabled={employer.inviteToApply.isPending} onClick={() => invite(c)}>Mời ứng tuyển</Button>} />
+        ))}</ul>
       )}
       {prefs.data && (
         <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">

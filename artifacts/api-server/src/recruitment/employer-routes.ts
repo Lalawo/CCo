@@ -15,6 +15,7 @@ import { notifyFollowers, requirePostingAccess } from "./access";
 import { insertPostingSkills } from "./skills";
 import { recommendProfiles } from "./match-data";
 import { enqueueMatch } from "./match-push";
+import { invitationStatuses } from "./job-invitation-routes";
 import { internshipContextForApplication, onInternshipHired } from "./internship-routes";
 
 const p = jobPostingsTable;
@@ -527,7 +528,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     if (!posting?.companyId) throw new HttpError(404, "Không tìm thấy tin tuyển dụng.");
     const membership = await requireCompanyRole(userOf(res), posting.companyId, "HIRING_MANAGER");
     if (membership.companyStatus !== "active") throw new HttpError(403, "Doanh nghiệp cần được xác minh trước khi tìm ứng viên.");
-    const found = await recommendProfiles(posting.id, 20);
+    const [found, invited] = await Promise.all([recommendProfiles(posting.id, 20), invitationStatuses(posting.id)]);
     const applied = found.length ? new Set((await db.select({ profileId: a.profileId }).from(a).innerJoin(p, eq(p.id, a.jobPostingId))
       .where(and(eq(p.companyId, posting.companyId), inArray(a.profileId, found.map((f) => f.profileId))))).map((r) => r.profileId)) : new Set<number>();
     res.json({
@@ -535,7 +536,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
       items: found.map((f) => ({
         profileId: f.profileId, fullName: f.fullName, avatarUrl: f.avatarUrl, headline: f.headline, currentLevel: f.currentLevel,
         yearsExperience: f.yearsExperience, provinceName: f.provinceName, jobSeekingStatus: f.jobSeekingStatus, updatedAt: f.updatedAt,
-        skills: f.skills.map((x) => x.name), appliedToCompany: applied.has(f.profileId),
+        skills: f.skills.map((x) => x.name), appliedToCompany: applied.has(f.profileId), invitation: invited.get(f.profileId) ?? null,
         tier: f.match.tier, reasons: f.match.reasons, gaps: f.match.gaps, matchedSkills: f.match.matchedSkills, missingSkills: f.match.missingSkills,
       })),
     });

@@ -53,7 +53,7 @@ export function MatchNotificationSettings() {
   return (
     <section className="mx-auto mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-4">
       <h2 className="font-bold text-slate-900">Báo việc làm phù hợp</h2>
-      <p className="mb-3 text-xs text-slate-500">Khi có tin tuyển dụng rất hợp với hồ sơ và mong muốn của bạn, chúng tôi sẽ báo cho bạn. Không gửi email từ 21 giờ đến 7 giờ sáng.</p>
+      <p className="mb-3 text-xs text-slate-500">Khi có tin tuyển dụng rất hợp với hồ sơ và mong muốn của bạn, chúng tôi sẽ báo cho bạn. Không gửi email từ 21 giờ đến 7 giờ sáng. Nếu bạn bỏ qua nhiều thông báo liên tiếp, chúng tôi tự chuyển sang báo gộp mỗi ngày cho tới khi bạn mở lại.</p>
       <fieldset className="space-y-1.5 text-sm" disabled={actions.saveNotificationPreferences.isPending}>
         {(Object.keys(JOB_MATCH_LABEL) as NotificationPreferences["jobMatches"][]).map((k) => (
           <label key={k} className="flex items-center gap-2"><input type="radio" name="jobMatches" checked={prefs.data!.jobMatches === k} onChange={() => save({ jobMatches: k })} />{JOB_MATCH_LABEL[k]}</label>

@@ -20,6 +20,8 @@ import { requireSchoolAccess } from "./access";
 import { HttpError, parse, plainText, rateLimit, uuidParam } from "./http";
 import { getOrCreateProfile, requireCompanyRole, userOf, type createAuth } from "./identity";
 import { maskContact, maskResume, matchListing, norm, type CompanyDemand, type PostingDemand } from "./internship-listing-match";
+import { recommendPostings } from "./match-data";
+import { postingPath } from "./match-push";
 import { canReceive, companyLink, mailCompany, mailProfile, studentLink } from "./internship-request-routes";
 import { notifyCompany, notifyProfile, studentOf, today, weeksBetween } from "./internship-routes";
 
@@ -391,11 +393,17 @@ export function internshipListingSchoolRoutes(auth: ReturnType<typeof createAuth
     const { publicIds } = parse(z.object({ publicIds: z.array(z.uuid()).min(1).max(500) }), req.body);
     const rows = (await unplaced(schoolId, inArray(R.publicId, publicIds))).filter((r) => !r.reminded);
     const people = [...new Map(rows.map((r) => [r.userId, r])).values()];
-    if (people.length) await db.insert(notificationsTable).values(people.map((r) => ({
-      userId: r.userId, type: "internship_unplaced_reminder", title: `${school.schoolName} nhắc: bạn chưa có nơi thực tập`,
-      body: r.listingOpen ? "Đơn của bạn đang hiển thị. Gửi thêm đề nghị tới vài doanh nghiệp phù hợp." : "Đăng đơn xin thực tập để doanh nghiệp tìm thấy và mời bạn.",
-      link: r.listingOpen ? "/student/internship-requests?muc=tim" : "/student/internship-listing",
-    })));
+    // The reminder names a few internship postings that fit the student, so it comes with something to act on.
+    const suggestions = new Map(await Promise.all(people.map(async (r) => [r.userId, (await recommendPostings(r.profileId, 3, ["internship"])).filter((x) => x.match.tier !== "possible")] as const)));
+    if (people.length) await db.insert(notificationsTable).values(people.map((r) => {
+      const fits = suggestions.get(r.userId) ?? [];
+      const hint = fits.length ? ` Tin thực tập hợp với bạn: ${fits.map((x) => x.companyName ? `${x.title} (${x.companyName})` : x.title).join("; ")}.` : "";
+      return {
+        userId: r.userId, type: "internship_unplaced_reminder", title: `${school.schoolName} nhắc: bạn chưa có nơi thực tập`,
+        body: ((r.listingOpen ? "Đơn của bạn đang hiển thị. Gửi thêm đề nghị tới vài doanh nghiệp phù hợp." : "Đăng đơn xin thực tập để doanh nghiệp tìm thấy và mời bạn.") + hint).slice(0, 500),
+        link: fits.length === 1 ? postingPath(fits[0]!) : r.listingOpen ? "/student/internship-requests?muc=tim" : "/student/internship-listing",
+      };
+    }));
     res.json({ reminded: people.length });
   });
   return router;
