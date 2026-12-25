@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { adminRecruitmentRoutes } from "./admin-routes";
 import { employerRoutes } from "./employer-routes";
+import { jobInvitationEmployerRoutes, jobInvitationMeRoutes } from "./job-invitation-routes";
 import { recruitmentErrorHandler } from "./http";
 import { clerkIdentityResolver, createAuth, type IdentityResolver } from "./identity";
 import { imageRoutes } from "./image-routes";
@@ -29,6 +30,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   const auth = createAuth(resolveIdentity);
   const router = Router();
   router.use("/v2/employer", employerRoutes(auth));
+  router.use("/v2/employer", jobInvitationEmployerRoutes(auth));
   router.use("/v2/employer", internshipEmployerRoutes(auth));
   router.use("/v2/employer", internshipOpsEmployerRoutes(auth));
   router.use("/v2/employer", internshipRequestEmployerRoutes(auth));
@@ -49,6 +51,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2", internshipRequestMeRoutes(auth));
   router.use("/v2", internshipListingPublicRoutes());
   router.use("/v2", internshipListingMeRoutes(auth));
+  router.use("/v2", jobInvitationMeRoutes(auth));
   router.use("/v2", publicRoutes(auth));
   router.use("/v2", engagementPublicRoutes(auth));
   router.use("/v2", socialPublicRoutes());

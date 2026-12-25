@@ -178,3 +178,92 @@ test("matching: a new posting reaches the candidate who fits, once, and the recr
   const afterOff = (await pool.query(`select count(*)::int as n from notifications n join users u on u.id = n.user_id where u.auth_provider_id = 'test_lan' and n.type like 'job_match%'`)).rows[0].n;
   assert.equal(afterOff, 1, "no push once the candidate turned matches off");
 });
+
+test("internship requests share the title matcher: the wanted position counts", async () => {
+  const { matchListing } = await import("./internship-listing-match");
+  const listing = { major: "Quản trị kinh doanh", position: "Thực tập marketing số", skills: [], provinceIds: [1], remoteOk: false, startDate: "2027-03-01", purpose: "course" };
+  const want = { title: "Thực tập sinh Marketing số", majors: [], skills: [], provinceId: 1, startDate: null, startFlexible: true, types: [], remote: false };
+  const m = matchListing(listing, { majors: [], provinceId: 1, postings: [want] });
+  assert.equal(m.tier, "good", JSON.stringify(m));
+  assert.ok(m.reasons.some((r) => r.startsWith("Vị trí muốn làm hợp với tin")));
+  assert.equal(matchListing({ ...listing, position: "Kế toán" }, { majors: [], provinceId: 1, postings: [want] }).tier, "other");
+});
+
+test("matching, round two: invitations, internships for students, slowing down, metrics", { skip: !url }, async () => {
+  const { pool } = await import("@workspace/db");
+  const { runMatchingOnce, enqueueMatch, IGNORED_BEFORE_SLOWDOWN } = await import("./match-push");
+  const [{ id: hcm }] = (await pool.query(`select id from provinces order by id limit 1`)).rows;
+  const profileOf = async (who: string) => Number((await pool.query(`select cp.id from candidate_profiles cp join users u on u.id = cp.user_id where u.auth_provider_id = $1`, [`test_${who}`])).rows[0].id);
+  const live = (await pool.query(`select public_id, title from job_postings where status = 'published' order by id`)).rows as { public_id: string; title: string }[];
+  const [first, second] = [live[0]!.public_id, live[1]!.public_id];
+
+  // ── Invitations: one per posting and person, answered by applying or declining ──
+  const lan = await profileOf("lan");
+  const minh = await profileOf("minh");
+  const invite = (publicId: string, profileId: number, as = "hoa") => call("POST", `/v2/employer/job-postings/${publicId}/invitations`, as, { profileId, message: "Chị thấy hồ sơ em rất hợp, em ứng tuyển nhé." });
+  assert.equal((await invite(second, lan, "minh")).status, 403, "only the company's recruiters invite");
+  const sent = await invite(second, lan);
+  assert.equal(sent.status, 201, JSON.stringify(sent.body));
+  assert.equal((await invite(second, lan)).status, 409, "no second invitation for the same posting");
+  const note = (await pool.query(`select n.title, n.link from notifications n join users u on u.id = n.user_id where u.auth_provider_id = 'test_lan' and n.type = 'job_invitation'`)).rows;
+  assert.equal(note.length, 1, "an invitation reaches the candidate even with match pushes turned off");
+  assert.match(note[0].link, /^\/viec-lam\//);
+  const mine = await call("GET", "/v2/me/job-invitations", "lan");
+  assert.equal(mine.body.length, 1);
+  assert.equal(mine.body[0].status, "sent");
+  assert.equal(mine.body[0].posting.open, true);
+  const listed = await call("GET", `/v2/employer/job-postings/${second}/recommended-candidates`, "hoa");
+  assert.equal(listed.body.items.find((c: { profileId: number }) => c.profileId === lan)?.invitation, "sent");
+  assert.equal((await call("POST", `/v2/job-postings/${second}/apply`, "lan", {})).status, 201);
+  assert.equal((await call("GET", "/v2/me/job-invitations", "lan")).body[0].status, "applied", "applying answers the invitation");
+
+  assert.equal((await invite(first, minh)).status, 201);
+  const minhInvite = (await call("GET", "/v2/me/job-invitations", "minh")).body[0];
+  assert.equal((await call("POST", `/v2/me/job-invitations/${minhInvite.publicId}/decline`, "minh")).body.status, "declined");
+  assert.equal((await call("POST", `/v2/me/job-invitations/${minhInvite.publicId}/decline`, "minh")).status, 404);
+  assert.equal((await invite(first, minh)).status, 409, "a declined invitation is not sent again");
+
+  // ── Internship postings reach students only; someone ignoring pushes gets the digest instead ──
+  const student = {
+    phone: "0911111111", headline: "Sinh viên kế toán", summary: "Sinh viên năm cuối ngành kế toán, đã làm sổ sách cho câu lạc bộ và quen MISA.",
+    provinceId: hcm, desiredProvinceIds: [hcm], yearsExperience: 0, currentLevel: "intern", desiredTitles: ["Thực tập kế toán"],
+    skills: ["Excel", "Thuế", "MISA"], experiences: [{ companyName: "CLB Kế toán", title: "Thủ quỹ", startDate: "2025-09-01" }],
+    educations: [{ schoolName: "ĐH Kinh tế", major: "Kế toán" }],
+  };
+  for (const [who, name, phone] of [["an", "Phạm Văn An", "0911111111"], ["binh", "Võ Thị Bình", "0922222222"]] as const) {
+    assert.equal((await call("POST", "/v2/me/onboarding", who, { accountType: "student" })).status, 200);
+    const r = await call("PUT", "/v2/me/profile", who, { ...student, fullName: name, phone });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  }
+  await runMatchingOnce();
+  await pool.query(`insert into notifications (user_id, type, title, created_at) select u.id, 'job_match', 'Tin cũ chưa mở', now() - interval '1 day' from users u, generate_series(1, ${IGNORED_BEFORE_SLOWDOWN}) where u.auth_provider_id = 'test_binh'`);
+
+  const company = Number((await pool.query(`select id from companies where tax_code = '9800000001'`)).rows[0].id);
+  const intern = await call("POST", `/v2/employer/companies/${company}/job-postings`, "hoa", {
+    kind: "internship", title: "Thực tập kế toán", provinceId: hcm, level: "intern", employmentType: "internship", workMode: "onsite", salaryNegotiable: true,
+    description: "Hỗ trợ kế toán tổng hợp nhập chứng từ, đối chiếu công nợ và làm báo cáo thuế hằng tháng.", requirements: "Sinh viên năm cuối ngành kế toán.",
+    skills: ["Excel", "Thuế", "MISA"],
+  });
+  assert.equal(intern.status, 201, JSON.stringify(intern.body));
+  const internId = Number((await pool.query(`update job_postings set status = 'published', published_at = now(), expires_at = now() + interval '30 days' where public_id = $1 returning id`, [intern.body.publicId])).rows[0].id);
+  await enqueueMatch("posting", internId);
+  await runMatchingOnce();
+  const notes = async (who: string, type: string) => (await pool.query(`select n.title, n.link from notifications n join users u on u.id = n.user_id where u.auth_provider_id = $1 and n.type = $2 and n.title <> 'Tin cũ chưa mở'`, [`test_${who}`, type])).rows;
+  const anNotes = await notes("an", "job_match");
+  assert.ok(anNotes.some((n) => n.link.startsWith("/thuc-tap/") && /^Tin thực tập rất phù hợp/.test(n.title)), JSON.stringify(anNotes));
+  assert.equal((await notes("binh", "job_match")).filter((n) => n.link.startsWith("/thuc-tap/")).length, 0, "no instant push for someone who left the last ones unread");
+  assert.equal((await notes("binh", "job_match_digest")).length, 1, "the digest still tells them");
+  const toLan = (await pool.query(`select 1 from match_push_log l join users u on u.id = l.recipient_id where l.audience = 'candidate' and u.auth_provider_id = 'test_lan' and l.subject_id = $1`, [internId])).rows;
+  assert.equal(toLan.length, 0, "an internship is not pushed to a job seeker who is not a student");
+
+  // ── Metrics for the admin ──
+  const metrics = await call("GET", "/admin/recruitment/matching?days=30");
+  assert.equal(metrics.status, 200, JSON.stringify(metrics.body));
+  assert.deepEqual(metrics.body.invitations, { sent: 2, applied: 1, declined: 1 });
+  assert.ok(metrics.body.pushes.candidate >= 3, JSON.stringify(metrics.body));
+  assert.ok(metrics.body.instant.sent >= 2);
+  assert.equal(metrics.body.annoyance.turnedOff, 1);
+  assert.equal(metrics.body.annoyance.slowedDown, 1);
+  assert.equal(metrics.body.enoughData, false);
+  assert.equal((await call("GET", "/admin/recruitment/matching?days=5")).status, 400);
+});

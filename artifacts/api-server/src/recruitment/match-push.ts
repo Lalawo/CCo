@@ -20,6 +20,8 @@ const QUEUE_BATCH = 20;
 export const DAILY_IN_APP_CAP = 3;
 /** Employers a profile is pushed to per week, best pairs first, so one strong profile is not flooded. */
 export const WEEKLY_PROFILE_PUSHES = 10;
+/** Someone who left this many instant match notifications unread in two weeks gets the daily digest instead. */
+export const IGNORED_BEFORE_SLOWDOWN = 5;
 /** Vietnam time: no e-mail before 7:00 or from 21:00. */
 const QUIET_FROM = 21;
 const QUIET_TO = 7;
@@ -70,13 +72,18 @@ async function record(pairs: Pair[]): Promise<Pair[]> {
   return pairs.filter((x) => isNew.has(key(x.userId, x.postingId)));
 }
 
+/** Jobs go to everyone; internship postings only to students, who are the ones that can take them. */
+const kindsFor = (profile: { isStudent: boolean }) => (profile.isStudent ? ["job", "internship"] : ["job"]);
+/** Where a posting is read: internships live under /thuc-tap, jobs under /viec-lam. */
+export const postingPath = (posting: { kind: string; slug: string }) => `${posting.kind === "internship" ? "/thuc-tap" : "/viec-lam"}/${posting.slug}`;
+
 async function pairsForPosting(postingId: number): Promise<Pair[]> {
   const postings = await loadPostings([postingId]);
   const posting = postings.get(postingId);
-  // Internships reach students through their own listing flow; this push is for jobs.
-  if (!posting || posting.kind !== "job") return [];
+  if (!posting) return [];
   const profiles = await loadProfiles(await recallProfilesForPosting(postingId));
-  return [...profiles.values()].map((profile) => ({ profileId: profile.profileId, userId: profile.userId, postingId, match: scorePair(profile, posting) }))
+  return [...profiles.values()].filter((profile) => kindsFor(profile).includes(posting.kind))
+    .map((profile) => ({ profileId: profile.profileId, userId: profile.userId, postingId, match: scorePair(profile, posting) }))
     .filter((x) => x.match.tier === "strong");
 }
 
@@ -84,7 +91,7 @@ async function pairsForProfile(profileId: number): Promise<Pair[]> {
   const profiles = await loadProfiles([profileId]);
   const profile = profiles.get(profileId);
   if (!profile) return [];
-  const postings = await loadPostings(await recallPostingsForProfile(profileId, ["job"]));
+  const postings = await loadPostings(await recallPostingsForProfile(profileId, kindsFor(profile)));
   return [...postings.values()].map((posting) => ({ profileId, userId: profile.userId, postingId: posting.postingId, match: scorePair(profile, posting) }))
     .filter((x) => x.match.tier === "strong");
 }
@@ -101,6 +108,11 @@ async function notifyInstant(pairs: Pair[]): Promise<void> {
     .where(and(inArray(notificationsTable.userId, users), inArray(notificationsTable.type, ["job_match", "job_match_digest"]), sql`${notificationsTable.createdAt} >= ${vnDayStart}`))
     .groupBy(notificationsTable.userId);
   const count = new Map(sentToday.map((r) => [Number(r.userId), r.n]));
+  // Instant notifications nobody opens are noise: slow those people down to the daily digest until they read one again.
+  const ignoring = new Set((await db.select({ userId: notificationsTable.userId }).from(notificationsTable)
+    .where(and(inArray(notificationsTable.userId, users), eq(notificationsTable.type, "job_match"), sql`${notificationsTable.createdAt} > now() - interval '14 days'`))
+    .groupBy(notificationsTable.userId)
+    .having(sql`count(*) >= ${IGNORED_BEFORE_SLOWDOWN} and count(${notificationsTable.readAt}) = 0`)).map((r) => Number(r.userId)));
   const postings = await loadPostings([...new Set(pairs.map((x) => x.postingId))]);
   for (const pair of pairs) {
     const pref = prefs.get(pair.userId)!;
@@ -111,15 +123,15 @@ async function notifyInstant(pairs: Pair[]): Promise<void> {
       continue;
     }
     const n = count.get(pair.userId) ?? 0;
-    if (pref.jobMatches !== "instant" || n >= DAILY_IN_APP_CAP) continue;
+    if (pref.jobMatches !== "instant" || n >= DAILY_IN_APP_CAP || ignoring.has(pair.userId)) continue;
     const posting = postings.get(pair.postingId);
     if (!posting) continue;
     count.set(pair.userId, n + 1);
     await db.insert(notificationsTable).values({
       userId: pair.userId, type: "job_match",
-      title: `Việc làm rất phù hợp với bạn: ${posting.title}`,
+      title: `${posting.kind === "internship" ? "Tin thực tập" : "Việc làm"} rất phù hợp với bạn: ${posting.title}`,
       body: [posting.companyName, ...pair.match.reasons.slice(0, 2)].filter(Boolean).join(" · ").slice(0, 300),
-      link: `/viec-lam/${posting.slug}`,
+      link: postingPath(posting),
     });
     await db.update(matchPushLogTable).set({ notifiedAt: new Date() })
       .where(and(eq(matchPushLogTable.audience, "candidate"), eq(matchPushLogTable.recipientId, pair.userId), eq(matchPushLogTable.subjectId, pair.postingId)));
@@ -162,7 +174,7 @@ export async function runMatchDigests(now = { quiet: (() => { const h = vnHour()
       const claimed = await db.update(L).set({ notifiedAt: new Date() }).where(and(eq(L.audience, "candidate"), eq(L.recipientId, userId), isNull(L.notifiedAt))).returning({ id: L.id });
       if (!claimed.length || pref.jobMatches === "off") continue;
       await db.insert(notificationsTable).values({
-        userId, type: "job_match_digest", title: `${claimed.length} việc làm mới rất phù hợp với hồ sơ của bạn`,
+        userId, type: "job_match_digest", title: `${claimed.length} tin tuyển dụng mới rất phù hợp với hồ sơ của bạn`,
         body: "Xem danh sách gợi ý kèm lý do phù hợp trên trang của bạn.", link: "/candidate",
       });
       sent++;
@@ -186,15 +198,15 @@ export async function runMatchDigests(now = { quiet: (() => { const h = vnHour()
       const postings = await loadPostings(claimed.map((c) => Number(c.postingId)));
       const lines = claimed.slice(0, 5).flatMap((c) => {
         const posting = postings.get(Number(c.postingId));
-        return posting ? [{ title: posting.title, company: posting.companyName ?? "", why: c.reasons.slice(0, 2).join(" · "), url: appUrl(`/viec-lam/${posting.slug}`) }] : [];
+        return posting ? [{ title: posting.title, company: posting.companyName ?? "", why: c.reasons.slice(0, 2).join(" · "), url: appUrl(postingPath(posting)) }] : [];
       });
       if (!lines.length) continue;
-      const subject = `${claimed.length} việc làm rất phù hợp với hồ sơ của bạn`;
+      const subject = `${claimed.length} tin tuyển dụng rất phù hợp với hồ sơ của bạn`;
       const settings = appUrl("/candidate/notifications");
       await sendMail({
         to: u.email, subject,
         text: `${lines.map((l) => `${l.title} – ${l.company}\n${l.why}\n${l.url}`).join("\n\n")}\n\nĐổi cách nhận gợi ý: ${settings}`,
-        html: `<p>Chào ${escapeHtml(u.full_name)},</p><p>Các việc làm mới rất phù hợp với hồ sơ của bạn:</p><ul>${lines.map((l) => `<li><a href="${escapeHtml(l.url)}">${escapeHtml(l.title)}</a> – ${escapeHtml(l.company)}<br><small>${escapeHtml(l.why)}</small></li>`).join("")}</ul><p><small><a href="${escapeHtml(settings)}">Đổi cách nhận gợi ý hoặc tắt email này</a></small></p>`,
+        html: `<p>Chào ${escapeHtml(u.full_name)},</p><p>Các tin tuyển dụng mới rất phù hợp với hồ sơ của bạn:</p><ul>${lines.map((l) => `<li><a href="${escapeHtml(l.url)}">${escapeHtml(l.title)}</a> – ${escapeHtml(l.company)}<br><small>${escapeHtml(l.why)}</small></li>`).join("")}</ul><p><small><a href="${escapeHtml(settings)}">Đổi cách nhận gợi ý hoặc tắt email này</a></small></p>`,
       });
       sent++;
     }

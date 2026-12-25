@@ -114,6 +114,7 @@ import CandidateAchievements from "./recruitment/candidate/Achievements";
 import CompanyPage from "./recruitment/CompanyPage";
 import SalaryPage from "./recruitment/SalaryPage";
 import FacebookSharing from "./recruitment/admin/FacebookSharing";
+import MatchingMetrics from "./recruitment/admin/MatchingMetrics";
 import RecruitmentModeration from "./recruitment/admin/Moderation";
 import AdmissionScoreReview from "./recruitment/admin/AdmissionScoreReview";
 import EmployerCompanySettings from "./recruitment/employer/CompanySettings";
@@ -449,6 +450,7 @@ function Router() {
         <Route path="/super-admin/admission-scores" component={AdmissionScoreReview} />
         <Route path="/super-admin/recruitment-moderation" component={RecruitmentModeration} />
         <Route path="/super-admin/facebook" component={FacebookSharing} />
+        <Route path="/super-admin/matching" component={MatchingMetrics} />
         <Route path="/school-admin/jobs/create" component={SchoolJobForm} />
         <Route path="/school-admin/jobs/:publicId/edit" component={SchoolJobForm} />
         <Route path="/school-admin/job-applications" component={SchoolJobApplications} />

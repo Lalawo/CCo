@@ -18,6 +18,7 @@ import { activateStudentByEmail } from "./admissions-routes";
 import { resolveSkillIds } from "./skills";
 import { recommendPostings } from "./match-data";
 import { enqueueMatch, preferencesOf } from "./match-push";
+import { markInvitationApplied } from "./job-invitation-routes";
 
 /** Completeness from which a saved profile is matched against open postings and may be pushed to employers. */
 const MATCH_READY_COMPLETENESS = 60;
@@ -280,6 +281,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       return row;
     });
     if (!created) throw new HttpError(409, "Bạn đã ứng tuyển vị trí này rồi.");
+    await markInvitationApplied(posting.id, profile.id);
 
     if (posting.companyId) {
       const recruiters = await db.select({ userId: companyMembershipsTable.userId }).from(companyMembershipsTable)

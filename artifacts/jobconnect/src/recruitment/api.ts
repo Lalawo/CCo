@@ -136,7 +136,19 @@ export type MatchTier = "strong" | "good" | "possible";
 export type MatchInfo = { tier: MatchTier; reasons: string[]; gaps: string[]; matchedSkills: string[]; missingSkills: string[] };
 export type Recommended = { reason: "no_skills" | "no_match" | "match"; items: (PostingSummary & MatchInfo)[] };
 export type NotificationPreferences = { jobMatches: "instant" | "daily" | "off"; jobMatchEmail: boolean; candidateMatches: "daily" | "off" };
-export type RecommendedCandidate = TalentCandidate & MatchInfo;
+export type InvitationStatus = "sent" | "applied" | "declined";
+export type RecommendedCandidate = TalentCandidate & MatchInfo & { invitation: InvitationStatus | null };
+export type JobInvitation = {
+  publicId: string; status: InvitationStatus; message: string | null; createdAt: string;
+  posting: { publicId: string; slug: string; kind: Kind; title: string; companyName: string | null; companyLogo: string | null; path: string; open: boolean };
+};
+export type MatchMetrics = {
+  days: number; pushes: { candidate: number; employer: number }; instant: { sent: number; read: number }; actedWithin7d: number;
+  applications: { fromPush: number; fromPushScreened: number; organic: number; organicScreened: number };
+  invitations: { sent: number; applied: number; declined: number };
+  annoyance: { turnedOff: number; withPreferences: number; slowedDown: number };
+  coverage: { newPostings: number; withStrongCandidate: number }; enoughData: boolean;
+};
 export type ProfileView = { companyId: number; companyName: string; companyLogo: string | null; views: number; lastViewedAt: string };
 
 export type EmployerOverview = {
@@ -266,6 +278,7 @@ export const useJobAlerts = () => useAuthed<JobAlert[]>(["alerts"], "/me/job-ale
 export const useNotifications = () => useAuthed<Notification[]>(["notifications"], "/me/notifications");
 export const useRecommended = () => useAuthed<Recommended>(["recommended"], "/me/recommended-jobs");
 export const useNotificationPreferences = () => useAuthed<NotificationPreferences>(["notification-preferences"], "/me/notification-preferences");
+export const useJobInvitations = () => useAuthed<JobInvitation[]>(["job-invitations"], "/me/job-invitations");
 export const useProfileViews = () => useAuthed<ProfileView[]>(["profile-views"], "/me/profile-views");
 
 export const useAchievements = () => useAuthed<Achievements>(["achievements"], "/me/achievements");
@@ -283,13 +296,14 @@ export function useCandidateActions() {
     updateResume: m((v: { id: number; title: string; template: string; data: Record<string, unknown> }) => api(`/me/resumes/${v.id}`, { method: "PUT", body: { title: v.title, template: v.template, data: v.data } }), "resumes"),
     deleteResume: m((id: number) => api(`/me/resumes/${id}`, { method: "DELETE" }), "resumes"),
     setDefaultResume: m((id: number) => api(`/me/resumes/${id}/default`, { method: "POST" }), "resumes"),
-    apply: m((v: { publicId: string; resumeId?: number | null; coverLetter?: string | null; source?: string }) => api(`/job-postings/${v.publicId}/apply`, { method: "POST", body: { resumeId: v.resumeId ?? null, coverLetter: v.coverLetter || null, source: v.source } }), "applications", "posting", "recommended", "postings"),
+    apply: m((v: { publicId: string; resumeId?: number | null; coverLetter?: string | null; source?: string }) => api(`/job-postings/${v.publicId}/apply`, { method: "POST", body: { resumeId: v.resumeId ?? null, coverLetter: v.coverLetter || null, source: v.source } }), "applications", "posting", "recommended", "postings", "job-invitations"),
     withdraw: m((publicId: string) => api(`/me/applications/${publicId}/withdraw`, { method: "POST" }), "applications", "posting"),
     toggleSaved: m((v: { publicId: string; saved: boolean }) => api(`/me/saved-jobs/${v.publicId}`, { method: v.saved ? "PUT" : "DELETE" }), "saved", "posting"),
     createAlert: m((body: Omit<JobAlert, "id" | "createdAt">) => api("/me/job-alerts", { method: "POST", body }), "alerts"),
     updateAlert: m((v: { id: number; active: boolean }) => api(`/me/job-alerts/${v.id}`, { method: "PATCH", body: { active: v.active } }), "alerts"),
     deleteAlert: m((id: number) => api(`/me/job-alerts/${id}`, { method: "DELETE" }), "alerts"),
     saveNotificationPreferences: m((body: NotificationPreferences) => api<NotificationPreferences>("/me/notification-preferences", { method: "PUT", body }), "notification-preferences"),
+    declineInvitation: m((publicId: string) => api(`/me/job-invitations/${publicId}/decline`, { method: "POST" }), "job-invitations"),
     readNotifications: m((ids?: number[]) => api("/me/notifications/read", { method: "POST", body: ids ? { ids } : {} }), "notifications", "me"),
     confirmInterview: m((id: number) => api(`/me/interviews/${id}/confirm`, { method: "POST" }), "interviews"),
     review: m((v: { companyId: number; body: Record<string, unknown> }) => api(`/companies/${v.companyId}/reviews`, { method: "POST", body: v.body }), "reviews", "company", "reviewable"),
@@ -334,6 +348,7 @@ export function useEmployerActions(companyId: number, owner: OwnerRef = { type: 
     scheduleInterview: m((v: { publicId: string; body: Record<string, unknown> }) => api(`/employer/applications/${v.publicId}/interviews`, { method: "POST", body: v.body }), "employer"),
     invite: m((body: { email: string; fullName: string; role: string }) => api(`/employer/companies/${companyId}/members`, { method: "POST", body }), "employer"),
     removeMember: m((id: number) => api(`/employer/companies/${companyId}/members/${id}`, { method: "DELETE" }), "employer"),
+    inviteToApply: m((v: { publicId: string; profileId: number; message?: string | null }) => api(`/employer/job-postings/${v.publicId}/invitations`, { method: "POST", body: { profileId: v.profileId, message: v.message ?? null } }), "employer"),
   };
 }
 
@@ -372,6 +387,7 @@ export async function adminApi<T>(path: string, body?: unknown): Promise<T> {
   }
   return (await response.json()) as T;
 }
+export const useMatchMetrics = (days: number) => useQuery({ queryKey: ["v2", "match-metrics", days], queryFn: () => adminApi<MatchMetrics>(`/matching?days=${days}`), retry: false });
 export const useModerationQueue = () => useQuery({ queryKey: ["v2", "moderation"], queryFn: () => adminApi<ModerationQueue>("/moderation"), retry: false });
 export type SampleData = { companies: number; postings: number };
 export const useSampleData = () => useQuery({ queryKey: ["v2", "sample-data"], queryFn: () => adminApi<SampleData>("/sample-data"), retry: false });

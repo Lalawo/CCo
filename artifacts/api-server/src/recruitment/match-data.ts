@@ -60,7 +60,7 @@ export async function recallPostingsForProfile(profileId: number, kinds: string[
 
 // ── Bước 2: nạp dữ liệu để chấm ─────────────────────────────────────────────
 export type ProfileRow = ProfileFacts & {
-  profileId: number; userId: number; fullName: string; avatarUrl: string | null; provinceName: string | null; jobSeekingStatus: string; updatedAt: Date;
+  profileId: number; userId: number; isStudent: boolean; fullName: string; avatarUrl: string | null; provinceName: string | null; jobSeekingStatus: string; updatedAt: Date;
 };
 export type PostingRow = PostingFacts & { postingId: number; publicId: string; slug: string; kind: string; companyId: number | null; companyName: string | null; publishedAt: Date | null };
 
@@ -70,7 +70,7 @@ export async function loadProfiles(profileIds: number[]): Promise<Map<number, Pr
   if (!profileIds.length) return new Map();
   const [base, skills, experiences] = await Promise.all([
     db.execute<Record<string, unknown>>(sql`
-      select cp.id, cp.user_id, u.full_name, u.avatar_url, cp.headline, cp.current_level, cp.years_experience, cp.desired_titles, cp.province_id,
+      select cp.id, cp.user_id, u.account_type, u.full_name, u.avatar_url, cp.headline, cp.current_level, cp.years_experience, cp.desired_titles, cp.province_id,
         cp.desired_province_ids, cp.expected_salary_min_vnd, cp.desired_industry_ids, cp.job_seeking_status, cp.updated_at, pv.name as province_name,
         coalesce((select array_agg(distinct pr.region) from provinces pr where pr.id = any(cp.desired_province_ids || array[cp.province_id])), '{}') as regions
       from candidate_profiles cp join users u on u.id = cp.user_id left join provinces pv on pv.id = cp.province_id
@@ -84,7 +84,7 @@ export async function loadProfiles(profileIds: number[]): Promise<Map<number, Pr
   for (const r of base.rows) {
     const id = Number(r.id);
     out.set(id, {
-      profileId: id, userId: Number(r.user_id), fullName: String(r.full_name), avatarUrl: (r.avatar_url as string | null) ?? null,
+      profileId: id, userId: Number(r.user_id), isStudent: r.account_type === "student", fullName: String(r.full_name), avatarUrl: (r.avatar_url as string | null) ?? null,
       headline: (r.headline as string | null) ?? null, currentLevel: (r.current_level as string | null) ?? null,
       yearsExperience: Number(r.years_experience ?? 0), desiredTitles: (r.desired_titles as string[]) ?? [],
       provinceId: r.province_id == null ? null : Number(r.province_id), desiredProvinceIds: ((r.desired_province_ids as number[]) ?? []).map(Number),
@@ -139,8 +139,8 @@ export async function loadPostings(postingIds: number[]): Promise<Map<number, Po
 export type ScoredPosting = PostingRow & { match: PairMatch };
 export type ScoredProfile = ProfileRow & { match: PairMatch };
 
-export async function recommendPostings(profileId: number, limit = 20): Promise<ScoredPosting[]> {
-  const recalled = await recallPostingsForProfile(profileId);
+export async function recommendPostings(profileId: number, limit = 20, kinds?: string[]): Promise<ScoredPosting[]> {
+  const recalled = await recallPostingsForProfile(profileId, kinds);
   const [profiles, postings] = await Promise.all([loadProfiles([profileId]), loadPostings(recalled)]);
   const profile = profiles.get(profileId);
   if (!profile) return [];

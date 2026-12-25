@@ -9,6 +9,9 @@
  * và lý do bằng lời, không thấy con số.
  */
 import { JOB_LEVELS } from "@workspace/db";
+import { norm, titlesAlike } from "./match-text";
+
+export { norm, titlesAlike };
 
 export type MatchTier = "strong" | "good" | "possible";
 
@@ -60,21 +63,6 @@ export type PairMatch = {
 };
 
 const RECENT_YEARS = 3;
-/** Words too common in job titles to say two titles are alike. */
-const TITLE_STOPWORDS = new Set(["nhan", "vien", "chuyen", "truong", "pho", "phong", "bo", "phan", "cong", "ty", "tai", "va", "cac", "the", "of", "and", "senior", "junior", "intern", "fresher", "tts", "nv"]);
-
-export const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9+#.]+/g, " ").trim();
-const tokens = (s: string) => norm(s).split(" ").filter((t) => t.length >= 2 && !TITLE_STOPWORDS.has(t));
-
-/** Two titles are alike when at least half of the posting title's meaningful words appear in the other. */
-export function titlesAlike(postingTitle: string, other: string): boolean {
-  const wanted = [...new Set(tokens(postingTitle))];
-  if (!wanted.length) return false;
-  const have = new Set(tokens(other));
-  const shared = wanted.filter((t) => have.has(t)).length;
-  return shared >= Math.max(1, Math.ceil(wanted.length / 2));
-}
-
 /** Months worked, overlapping jobs counted once. */
 export function monthsOfExperience(experiences: ExperienceFact[], today = new Date()): number {
   const spans = experiences
