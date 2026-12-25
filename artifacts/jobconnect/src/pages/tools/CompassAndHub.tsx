@@ -37,7 +37,7 @@ export function ToolsHubPage() {
 }
 
 export function CareerCompassPage() {
-  const [slug, setSlug] = useState(COMPASS_FIELDS[0].slug);
+  const [slug, setSlug] = useState(() => new URLSearchParams(window.location.search).get("khoi") ?? COMPASS_FIELDS[0].slug);
   const field = COMPASS_FIELDS.find(f => f.slug === slug) ?? COMPASS_FIELDS[0];
   return (
     <ToolPage

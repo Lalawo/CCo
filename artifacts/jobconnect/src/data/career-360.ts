@@ -154,6 +154,8 @@ export const METHODS: { id: string; label: string; scale: number }[] = [
   { id: "dgnl-hcm", label: "Đánh giá năng lực ĐHQG-HCM", scale: 1200 },
   { id: "dgnl-hn", label: "Đánh giá năng lực ĐHQGHN", scale: 150 },
   { id: "dgtd", label: "Đánh giá tư duy Bách khoa", scale: 100 },
+  { id: "rieng-40", label: "Điểm nhân hệ số của trường", scale: 40 },
+  { id: "rieng-100", label: "Xét tuyển kết hợp của trường", scale: 100 },
 ];
 export const methodOf = (id: string) => METHODS.find(method => method.id === id) ?? METHODS[0];
 
@@ -181,11 +183,11 @@ export const RULES_2027: { text: string; source: { label: string; href: string }
 
 /** Ví dụ giả định để học sinh xem thử. Trường và số liệu không có thật, giao diện luôn ghi rõ điều này. */
 export function exampleState(): Career360State {
-  const base = { schoolId: null, method: "thpt", myScore: 22.5, condition: "ok" as const, years: 4, growth: 0 };
+  const base = { refCode: "", combos: [], schoolId: null, method: "thpt", myScore: 22.5, condition: "ok" as const, years: 4, growth: 0 };
   return {
     profile: {
       likes: ["i1", "i2", "i3", "r1", "r3", "c2"], quiz: null,
-      grades: { toan: 9, ly: 8.6, tin: 8.5, anh: 7.4, van: 6.8, hoa: 7.6 },
+      grades: { toan: 8, ly: 7.6, hoa: 6.9, tin: 8.5, anh: 7.4, van: 6.8 },
       values: ["thu-nhap", "sang-tao", "giup-nguoi"], experience: { "cong-nghe-thong-tin": 5, "ky-thuat-cong-nghiep": 3 },
     },
     pinned: ["cong-nghe-thong-tin", "ky-thuat-cong-nghiep"],
@@ -194,7 +196,7 @@ export function exampleState(): Career360State {
       { ...base, id: "vd-b", field: "ky-thuat-cong-nghiep", major: "Tự động hóa", schoolName: "Trường công B (gần nhà)", cutoffs: [19, 20, 20.5], tuition: 21, living: 25, jobs: 4, school: 3, life: 4 },
       { ...base, id: "vd-c", field: "cong-nghe-thong-tin", major: "Công nghệ thông tin", schoolName: "Trường tư C (TP.HCM)", cutoffs: [17, 17, 18], tuition: 70, living: 45, jobs: 3, school: 3, life: 4 },
     ],
-    budget: 90, weights: { ...DEFAULT_WEIGHTS },
+    budget: 90, living: 45, region: "", ownership: "", weights: { ...DEFAULT_WEIGHTS },
     checks: ["bt-so-thich", "bt-nang-luc", "bt-gia-tri", "bt-suc-khoe", "nh-chuong-trinh", "nh-mon-kho", "vl-vi-tri", "vl-luong", "tr-duoc-phep", "tr-kiem-dinh", "tt-phuong-thuc", "tt-to-hop", "tt-diem-chuan", "tt-diem-em", "tt-dieu-kien", "cp-hoc-phi", "cp-sinh-hoat", "ds-dia-diem"],
     order: null,
   };
