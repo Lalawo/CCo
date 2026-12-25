@@ -3,6 +3,7 @@ import { Router } from "express";
 import { z } from "zod/v4";
 import { db, jobPostingsTable, companiesTable, schoolsTable, companyReviewsTable, salaryReportsTable } from "@workspace/db";
 import { notifyFollowers, notifyPostingOwners } from "./access";
+import { enqueueMatch } from "./match-push";
 import { notSamplePosting } from "./job-search";
 import { socialAdminRoutes } from "./social-routes";
 import { HttpError, idParam, parse, uuidParam } from "./http";
@@ -98,7 +99,7 @@ export function adminRecruitmentRoutes(): Router {
     await notifyPostingOwners(row.id, d === "approved"
       ? { type: "posting_approved", title: `Tin "${row.title}" đã được duyệt và đang hiển thị`, link }
       : { type: "posting_rejected", title: `Tin "${row.title}" cần chỉnh sửa`, body: note, link });
-    if (d === "approved") await notifyFollowers(row.id);
+    if (d === "approved") { await notifyFollowers(row.id); await enqueueMatch("posting", row.id); }
     res.json({ status: row.status });
   });
 

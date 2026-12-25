@@ -131,7 +131,12 @@ export type MyInterview = Interview & { applicationPublicId: string; postingTitl
 export type MyApplicationDetail = { publicId: string; stage: Stage; appliedAt: string; coverLetter: string | null; employerViewedAt: string | null; postingTitle: string; postingSlug: string; events: ApplicationEvent[]; interviews: Interview[] };
 export type Notification = { id: number; type: string; title: string; body: string | null; link: string | null; readAt: string | null; createdAt: string };
 export type JobAlert = { id: number; name: string; frequency: "instant" | "daily" | "weekly"; active: boolean; criteria: { q?: string; kind?: Kind; provinceId?: number; industryId?: number; level?: Level; workMode?: WorkMode; salaryMin?: number }; createdAt: string };
-export type Recommended = { reason: "no_skills" | "no_match" | "skills"; items: (PostingSummary & { matchedSkills: string[]; missingSkills: string[] })[] };
+/** How well a posting and a profile fit each other, both ways. "strong" is the only tier that is pushed to people. */
+export type MatchTier = "strong" | "good" | "possible";
+export type MatchInfo = { tier: MatchTier; reasons: string[]; gaps: string[]; matchedSkills: string[]; missingSkills: string[] };
+export type Recommended = { reason: "no_skills" | "no_match" | "match"; items: (PostingSummary & MatchInfo)[] };
+export type NotificationPreferences = { jobMatches: "instant" | "daily" | "off"; jobMatchEmail: boolean; candidateMatches: "daily" | "off" };
+export type RecommendedCandidate = TalentCandidate & MatchInfo;
 export type ProfileView = { companyId: number; companyName: string; companyLogo: string | null; views: number; lastViewedAt: string };
 
 export type EmployerOverview = {
@@ -149,6 +154,8 @@ export type PostingInput = {
   level?: Level | null; employmentType: EmploymentType; workMode: WorkMode; headcount?: number | null; salaryMin?: number | null; salaryMax?: number | null;
   salaryNegotiable: boolean; minYearsExperience?: number | null; durationWeeks?: number | null; description: string; requirements: string;
   benefits?: string | null; expiresAt?: string | null; skills: (number | string)[];
+  /** Nice-to-have skills; `skills` holds the required ones. */
+  preferredSkills?: (number | string)[];
 } & InternshipPostingFields;
 /** Internship details (INT-11): required to publish an internship. */
 export type InternshipPostingFields = {
@@ -159,7 +166,7 @@ export type InternshipPostingFields = {
   signsSchoolForms?: boolean | null; usesSchoolEvaluation?: boolean | null; supportsThesis?: "yes" | "no" | "negotiable" | null;
   requiresNda?: boolean; perks?: string[]; conversionPossible?: "yes" | "maybe" | "no" | null; selectionSteps?: string[];
 };
-export type EmployerPostingDetail = Omit<PostingInput, "skills"> & { publicId: string; slug: string; status: PostingStatus; skills: Skill[]; moderationNote: string | null };
+export type EmployerPostingDetail = Omit<PostingInput, "skills" | "preferredSkills"> & { publicId: string; slug: string; status: PostingStatus; skills: (Skill & { required?: boolean })[]; moderationNote: string | null };
 /** Who a posting belongs to. The API re-checks the caller's rights on every request. */
 export type OwnerRef = { type: "company" | "school"; id: number };
 const ownerPath = (o: OwnerRef) => (o.type === "school" ? `/school/${o.id}` : `/employer/companies/${o.id}`);
@@ -258,6 +265,7 @@ export const useSavedIds = () => useAuthed<string[]>(["saved", "ids"], "/me/save
 export const useJobAlerts = () => useAuthed<JobAlert[]>(["alerts"], "/me/job-alerts");
 export const useNotifications = () => useAuthed<Notification[]>(["notifications"], "/me/notifications");
 export const useRecommended = () => useAuthed<Recommended>(["recommended"], "/me/recommended-jobs");
+export const useNotificationPreferences = () => useAuthed<NotificationPreferences>(["notification-preferences"], "/me/notification-preferences");
 export const useProfileViews = () => useAuthed<ProfileView[]>(["profile-views"], "/me/profile-views");
 
 export const useAchievements = () => useAuthed<Achievements>(["achievements"], "/me/achievements");
@@ -281,6 +289,7 @@ export function useCandidateActions() {
     createAlert: m((body: Omit<JobAlert, "id" | "createdAt">) => api("/me/job-alerts", { method: "POST", body }), "alerts"),
     updateAlert: m((v: { id: number; active: boolean }) => api(`/me/job-alerts/${v.id}`, { method: "PATCH", body: { active: v.active } }), "alerts"),
     deleteAlert: m((id: number) => api(`/me/job-alerts/${id}`, { method: "DELETE" }), "alerts"),
+    saveNotificationPreferences: m((body: NotificationPreferences) => api<NotificationPreferences>("/me/notification-preferences", { method: "PUT", body }), "notification-preferences"),
     readNotifications: m((ids?: number[]) => api("/me/notifications/read", { method: "POST", body: ids ? { ids } : {} }), "notifications", "me"),
     confirmInterview: m((id: number) => api(`/me/interviews/${id}/confirm`, { method: "POST" }), "interviews"),
     review: m((v: { companyId: number; body: Record<string, unknown> }) => api(`/companies/${v.companyId}/reviews`, { method: "POST", body: v.body }), "reviews", "company", "reviewable"),
@@ -306,6 +315,8 @@ export const useEmployerApplications = (companyId: number, params: { posting?: s
 export const useEmployerApplication = (publicId: string | null) => useAuthed<EmployerApplicationDetail>(["employer", "application", publicId], `/employer/applications/${publicId}`, !!publicId);
 export const useTalentSearch = (companyId: number, params: { q?: string; provinceId?: number; level?: Level; page?: number }, enabled: boolean) =>
   useAuthed<{ items: TalentCandidate[]; page: number }>(["employer", "talent", companyId, params], `/employer/companies/${companyId}/candidates${toQuery(params)}`, companyId > 0 && enabled);
+export const useRecommendedCandidates = (publicId: string | null) =>
+  useAuthed<{ posting: { publicId: string; title: string }; items: RecommendedCandidate[] }>(["employer", "recommended-candidates", publicId], `/employer/job-postings/${publicId}/recommended-candidates`, !!publicId);
 export const useMembers = (companyId: number) => useAuthed<Member[]>(["employer", "members", companyId], `/employer/companies/${companyId}/members`, companyId > 0);
 
 export function useEmployerActions(companyId: number, owner: OwnerRef = { type: "company", id: companyId }) {

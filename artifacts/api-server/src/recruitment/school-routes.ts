@@ -9,7 +9,8 @@ import {
 import { HttpError, parse, rateLimit, slugify } from "./http";
 import { userOf, type createAuth } from "./identity";
 import { requireSchoolAccess } from "./access";
-import { normalizePosting, postingBody, resolveSkillIds } from "./employer-routes";
+import { normalizePosting, postingBody } from "./employer-routes";
+import { insertPostingSkills } from "./skills";
 
 const p = jobPostingsTable;
 const a = jobApplicationsTable;
@@ -66,8 +67,7 @@ export function schoolRoutes(auth: ReturnType<typeof createAuth>): Router {
         ...values, schoolId, createdBy: user.id, status: "draft",
         slug: `${slugify(body.title) || "tin-tuyen-dung"}-${crypto.randomUUID().slice(0, 8)}`,
       }).returning();
-      const skillIds = await resolveSkillIds(tx, body.skills);
-      if (skillIds.length) await tx.insert(jobPostingSkillsTable).values(skillIds.map((skillId) => ({ jobPostingId: row!.id, skillId })));
+      await insertPostingSkills(tx, row!.id, body.skills, body.preferredSkills);
       return row!;
     });
     res.status(201).json({ publicId: created.publicId, slug: created.slug, status: created.status });
