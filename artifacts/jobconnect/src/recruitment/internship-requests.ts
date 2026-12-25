@@ -3,16 +3,18 @@ import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { api, toQuery, useAuthed, useInvalidate } from "./api";
 import { formatDay, type PlacementStatus, type WorkSchedule } from "./internships";
 
-export type RequestStatus = "sent" | "discussing" | "accepted" | "declined" | "withdrawn";
+export type RequestStatus = "invited" | "sent" | "discussing" | "accepted" | "declined" | "withdrawn";
 export type RequestPurpose = "graduation" | "course" | "other";
 export type RequestOffer = {
   position: string; department: string | null; workAddress: string; jobDescription: string; startDate: string; endDate: string; workSchedule: WorkSchedule;
   daysPerWeek: number | null; stipendVnd: number | null; mentorName: string; mentorTitle: string | null; mentorEmail: string; mentorPhone: string | null;
 };
+/** Điều kiện doanh nghiệp nêu khi mời từ đơn xin thực tập (INT-21). */
+export type RequestInvite = { position: string; stipendVnd: number | null; workAddress: string | null };
 export type RequestSummary = {
   publicId: string; purpose: RequestPurpose; position: string; thesisTopic: string | null; startDate: string; endDate: string; workSchedule: WorkSchedule; daysPerWeek: number | null;
   status: RequestStatus; schoolName: string; major: string; companyViewedAt: string | null; decidedAt: string | null; decisionNote: string | null; offer: RequestOffer | null;
-  createdAt: string; updatedAt: string; companyId: number; companyName: string; companyLogo: string | null; companyProvince: string;
+  createdAt: string; updatedAt: string; initiatedBy: "student" | "company"; invite: RequestInvite | null; companyId: number; companyName: string; companyLogo: string | null; companyProvince: string;
   placementStatus: PlacementStatus | null; placementSchoolDecision: "pending" | "approved" | "rejected" | null;
 };
 type LastMessage = { body: string; sender: "student" | "company"; createdAt: string } | null;
@@ -21,7 +23,8 @@ export type RequestMessage = { id: number; sender: "student" | "company"; body: 
 export type RequestDetail = RequestSummary & { introduction: string; resumeSnapshot: { title: string; data: Record<string, unknown> } | null; shareGpa: boolean; messages: RequestMessage[] };
 export type CompanyRequestItem = RequestListItem & { fullName: string; avatarUrl: string | null };
 export type CompanyRequestDetail = RequestDetail & {
-  fullName: string; email: string; phone: string | null; avatarUrl: string | null; academicYearNo: number | null; verifiedBySchool: boolean; gpa: string | null; companyAddress: string | null;
+  /** null khi sinh viên chưa đồng ý trao đổi. */
+  fullName: string; email: string | null; phone: string | null; avatarUrl: string | null; academicYearNo: number | null; verifiedBySchool: boolean; gpa: string | null; companyAddress: string | null;
 };
 export type MyRequests = {
   items: RequestListItem[]; live: number; maxLive: number;
@@ -39,7 +42,7 @@ export type RequestInput = {
 export type Intake = { open: boolean; majors: string[]; note: string | null };
 
 export const PURPOSE_LABEL: Record<RequestPurpose, string> = { graduation: "Thực tập tốt nghiệp, làm đồ án", course: "Thực tập học phần", other: "Thực tập trải nghiệm" };
-export const REQUEST_STATUS_LABEL: Record<RequestStatus, string> = { sent: "Đã gửi", discussing: "Đang trao đổi", accepted: "Doanh nghiệp nhận", declined: "Chưa nhận", withdrawn: "Đã rút" };
+export const REQUEST_STATUS_LABEL: Record<RequestStatus, string> = { invited: "Lời mời chờ trả lời", sent: "Đã gửi", discussing: "Đang trao đổi", accepted: "Doanh nghiệp nhận", declined: "Chưa nhận", withdrawn: "Đã rút" };
 export const isLive = (status: RequestStatus) => status === "sent" || status === "discussing" || status === "accepted";
 /** Đã chọn nơi này và thỏa thuận với trường còn hiệu lực. */
 export const isChosen = (r: Pick<RequestSummary, "placementStatus">) => !!r.placementStatus && !["rejected", "cancelled", "transferred"].includes(r.placementStatus);
@@ -56,12 +59,13 @@ export function useMyRequestActions() {
   return {
     send: m((body: RequestInput) => post("", body)),
     message: m((v: { publicId: string; body: string }) => post(`/${v.publicId}/messages`, { body: v.body })),
+    respond: m((v: { publicId: string; accept: boolean; note: string | null }) => api<{ status: RequestStatus }>(`/me/internship-requests/${v.publicId}/respond`, { method: "POST", body: { accept: v.accept, note: v.note } })),
     withdraw: m((publicId: string) => post(`/${publicId}/withdraw`)),
     choose: m((publicId: string) => post(`/${publicId}/choose`) as Promise<{ publicId: string; termName: string }>),
   };
 }
 
-export type CompanyRequestView = "open" | "accepted" | "closed";
+export type CompanyRequestView = "open" | "invited" | "accepted" | "closed";
 export const useCompanyRequests = (companyId: number, view: CompanyRequestView) =>
   useAuthed<{ items: CompanyRequestItem[]; counts: Record<CompanyRequestView | "unseen", number> }>(["internship-requests", "company", companyId, view], `/employer/companies/${companyId}/internship-requests${toQuery({ view })}`, companyId > 0);
 export const useCompanyRequest = (publicId: string | null) => useAuthed<CompanyRequestDetail>(["internship-requests", "company-item", publicId], `/employer/internship-requests/${publicId}`, !!publicId);

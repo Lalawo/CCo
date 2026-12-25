@@ -16,7 +16,7 @@ import {
   db, usersTable, candidateProfilesTable, candidateEducationsTable, resumesTable, studentsTable, schoolsTable, companiesTable,
   jobPostingsTable, jobApplicationsTable, programsTable, admissionCohortsTable, classesTable, studentPlacementsTable,
   notificationsTable, internshipTermsTable, internshipTermTargetsTable, internshipRegistrationsTable, internshipPlacementsTable,
-  internshipConfirmationTokensTable, internshipRequestsTable, applicationEventsTable, INTERNSHIP_ROUTES, INTERNSHIP_TERM_KINDS, INTERNSHIP_TERM_STATUSES, REGISTRATION_STATUSES, WORK_SCHEDULES,
+  internshipConfirmationTokensTable, internshipRequestsTable, internshipListingsTable, applicationEventsTable, INTERNSHIP_ROUTES, INTERNSHIP_TERM_KINDS, INTERNSHIP_TERM_STATUSES, REGISTRATION_STATUSES, WORK_SCHEDULES,
   type EvaluationCriterion, type InternshipPlacement, type InternshipTerm, type User,
 } from "@workspace/db";
 import { HttpError, parse, plainText, rateLimit } from "./http";
@@ -175,8 +175,10 @@ export async function settle(placementId: number): Promise<InternshipPlacement> 
 
 /** INT-18: once a place is confirmed, the student's other open requests are withdrawn so those companies stop holding a seat. */
 async function closeOtherRequests(pl: InternshipPlacement) {
-  const closed = await db.update(internshipRequestsTable).set({ status: "withdrawn", decisionNote: "Sinh viên đã có nơi thực tập được xác nhận." })
-    .where(and(eq(internshipRequestsTable.profileId, pl.profileId), inArray(internshipRequestsTable.status, ["sent", "discussing", "accepted"]),
+  // INT-19: the listing leaves the company side too; the student can open it again for another term.
+  await db.update(internshipListingsTable).set({ status: "placed" }).where(and(eq(internshipListingsTable.profileId, pl.profileId), inArray(internshipListingsTable.status, ["open", "paused"])));
+  const closed = await db.update(internshipRequestsTable).set({ status: "withdrawn", decisionNote: "Sinh viên đã có nơi thực tập được xác nhận.", resumeSnapshot: sql`case when ${internshipRequestsTable.status} = 'invited' then null else ${internshipRequestsTable.resumeSnapshot} end` })
+    .where(and(eq(internshipRequestsTable.profileId, pl.profileId), inArray(internshipRequestsTable.status, ["invited", "sent", "discussing", "accepted"]),
       or(isNull(internshipRequestsTable.placementId), ne(internshipRequestsTable.placementId, pl.id))))
     .returning({ companyId: internshipRequestsTable.companyId, position: internshipRequestsTable.position, publicId: internshipRequestsTable.publicId });
   for (const r of closed) {

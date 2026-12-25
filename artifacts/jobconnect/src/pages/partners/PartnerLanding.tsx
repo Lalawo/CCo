@@ -39,7 +39,7 @@ const EMPLOYER: Config = {
   title: "Tuyển đúng người, từ thực tập sinh đến chuyên gia",
   description: "Đăng tin miễn phí, nhận hồ sơ có học vấn được nhà trường xác nhận và theo dõi từng ứng viên trên một bảng quy trình duy nhất.",
   primary: { label: "Đăng tin miễn phí", href: "/employer/jobs/create" },
-  secondary: { label: "Vào không gian tuyển dụng", href: "/employer" },
+  secondary: { label: "Xem sinh viên tìm nơi thực tập", href: "/thuc-tap/sinh-vien" },
   stats: [{ key: "totalCandidates", label: "Ứng viên" }, { key: "totalSchools", label: "Trường học" }, { key: "totalJobs", label: "Tin đang tuyển" }, { key: "totalCompanies", label: "Doanh nghiệp" }],
   stepsTitle: "Bắt đầu trong bốn bước",
   steps: [
@@ -52,6 +52,7 @@ const EMPLOYER: Config = {
   features: [
     { title: "Học vấn được trường xác nhận", text: "Ứng viên có dấu “Trường xác nhận” khi nhà trường đã đối chiếu ngành, niên khóa. Bớt một bước kiểm tra bằng cấp.", icon: BadgeCheck, tag: "Khác biệt" },
     { title: "Bảng quy trình (ATS) miễn phí", text: "Xem dạng danh sách hoặc bảng kéo thả, ghi chú nội bộ, chấm sao, lịch sử từng hồ sơ.", icon: KanbanSquare },
+    { title: "Sinh viên đang tìm nơi thực tập", text: "Đọc đơn xin thực tập kèm CV, có lý do vì sao phù hợp với nhu cầu của công ty, rồi mời trao đổi.", icon: Users, tag: "Mới" },
     { title: "Tìm ứng viên chủ động", text: "Tìm trong kho hồ sơ công khai theo kỹ năng, địa điểm, kinh nghiệm.", icon: FileSearch },
     { title: "Trang thương hiệu tuyển dụng", text: "Trang công ty có giới thiệu, đánh giá của nhân viên và mọi tin đang tuyển; ứng viên theo dõi để nhận tin mới.", icon: Sparkles },
     { title: "Làm việc theo nhóm", text: "Mời đồng nghiệp với vai trò Chủ sở hữu, Quản trị, Chuyên viên tuyển dụng, Quản lý tuyển dụng hoặc Chỉ xem.", icon: Users },
@@ -67,7 +68,7 @@ const EMPLOYER: Config = {
   faqs: [
     ["Đăng tin có mất phí không?", "Đăng tin và dùng bảng quy trình hiện miễn phí. Các gói dịch vụ nâng cao sẽ được công bố rõ ràng trước khi áp dụng."],
     ["Vì sao tin của tôi phải chờ duyệt?", "Tin của doanh nghiệp chưa xác minh được kiểm tra trước khi hiển thị để chống tin lừa đảo. Khi hồ sơ doanh nghiệp được xác minh, các tin đang chờ sẽ tự hiển thị."],
-    ["Tôi có thể tuyển thực tập sinh qua nhà trường không?", "Có. Đăng tin loại Thực tập; sinh viên các trường đối tác thấy tin trong không gian sinh viên. Luồng thực tập ba bên có nhà trường xác nhận đang được hoàn thiện."],
+    ["Tôi có thể tuyển thực tập sinh qua nhà trường không?", "Có. Đăng tin loại Thực tập; sinh viên các trường đối tác thấy tin trong không gian sinh viên. Bạn cũng có thể chủ động: mở mục Tìm sinh viên thực tập để đọc đơn kèm CV và mời bạn phù hợp. Khi sinh viên chọn công ty, nhà trường duyệt trên cùng một hồ sơ."],
   ],
   closing: "Sẵn sàng tìm người phù hợp?",
 };

@@ -72,7 +72,7 @@ const decisionBody = z.discriminatedUnion("decision", [
 const messageBody = z.object({ body: text(2000).pipe(z.string().min(1, "Nhập nội dung tin nhắn")) });
 
 /** A company can be asked when it is verified, real, has someone to read the request and has not switched requests off. */
-const canReceive = and(
+export const canReceive = and(
   eq(C.status, "active"), eq(C.isSample, false), eq(C.internshipOpen, true),
   sql`exists (select 1 from ${companyMembershipsTable} m where m.company_id = ${C.id} and m.status = 'active' and m.role in ('OWNER', 'ADMIN', 'RECRUITER'))`,
 );
@@ -80,18 +80,20 @@ const canReceive = and(
 const listColumns = {
   publicId: Q.publicId, purpose: Q.purpose, position: Q.position, thesisTopic: Q.thesisTopic, startDate: Q.startDate, endDate: Q.endDate,
   workSchedule: Q.workSchedule, daysPerWeek: Q.daysPerWeek, status: Q.status, schoolName: Q.schoolName, major: Q.major,
-  companyViewedAt: Q.companyViewedAt, decidedAt: Q.decidedAt, decisionNote: Q.decisionNote, offer: Q.offer, createdAt: Q.createdAt, updatedAt: Q.updatedAt,
+  companyViewedAt: Q.companyViewedAt, decidedAt: Q.decidedAt, decisionNote: Q.decisionNote, offer: Q.offer, createdAt: Q.createdAt, updatedAt: Q.updatedAt, initiatedBy: Q.initiatedBy, invite: Q.invite,
   companyId: Q.companyId, companyName: C.name, companyLogo: C.logo, companyProvince: C.province,
   placementStatus: P.status, placementSchoolDecision: P.schoolDecision,
 };
 const lastMessage = sql<{ body: string; sender: "student" | "company"; createdAt: string } | null>`(
   select json_build_object('body', left(m.body, 160), 'sender', m.sender, 'createdAt', m.created_at) from internship_request_messages m where m.request_id = ${Q.id} order by m.id desc limit 1)`;
 
+/** A student's own request carries their consent; an invitation needs a yes, which leaves a mark the refusal does not. */
+const contactOpen = sql`(${Q.initiatedBy} = 'student' or ${Q.status} in ('discussing', 'accepted', 'declined') or ${Q.decidedAt} is not null)`;
 const messagesOf = (requestId: number) => db.select({ id: M.id, sender: M.sender, body: M.body, createdAt: M.createdAt, authorName: usersTable.fullName })
   .from(M).leftJoin(usersTable, eq(usersTable.id, M.authorUserId)).where(eq(M.requestId, requestId)).orderBy(asc(M.id)).limit(500);
 
 /** E-mails the people who can answer; the in-app notification is always written as well. */
-async function mailCompany(companyId: number, subject: string, line: string, path: string) {
+export async function mailCompany(companyId: number, subject: string, line: string, path: string) {
   const people = await db.select({ email: usersTable.email, name: usersTable.fullName }).from(companyMembershipsTable)
     .innerJoin(usersTable, eq(usersTable.id, companyMembershipsTable.userId))
     .where(and(eq(companyMembershipsTable.companyId, companyId), eq(companyMembershipsTable.status, "active"), inArray(companyMembershipsTable.role, ["OWNER", "ADMIN", "RECRUITER"]))).limit(5);
@@ -104,14 +106,18 @@ async function mail(to: { email: string; name: string }, subject: string, line: 
     html: `<p>Chào ${escapeHtml(to.name)},</p><p>${escapeHtml(line)}</p><p><a href="${escapeHtml(url)}">Mở trên CareerConnect</a></p><p>CareerConnect.vn</p>`,
   });
 }
-async function mailProfile(profileId: number, subject: string, line: string, path: string) {
+export async function mailProfile(profileId: number, subject: string, line: string, path: string) {
   const [to] = await db.select({ email: usersTable.email, name: usersTable.fullName }).from(candidateProfilesTable)
     .innerJoin(usersTable, eq(usersTable.id, candidateProfilesTable.userId)).where(eq(candidateProfilesTable.id, profileId));
   if (to) await mail(to, subject, line, path);
 }
 
-const studentLink = (publicId: string) => `/student/internship-requests?de-nghi=${publicId}`;
-const companyLink = (publicId: string) => `/employer/interns?de-nghi=${publicId}`;
+/** Before the student answers an invitation neither side can write, decide or choose. */
+function assertAnswered(status: string) {
+  if (status === "invited") throw new HttpError(409, "Lời mời đang chờ sinh viên trả lời.");
+}
+export const studentLink = (publicId: string) => `/student/internship-requests?de-nghi=${publicId}`;
+export const companyLink = (publicId: string) => `/employer/interns?de-nghi=${publicId}`;
 
 async function placementIsLive(placementId: number | null): Promise<boolean> {
   if (!placementId) return false;
@@ -137,7 +143,7 @@ export function internshipRequestPublicRoutes(): Router {
         description: sql<string>`left(${C.description}, 240)`, internshipMajors: C.internshipMajors, internshipNote: C.internshipNote, openPostings,
         // Response time is shown only when there is enough of it to mean something.
         repliedPercent: sql<number | null>`(select case when count(*) >= 5 then round(100.0 * count(*) filter (where r.status in ('discussing', 'accepted', 'declined')) / count(*))::int end
-          from internship_requests r where r.company_id = ${C.id} and r.created_at < now() - interval '3 days' and r.created_at > now() - interval '180 days')`,
+          from internship_requests r where r.company_id = ${C.id} and r.initiated_by = 'student' and r.created_at < now() - interval '3 days' and r.created_at > now() - interval '180 days')`,
       }).from(C).where(where).orderBy(desc(openPostings), asc(C.name)).limit(20).offset((query.page - 1) * 20),
       db.select({ n: sql<number>`count(*)::int` }).from(C).where(where),
       db.select({ province: C.province, industry: C.industry }).from(C).where(canReceive).groupBy(C.province, C.industry),
@@ -199,6 +205,8 @@ export function internshipRequestMeRoutes(auth: ReturnType<typeof createAuth>): 
       if (!cv) throw new HttpError(400, "CV không thuộc tài khoản của bạn.");
       resumeSnapshot = cv;
     }
+    const [invited] = await db.select({ id: Q.id }).from(Q).where(and(eq(Q.profileId, profile.id), eq(Q.companyId, company.id), eq(Q.status, "invited")));
+    if (invited) throw new HttpError(409, `${company.name} đã gửi lời mời cho bạn. Mở lời mời ở mục Đề nghị và lời mời để trả lời.`);
     const created = await db.transaction(async (tx) => {
       // The profile row lock makes the count and the insert one step, so parallel sends cannot pass the limit.
       await tx.execute(sql`select id from candidate_profiles where id = ${profile.id} for update`);
@@ -236,6 +244,7 @@ export function internshipRequestMeRoutes(auth: ReturnType<typeof createAuth>): 
     const { publicId } = parse(uuidParam, req.params);
     const { body } = parse(messageBody, req.body);
     const row = await own(user, publicId);
+    assertAnswered(row.status);
     if (!(LIVE as readonly string[]).includes(row.status)) throw new HttpError(409, "Đề nghị đã kết thúc, không nhắn thêm được.");
     await db.insert(M).values({ requestId: row.id, sender: "student", authorUserId: user.id, body });
     await db.update(Q).set({ studentReadAt: new Date() }).where(eq(Q.id, row.id));
@@ -247,11 +256,29 @@ export function internshipRequestMeRoutes(auth: ReturnType<typeof createAuth>): 
     const user = userOf(res);
     const { publicId } = parse(uuidParam, req.params);
     const row = await own(user, publicId);
+    assertAnswered(row.status);
     if (!(LIVE as readonly string[]).includes(row.status)) throw new HttpError(409, "Đề nghị này đã kết thúc.");
     if (await placementIsLive(row.placementId)) throw new HttpError(409, "Bạn đã chọn nơi này và gửi trường duyệt. Rút đăng ký đợt ở mục Thực tập của tôi nếu muốn đổi.");
     await db.update(Q).set({ status: "withdrawn" }).where(eq(Q.id, row.id));
     await notifyCompany(row.companyId, { type: "internship_request_withdrawn", title: `${user.fullName} đã rút đề nghị thực tập`, body: row.position, link: companyLink(publicId) });
     res.json({ publicId, status: "withdrawn" });
+  });
+
+  /** INT-21: contact details and the conversation open only when the student says yes. */
+  router.post("/me/internship-requests/:publicId/respond", writeLimit, async (req, res) => {
+    const user = userOf(res);
+    const { publicId } = parse(uuidParam, req.params);
+    const { accept, note } = parse(z.object({ accept: z.boolean(), note: text(1000).nullable().optional() }), req.body);
+    const row = await own(user, publicId);
+    const [saved] = await db.update(Q).set({ status: accept ? "discussing" : "withdrawn", studentReadAt: new Date(), decisionNote: accept ? null : note || "Sinh viên chưa nhận lời mời lần này.", ...(accept ? {} : { resumeSnapshot: null }) })
+      .where(and(eq(Q.id, row.id), eq(Q.status, "invited"))).returning({ status: Q.status });
+    if (!saved) throw new HttpError(409, "Lời mời này đã được trả lời hoặc đã hết hạn.");
+    if (accept && note) await db.insert(M).values({ requestId: row.id, sender: "student", authorUserId: user.id, body: note });
+    const title = accept ? `${user.fullName} đồng ý trao đổi về thực tập` : `${user.fullName} chưa nhận lời mời thực tập`;
+    const line = accept ? "Thông tin liên hệ của sinh viên đã mở. Hẹn phỏng vấn hoặc nhắn tin ngay trong đề nghị." : note || "Bạn có thể mời sinh viên khác phù hợp.";
+    await notifyCompany(row.companyId, { type: accept ? "internship_invite_accepted" : "internship_invite_declined", title, body: line, link: companyLink(publicId) });
+    if (accept) void mailCompany(row.companyId, title, line, companyLink(publicId)).catch(() => undefined);
+    res.json({ publicId, status: saved.status });
   });
 
   /** The student picks one accepting company; the agreement then only waits for the school (INT-17). */
@@ -323,8 +350,8 @@ export function internshipRequestEmployerRoutes(auth: ReturnType<typeof createAu
   router.get("/companies/:companyId/internship-requests", async (req, res) => {
     const { companyId } = parse(companyParam, req.params);
     await requireCompanyRole(userOf(res), companyId);
-    const { view, page } = parse(z.object({ view: z.enum(["open", "accepted", "closed"]).default("open"), page: z.coerce.number().int().min(1).max(500).default(1) }), req.query);
-    const statuses = { open: ["sent", "discussing"], accepted: ["accepted"], closed: ["declined", "withdrawn"] }[view];
+    const { view, page } = parse(z.object({ view: z.enum(["open", "invited", "accepted", "closed"]).default("open"), page: z.coerce.number().int().min(1).max(500).default(1) }), req.query);
+    const statuses = { open: ["sent", "discussing"], invited: ["invited"], accepted: ["accepted"], closed: ["declined", "withdrawn"] }[view];
     const unread = sql<number>`(select count(*)::int from internship_request_messages m where m.request_id = ${Q.id} and m.sender = 'student' and m.created_at > coalesce(${Q.companyReadAt}, '-infinity'::timestamptz))`;
     const [items, counts] = await Promise.all([
       db.select({ ...listColumns, fullName: usersTable.fullName, avatarUrl: usersTable.avatarUrl, lastMessage, unread }).from(Q).innerJoin(C, eq(C.id, Q.companyId)).leftJoin(P, eq(P.id, Q.placementId))
@@ -333,7 +360,7 @@ export function internshipRequestEmployerRoutes(auth: ReturnType<typeof createAu
       db.select({ status: Q.status, n: sql<number>`count(*)::int`, unseen: sql<number>`count(*) filter (where ${Q.companyViewedAt} is null)::int` }).from(Q).where(eq(Q.companyId, companyId)).groupBy(Q.status),
     ]);
     const sum = (...keys: string[]) => counts.filter((c) => keys.includes(c.status)).reduce((n, c) => n + c.n, 0);
-    res.json({ items, page, pageSize: 50, counts: { open: sum("sent", "discussing"), accepted: sum("accepted"), closed: sum("declined", "withdrawn"), unseen: counts.find((c) => c.status === "sent")?.unseen ?? 0 } });
+    res.json({ items, page, pageSize: 50, counts: { open: sum("sent", "discussing"), invited: sum("invited"), accepted: sum("accepted"), closed: sum("declined", "withdrawn"), unseen: counts.find((c) => c.status === "sent")?.unseen ?? 0 } });
   });
 
   router.get("/internship-requests/:publicId", async (req, res) => {
@@ -343,7 +370,9 @@ export function internshipRequestEmployerRoutes(auth: ReturnType<typeof createAu
     const [[item], messages] = await Promise.all([
       db.select({
         ...listColumns, introduction: Q.introduction, resumeSnapshot: Q.resumeSnapshot, shareGpa: Q.shareGpa,
-        fullName: usersTable.fullName, email: usersTable.email, phone: usersTable.phone, avatarUrl: usersTable.avatarUrl,
+        fullName: usersTable.fullName,
+        // An invited student has not agreed to share contact details with this company; neither has one who turned the invitation down.
+        email: sql<string | null>`case when ${contactOpen} then ${usersTable.email} end`, phone: sql<string | null>`case when ${contactOpen} then ${usersTable.phone} end`, avatarUrl: usersTable.avatarUrl,
         academicYearNo: studentsTable.academicYearNo, verifiedBySchool: sql<boolean>`${studentsTable.id} is not null`,
         gpa: sql<string | null>`case when ${Q.shareGpa} then ${studentsTable.gpa} end`, companyAddress: C.address,
       }).from(Q).innerJoin(C, eq(C.id, Q.companyId)).leftJoin(P, eq(P.id, Q.placementId))
@@ -361,6 +390,7 @@ export function internshipRequestEmployerRoutes(auth: ReturnType<typeof createAu
     const { publicId } = parse(uuidParam, req.params);
     const { body } = parse(messageBody, req.body);
     const { row, membership } = await owned(user, publicId, "RECRUITER");
+    assertAnswered(row.status);
     if (!(LIVE as readonly string[]).includes(row.status)) throw new HttpError(409, "Đề nghị đã kết thúc, không nhắn thêm được.");
     await db.insert(M).values({ requestId: row.id, sender: "company", authorUserId: user.id, body });
     await db.update(Q).set({ companyReadAt: new Date(), companyViewedAt: row.companyViewedAt ?? new Date(), status: sql`case when ${Q.status} = 'sent' then 'discussing' else ${Q.status} end` }).where(eq(Q.id, row.id));
@@ -373,6 +403,7 @@ export function internshipRequestEmployerRoutes(auth: ReturnType<typeof createAu
     const { publicId } = parse(uuidParam, req.params);
     const body = parse(decisionBody, req.body);
     const { row, membership } = await owned(user, publicId, "RECRUITER");
+    assertAnswered(row.status);
     if (!(LIVE as readonly string[]).includes(row.status)) throw new HttpError(409, "Đề nghị này đã kết thúc.");
     if (await placementIsLive(row.placementId)) throw new HttpError(409, "Sinh viên đã chọn nơi này và gửi trường duyệt; liên hệ nhà trường nếu cần thay đổi.");
     if (body.decision === "accepted") {

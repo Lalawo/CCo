@@ -12,6 +12,7 @@ import { schoolRoutes } from "./school-routes";
 import { internshipConfirmationRoutes, internshipEmployerRoutes, internshipMeRoutes, internshipSchoolRoutes } from "./internship-routes";
 import { internshipOpsEmployerRoutes, internshipOpsMeRoutes, internshipOpsPublicRoutes, internshipOpsSchoolRoutes } from "./internship-ops-routes";
 import { internshipRequestEmployerRoutes, internshipRequestMeRoutes, internshipRequestPublicRoutes } from "./internship-request-routes";
+import { internshipListingAdminRoutes, internshipListingEmployerRoutes, internshipListingMeRoutes, internshipListingPublicRoutes, internshipListingSchoolRoutes } from "./internship-listing-routes";
 import { socialPublicRoutes } from "./social-routes";
 import { admissionsEditorRoutes } from "./admissions-editor-routes";
 import { admissionsReviewRoutes } from "./admissions-review-routes";
@@ -31,9 +32,11 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2/employer", internshipEmployerRoutes(auth));
   router.use("/v2/employer", internshipOpsEmployerRoutes(auth));
   router.use("/v2/employer", internshipRequestEmployerRoutes(auth));
+  router.use("/v2/employer", internshipListingEmployerRoutes(auth));
   router.use("/v2/school", schoolRoutes(auth));
   router.use("/v2/school", internshipSchoolRoutes(auth));
   router.use("/v2/school", internshipOpsSchoolRoutes(auth));
+  router.use("/v2/school", internshipListingSchoolRoutes(auth));
   router.use("/v2/school", admissionsSchoolRoutes(auth));
   router.use("/v2/school", admissionsEditorRoutes(auth));
   router.use("/v2", imageRoutes(auth));
@@ -44,6 +47,8 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2", internshipMeRoutes(auth));
   router.use("/v2", internshipRequestPublicRoutes());
   router.use("/v2", internshipRequestMeRoutes(auth));
+  router.use("/v2", internshipListingPublicRoutes());
+  router.use("/v2", internshipListingMeRoutes(auth));
   router.use("/v2", publicRoutes(auth));
   router.use("/v2", engagementPublicRoutes(auth));
   router.use("/v2", socialPublicRoutes());
@@ -53,6 +58,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2", me);
   router.use("/admin/recruitment/admission-scores", admissionsReviewRoutes(auth));
   router.use("/admin/recruitment/school-access", schoolAccessAdminRoutes(auth));
+  router.use("/admin/recruitment/internship-exchange", internshipListingAdminRoutes());
   router.use("/admin/recruitment", adminRecruitmentRoutes());
   router.use(recruitmentErrorHandler);
   return router;

@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { useClerk } from "@clerk/react";
 import {
   LayoutDashboard, Briefcase, Users, FileText, GraduationCap, Settings, Bell, CreditCard, UserCheck, Camera, Share2,
-  PlusCircle, Building2, KanbanSquare,
+  PlusCircle, Building2, KanbanSquare, UserSearch,
 } from "lucide-react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { useOwnerApplications, useSession } from "@/recruitment/api";
@@ -27,6 +27,7 @@ export function employerNav(opts: { newApplications: number; newInternshipReques
     ]},
     { label: "Ứng viên", items: [
       { href: "/employer/applications", label: "Hồ sơ ứng tuyển", icon: KanbanSquare, badge: opts.newApplications || undefined, keywords: "pipeline ats kanban đơn" },
+      { href: "/employer/internship-students", label: "Tìm sinh viên thực tập", icon: UserSearch, keywords: "đơn xin thực tập cv sinh viên thực tập tốt nghiệp mời" },
       { href: "/employer/candidates", label: "Tìm ứng viên", icon: Users, keywords: "talent pool kho hồ sơ" },
     ]},
     { label: "Thương hiệu tuyển dụng", items: [

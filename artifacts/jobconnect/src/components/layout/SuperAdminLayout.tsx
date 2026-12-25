@@ -43,7 +43,7 @@ export function adminNav(opts: { queue: number; scores?: number; companyTour: bo
       { href: "/super-admin/career-discovery", label: "Nội dung hướng nghiệp", icon: Compass },
       { href: "/super-admin/explore-tools", label: "Công cụ khám phá", icon: Map },
       { href: "/super-admin/campus-engagement", label: "Company Tour", icon: Camera, hidden: !opts.companyTour },
-      { href: "/super-admin/internship-exchange", label: "Sàn thực tập", icon: Zap },
+      { href: "/super-admin/internship-exchange", label: "Sàn thực tập", icon: Zap, keywords: "đơn sinh viên doanh nghiệp giới thiệu đợt thực tập" },
     ]},
     { label: "Website & truyền thông", items: [
       { href: "/super-admin/facebook", label: "Đăng tin Facebook", icon: Megaphone, keywords: "fanpage group nhóm chia sẻ tỉnh" },
