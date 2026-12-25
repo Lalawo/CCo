@@ -20,7 +20,9 @@ function Content() {
         <div className="space-y-3">
           {saved.data.map((posting) => (
             <PostingCard key={posting.publicId} posting={posting} saved onToggleSave={() => actions.toggleSaved.mutate({ publicId: posting.publicId, saved: false })}
-              footer={<div className="mt-3"><Button asChild size="sm"><Link href={postingHref(posting)}>Xem & ứng tuyển</Link></Button></div>} />
+              footer={<div className="mt-3">{posting.expired
+                ? <Button asChild size="sm" variant="outline"><Link href={postingHref(posting)}>Xem lại tin</Link></Button>
+                : <Button asChild size="sm"><Link href={postingHref(posting)}>Xem & ứng tuyển</Link></Button>}</div>} />
           ))}
         </div>
       )}

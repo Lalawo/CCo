@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
-import { asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import { companiesTable, db, internshipsTable, jobIndustriesTable, jobsTable } from "@workspace/db";
+import { publicJobCondition } from "../services/job-visibility";
 
 const router: IRouter = Router();
 
@@ -14,7 +15,7 @@ router.get("/job-industries", async (req, res): Promise<void> => {
     sortOrder: jobIndustriesTable.sortOrder,
     count: count(jobsTable.id),
   }).from(jobIndustriesTable)
-    .leftJoin(jobsTable, eq(jobsTable.industry, jobIndustriesTable.label))
+    .leftJoin(jobsTable, and(eq(jobsTable.industry, jobIndustriesTable.label), publicJobCondition))
     .where(includeInactive ? undefined : eq(jobIndustriesTable.active, true))
     .groupBy(jobIndustriesTable.id)
     .orderBy(asc(jobIndustriesTable.sortOrder), asc(jobIndustriesTable.label));

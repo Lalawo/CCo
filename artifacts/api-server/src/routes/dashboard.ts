@@ -6,7 +6,7 @@ import {
   GetRecentJobsQueryParams,
   GetRecentCompaniesQueryParams,
 } from "@workspace/api-zod";
-import { publicJobCondition } from "../services/job-visibility";
+import { publicInternshipCondition, publicJobCondition } from "../services/job-visibility";
 
 const router: IRouter = Router();
 const notSample = (companyId: AnyPgColumn) => sql`not exists (select 1 from companies sc where sc.id = ${companyId} and sc.is_sample)`;
@@ -14,7 +14,7 @@ const notSample = (companyId: AnyPgColumn) => sql`not exists (select 1 from comp
 router.get("/dashboard/stats", async (_req, res): Promise<void> => {
   // Fictional sample companies and their postings are not counted.
   const [jobs] = await db.select({ count: count() }).from(jobsTable).where(and(publicJobCondition, notSample(jobsTable.companyId)));
-  const [internships] = await db.select({ count: count() }).from(internshipsTable).where(and(eq(internshipsTable.status, "active"), notSample(internshipsTable.companyId)));
+  const [internships] = await db.select({ count: count() }).from(internshipsTable).where(and(publicInternshipCondition, notSample(internshipsTable.companyId)));
   const [companies] = await db.select({ count: count() }).from(companiesTable).where(eq(companiesTable.isSample, false));
   const [schools] = await db.select({ count: count() }).from(schoolsTable);
   // People who signed up as candidates or students, plus older candidate records that have no account yet.
@@ -64,7 +64,7 @@ router.get("/dashboard/recent-jobs", async (req, res): Promise<void> => {
     })
     .from(jobsTable)
     .leftJoin(companiesTable, eq(jobsTable.companyId, companiesTable.id))
-    .where(eq(jobsTable.status, "active"))
+    .where(publicJobCondition)
     .limit(limit)
     .orderBy(sql`${jobsTable.createdAt} DESC`);
 

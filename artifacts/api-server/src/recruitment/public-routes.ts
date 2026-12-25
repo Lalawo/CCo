@@ -7,7 +7,7 @@ import {
   JOB_LEVELS, WORK_MODES, EMPLOYMENT_TYPES, APPLICATION_STAGES, JOB_KINDS,
 } from "@workspace/db";
 import { HttpError, idParam, parse } from "./http";
-import { attachSkills, jobSearchQuery, postingListColumns, postingListQuery, publicPostingCondition, searchJobPostings, toPrefixTsQuery } from "./job-search";
+import { attachSkills, jobSearchQuery, postingListColumns, postingListQuery, publicPostingCondition, searchJobPostings, toPrefixTsQuery, viewablePostingCondition } from "./job-search";
 import type { createAuth } from "./identity";
 
 const p = jobPostingsTable;
@@ -127,8 +127,8 @@ export function publicRoutes(auth: ReturnType<typeof createAuth>): Router {
       .leftJoin(schoolsTable, eq(schoolsTable.id, p.schoolId))
       .leftJoin(provincesTable, eq(provincesTable.id, p.provinceId))
       .leftJoin(jobIndustriesTable, eq(jobIndustriesTable.id, p.industryId))
-      .where(and(UUID_RE.test(ref) ? eq(p.publicId, ref) : eq(p.slug, ref), publicPostingCondition));
-    if (!row) throw new HttpError(404, "Tin tuyển dụng không tồn tại hoặc đã hết hạn.");
+      .where(and(UUID_RE.test(ref) ? eq(p.publicId, ref) : eq(p.slug, ref), viewablePostingCondition));
+    if (!row) throw new HttpError(404, "Tin tuyển dụng không tồn tại hoặc đã đóng.");
 
     const { id, ...posting } = row;
     const user = await auth.currentUser(req, res);

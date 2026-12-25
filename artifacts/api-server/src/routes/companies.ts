@@ -15,6 +15,7 @@ import {
 import { requireDiscoveryContentSuperAdmin } from "../middlewares/discoveryContentAdmin";
 import { sendCompanyReviewEmail } from "../services/company-review-email";
 import { onCompanyReviewed } from "../recruitment/access";
+import { publicJobCondition } from "../services/job-visibility";
 
 const router: IRouter = Router();
 const superAdmin = requireDiscoveryContentSuperAdmin();
@@ -156,7 +157,7 @@ router.get("/companies/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Company not found" });
     return;
   }
-  const [jobCount] = await db.select({ count: count() }).from(jobsTable).where(and(eq(jobsTable.companyId, params.data.id), eq(jobsTable.status, "active")));
+  const [jobCount] = await db.select({ count: count() }).from(jobsTable).where(and(eq(jobsTable.companyId, params.data.id), publicJobCondition));
   res.json({ ...company, openJobCount: Number(jobCount?.count ?? 0) });
 });
 
@@ -187,7 +188,7 @@ router.put("/companies/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Company not found" });
     return;
   }
-  const [jobCount] = await db.select({ count: count() }).from(jobsTable).where(and(eq(jobsTable.companyId, company.id), eq(jobsTable.status, "active")));
+  const [jobCount] = await db.select({ count: count() }).from(jobsTable).where(and(eq(jobsTable.companyId, company.id), publicJobCondition));
   res.json({ ...company, openJobCount: Number(jobCount?.count ?? 0) });
 });
 

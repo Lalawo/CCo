@@ -78,6 +78,11 @@ export function StageBadge({ stage }: { stage: Stage }) {
   return <Badge variant="outline" className={`${STAGE_STYLE[stage]} font-medium`}>{STAGE_LABEL[stage]}</Badge>;
 }
 
+/** Marks a posting that is past its deadline and takes no more applications. */
+export function ExpiredBadge() {
+  return <Badge className="shrink-0 border-0 bg-slate-600 text-white">Đã hết hạn</Badge>;
+}
+
 /** Shown on every page of a fictional company or posting. */
 export function SampleNotice({ children }: { children: ReactNode }) {
   return <p role="note" data-testid="sample-notice" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-900">{children}</p>;
@@ -88,13 +93,13 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
 }) {
   const owner = posting.companyName ?? posting.schoolName ?? "Đơn vị tuyển dụng";
   return (
-    <article className={`cc-card cc-card-hover group relative overflow-hidden p-5 ${posting.featured ? "!border-amber-300 ring-1 ring-amber-100" : ""}`}>
+    <article data-expired={posting.expired || undefined} className={`cc-card cc-card-hover group relative overflow-hidden p-5 ${posting.expired ? "!bg-slate-50" : ""} ${posting.featured ? "!border-amber-300 ring-1 ring-amber-100" : ""}`}>
       <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-[#bd1e46] via-[#ff7a59] to-[#ffa93e] transition-transform duration-500 group-hover:scale-y-100" />
       <div className="flex gap-3">
-        <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
+        <div className={posting.expired ? "opacity-50 grayscale" : ""}><Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} /></div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <Link href={postingHref(posting)} className="line-clamp-2 font-bold text-slate-900 hover:text-[#bd1e49]">{posting.title}</Link>
+            <Link href={postingHref(posting)} className={`line-clamp-2 font-bold hover:text-[#bd1e49] ${posting.expired ? "text-slate-500" : "text-slate-900"}`}>{posting.title}</Link>
             {onToggleSave && (
               <button type="button" onClick={onToggleSave} aria-pressed={saved} aria-label={saved ? "Bỏ lưu việc làm" : "Lưu việc làm"}
                 className={`shrink-0 rounded-lg p-1.5 transition-colors ${saved ? "text-[#bd1e49]" : "text-slate-400 hover:text-slate-700"}`}>
@@ -105,13 +110,14 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
           {posting.companyId
             ? <Link href={`/doanh-nghiep/${posting.companyId}`} className="text-sm text-slate-600 hover:underline">{owner}</Link>
             : <span className="text-sm text-slate-600">{owner}</span>}
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+          <div className={`mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 ${posting.expired ? "opacity-60 grayscale" : ""}`}>
             <span className="flex items-center gap-1 font-semibold text-[#bd1e49]"><Wallet className="h-3.5 w-3.5" />{formatSalary(posting)}</span>
             {posting.provinceName && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{posting.provinceName}</span>}
             {posting.level && <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{LEVEL_LABEL[posting.level]}</span>}
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{timeAgo(posting.publishedAt)}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
+            {posting.expired && <ExpiredBadge />}
             {posting.featured && <Badge className="border-0 bg-amber-100 text-amber-800">Nổi bật</Badge>}
             {posting.workMode !== "onsite" && <Badge variant="outline">{WORK_MODE_LABEL[posting.workMode]}</Badge>}
             {posting.kind === "internship" && <Badge variant="outline">{posting.internshipTrack === "graduation_project" ? "Thực tập tốt nghiệp" : "Thực tập"}</Badge>}

@@ -55,7 +55,7 @@ function Content({ initialTab }: { initialTab: string }) {
               <div className="min-w-0 flex-1">
                 <Link href={postingHref({ kind: a.postingKind, slug: a.postingSlug })} className="font-bold text-slate-900 hover:underline">{a.postingTitle}</Link>
                 <p className="text-sm text-slate-600">{a.companyName ?? a.schoolName}{a.provinceName ? ` · ${a.provinceName}` : ""}</p>
-                <p className="mt-1 text-xs text-slate-500">Nộp ngày {formatDate(a.appliedAt)} · {a.employerViewedAt ? `NTD đã xem ${formatDate(a.employerViewedAt)}` : "NTD chưa xem hồ sơ"}{a.postingStatus !== "published" ? " · Tin đã đóng" : ""}</p>
+                <p className="mt-1 text-xs text-slate-500">Nộp ngày {formatDate(a.appliedAt)} · {a.employerViewedAt ? `NTD đã xem ${formatDate(a.employerViewedAt)}` : "NTD chưa xem hồ sơ"}{a.postingStatus === "expired" ? " · Tin đã hết hạn" : a.postingStatus !== "published" ? " · Tin đã đóng" : ""}</p>
               </div>
               <StageBadge stage={a.stage} />
               <div className="flex gap-2">
