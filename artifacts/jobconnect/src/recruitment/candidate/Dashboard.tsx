@@ -3,6 +3,7 @@ import { ArrowRight, Bookmark, Briefcase, Calendar, Eye, Award, Flame } from "lu
 import CandidateLayout from "@/components/layout/CandidateLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { MatchNote } from "../MatchNote";
 import { useMyApplications, useMyInterviews, useProfileViews, useRecommended, useSavedIds, useSession, useAchievements } from "../api";
 import { Empty, PostingCard, Spinner, StageBadge, formatDateTime, postingHref, timeAgo, usePortalHref } from "../shared";
 
@@ -103,17 +104,13 @@ function Content() {
 
       <section>
         <h2 className="mb-1 font-bold text-slate-900">Việc làm gợi ý cho bạn</h2>
-        <p className="mb-3 text-xs text-slate-500">Gợi ý dựa trên số kỹ năng trong hồ sơ trùng với yêu cầu của tin tuyển dụng. Chúng tôi không dùng điểm số ước lượng.</p>
+        <p className="mb-3 text-xs text-slate-500">Gợi ý xét cả hai chiều: bạn có đáp ứng yêu cầu của tin không, và tin có hợp với nơi làm, mức lương, vị trí bạn mong muốn không. Tin rất phù hợp sẽ được báo cho bạn ngay.</p>
         {recommended.isLoading ? <Spinner /> : recommended.data?.reason === "no_skills" ? (
-          <Empty title="Thêm kỹ năng để nhận gợi ý" hint="Hãy khai báo ít nhất 3 kỹ năng trong hồ sơ." action={<Button asChild size="sm"><Link href={ph("/candidate/profile")}>Cập nhật kỹ năng</Link></Button>} />
-        ) : !recommended.data?.items.length ? <Empty title="Chưa có tin trùng kỹ năng của bạn" action={<Button asChild size="sm" variant="outline"><Link href={student ? "/thuc-tap" : "/viec-lam"}>{student ? "Xem tất cả tin thực tập" : "Xem tất cả việc làm"}</Link></Button>} /> : (
+          <Empty title="Thêm kỹ năng để nhận gợi ý" hint="Hãy khai báo ít nhất 3 kỹ năng và vị trí mong muốn trong hồ sơ." action={<Button asChild size="sm"><Link href={ph("/candidate/profile")}>Cập nhật kỹ năng</Link></Button>} />
+        ) : !recommended.data?.items.length ? <Empty title="Chưa có tin hợp với hồ sơ của bạn" action={<Button asChild size="sm" variant="outline"><Link href={student ? "/thuc-tap" : "/viec-lam"}>{student ? "Xem tất cả tin thực tập" : "Xem tất cả việc làm"}</Link></Button>} /> : (
           <div className="grid gap-3 lg:grid-cols-2">
             {recommended.data.items.slice(0, 6).map((p) => (
-              <PostingCard key={p.publicId} posting={p} footer={
-                <p className="mt-2 text-xs text-slate-600">
-                  <span className="font-semibold text-emerald-700">Khớp {p.matchedSkills.length}/{p.skills.length} kỹ năng:</span> {p.matchedSkills.join(", ")}
-                  {p.missingSkills.length > 0 && <span className="text-slate-500"> · Còn thiếu: {p.missingSkills.slice(0, 3).join(", ")}</span>}
-                </p>} />
+              <PostingCard key={p.publicId} posting={p} footer={<MatchNote match={p} />} />
             ))}
           </div>
         )}

@@ -149,6 +149,8 @@ export const jobPostingsTable = pgTable("job_postings", {
   applyCount: integer("apply_count").notNull().default(0),
   searchVector: tsvector("search_vector"),
   /** 0009: what a school and a student need to know before an internship starts (INT-11). */
+  /** Last time recruiters were told about new matching profiles for this posting (0028). */
+  matchDigestAt: timestamp("match_digest_at", { withTimezone: true }),
   internshipStartDate: date("internship_start_date", { mode: "string" }),
   internshipEndDate: date("internship_end_date", { mode: "string" }),
   startFlexible: boolean("start_flexible").notNull().default(false),
@@ -196,6 +198,8 @@ export const jobPostingsTable = pgTable("job_postings", {
 export const jobPostingSkillsTable = pgTable("job_posting_skills", {
   jobPostingId: bigint("job_posting_id", { mode: "number" }).notNull().references(() => jobPostingsTable.id, { onDelete: "cascade" }),
   skillId: integer("skill_id").notNull().references(() => skillsTable.id),
+  /** false = nice to have; matching weighs required skills more (0028). */
+  required: boolean("required").notNull().default(true),
 }, (t) => [
   primaryKey({ columns: [t.jobPostingId, t.skillId] }),
   index("job_posting_skills_skill").on(t.skillId),
