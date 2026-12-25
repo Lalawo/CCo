@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import * as cheerio from "cheerio";
+import type { BENEFIT_CODES, EMPLOYMENT_TYPES, JOB_LEVELS } from "@workspace/db";
 import { PoliteFetcher } from "./crawler-fetch";
 
 export type SourceSite = { key: string; name: string; baseUrl: string; listingUrl: string; adapter: string };
@@ -7,10 +8,27 @@ export type JobLink = { url: string; title: string };
 export type StructuredJob = {
   externalId: string; sourceUrl: string; title: string; companyName: string; companyUrl?: string;
   location: string; description: string; requirements: string; jobType: string; industry: string;
+  details: JobDetails; company: CompanyDetails;
 };
+/** Everything the source may leave out. Null or empty means it did not say, never a guess. */
+export type JobDetails = {
+  /** VND per month. */
+  salaryMin: number | null; salaryMax: number | null;
+  expiresAt: Date | null;
+  level: (typeof JOB_LEVELS)[number] | null;
+  employmentType: (typeof EMPLOYMENT_TYPES)[number] | null;
+  remote: boolean;
+  headcount: number | null; minYearsExperience: number | null;
+  benefits: string; benefitCodes: (typeof BENEFIT_CODES)[number][];
+  skills: string[];
+};
+export type CompanyDetails = { logoUrl: string | null; description: string; address: string; size: string };
 
 /** The page is readable but holds no posting we can take: not a job page, or the job has closed. */
 export class NotAJob extends Error {}
+export class ExpiredJob extends NotAJob {
+  constructor(readonly expiresAt: Date) { super("Tin đã hết hạn."); }
+}
 
 /** Stands in for a missing employer name. The auto-approval check recognises it by this prefix. */
 export const UNKNOWN_COMPANY = "Doanh nghiệp từ ";
@@ -128,32 +146,195 @@ export function parseJobPage(html: string, site: SourceSite, link: JobLink, now 
     if (posting) break;
   }
   if (!posting && site.adapter !== "careerviet") throw new NotAJob("Trang không có dữ liệu JobPosting.");
-  const closes = posting?.validThrough ? new Date(posting.validThrough) : null;
-  // A bare date means the whole of that day.
-  if (closes && closes.getTime() + 86_400_000 < now.getTime()) throw new NotAJob("Tin đã hết hạn.");
+  const facts = labelledFacts($, plainText(posting?.description), site);
+  const expiresAt = closingTime(posting?.validThrough ?? facts.get("hết hạn nộp") ?? facts.get("hạn nộp hồ sơ"));
+  if (expiresAt && expiresAt < now) throw new ExpiredJob(expiresAt);
 
   const place = first(posting?.jobLocation);
   const address = typeof place === "string" ? place : place?.address;
-  const location = typeof address === "string" ? line(address)
-    : [address?.streetAddress, address?.addressLocality, address?.addressRegion].map(line).filter((v, i, all) => v && all.indexOf(v) === i).join(", ");
+  const location = addressText(address);
   const employer = first(posting?.hiringOrganization);
   const pageCompany = site.adapter === "careerviet" ? $('a[href*="/vi/nha-tuyen-dung/"]').first().text() : "";
   const website = first(employer?.sameAs) ?? employer?.url;
   const title = line(posting?.title) || line(link.title);
   if (!title) throw new NotAJob("Tin không có tiêu đề.");
+
+  const companyName = line(typeof employer === "string" ? employer : employer?.name) || line(pageCompany) || `${UNKNOWN_COMPANY}${site.name}`;
+  const sections = site.adapter === "careerviet" ? careerVietSections($) : null;
+  const salary = monthlySalary(posting?.baseSalary);
+  const skills = [...new Set([...[posting?.skills].flat().flatMap((s: any) => line(s?.name ?? s).split(/[,;]/)),
+    ...(sections ? $(".job-tags a").toArray().map((el) => line($(el).text())) : [])].map((s) => s.trim()).filter(Boolean))];
+  const benefitItems = [plainText(posting?.jobBenefits), ...(sections ? $(".welfare-list li").toArray().map((el) => line($(el).text())) : [])]
+    .flatMap((text) => text.split("\n")).map((s) => s.trim()).filter(Boolean);
+  const benefits = [...new Set(benefitItems)].join("\n") || sections?.benefits || "";
+  const asked = [posting?.qualifications, posting?.experienceRequirements].map((v) => plainText(v?.description ?? v)).filter(Boolean).join("\n");
+  const education = line([posting?.educationRequirements].flat().map((e: any) => e?.credentialCategory ?? e?.description ?? e).filter((e) => typeof e === "string").map((e) => EDUCATION[e.toLowerCase()] ?? e).join(", "))
+    || facts.get("bằng cấp");
+  const requirements = [sections?.requirements || asked, education && `Học vấn: ${education}`, skills.length && `Kỹ năng: ${skills.join(", ")}`].filter(Boolean).join("\n");
+  const months = Number(first(posting?.experienceRequirements)?.monthsOfExperience);
+  const description = sections?.description || plainText(posting?.description) || line($('meta[name="description"]').attr("content")) || title;
+  const more = [sections?.other, posting?.workHours && `Thời gian làm việc: ${line(posting.workHours)}`, salary.text && `Mức lương: ${salary.text}`].filter(Boolean).join("\n");
   return {
     externalId: externalIdOf(site, link.url),
     sourceUrl: link.url,
     title,
-    companyName: line(typeof employer === "string" ? employer : employer?.name) || line(pageCompany) || `${UNKNOWN_COMPANY}${site.name}`,
+    companyName,
     companyUrl: typeof website === "string" && /^https?:\/\//i.test(website) ? website : undefined,
     location: location || "Việt Nam",
-    description: plainText(posting?.description) || line($('meta[name="description"]').attr("content")) || title,
-    requirements: [posting?.qualifications, posting?.experienceRequirements, posting?.skills].map((v) => plainText(v?.description ?? v)).filter(Boolean).join("\n")
-      || "Xem yêu cầu chi tiết tại nguồn tuyển dụng.",
+    description: more ? `${description}\n\n${more}` : description,
+    requirements: requirements || NO_REQUIREMENTS,
     jobType: String(first(posting?.employmentType) || "full-time").toLowerCase().replace(/_/g, "-"),
-    industry: line(first(posting?.industry)) || "Khác",
+    industry: line(first(posting?.industry)) || facts.get("ngành nghề") || "Khác",
+    details: {
+      salaryMin: salary.min, salaryMax: salary.max, expiresAt,
+      level: levelOf(facts.get("cấp bậc") ?? facts.get("chức vụ") ?? ""),
+      employmentType: employmentTypeOf([posting?.employmentType].flat().map(line).join(" ")) ?? employmentTypeOf(facts.get("hình thức") ?? ""),
+      remote: line(posting?.jobLocationType).toUpperCase() === "TELECOMMUTE",
+      headcount: whole(posting?.totalJobOpenings ?? facts.get("số lượng tuyển") ?? facts.get("số lượng"), 1, 10_000),
+      minYearsExperience: months > 0 ? whole(Math.floor(months / 12), 1, 50) : yearsOf(facts.get("kinh nghiệm") ?? ""),
+      benefits, benefitCodes: benefitCodesOf(benefits), skills,
+    },
+    company: {
+      logoUrl: logoAddress(employer?.logo ?? (sections && careerVietLogo($, companyName)), link.url),
+      description: plainText(employer?.description),
+      address: addressText(employer?.address),
+      size: sizeOf(employer?.numberOfEmployees),
+    },
   };
+}
+
+// ── The finer facts of a posting ─────────────────────────────────────────────
+/** Stands in for missing requirements, so a later reading knows it may replace them. */
+export const NO_REQUIREMENTS = "Xem yêu cầu chi tiết tại nguồn tuyển dụng.";
+const EDUCATION: Record<string, string> = {
+  "high school": "Trung học phổ thông", "associate degree": "Cao đẳng", "bachelor degree": "Đại học", "professional certificate": "Chứng chỉ nghề", "postgraduate degree": "Sau đại học",
+};
+
+function addressText(address: any): string {
+  if (typeof address === "string") return line(address);
+  return [address?.streetAddress, address?.addressLocality, address?.addressRegion].map(line).filter((v, i, all) => v && all.indexOf(v) === i).join(", ");
+}
+
+function whole(value: unknown, min: number, max: number): number | null {
+  const n = typeof value === "string" ? Number(/\d+/.exec(value)?.[0]) : Number(value ?? NaN);
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
+
+/** Short "Kinh nghiệm: 2 - 5 Năm" lines at the end of a description; CareerViet also shows them in a box beside it. */
+function labelledFacts($: cheerio.CheerioAPI, description: string, site: SourceSite): Map<string, string> {
+  const facts = new Map<string, string>();
+  const add = (label: string, value: string) => { if (label && value && !facts.has(label)) facts.set(label, value); };
+  if (site.adapter === "careerviet") {
+    for (const el of $(".detail-box li, .detail-box div").toArray()) {
+      const label = line($(el).children("strong").text()).replace(/:$/, "").toLowerCase();
+      if (label) add(label, line($(el).children("p").toArray().map((p) => $(p).text()).join(", ")));
+    }
+  }
+  for (const text of description.split("\n")) {
+    const found = /^[-•*\s]*(ngành nghề|kinh nghiệm|cấp bậc|chức vụ|hình thức|bằng cấp|số lượng tuyển|số lượng|hạn nộp hồ sơ)\s*:\s*(.{1,120})$/i.exec(text);
+    if (found) add(found[1]!.toLowerCase(), found[2]!.trim());
+  }
+  return facts;
+}
+
+/** A date without a real hour means the whole of that day in Vietnam, whatever time zone the site wrote. */
+export function closingTime(value: unknown): Date | null {
+  const text = line(value).replace(/:\s+/g, ":");
+  const vn = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/.exec(text);
+  const day = vn ? `${vn[3]}-${vn[2]!.padStart(2, "0")}-${vn[1]!.padStart(2, "0")}` : /^\d{4}-\d{2}-\d{2}/.exec(text)?.[0];
+  const hour = vn ? undefined : /[T ](\d{2}:\d{2})/.exec(text)?.[1];
+  const time = day && (!hour || hour === "00:00" || hour === "23:59") ? new Date(`${day}T23:59:59+07:00`) : new Date(text);
+  return text && !Number.isNaN(time.getTime()) ? time : null;
+}
+
+function amount(value: unknown): number | null {
+  const text = String(value ?? "").trim();
+  const n = Number(/^\d{1,3}([.,]\d{3})+$/.test(text) ? text.replace(/[.,]/g, "") : text);
+  return n > 0 && Number.isFinite(n) ? n : null;
+}
+
+/** Only VND by the month or year becomes a figure people can filter by. Any other pay is kept as the source wrote it. */
+function monthlySalary(salary: any): { min: number | null; max: number | null; text: string } {
+  const value = first(first(salary)?.value) ?? first(salary);
+  const exact = amount(typeof value === "object" ? value?.value : value);
+  let min = amount(value?.minValue) ?? exact, max = amount(value?.maxValue) ?? exact;
+  if (!min && !max) return { min: null, max: null, text: "" };
+  if (min && max && min > max) [min, max] = [max, min];
+  const currency = line(first(salary)?.currency ?? value?.currency).toUpperCase() || "VND";
+  const unit = line(value?.unitText ?? first(salary)?.unitText).toUpperCase() || "MONTH";
+  const perMonth = /^(MONTH|MONTHLY|THÁNG)$/.test(unit) ? 1 : /^(YEAR|YEARLY|ANNUAL|ANNUALLY|NĂM)$/.test(unit) ? 12 : 0;
+  if (/^(VND|VNĐ|Đ)$/.test(currency) && perMonth) {
+    const [low, high] = [min, max].map((n) => n && Math.round(n / perMonth));
+    // Outside this range the site has a unit wrong, and a wrong salary is worse than none.
+    return [low, high].every((n) => !n || (n >= 500_000 && n <= 2_000_000_000)) ? { min: low!, max: high!, text: "" } : { min: null, max: null, text: "" };
+  }
+  const show = (n: number) => n.toLocaleString("vi-VN");
+  const range = min && max ? (min === max ? show(min) : `${show(min)} – ${show(max)}`) : min ? `từ ${show(min)}` : `đến ${show(max!)}`;
+  const per: Record<string, string> = { HOUR: "giờ", DAY: "ngày", WEEK: "tuần", MONTH: "tháng", YEAR: "năm" };
+  return { min: null, max: null, text: `${range} ${currency}/${per[unit] ?? unit.toLowerCase()}` };
+}
+
+function levelOf(text: string): JobDetails["level"] {
+  const rules: [RegExp, NonNullable<JobDetails["level"]>][] = [
+    [/chuyên viên (cao cấp|cấp cao)|senior/i, "senior"], [/thực tập|sinh viên|intern/i, "intern"], [/mới tốt nghiệp|fresher/i, "fresher"], [/giám đốc|điều hành|cấp cao|director|executive/i, "director"],
+    [/trưởng nhóm|giám sát|leader|supervisor/i, "lead"], [/quản lý|trưởng phòng|manager/i, "manager"], [/chuyên viên|chuyên gia/i, "middle"], [/nhân viên|staff/i, "junior"],
+  ];
+  return rules.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+}
+
+function employmentTypeOf(text: string): JobDetails["employmentType"] {
+  const rules: [RegExp, NonNullable<JobDetails["employmentType"]>][] = [
+    [/full[-_ ]?time|chính thức|toàn thời gian/i, "full_time"], [/part[-_ ]?time|bán thời gian/i, "part_time"], [/intern|thực tập/i, "internship"],
+    [/temporary|seasonal|per_diem|thời vụ/i, "seasonal"], [/freelance|tự do/i, "freelance"], [/contract|hợp đồng/i, "contract"],
+  ];
+  return rules.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+}
+
+/** "2 - 5 năm" and "trên 2 năm" ask for 2; "dưới 1 năm" and "đến 2 năm" ask for none. */
+function yearsOf(text: string): number | null {
+  if (/dưới|ít hơn|^(lên )?đến|không/i.test(text) || !/năm|year/i.test(text)) return null;
+  return whole(text, 1, 50);
+}
+
+const BENEFIT_WORDS: [RegExp, JobDetails["benefitCodes"][number]][] = [
+  [/giải thưởng|khen thưởng/i, "award"], [/(?<!giải |khen )thưởng/i, "bonus"], [/căn[- ]?tin|(ăn|cơm) trưa|bữa trưa/i, "canteen"], [/sức kh[ỏo][ẻe]/i, "health_check"],
+  [/trông trẻ|nhà trẻ/i, "childcare"], [/điện thoại/i, "phone"], [/nghỉ phép|phép năm/i, "leave"], [/team ?building|câu lạc bộ|\bclb\b|thể thao/i, "team_activity"],
+  [/đào tạo/i, "training"], [/đưa đón|đi lại|xăng xe|gửi xe/i, "transport"], [/laptop|máy tính/i, "laptop"], [/thư viện/i, "library"], [/du lịch/i, "travel"], [/quà|sinh nhật/i, "gift"],
+];
+const benefitCodesOf = (text: string) => BENEFIT_WORDS.filter(([pattern]) => pattern.test(text)).map(([, code]) => code);
+
+function sizeOf(value: any): string {
+  if (typeof value !== "object" || !value) return whole(value, 1, 10_000_000) ? `${line(value)} nhân viên` : "";
+  const range = [value.minValue, value.maxValue].map(line).filter(Boolean).join(" - ") || line(value.value);
+  return range ? `${range} nhân viên` : "";
+}
+
+function logoAddress(logo: any, page: string): string | null {
+  const text = first(logo)?.url ?? first(logo)?.contentUrl ?? first(logo);
+  if (typeof text !== "string" || !text.trim() || /no[-_]?(logo|image)|default|blank|placeholder/i.test(text)) return null;
+  try {
+    const url = new URL(text.trim(), page);
+    return /^https?:$/.test(url.protocol) ? url.href : null;
+  } catch { return null; }
+}
+/** The page also shows other employers, so only a picture named after this one counts. */
+function careerVietLogo($: cheerio.CheerioAPI, company: string): string | undefined {
+  const image = $('a[href*="/vi/nha-tuyen-dung/"] img').filter((_, el) => line($(el).attr("alt")).toLowerCase() === company.toLowerCase()).first();
+  return image.attr("data-src") ?? image.attr("src");
+}
+
+/** CareerViet's page splits the posting under headings, which its JSON-LD runs together. */
+function careerVietSections($: cheerio.CheerioAPI) {
+  const found = { description: "", requirements: "", benefits: "", other: "" };
+  for (const el of $(".detail-row").toArray()) {
+    const row = $(el).clone();
+    const heading = row.find("h2, h3, .detail-title").first();
+    const title = line(heading.text());
+    heading.remove();
+    const part = /mô tả/i.test(title) ? "description" : /yêu cầu/i.test(title) ? "requirements" : /phúc lợi|quyền lợi/i.test(title) ? "benefits" : /thông tin khác/i.test(title) ? "other" : null;
+    if (part && !found[part]) found[part] = plainText(row.html());
+  }
+  return found;
 }
 
 // ── Province ─────────────────────────────────────────────────────────────────

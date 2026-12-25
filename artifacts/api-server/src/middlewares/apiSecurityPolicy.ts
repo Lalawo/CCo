@@ -8,6 +8,7 @@ function isPublicRead(method: string, path: string): boolean {
     /^\/jobs(?:\/[^/]+)?\/?$/,
     /^\/internships(?:\/[^/]+)?\/?$/,
     /^\/companies(?:\/meta|\/[^/]+)?\/?$/,
+    /^\/companies\/\d+\/logo\/?$/,
     /^\/schools(?:\/[^/]+)?\/?$/,
     /^\/admissions(?:\/\d+)?\/?$/,
     /^\/admission-scores\/?$/,

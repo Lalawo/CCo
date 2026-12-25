@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Empty, ErrorNote, Field, inputClass, PageTitle, Spinner } from "@/recruitment/shared";
+import { Empty, ErrorNote, Field, formatSalary, inputClass, Logo, PageTitle, Spinner } from "@/recruitment/shared";
 
 type Source = {
   key: string; name: string; baseUrl: string; listingUrl: string; enabled: boolean;
@@ -17,13 +17,16 @@ type Source = {
 };
 type Run = {
   id: number; sourceKey: string; status: string; trigger: "manual" | "schedule"; batchLimit: number; stopRequested: boolean;
-  scanned: number; imported: number; approved: number; duplicates: number; skipped: number; failed: number; error: string | null; startedAt: string;
+  scanned: number; imported: number; approved: number; duplicates: number; skipped: number; failed: number; enriched: number; logos: number; error: string | null; startedAt: string;
 };
 type Schedule = { scheduleEnabled: boolean; frequency: string; runHour: number; runMinute: number; weekday: number; monthDay: number };
 type AutoApproval = {
   autoApprove: boolean; autoMinDescription: number; autoRequireCompany: boolean; autoRequireProvince: boolean; autoRequireIndustry: boolean; autoBlockedKeywords: string[];
 };
-type Pending = { jobId: number; title: string; companyName: string | null; sourceKey: string; sourceUrl: string; importedAt: string; problems: string[] };
+type Pending = {
+  jobId: number; title: string; companyName: string | null; companyLogo: string | null; location: string; salaryMin: number | null; salaryMax: number | null; expiresAt: string | null;
+  sourceKey: string; sourceUrl: string; importedAt: string; problems: string[];
+};
 type Dashboard = {
   sources: Source[]; runs: Run[]; settings: Schedule & AutoApproval & { nextRunAt: string | null; lastScheduledAt: string | null };
   pending: { total: number; eligible: number; items: Pending[] };
@@ -34,7 +37,7 @@ type Config = Schedule & { sources: { key: string; enabled: boolean; maxJobs: nu
 const FREQUENCIES = [["every_6h", "Mỗi 6 giờ"], ["every_12h", "Mỗi 12 giờ"], ["daily", "Hàng ngày"], ["weekly", "Hàng tuần"], ["monthly", "Hàng tháng"]];
 const WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
 const PROBLEMS: Record<string, string> = {
-  short_description: "Mô tả quá ngắn", company: "Thiếu tên công ty", province: "Không rõ tỉnh thành", industry: "Không rõ ngành nghề", keyword: "Có từ khóa cảnh báo",
+  short_description: "Mô tả quá ngắn", company: "Thiếu tên công ty", province: "Không rõ tỉnh thành", industry: "Không rõ ngành nghề", keyword: "Có từ khóa cảnh báo", expired: "Đã hết hạn nộp",
 };
 const RUN_STATUS: Record<string, [label: string, style: string]> = {
   running: ["Đang chạy", "bg-blue-50 text-blue-700"], completed: ["Hoàn tất", "bg-emerald-50 text-emerald-700"],
@@ -309,10 +312,14 @@ function ReviewCard({ data, act, busy }: Section) {
         <ul className="divide-y divide-slate-100">
           {pending.items.map((item) => (
             <li key={item.jobId} className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-slate-900">{item.title}</p>
-                <p className="mt-0.5 text-xs text-slate-500">{item.companyName ?? "Chưa rõ công ty"} · {nameOf(item.sourceKey)} · {time(item.importedAt)} · <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-blue-700 hover:underline">Xem tin gốc<ExternalLink className="h-3 w-3" /></a></p>
-                {item.problems.length > 0 && <p className="mt-1.5 flex flex-wrap gap-1.5">{item.problems.map((p) => <span key={p} className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">{PROBLEMS[p] ?? p}</span>)}</p>}
+              <div className="flex min-w-0 flex-1 gap-3">
+                <Logo src={item.companyLogo} name={item.companyName ?? item.title} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-slate-900">{item.title}</p>
+                  <p className="mt-0.5 text-sm text-slate-600"><span className="font-medium text-slate-800">{formatSalary(item)}</span> · {item.location} · {item.expiresAt ? `Hạn nộp ${new Date(item.expiresAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}` : "Không ghi hạn nộp"}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{item.companyName ?? "Chưa rõ công ty"} · {nameOf(item.sourceKey)} · {time(item.importedAt)} · <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-blue-700 hover:underline">Xem tin gốc<ExternalLink className="h-3 w-3" /></a></p>
+                  {item.problems.length > 0 && <p className="mt-1.5 flex flex-wrap gap-1.5">{item.problems.map((p) => <span key={p} className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">{PROBLEMS[p] ?? p}</span>)}</p>}
+                </div>
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => review(item.jobId, "reject")}><X className="mr-1 h-4 w-4" />Từ chối</Button>
@@ -402,7 +409,7 @@ function HistoryCard({ data }: { data: Dashboard }) {
         <div className="overflow-x-auto">
           <table className="w-full whitespace-nowrap text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500">
-              <tr><th className="px-5 py-3 text-left font-medium">Trang web</th><th className="px-4 py-3 text-left font-medium">Trạng thái</th><th className={th}>Đã xem</th><th className={th}>Tin mới</th><th className={th}>Tự duyệt</th><th className={th}>Trùng</th><th className={th} title="Tin hết hạn hoặc trang không có tin">Bỏ qua</th><th className={th}>Lỗi</th></tr>
+              <tr><th className="px-5 py-3 text-left font-medium">Trang web</th><th className="px-4 py-3 text-left font-medium">Trạng thái</th><th className={th}>Đã xem</th><th className={th}>Tin mới</th><th className={th}>Tự duyệt</th><th className={th}>Trùng</th><th className={th} title="Tin hết hạn hoặc trang không có tin">Bỏ qua</th><th className={th}>Lỗi</th><th className={th} title="Tin đã lấy trước đây được đọc lại để thêm lương, hạn nộp, phúc lợi">Bổ sung tin cũ</th><th className={th}>Logo mới</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {data.runs.map((run) => {
@@ -411,7 +418,7 @@ function HistoryCard({ data }: { data: Dashboard }) {
                   <tr key={run.id}>
                     <td className="px-5 py-3"><p className="font-semibold text-slate-800">{data.sources.find((s) => s.key === run.sourceKey)?.name ?? run.sourceKey}</p><p className="text-xs text-slate-500">{time(run.startedAt)} · {run.trigger === "schedule" ? "Theo lịch" : "Bấm chạy"}</p></td>
                     <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${style}`}>{label}</span>{run.error && <p className={`mt-1 max-w-xs whitespace-normal text-xs ${run.status === "failed" ? "text-red-600" : "text-slate-500"}`}>{run.error}</p>}</td>
-                    {[run.scanned, run.imported, run.approved, run.duplicates, run.skipped, run.failed].map((n, i) => <td key={i} className={`px-4 py-3 text-right ${i === 1 ? "font-semibold text-slate-900" : "text-slate-600"}`}>{num(n)}</td>)}
+                    {[run.scanned, run.imported, run.approved, run.duplicates, run.skipped, run.failed, run.enriched, run.logos].map((n, i) => <td key={i} className={`px-4 py-3 text-right ${i === 1 ? "font-semibold text-slate-900" : "text-slate-600"}`}>{num(n)}</td>)}
                   </tr>
                 );
               })}

@@ -4,9 +4,9 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import test, { after, before } from "node:test";
 import express from "express";
-import { parseRobots, robotsAllow } from "./crawler-fetch";
+import { imageType, parseRobots, robotsAllow } from "./crawler-fetch";
 import { nextRunAt } from "./crawler-schedule";
-import { externalIdOf, jobLinks, parseJobPage, plainText, provinceOf } from "./crawler-sources";
+import { closingTime, externalIdOf, jobLinks, parseJobPage, plainText, provinceOf } from "./crawler-sources";
 
 const url = process.env.RECRUITMENT_TEST_DATABASE_URL;
 process.env.DATABASE_URL = url ?? "postgres://unused";
@@ -18,12 +18,22 @@ let close: () => Promise<void> = async () => {};
 let sql: (text: string, params?: unknown[]) => Promise<any[]>;
 let crawler: typeof import("./job-crawler");
 const asked: string[] = [];
-const pages = new Map<string, string>();
+const pages = new Map<string, string | Buffer>();
+const PNG = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(400, 1)]);
 const LONG = "Mô tả công việc chi tiết. ".repeat(12);
 
 const jobPage = (v: Record<string, unknown> = {}) => `<html><script type="application/ld+json">${JSON.stringify({ "@graph": [{ "@type": "WebPage" }, {
   "@type": "JobPosting", title: "Kế toán", description: `<p>${LONG}</p><ul><li>Việc A</li></ul>`, hiringOrganization: { name: "Công ty Thật" },
   jobLocation: [{ address: { addressLocality: "Quận 1", addressRegion: "Hồ Chí Minh" } }], industry: "Kế toán", validThrough: "2999-01-01", ...v }] })}</script></html>`;
+
+const FULL = {
+  validThrough: "2999-01-31", employmentType: "PART_TIME", jobLocationType: "TELECOMMUTE", totalJobOpenings: 3, workHours: "Thứ 2 - Thứ 6",
+  description: `<p>${LONG}</p><p>Cấp bậc: Trưởng nhóm / Giám sát</p>`, qualifications: "Cẩn thận", skills: "Excel, Kỹ năng lạ",
+  baseSalary: { "@type": "MonetaryAmount", currency: "VND", value: { minValue: 15000000, maxValue: 20000000, unitText: "MONTH" } },
+  jobBenefits: "<p>Thưởng tháng 13</p><p>Du lịch hằng năm</p>",
+  experienceRequirements: { monthsOfExperience: 24 }, educationRequirements: { credentialCategory: "bachelor degree" },
+  hiringOrganization: { name: "T: Công ty Đủ", logo: "/logo.png", description: "Giới thiệu công ty", address: { streetAddress: "Số 1 Lê Lợi", addressRegion: "Hà Nội" }, numberOfEmployees: { minValue: 50, maxValue: 100 } },
+};
 
 async function call(method: string, path: string, body?: unknown): Promise<{ status: number; body: any }> {
   const response = await fetch(`${base}/admin/job-crawler${path}`, { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -71,12 +81,13 @@ before(async () => {
   crawler = await import("./job-crawler");
   const app = express();
   app.use(express.json());
-  app.use("/api", (await import("../routes/job-crawler")).default);
+  app.use("/api", (await import("../routes/job-crawler")).default, (await import("../routes/companies")).default);
   const server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
   close = async () => { server.close(); fake.close(); fake.closeAllConnections(); await pool.end(); };
   await sql("delete from jobs where id in (select job_id from job_crawler_items)");
   await sql("truncate job_crawler_sources, job_crawler_runs, job_crawler_items, job_crawler_settings restart identity");
+  await sql("delete from companies where name like 'T: %'");
 });
 after(() => close());
 
@@ -126,6 +137,55 @@ test("CareerViet is read from its public listing, not the API its robots.txt clo
   assert.equal(found[0]!.url, "https://careerviet.vn/vi/tim-viec-lam/ke-toan-truong.35C1A.html");
   assert.deepEqual(read, Object.keys(listing), "stops when a page repeats");
   await assert.rejects(async () => { for await (const _ of jobLinks({ get: async (url: string) => ({ url, body: "" }) } as any, cv)); }, /đổi giao diện/);
+});
+
+const X = { key: "x", name: "X", baseUrl: "https://x.vn", listingUrl: "https://x.vn", adapter: "jsonld" };
+const read = (v: Record<string, unknown>) => parseJobPage(jobPage(v), X, { url: "https://x.vn/viec/1", title: "" }, new Date("2026-12-23T09:00:00Z"));
+
+test("every fact the source gives is read, and none is guessed", () => {
+  const { details: d, company, description, requirements } = read(FULL);
+  assert.deepEqual(d, {
+    salaryMin: 15_000_000, salaryMax: 20_000_000, expiresAt: new Date("2999-01-31T23:59:59+07:00"), level: "lead", employmentType: "part_time", remote: true,
+    headcount: 3, minYearsExperience: 2, benefits: "Thưởng tháng 13\nDu lịch hằng năm", benefitCodes: ["bonus", "travel"], skills: ["Excel", "Kỹ năng lạ"],
+  });
+  assert.deepEqual(company, { logoUrl: "https://x.vn/logo.png", description: "Giới thiệu công ty", address: "Số 1 Lê Lợi, Hà Nội", size: "50 - 100 nhân viên" });
+  assert.match(description, /Thời gian làm việc: Thứ 2 - Thứ 6$/);
+  assert.equal(requirements, "Cẩn thận\nHọc vấn: Đại học\nKỹ năng: Excel, Kỹ năng lạ");
+
+  const bare = read({});
+  assert.deepEqual(bare.details, { salaryMin: null, salaryMax: null, expiresAt: new Date("2999-01-01T23:59:59+07:00"), level: null, employmentType: null, remote: false,
+    headcount: null, minYearsExperience: null, benefits: "", benefitCodes: [], skills: [] });
+  assert.deepEqual(bare.company, { logoUrl: null, description: "", address: "", size: "" });
+
+  const pay = (value: unknown, currency = "VND") => { const j = read({ baseSalary: { currency, value } }); return [j.details.salaryMin, j.details.salaryMax, /Mức lương: .*/.exec(j.description)?.[0]]; };
+  assert.deepEqual(pay({ minValue: "120,000,000", maxValue: 240_000_000, unitText: "YEAR" }), [10_000_000, 20_000_000, undefined]);
+  assert.deepEqual(pay({ minValue: 0, maxValue: 12_000_000, unitText: "MONTH" }), [null, 12_000_000, undefined]);
+  assert.deepEqual(pay({ minValue: 1000, maxValue: 2000, unitText: "MONTH" }, "USD"), [null, null, "Mức lương: 1.000 – 2.000 USD/tháng"]);
+  assert.deepEqual(pay({ value: 30_000, unitText: "HOUR" }), [null, null, "Mức lương: 30.000 VND/giờ"]);
+  assert.deepEqual(pay({ value: "Cạnh tranh" }), [null, null, undefined]);
+  assert.deepEqual(pay({ minValue: 15, maxValue: 20, unitText: "MONTH" }), [null, null, undefined], "not a real monthly wage");
+  assert.equal(closingTime("2026-11-04T23:59:00Z")!.toISOString(), "2026-11-04T16:59:59.000Z", "the day the site shows");
+  assert.equal(closingTime("31/12/2026")!.toISOString(), "2026-12-31T16:59:59.000Z");
+  assert.equal(closingTime("sớm nhất"), null);
+  assert.equal(imageType(Buffer.from("<svg onload='x'>")), null);
+});
+
+test("CareerViet: facts, sections and logo come from the page", () => {
+  const cv = { key: "careerviet", name: "CareerViet", baseUrl: "https://careerviet.vn", listingUrl: "https://careerviet.vn/viec-lam/tat-ca-viec-lam-vi.html", adapter: "careerviet" };
+  const html = `<a href="/vi/nha-tuyen-dung/khac.1.html"><img alt="Khác" src="/khac.png"></a>
+    <a href="/vi/nha-tuyen-dung/that.2.html"><img alt="Công ty Thật" data-src="https://images.careerviet.vn/a/logo.png" src="blank.gif"></a>
+    <div class="detail-box"><ul><li><strong>Kinh nghiệm</strong><p> 2 - 5 Năm </p></li><li><strong>Cấp bậc</strong><p>Nhân viên</p></li><li><strong>Hết hạn nộp</strong><p>31/12/2026</p></li></ul></div>
+    <div class="detail-row"><h2 class="detail-title">Phúc lợi</h2><ul class="welfare-list"><li>Laptop</li><li>Chế độ thưởng</li></ul></div>
+    <div class="detail-row"><h2 class="detail-title">Mô tả Công việc</h2><p>${LONG}</p></div>
+    <div class="detail-row"><h2 class="detail-title">Yêu Cầu Công Việc</h2><p>Biết việc</p></div>
+    <div class="job-tags"><ul><li><a>Excel</a></li></ul></div>${jobPage({ validThrough: undefined, description: `<p>${LONG}</p><p>Biết việc</p><p>Hình thức: Nhân viên chính thức</p>` })}`;
+  const job = parseJobPage(html, cv, { url: "https://careerviet.vn/vi/tim-viec-lam/a.35C1A.html", title: "" }, new Date("2026-12-23T09:00:00Z"));
+  const { details: d } = job;
+  assert.deepEqual([d.minYearsExperience, d.level, d.employmentType, d.benefits, d.benefitCodes, d.skills], [2, "junior", "full_time", "Laptop\nChế độ thưởng", ["bonus", "laptop"], ["Excel"]]);
+  assert.equal(d.expiresAt!.toISOString(), "2026-12-31T16:59:59.000Z");
+  assert.equal(job.requirements, "Biết việc\nKỹ năng: Excel");
+  assert.ok(!job.description.includes("Biết việc"));
+  assert.equal(job.company.logoUrl, "https://images.careerviet.vn/a/logo.png");
 });
 
 test("the server refuses to read its own network", { skip: !url }, async () => {
@@ -216,6 +276,76 @@ test("the schedule runs once when due and plans the next time", { skip: !url }, 
   assert.equal(sources.find((s: any) => s.key === key).enabled, true, "stays picked for the next run");
   await call("PUT", "/config", config());
   assert.equal((await board()).settings.nextRunAt, null);
+});
+
+test("full details and the logo reach the posting page and survive approval", { skip: !url }, async () => {
+  await sql("insert into skills (name, slug) values ('Excel', 'excel') on conflict do nothing");
+  await call("PUT", "/auto-approval", auto({ autoApprove: false }));
+  pages.set("/logo.png", PNG);
+  pages.set("/viec-lam", `<a href="/viec-lam/tin-day-du-20">x</a><a href="/viec-lam/tin-day-du-21">x</a><a href="/viec-lam/tin-logo-hong-22">x</a><a href="/viec-lam/tin-khuyet-danh-23">x</a>`);
+  pages.set("/viec-lam/tin-khuyet-danh-23", jobPage({ title: "T: khuyết danh", hiringOrganization: { logo: "/logo.png" } }));
+  pages.set("/viec-lam/tin-day-du-20", jobPage({ ...FULL, title: "T: đầy đủ" }));
+  pages.set("/viec-lam/tin-day-du-21", jobPage({ ...FULL, title: "T: đầy đủ 2" }));
+  pages.set("/viec-lam/tin-logo-hong-22", jobPage({ title: "T: logo hỏng", hiringOrganization: { name: "T: Logo hỏng", logo: "/logo.svg" } }));
+  pages.set("/logo.svg", `<svg xmlns="http://www.w3.org/2000/svg" onload="x">${" ".repeat(300)}</svg>`);
+  asked.length = 0;
+  await call("POST", "/run");
+  const run = await finished();
+  assert.deepEqual([run.status, run.imported, run.failed, run.logos], ["completed", 4, 0, 1], run.error);
+  assert.equal(asked.filter((a) => a === "/logo.png").length, 1, "one company, one download");
+
+  const row = async () => (await sql(`select p.status, p.salary_min_vnd::int as min, p.salary_max_vnd::int as max, p.salary_negotiable, p.expires_at, p.level, p.employment_type, p.work_mode, p.headcount,
+      p.min_years_experience, p.benefits, p.benefit_codes, j.status as job, j.salary_min, j.province, j.id, c.logo, c.size, c.address,
+      (select count(*)::int from job_posting_skills s where s.job_posting_id = p.id) as skills
+    from job_postings p join jobs j on j.id = p.legacy_job_id join companies c on c.id = p.company_id where p.title = 'T: đầy đủ'`))[0];
+  const { id, logo, expires_at, ...waiting } = await row();
+  assert.deepEqual(waiting, { status: "closed", min: 15_000_000, max: 20_000_000, salary_negotiable: false, level: "lead", employment_type: "part_time", work_mode: "remote", headcount: 3,
+    min_years_experience: 2, benefits: "Thưởng tháng 13\nDu lịch hằng năm", benefit_codes: ["bonus", "travel"], job: "pending", salary_min: 15_000_000, province: "TP.HCM", size: "50 - 100 nhân viên", address: "Số 1 Lê Lợi, Hà Nội", skills: 1 });
+  assert.equal(expires_at.toISOString(), "2999-01-31T16:59:59.000Z");
+  const shown = (await board()).pending.items.find((i: any) => i.jobId === id);
+  assert.deepEqual([shown.companyLogo, shown.salaryMin, new Date(shown.expiresAt).getTime()], [logo, 15_000_000, expires_at.getTime()]);
+
+  assert.equal((await call("PATCH", `/jobs/${id}/review`, { decision: "approve" })).status, 200);
+  const live = await row();
+  assert.deepEqual([live.status, live.job, live.min, live.level, live.expires_at.getTime()], ["published", "active", 15_000_000, "lead", expires_at.getTime()]);
+
+  const picture = await fetch(`${base.replace(/\/api$/, "")}${logo}`);
+  assert.deepEqual([picture.status, picture.headers.get("content-type"), picture.headers.get("x-content-type-options")], [200, "image/png", "nosniff"]);
+  assert.ok(Buffer.from(await picture.arrayBuffer()).equals(PNG));
+  assert.equal((await fetch(`${base}/companies/999999999/logo`)).status, 404);
+  assert.equal((await sql("select logo from companies where name = 'T: Logo hỏng'"))[0].logo, null, "SVG is refused");
+  assert.equal((await sql("select count(*)::int as n from companies where name like 'Doanh nghiệp từ %' and logo is not null"))[0].n, 0, "the stand-in company takes no logo");
+});
+
+test("postings taken earlier are completed once, without touching what people changed", { skip: !url }, async () => {
+  // As they were before details existed: one plain, one edited by an admin, one now closed at the source, one removed there.
+  pages.set("/viec-lam", `<a href="/viec-lam/tin-cu-30">x</a><a href="/viec-lam/tin-cu-31">x</a><a href="/viec-lam/tin-cu-32">x</a><a href="/viec-lam/tin-cu-33">x</a>`);
+  for (const [n, title] of [[30, "T: cũ"], [31, "T: cũ đã sửa"], [32, "T: cũ hết hạn"], [33, "T: cũ đã gỡ"]] as const) pages.set(`/viec-lam/tin-cu-${n}`, jobPage({ title, validThrough: undefined }));
+  await call("POST", "/run");
+  await finished();
+  await call("POST", "/approve-all", { onlyEligible: false });
+  await sql("update job_crawler_items set details_at = null where source_url like '%/tin-cu-%'");
+  await sql("update job_postings set level = 'director', benefits = 'Admin viết' where title = 'T: cũ đã sửa'");
+  await sql("update jobs set salary_min = 9000000 where title = 'T: cũ đã sửa'");
+  pages.set("/viec-lam/tin-cu-30", jobPage({ ...FULL, title: "T: đổi tên" }));
+  pages.set("/viec-lam/tin-cu-31", jobPage({ ...FULL, title: "x" }));
+  pages.set("/viec-lam/tin-cu-32", jobPage({ title: "x", validThrough: "2020-01-01" }));
+  pages.delete("/viec-lam/tin-cu-33");
+  await call("POST", "/run");
+  const run = await finished();
+  assert.deepEqual([run.status, run.imported, run.enriched, run.skipped, run.failed], ["completed", 0, 2, 2, 0], run.error);
+  const rows = Object.fromEntries((await sql(`select p.title, p.status, j.status as job, j.province, p.salary_min_vnd::int as min, p.salary_max_vnd::int as max, p.level, p.benefits, p.expires_at < now() as over
+    from job_postings p join jobs j on j.id = p.legacy_job_id where p.title like 'T: cũ%'`)).map(({ title, ...r }) => [title, Object.values(r)]));
+  assert.deepEqual(rows, {
+    "T: cũ": ["published", "active", "TP.HCM", 15_000_000, 20_000_000, "lead", "Thưởng tháng 13\nDu lịch hằng năm", false],
+    "T: cũ đã sửa": ["published", "active", "TP.HCM", 9_000_000, null, "director", "Admin viết", false],
+    "T: cũ hết hạn": ["published", "active", "TP.HCM", null, null, null, null, true],
+    "T: cũ đã gỡ": ["published", "active", "TP.HCM", null, null, null, null, null],
+  });
+  asked.length = 0;
+  await call("POST", "/run");
+  assert.equal((await finished()).enriched, 0);
+  assert.ok(!asked.some((a) => a.includes("tin-cu")), "read again only once");
 });
 
 test("a run can be stopped, and a broken site ends its run with a reason", { skip: !url }, async () => {

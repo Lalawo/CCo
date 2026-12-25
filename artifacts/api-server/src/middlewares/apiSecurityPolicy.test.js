@@ -11,6 +11,12 @@ test("only the published website snapshot is public", () => {
   assert.equal(apiGuardPolicy("POST", "/admin/website/publish"), "admin");
 });
 
+test("company logos are public to read only", () => {
+  assert.equal(apiGuardPolicy("GET", "/companies/17/logo"), "public");
+  assert.equal(apiGuardPolicy("PUT", "/companies/17/logo"), "admin");
+  assert.equal(apiGuardPolicy("GET", "/companies/17/other"), "admin");
+});
+
 test("only explicit admission score GET/HEAD paths enter the anonymous allowlist", () => {
   assert.equal(apiGuardPolicy("GET", "/admission-scores"), "public");
   assert.equal(apiGuardPolicy("GET", "/admission-scores/compare"), "public");

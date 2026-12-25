@@ -7,6 +7,7 @@ const HEADERS = {
   "Accept-Language": "vi-VN,vi;q=0.9",
 };
 const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_LOGO_BYTES = 1024 * 1024;
 
 const internal = new BlockList();
 for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16],
@@ -25,25 +26,25 @@ async function assertPublicHost(url: URL): Promise<void> {
   }
 }
 
-async function readBody(response: Response): Promise<string> {
+async function readBody(response: Response, maxBytes: number): Promise<Buffer> {
   const chunks: Uint8Array[] = [];
   let size = 0;
   for await (const chunk of response.body ?? []) {
     size += chunk.length;
-    if (size > MAX_BYTES) throw new Error("Trang quá lớn.");
+    if (size > maxBytes) throw new Error("Trang quá lớn.");
     chunks.push(chunk);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
 }
 
-async function request(address: string, allowed: (url: URL) => Promise<void>): Promise<{ status: number; body: string; url: string }> {
+async function request(address: string, allowed: (url: URL) => Promise<void>, maxBytes = MAX_BYTES): Promise<{ status: number; body: Buffer; url: string }> {
   let url = new URL(address);
   for (let hop = 0; hop < 5; hop++) {
     await assertPublicHost(url);
     await allowed(url);
     const response = await fetch(url, { headers: HEADERS, redirect: "manual", signal: AbortSignal.timeout(20_000) });
     const next = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
-    if (!next) return { status: response.status, body: await readBody(response), url: url.href };
+    if (!next) return { status: response.status, body: await readBody(response, maxBytes), url: url.href };
     await response.body?.cancel();
     url = new URL(next, url);
   }
@@ -87,6 +88,18 @@ export function robotsAllow(robots: Robots, path: string): boolean {
 }
 
 export class RobotsDenied extends Error {}
+export class HttpError extends Error {
+  constructor(readonly status: number, host: string) { super(`${host} trả về HTTP ${status}.`); }
+}
+
+/** The type comes from the bytes, not from what the site claims. SVG is left out: it can carry scripts. */
+export function imageType(data: Buffer): string | null {
+  const ascii = data.toString("latin1", 0, 12);
+  if (ascii.startsWith("\x89PNG\r\n\x1a\n")) return "image/png";
+  if (ascii.startsWith("\xff\xd8\xff")) return "image/jpeg";
+  if (/^GIF8[79]a/.test(ascii)) return "image/gif";
+  return ascii.startsWith("RIFF") && ascii.endsWith("WEBP") ? "image/webp" : null;
+}
 
 /** Reads pages the way the admin screen promises: public addresses only, robots.txt obeyed. Make one per run. */
 export class PoliteFetcher {
@@ -97,16 +110,28 @@ export class PoliteFetcher {
     if (known) return known;
     const { status, body } = await request(`${origin}/robots.txt`, async () => {});
     if (status >= 500) throw new Error(`Không đọc được robots.txt của ${origin} (HTTP ${status}).`);
-    const robots = status < 300 ? parseRobots(body) : { rules: [], delayMs: 0 };
+    const robots = status < 300 ? parseRobots(body.toString("utf8")) : { rules: [], delayMs: 0 };
     this.robots.set(origin, robots);
     return robots;
   }
 
-  async get(address: string): Promise<{ body: string; url: string }> {
+  private async read(address: string, maxBytes?: number) {
     const page = await request(address, async (url) => {
       if (!robotsAllow(await this.robotsFor(url.origin), url.pathname + url.search)) throw new RobotsDenied(`robots.txt của ${url.host} không cho phép đọc ${url.pathname}.`);
-    });
-    if (page.status !== 200) throw new Error(`${new URL(page.url).host} trả về HTTP ${page.status}.`);
+    }, maxBytes);
+    if (page.status !== 200) throw new HttpError(page.status, new URL(page.url).host);
     return page;
+  }
+
+  async get(address: string): Promise<{ body: string; url: string }> {
+    const { body, url } = await this.read(address);
+    return { body: body.toString("utf8"), url };
+  }
+
+  /** Null when the address holds no usable picture. Tiny files are tracking or placeholder pixels. */
+  async image(address: string): Promise<{ data: Buffer; contentType: string } | null> {
+    const { body } = await this.read(address, MAX_LOGO_BYTES);
+    const contentType = body.length >= 200 ? imageType(body) : null;
+    return contentType ? { data: body, contentType } : null;
   }
 }

@@ -1,7 +1,10 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, serial, integer, smallint, boolean, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { customType, pgTable, text, serial, integer, smallint, boolean, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+import { companiesTable } from "./companies";
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 export const jobCrawlerSourcesTable = pgTable("job_crawler_sources", {
   id: serial("id").primaryKey(),
@@ -38,6 +41,9 @@ export const jobCrawlerRunsTable = pgTable("job_crawler_runs", {
   failed: integer("failed").notNull().default(0),
   skipped: integer("skipped").notNull().default(0),
   approved: integer("approved").notNull().default(0),
+  /** Postings taken before full details were read, and completed by this run. */
+  enriched: integer("enriched").notNull().default(0),
+  logos: integer("logos").notNull().default(0),
   trigger: text("trigger").notNull().default("manual"),
   stopRequested: boolean("stop_requested").notNull().default(false),
   error: text("error"),
@@ -75,11 +81,22 @@ export const jobCrawlerItemsTable = pgTable("job_crawler_items", {
   sourceUrl: text("source_url").notNull(),
   contentHash: text("content_hash").notNull(),
   jobId: integer("job_id").notNull(),
+  /** Null: taken before full details were read; a later run reads the page again. */
+  detailsAt: timestamp("details_at", { withTimezone: true }),
   importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, (table) => [
   uniqueIndex("job_crawler_source_external_idx").on(table.sourceKey, table.externalId),
 ]);
+
+/** Logos copied from the source, served by GET /companies/:id/logo. companies.logo stays the one field pages read. */
+export const companyLogosTable = pgTable("company_logos", {
+  companyId: integer("company_id").primaryKey().references(() => companiesTable.id, { onDelete: "cascade" }),
+  contentType: text("content_type").notNull(),
+  data: bytea("data").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const insertJobCrawlerSourceSchema = createInsertSchema(jobCrawlerSourcesTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertJobCrawlerRunSchema = createInsertSchema(jobCrawlerRunsTable).omit({ id: true, startedAt: true });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Gift, Bookmark, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Eye, MapPin, Send, Share2, ShieldAlert, Users, Wallet } from "lucide-react";
+import { BadgeCheck, Gift, Bookmark, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Eye, MapPin, Send, Share2, ShieldAlert, UserPlus, Users, Wallet } from "lucide-react";
 import { DetailHero, DetailLayout, DetailSection, DetailText, FactList, MobileActionBar, SideCard, heroPrimary, heroSecondary } from "@/components/public/Detail";
 import PublicLayout from "@/components/layout/PublicLayout";
 import { Badge } from "@/components/ui/badge";
@@ -121,6 +121,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
     [Users, "Cấp bậc", posting.level ? LEVEL_LABEL[posting.level] : "Không yêu cầu"],
     [CalendarClock, "Hạn nộp hồ sơ", posting.expiresAt ? formatDate(posting.expiresAt) : "Đến khi tuyển đủ"],
     [Eye, "Kinh nghiệm", posting.minYearsExperience ? `Từ ${posting.minYearsExperience} năm` : "Không yêu cầu"],
+    ...(posting.headcount ? [[UserPlus, "Số lượng tuyển", `${posting.headcount} người`] as [typeof Wallet, string, string]] : []),
   ];
 
   const typeLabel = kind === "internship" ? "Thực tập" : "Việc làm";

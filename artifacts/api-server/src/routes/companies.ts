@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, ilike, and, sql, count, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
-import { db, companiesTable, jobsTable } from "@workspace/db";
+import { db, companiesTable, companyLogosTable, jobsTable } from "@workspace/db";
 import {
   CreateCompanyBody,
   GetCompanyParams,
@@ -134,6 +134,15 @@ router.post("/companies", async (req, res): Promise<void> => {
   }
   const [company] = await db.insert(companiesTable).values(parsed.data).returning();
   res.status(201).json({ ...company, openJobCount: 0 });
+});
+
+/** Logos copied from recruitment sites. The address carries a version, so a new picture has a new address. */
+router.get("/companies/:id/logo", async (req, res): Promise<void> => {
+  const id = Number(req.params["id"]);
+  const [logo] = Number.isInteger(id) && id > 0 && id < 2 ** 31
+    ? await db.select({ data: companyLogosTable.data, contentType: companyLogosTable.contentType }).from(companyLogosTable).where(eq(companyLogosTable.companyId, id)) : [];
+  if (!logo) { res.status(404).json({ error: "Không có logo." }); return; }
+  res.set({ "Content-Type": logo.contentType, "Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'" }).send(logo.data);
 });
 
 router.get("/companies/:id", async (req, res): Promise<void> => {
