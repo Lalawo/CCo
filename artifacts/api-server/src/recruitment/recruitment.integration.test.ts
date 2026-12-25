@@ -510,3 +510,67 @@ test("an account follows its owner to a new sign-in only when the old one is gon
   assert.equal((await moved.json() as Json).user.publicId, before);
   assert.equal(((await (await second("/v2/me/school-access")).json()) as Json).hasAccess, true);
 });
+
+test("company directory: catalogue links, keyword, Ngành nghề and province filters", { skip: !url }, async () => {
+  const { pool } = await import("@workspace/db");
+  await pool.query(`delete from job_postings where company_id in (select id from companies where name like 'DBDN %')`);
+  await pool.query(`delete from jobs where company_id in (select id from companies where name like 'DBDN %')`);
+  await pool.query(`delete from companies where name like 'DBDN %'`);
+  const add = async (name: string, industry: string, province: string, status = "active") => (await pool.query(
+    `insert into companies (name, industry, province, description, size, status) values ($1, $2, $3, 'Mô tả', '50-199', $4) returning id, industry_id, province_id`, [name, industry, province, status])).rows[0];
+  const functionId = async (slug: string) => (await pool.query(`select id from job_functions where slug = $1`, [slug])).rows[0].id as number;
+  const bank = await add("DBDN Ngân hàng Á Đông", "Tài chính - Ngân hàng", "Hồ Chí Minh");
+  const clinic = await add("DBDN Phòng khám An Tâm", "Y tế", "Nam Định");
+  const odd = await add("DBDN Tên Lạ", "Ngành chưa có", "Toàn quốc");
+  await add("DBDN Bị Từ Chối", "Bảo hiểm", "Hà Nội", "inactive");
+  const provinceId = async (name: string) => (await pool.query(`select id from provinces where name = $1`, [name])).rows[0].id as number;
+
+  // Free text resolves to the shared catalogues, old province names included.
+  assert.equal(bank.province_id, await provinceId("TP.HCM"));
+  assert.equal(clinic.province_id, await provinceId("Ninh Bình"));
+  assert.ok(clinic.industry_id, "short industry name is recognised");
+  assert.deepEqual([odd.industry_id, odd.province_id], [null, null]);
+
+  const it = await functionId("cong-nghe-thong-tin-vien-thong"), finance = await functionId("ngan-hang-dich-vu-tai-chinh");
+  const software = await functionId("cong-nghe-thong-tin-vien-thong--phan-mem-may-tinh");
+  const post = (slug: string, expires: string) => pool.query(`insert into job_postings (slug, company_id, title, province_id, job_function_id, description, requirements, status, published_at, expires_at)
+    values ($1, $2, 'Lập trình viên Java', 1, $3, 'Mô tả', 'Yêu cầu', 'published', now(), now() + $4::interval)`, [slug, bank.id, software, expires]);
+  await post("dbdn-live", "10 days");
+  const names = async (query: string): Promise<string[]> => {
+    const found = await call("GET", `/v2/companies?pageSize=50&${query}`);
+    assert.equal(found.status, 200, JSON.stringify(found.body));
+    return found.body.items.map((c: Json) => c.name).filter((n: string) => n.startsWith("DBDN"));
+  };
+
+  assert.deepEqual(await names("q=dbdn ngan hang"), ["DBDN Ngân hàng Á Đông"], "accents are optional");
+  assert.deepEqual(await names("q=a dong ngan hang dbdn"), ["DBDN Ngân hàng Á Đông"], "word order does not matter");
+  assert.ok((await names("q=lap trinh vien java")).includes("DBDN Ngân hàng Á Đông"), "found by an open position");
+  assert.deepEqual(await names("q=%25"), []);
+  assert.ok((await names(`functionIds=${finance}`)).includes("DBDN Ngân hàng Á Đông"), "by its own field");
+  assert.ok((await names(`functionIds=${it}`)).includes("DBDN Ngân hàng Á Đông"), "group matches a posting in a specialisation");
+  assert.ok((await names(`functionIds=${software}`)).includes("DBDN Ngân hàng Á Đông"));
+  assert.ok((await names("provinceIds=1")).includes("DBDN Ngân hàng Á Đông"), "hires in Hà Nội");
+  assert.ok((await names(`functionIds=${await functionId("khac")}`)).includes("DBDN Tên Lạ"), "unknown fields are under Khác");
+  assert.ok((await names("industry=Y tế - Dược")).includes("DBDN Phòng khám An Tâm"));
+  assert.ok(!(await names("q=dbdn")).includes("DBDN Bị Từ Chối"));
+  const [hit] = (await call("GET", `/v2/companies?q=dbdn&functionIds=${it}`)).body.items;
+  assert.equal(hit.matchedPostings, 1);
+  assert.equal(hit.contactEmail, undefined);
+
+  // Every group is offered, and each number equals what picking it returns.
+  const facets = (await call("GET", "/v2/companies/facets?q=dbdn")).body;
+  assert.equal(facets.groups.length, 29);
+  for (const group of facets.groups) {
+    for (const node of [group, ...group.children]) assert.equal((await call("GET", `/v2/companies?q=dbdn&functionIds=${node.id}`)).body.total, node.count, node.label);
+  }
+  for (const p of facets.provinces) assert.equal((await call("GET", `/v2/companies?q=dbdn&provinceIds=${p.id}`)).body.total, p.count, p.name);
+
+  // An expired posting no longer links the company.
+  await pool.query(`update job_postings set expires_at = now() - interval '1 day' where slug = 'dbdn-live'`);
+  assert.ok(!(await names(`functionIds=${it}`)).includes("DBDN Ngân hàng Á Đông"));
+  // Adding the missing field in the admin catalogue links the companies that already use its name.
+  await pool.query(`delete from job_industries where slug = 'nganh-chua-co'`);
+  const added = (await pool.query(`insert into job_industries (label, slug) values ('Ngành chưa có', 'nganh-chua-co') returning id`)).rows[0].id;
+  assert.equal((await pool.query(`select industry_id from companies where id = $1`, [odd.id])).rows[0].industry_id, added);
+  await pool.query(`delete from job_industries where id = $1`, [added]);
+});

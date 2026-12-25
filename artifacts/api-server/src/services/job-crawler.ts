@@ -162,27 +162,30 @@ export async function removeSource(key: string): Promise<void> {
 }
 
 // ── Import ───────────────────────────────────────────────────────────────────
-type Catalogue = { industries: { label: string; words: string[] }[]; provinces: string[]; skills: Map<string, number> };
+type Catalogue = { industries: string[]; provinces: string[]; skills: Map<string, number> };
 
-function normalizedWords(value: string) {
-  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d").split(/[^a-z0-9]+/).filter((word) => word.length > 2);
+/** Accents are kept when the source writes them: without them "tư vấn" would match "vận tải" and "văn phòng". */
+const hasAccents = (value: string) => /[\u0300-\u036fđ]/i.test(value.normalize("NFD"));
+function normalizedWords(value: string, keepAccents: boolean) {
+  const text = value.toLowerCase().normalize("NFD").replace(/đ/g, keepAccents ? "đ" : "d");
+  return (keepAccents ? text : text.replace(/[\u0300-\u036f]/g, "")).normalize("NFC").split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 2);
 }
 
 async function loadCatalogue(): Promise<Catalogue> {
   const [industries, provinces, skills] = await Promise.all([
-    db.select({ label: jobIndustriesTable.label }).from(jobIndustriesTable).where(eq(jobIndustriesTable.active, true)),
+    db.select({ label: jobIndustriesTable.label }).from(jobIndustriesTable).where(eq(jobIndustriesTable.active, true)).orderBy(asc(jobIndustriesTable.sortOrder), asc(jobIndustriesTable.id)),
     db.select({ name: provincesTable.name }).from(provincesTable),
     db.select({ id: skillsTable.id, name: skillsTable.name }).from(skillsTable),
   ]);
-  return { industries: industries.map(({ label }) => ({ label, words: normalizedWords(label) })), provinces: provinces.map((p) => p.name), skills: new Map(skills.map((s) => [s.name.toLowerCase(), s.id])) };
+  return { industries: industries.map((i) => i.label), provinces: provinces.map((p) => p.name), skills: new Map(skills.map((s) => [s.name.toLowerCase(), s.id])) };
 }
 
 function resolveIndustry(sourceIndustry: string, { industries }: Catalogue): string {
-  const sourceWords = new Set(normalizedWords(sourceIndustry));
+  const accents = hasAccents(sourceIndustry);
+  const sourceWords = new Set(normalizedWords(sourceIndustry, accents));
   let best = "Khác", bestScore = 0;
-  for (const { label, words } of industries) {
-    const score = words.filter((word) => sourceWords.has(word)).length;
+  for (const label of industries) {
+    const score = normalizedWords(label, accents).filter((word) => sourceWords.has(word)).length;
     if (score > bestScore) { best = label; bestScore = score; }
   }
   return best;
@@ -273,7 +276,8 @@ async function saveJob(site: SourceSite, job: StructuredJob, catalogue: Catalogu
       .where(sql`lower(${companiesTable.name}) = lower(${job.companyName})`).orderBy(asc(companiesTable.id)).limit(1);
     if (!company) {
       [company] = await tx.insert(companiesTable).values({
-        name: job.companyName, industry, province, website: job.companyUrl ?? null,
+        // The first posting's field is not the employer's (a bank hires salespeople), so a telling name wins.
+        name: job.companyName, industry: sql`coalesce(cc_industry_from_name(${job.companyName}), ${industry})`, province, website: job.companyUrl ?? null,
         description: `${COMPANY_NOTE}${site.name}.`, size: NO_SIZE, status: "active",
       }).returning({ id: companiesTable.id });
     }

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, ilike, and, sql, count, inArray } from "drizzle-orm";
+import { eq, and, sql, count, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import { db, companiesTable, companyLogosTable, jobsTable } from "@workspace/db";
 import {
@@ -29,7 +29,7 @@ router.get("/companies", async (req, res): Promise<void> => {
   const { search, industry, province, limit = 20, offset = 0 } = query.data;
 
   const conditions = [];
-  if (search) conditions.push(ilike(companiesTable.name, `%${search}%`));
+  if (search) conditions.push(sql`cc_unaccent(lower(${companiesTable.name})) like '%' || cc_unaccent(lower(${search.replace(/[%_\\]/g, "\\$&")})) || '%'`);
   if (industry) conditions.push(eq(companiesTable.industry, industry));
   if (province) conditions.push(eq(companiesTable.province, province));
 
@@ -62,69 +62,6 @@ router.get("/companies", async (req, res): Promise<void> => {
     .orderBy(companiesTable.isSample, sql`(${companiesTable.logo} is null or ${companiesTable.logo} = '')`, companiesTable.createdAt, companiesTable.id); // real companies first, those with a logo ahead
 
   res.json(companies.map(c => ({ ...c, openJobCount: Number(c.openJobCount) })));
-});
-
-router.get("/companies/meta", async (req, res): Promise<void> => {
-  const query = ListCompaniesQueryParams.safeParse(req.query);
-  if (!query.success) {
-    res.status(400).json({ error: query.error.message });
-    return;
-  }
-  const { search, industry, province } = query.data;
-  const conditions = [];
-  if (search) conditions.push(ilike(companiesTable.name, `%${search}%`));
-  if (industry) conditions.push(eq(companiesTable.industry, industry));
-  if (province) conditions.push(eq(companiesTable.province, province));
-
-  const [summary] = await db
-    .select({ total: count() })
-    .from(companiesTable)
-    .where(conditions.length > 0 ? and(...conditions) : undefined);
-  const industries = await db
-    .select({ name: companiesTable.industry, total: count() })
-    .from(companiesTable)
-    .where(search ? ilike(companiesTable.name, `%${search}%`) : undefined)
-    .groupBy(companiesTable.industry)
-    .orderBy(sql`count(*) desc`)
-    .limit(8);
-  const provinces = await db
-    .select({ name: companiesTable.province, total: count() })
-    .from(companiesTable)
-    .where(search ? ilike(companiesTable.name, `%${search}%`) : undefined)
-    .groupBy(companiesTable.province)
-    .orderBy(sql`count(*) desc`)
-    .limit(30);
-  // Featured = active profiles that have the most published, unexpired postings right now (counted from stored rows).
-  const featured = await db.execute<{ id: number; name: string; industry: string; province: string; logo: string | null; cover_image: string | null; open_postings: number }>(sql`
-    select c.id, c.name, c.industry, c.province, c.logo, c.cover_image, count(jp.id)::int as open_postings
-    from companies c
-    join job_postings jp on jp.company_id = c.id and jp.status = 'published' and jp.deleted_at is null
-      and (jp.expires_at is null or jp.expires_at > now())
-    where c.status = 'active'
-    group by c.id
-    order by c.is_sample, open_postings desc, c.name
-    limit 8`).then(r => r.rows);
-
-  res.json({
-    total: Number(summary?.total ?? 0),
-    industries: industries.filter(item => item.name).map(item => ({
-      name: item.name,
-      total: Number(item.total),
-    })),
-    provinces: provinces.filter(item => item.name).map(item => ({
-      name: item.name,
-      total: Number(item.total),
-    })),
-    featured: featured.map(item => ({
-      id: item.id,
-      name: item.name,
-      industry: item.industry,
-      province: item.province,
-      logo: item.logo,
-      coverImage: item.cover_image,
-      openPostings: Number(item.open_postings),
-    })),
-  });
 });
 
 router.post("/companies", async (req, res): Promise<void> => {

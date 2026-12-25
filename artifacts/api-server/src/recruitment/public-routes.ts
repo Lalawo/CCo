@@ -8,6 +8,7 @@ import {
 } from "@workspace/db";
 import { HttpError, idParam, parse } from "./http";
 import { attachSkills, jobSearchQuery, postingListColumns, postingListQuery, publicPostingCondition, searchJobPostings, toPrefixTsQuery, viewablePostingCondition } from "./job-search";
+import { companyFacetQuery, companyFacets, companySearchQuery, searchCompanies } from "./company-search";
 import type { createAuth } from "./identity";
 
 const p = jobPostingsTable;
@@ -155,6 +156,15 @@ export function publicRoutes(auth: ReturnType<typeof createAuth>): Router {
       similar,
       viewer: viewerState ? { saved: viewerState[0].length > 0, application: viewerState[1][0] ?? null } : null,
     });
+  });
+
+  // ── Company directory ──
+  router.get("/companies", async (req, res) => {
+    res.json(await searchCompanies(parse(companySearchQuery, req.query)));
+  });
+  router.get("/companies/facets", async (req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=60");
+    res.json(await companyFacets(parse(companyFacetQuery, req.query)));
   });
 
   // ── Company reviews (only moderated ones are public; author is never exposed) ──
