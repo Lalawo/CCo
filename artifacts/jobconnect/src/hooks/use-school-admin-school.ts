@@ -5,7 +5,7 @@ import { educationJson } from "@/hooks/use-education-catalog";
 export type SchoolAdminSchool = {
   schoolId: number;
   roles: string[];
-  school: { id: number; name: string; code: string | null; province: string | null };
+  school: { id: number; name: string; code: string | null; province: string | null; logo?: string | null };
 };
 
 export type EducationAccessGrant = { schoolId: number; role: string };

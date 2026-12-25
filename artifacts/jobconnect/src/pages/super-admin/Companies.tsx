@@ -13,6 +13,9 @@ import {
   hasEmployerReviewOutcome,
   trackEmployerRegistrationReviewed,
 } from "@/lib/analytics";
+import ImageInput, { isImageAddress } from "@/components/ImageInput";
+import BrandAvatar from "@/components/public/BrandAvatar";
+import { CompanyCover } from "@/pages/Companies";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +52,8 @@ type CompanyEditForm = {
   contactName: string;
   contactPhone: string;
   contactEmail: string;
+  logo: string;
+  coverImage: string;
 };
 
 const INITIAL_COMPANIES = [
@@ -194,6 +199,8 @@ interface DisplayCompany {
   id: string;
   name: string;
   short: string;
+  logo: string | null;
+  coverImage: string | null;
   taxCode: string;
   industry: string;
   subIndustry: string;
@@ -229,6 +236,8 @@ function mapDbCompany(c: Company): DisplayCompany {
     id: String(c.id),
     name: c.name,
     short: initials,
+    logo: c.logo || null,
+    coverImage: c.coverImage || null,
     taxCode: c.taxCode ?? "—",
     industry: c.industry,
     subIndustry: c.subIndustry ?? "",
@@ -413,7 +422,7 @@ export default function SuperAdminCompanies() {
   const [showEditCompany, setShowEditCompany] = useState(false);
   const [editForm, setEditForm] = useState<CompanyEditForm>({
     name: "", taxCode: "", industry: "", subIndustry: "", province: "", address: "", website: "",
-    description: "", size: "", establishedYear: "", contactName: "", contactPhone: "", contactEmail: "",
+    description: "", size: "", establishedYear: "", contactName: "", contactPhone: "", contactEmail: "", logo: "", coverImage: "",
   });
   const [reviewDialog, setReviewDialog] = useState<"approved" | "changes_requested" | "rejected" | null>(null);
   const [reviewReason, setReviewReason] = useState("");
@@ -520,6 +529,8 @@ export default function SuperAdminCompanies() {
       contactName: raw.contactName ?? "",
       contactPhone: raw.contactPhone ?? "",
       contactEmail: raw.contactEmail ?? "",
+      logo: raw.logo ?? "",
+      coverImage: raw.coverImage ?? "",
     });
     setShowEditCompany(true);
   };
@@ -527,6 +538,10 @@ export default function SuperAdminCompanies() {
   const submitEditCompany = () => {
     if (!selected || !editForm.name.trim() || !editForm.industry.trim() || !editForm.province.trim() || !editForm.description.trim() || !editForm.size.trim()) {
       toast({ title: "Thiếu thông tin bắt buộc", description: "Vui lòng nhập đầy đủ tên, ngành, tỉnh/thành, quy mô và mô tả.", variant: "destructive" });
+      return;
+    }
+    if ((["logo", "coverImage"] as const).some((key) => editForm[key] && editForm[key] !== selected[key] && !isImageAddress(editForm[key]))) {
+      toast({ title: "Đường dẫn ảnh chưa đúng", description: "Chọn ảnh từ máy hoặc dán đường dẫn bắt đầu bằng https://", variant: "destructive" });
       return;
     }
     updateCompany.mutate({
@@ -545,6 +560,8 @@ export default function SuperAdminCompanies() {
         contactName: editForm.contactName.trim() || null,
         contactPhone: editForm.contactPhone.trim() || null,
         contactEmail: editForm.contactEmail.trim() || null,
+        logo: editForm.logo || null,
+        coverImage: editForm.coverImage || null,
       },
     });
   };
@@ -583,10 +600,10 @@ export default function SuperAdminCompanies() {
 
           {/* Header */}
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
-            <div className="bg-gradient-to-r from-blue-700 to-indigo-700 h-20" />
+            {selected.coverImage ? <CompanyCover src={selected.coverImage} name={selected.name} className="h-36" /> : <div className="bg-gradient-to-r from-blue-700 to-indigo-700 h-20" />}
             <div className="px-6 pb-5">
               <div className="flex items-end justify-between -mt-8 mb-4">
-                <div className="w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-blue-700 font-extrabold text-lg">{selected.short}</div>
+                <BrandAvatar name={selected.name} src={selected.logo} className="relative h-16 w-16" />
                 <div className="flex gap-2 mt-2">
                   {selected.status === "pending" && (
                     <>
@@ -869,7 +886,9 @@ export default function SuperAdminCompanies() {
                   </div>
                   <button onClick={() => setShowEditCompany(false)} className="p-2 rounded-lg hover:bg-slate-100"><X className="w-5 h-5" /></button>
                 </div>
-                <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-6 grid max-h-[70vh] grid-cols-1 gap-4 overflow-y-auto md:grid-cols-2">
+                  <ImageInput kind="logo" label="Logo" value={editForm.logo} onChange={logo => setEditForm(form => ({ ...form, logo }))} />
+                  <ImageInput kind="cover" label="Ảnh bìa" value={editForm.coverImage} onChange={coverImage => setEditForm(form => ({ ...form, coverImage }))} />
                   {([
                     ["name", "Tên doanh nghiệp *"],
                     ["taxCode", "Mã số thuế"],
@@ -1281,7 +1300,7 @@ export default function SuperAdminCompanies() {
                     </td>
                     <td className="px-4 py-3 cursor-pointer" onClick={() => { setSelected(c); setDetailTab("profile"); }}>
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-700 font-bold text-xs shrink-0">{c.short}</div>
+                        <BrandAvatar name={c.name} src={c.logo} className="h-9 w-9" rounded="rounded-xl" />
                         <div>
                           <div className="flex items-center gap-1.5">
                             <p className="font-semibold text-slate-800">{c.name}</p>
