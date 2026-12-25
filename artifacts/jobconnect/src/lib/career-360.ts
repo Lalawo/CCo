@@ -38,7 +38,14 @@ export type Choice = {
   jobs: number | null;
   school: number | null;
   life: number | null;
+  /** Mã trường của số liệu tham khảo đã điền sẵn; trống = em tự nhập. */
+  refCode: string;
+  /** Tổ hợp xét tuyển của ngành, để tính điểm dự kiến từ điểm môn. */
+  combos: string[];
 };
+
+export type Region = "" | "Hà Nội" | "TP.HCM";
+export type Ownership = "" | "Công lập" | "Tư thục";
 
 export type Profile = {
   /** Hoạt động em thích trong bộ chọn nhanh. */
@@ -55,6 +62,9 @@ export type Career360State = {
   pinned: string[];
   choices: Choice[];
   budget: number | null; // triệu đồng / năm
+  living: number | null; // sinh hoạt phí, triệu đồng / năm
+  region: Region;
+  ownership: Ownership;
   weights: Weights;
   checks: string[];
   /** Thứ tự nguyện vọng do em tự xếp; null = theo điểm tổng. */
@@ -63,14 +73,14 @@ export type Career360State = {
 
 export const emptyState = (): Career360State => ({
   profile: { likes: [], quiz: null, grades: {}, values: [], experience: {} },
-  pinned: [], choices: [], budget: null, weights: { ...DEFAULT_WEIGHTS }, checks: [], order: null,
+  pinned: [], choices: [], budget: null, living: null, region: "", ownership: "", weights: { ...DEFAULT_WEIGHTS }, checks: [], order: null,
 });
 
 let sequence = 0;
 export const newChoice = (patch: Partial<Choice> = {}): Choice => ({
   id: `c${Date.now().toString(36)}${(sequence++).toString(36)}`,
   field: "", major: "", schoolId: null, schoolName: "", method: "thpt", myScore: null, cutoffs: [null, null, null],
-  condition: "unknown", tuition: null, living: null, years: 4, growth: 0, jobs: null, school: null, life: null, ...patch,
+  condition: "unknown", tuition: null, living: null, years: 4, growth: 0, jobs: null, school: null, life: null, refCode: "", combos: [], ...patch,
 });
 
 /* ---------------------------- Hợp ngành ---------------------------- */
@@ -203,9 +213,9 @@ export function evaluate(choice: Choice, options: { fit: number | null; budget: 
   };
 }
 
-/** Lựa chọn qua điều kiện bắt buộc đứng trước, sau đó theo điểm tổng. */
+/** Lựa chọn qua điều kiện bắt buộc đứng trước, rồi tới lựa chọn đủ tiêu chí hơn, sau đó theo điểm tổng. */
 export function rank(evaluations: Evaluation[]): Evaluation[] {
-  return [...evaluations].sort((a, b) => Number(a.blocks.length > 0) - Number(b.blocks.length > 0) || (b.total ?? 0) - (a.total ?? 0));
+  return [...evaluations].sort((a, b) => Number(a.blocks.length > 0) - Number(b.blocks.length > 0) || a.missing.length - b.missing.length || (b.total ?? 0) - (a.total ?? 0));
 }
 
 /** Nguyện vọng: chỉ gồm lựa chọn qua điều kiện, theo thứ tự em tự xếp nếu có. */
@@ -248,8 +258,12 @@ export function parseState(raw: string | null): Career360State {
     tuition: numberIn(item.tuition, 0, 5000), living: numberIn(item.living, 0, 5000),
     years: numberIn(item.years, 2, 7) ?? 4, growth: numberIn(item.growth, 0, 30) ?? 0,
     jobs: numberIn(item.jobs, 1, 5), school: numberIn(item.school, 1, 5), life: numberIn(item.life, 1, 5),
+    refCode: text(item.refCode), combos: strings(item.combos),
   }));
   return {
+    living: numberIn(data.living, 0, 5000),
+    region: data.region === "Hà Nội" || data.region === "TP.HCM" ? data.region : "",
+    ownership: data.ownership === "Công lập" || data.ownership === "Tư thục" ? data.ownership : "",
     profile: {
       likes: strings(profile.likes), quiz: Object.keys(quiz).length === 6 ? quiz : null,
       grades: numbers(profile.grades, 0, 10), values: strings(profile.values).slice(0, 3), experience: numbers(profile.experience, 1, 5),

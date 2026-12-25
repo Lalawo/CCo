@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowDown, ArrowUp, ExternalLink, Printer } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CheckCircle2, ExternalLink, Eye, ListTodo, Printer } from "lucide-react";
 import { ANGLES, MILESTONES_2027, RULES_2027 } from "@/data/career-360";
 import { CHANCES, wishList, type Evaluation } from "@/lib/career-360";
 import { ChanceBadge } from "./CompareStep";
@@ -28,13 +28,14 @@ export default function ResultStep({ map, go }: { map: Career360; go: (step: str
 
   return (
     <>
-      <StepTitle title="Bức tranh 360° của em" text="Danh sách này giúp em chuẩn bị, chưa phải đăng ký chính thức. Hãy đọc lại cùng gia đình và thầy cô."
+      <StepTitle title="Lời khuyên cho em" text="Danh sách này giúp em chuẩn bị, chưa phải đăng ký chính thức. Hãy đọc lại cùng gia đình và thầy cô."
         aside={list.length > 0 && <button type="button" onClick={() => window.print()} className={quietButton}><Printer className="h-4 w-4" />In kết quả</button>} />
       <div id="ket-qua-360" className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,.7fr)]">
         <div className="space-y-5">
+          <AdviceList map={map} go={go} />
           <Panel title="Thứ tự nguyện vọng nháp" hint="Đang xếp theo điểm tổng. Hãy đổi lại theo mức độ em thật sự muốn học: nguyện vọng em muốn nhất nên đứng đầu.">
             {list.length === 0 ? (
-              <div className="py-8 text-center"><p className="text-[14px] text-[#5b6577]">{evaluations.length ? "Chưa có lựa chọn nào qua điều kiện bắt buộc." : "Em chưa thêm lựa chọn nào để so sánh."}</p><button type="button" onClick={() => go("so-sanh")} className={`${primaryButton} mt-4`}>{evaluations.length ? "Xem lại các lựa chọn" : "Thêm lựa chọn"}</button></div>
+              <div className="py-8 text-center"><p className="text-[14px] text-[#5b6577]">{evaluations.length ? "Chưa có lựa chọn nào qua điều kiện bắt buộc." : "Em chưa thêm lựa chọn nào để so sánh."}</p><button type="button" onClick={() => go(evaluations.length ? "so-sanh" : "truong-hop")} className={`${primaryButton} mt-4`}>{evaluations.length ? "Xem lại các lựa chọn" : "Tìm trường phù hợp"}</button></div>
             ) : (
               <ol className="mt-4 space-y-2.5" data-testid="wish-list">
                 {list.map((item, position) => (
@@ -79,6 +80,26 @@ export default function ResultStep({ map, go }: { map: Career360; go: (step: str
         <Link href="/diem-chuan" className={quietButton}>Tra điểm chuẩn</Link>
       </div>
     </>
+  );
+}
+
+const TONES = {
+  good: { icon: CheckCircle2, color: "#1f9d61", tint: "#ebf8f1" },
+  watch: { icon: Eye, color: "#c26a00", tint: "#fff5e4" },
+  todo: { icon: ListTodo, color: "#2f6fde", tint: "#eef4ff" },
+};
+
+function AdviceList({ map, go }: { map: Career360; go: (step: string) => void }) {
+  if (!map.advice.length) return null;
+  return (
+    <ol className="space-y-3" data-testid="advice-list">
+      {map.advice.map(({ id, tone, title, text, step, action }) => { const { icon: Icon, color, tint } = TONES[tone]; return (
+        <li key={id} className="flex gap-4 rounded-2xl p-4 sm:p-5" style={{ background: tint }} data-testid={`advice-${id}`}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white" style={{ color }}><Icon className="h-5 w-5" /></span>
+          <div><h3 className="font-display text-[17px] font-bold leading-snug text-[#141d2f]">{title}</h3><p className="mt-1 text-[14px] leading-6 text-[#344054]">{text}</p>{step && <button type="button" data-no-print onClick={() => go(step)} className="mt-1.5 inline-flex items-center gap-1 py-1 text-[13.5px] font-bold text-[#141d2f] underline underline-offset-4 hover:text-[#bd1e46]">{action}<ArrowRight className="h-4 w-4" /></button>}</div>
+        </li>
+      ); })}
+    </ol>
   );
 }
 

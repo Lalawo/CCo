@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { AlertTriangle, ArrowRight, Check } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Database } from "lucide-react";
 import { ANGLES, type Angle } from "@/data/career-360";
+import { useAngleFacts } from "./angle-facts";
 import { AngleWheel } from "./charts";
-import { StepTitle } from "./parts";
+import { Chip, choiceName, StepTitle } from "./parts";
 import type { Career360 } from "./use-career-360";
 
 export const angleProgress = (checks: string[]) => Object.fromEntries(ANGLES.map(angle => {
@@ -14,28 +15,38 @@ export const angleProgress = (checks: string[]) => Object.fromEntries(ANGLES.map
 export default function MapStep({ map }: { map: Career360 }) {
   const { state, update } = map;
   const [activeId, setActiveId] = useState(ANGLES[0].id);
+  const [focus, setFocus] = useState(0);
+  const choice = state.choices[Math.min(focus, state.choices.length - 1)];
+  const facts = useAngleFacts(map, activeId, choice);
   const index = ANGLES.findIndex(angle => angle.id === activeId);
   const angle = ANGLES[index];
   const next = ANGLES[(index + 1) % ANGLES.length];
   const toggle = (id: string) => update(current => ({ ...current, checks: current.checks.includes(id) ? current.checks.filter(item => item !== id) : [...current.checks, id] }));
   return (
     <>
-      <StepTitle title="Tám góc nhìn quanh một quyết định" text="Chạm vào từng góc, đọc câu hỏi và đánh dấu điều em đã biết chắc. Góc nào còn nhạt là góc em cần tìm hiểu thêm." />
+      <StepTitle title="Nhìn đủ tám góc trước khi quyết" text="Chạm vào từng góc để xem thông tin đã có và đánh dấu điều em biết chắc. Góc nào còn nhạt là góc em cần tìm hiểu thêm." />
+      {state.choices.length > 1 && <div className="mb-5 flex flex-wrap items-center gap-2"><span className="text-[13px] font-semibold text-[#475467]">Đang xem</span>{state.choices.map((item, position) => <Chip key={item.id} on={item.id === choice?.id} onClick={() => setFocus(position)}>{String.fromCharCode(65 + position)}. {choiceName(item, position)}</Chip>)}</div>}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)] lg:gap-8">
         <div className="cc-card cc-dots p-3 sm:p-6 lg:sticky lg:top-36"><AngleWheel progress={angleProgress(state.checks)} active={activeId} onSelect={setActiveId} /></div>
-        <AnglePanel key={angle.id} angle={angle} number={index + 1} checks={state.checks} onToggle={toggle} next={next} onNext={() => setActiveId(next.id)} />
+        <AnglePanel key={angle.id} facts={facts} angle={angle} number={index + 1} checks={state.checks} onToggle={toggle} next={next} onNext={() => setActiveId(next.id)} />
       </div>
     </>
   );
 }
 
-function AnglePanel({ angle, number, checks, onToggle, next, onNext }: { angle: Angle; number: number; checks: string[]; onToggle: (id: string) => void; next: Angle; onNext: () => void }) {
+function AnglePanel({ angle, facts, number, checks, onToggle, next, onNext }: { angle: Angle; facts: ReturnType<typeof useAngleFacts>; number: number; checks: string[]; onToggle: (id: string) => void; next: Angle; onNext: () => void }) {
   return (
     <section className="cc-card c360-in overflow-hidden" data-testid={`angle-${angle.id}`} aria-live="polite">
       <div className="p-5 text-white sm:p-6" style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${angle.color} 78%, #0b1220), color-mix(in srgb, ${angle.color} 45%, #0b1220))` }}>
         <p className="text-[13px] font-semibold text-white/85">Góc {number}: {angle.name}</p>
         <h3 className="mt-1 font-display text-[21px] font-extrabold leading-snug tracking-[-.02em] sm:text-[25px]">{angle.question}</h3>
       </div>
+      {facts.rows.length > 0 && (
+        <div className="border-b border-[#eef0f4] px-4 py-4 sm:px-6" style={{ background: `color-mix(in srgb, ${angle.color} 6%, white)` }} data-testid="angle-facts">
+          <p className="flex items-center gap-2 text-[13px] font-bold text-[#141d2f]"><Database className="h-4 w-4" style={{ color: angle.color }} />Đã có về {facts.subject}</p>
+          <dl className="mt-2.5 space-y-2 text-[13.5px] leading-5">{facts.rows.map(row => <div key={row.label} className="grid gap-x-4 sm:grid-cols-[140px_1fr]"><dt className="text-[#5b6577]">{row.label}</dt><dd className="font-semibold text-[#141d2f]">{row.href ? row.href.startsWith("http") ? <a href={row.href} target="_blank" rel="noopener noreferrer" className="text-[#bd1e46] hover:underline">{row.value}</a> : <Link href={row.href} className="text-[#bd1e46] hover:underline">{row.value}</Link> : row.value}</dd></div>)}</dl>
+        </div>
+      )}
       <ul className="divide-y divide-[#eef0f4]">
         {angle.items.map(item => {
           const on = checks.includes(item.id);

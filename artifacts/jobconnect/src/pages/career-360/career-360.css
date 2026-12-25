@@ -7,9 +7,16 @@
   .c360-fill { transition: none; }
   .c360-in { animation: none; }
 }
+.c360-orbit { animation: c360-turn 70s linear infinite; }
+.c360-orbit-item { animation: c360-turn 70s linear infinite reverse; }
+.c360-dot { animation: c360-pop .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes c360-turn { to { transform: rotate(360deg); } }
+@keyframes c360-pop { from { scale: 0; } to { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .c360-orbit, .c360-orbit-item, .c360-dot { animation: none; } }
+/* Chỉ giữ phần kết quả và các khối bao quanh nó, để bản in bắt đầu ngay đầu trang giấy. */
 @media print {
-  body:has(#ket-qua-360) * { visibility: hidden; }
-  body:has(#ket-qua-360) #ket-qua-360, body:has(#ket-qua-360) #ket-qua-360 * { visibility: visible; }
-  body:has(#ket-qua-360) #ket-qua-360 { position: absolute; inset: 0 0 auto; }
-  #ket-qua-360 [data-no-print] { display: none; }
+  body:has(#ket-qua-360) *:not(:has(#ket-qua-360)):not(#ket-qua-360):not(#ket-qua-360 *), #ket-qua-360 [data-no-print] { display: none !important; }
+  body:has(#ket-qua-360) *:has(#ket-qua-360) { display: block !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: none !important; animation: none !important; transform: none !important; }
+  #ket-qua-360 { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #ket-qua-360 li, #ket-qua-360 section { break-inside: avoid; }
 }
