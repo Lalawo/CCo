@@ -185,7 +185,7 @@ export const HOME_ROLE_PATHS: HomeRolePath[] = [
       { label: "So sánh trường", href: "/so-sanh/truong-hoc" },
       { label: "Khám phá ngành học", href: "/nganh-hoc" },
     ],
-    cta: { label: "Thông tin tuyển sinh", href: "/tuyen-sinh" },
+    cta: { label: "Mở Bản đồ 360°", href: "/dinh-huong/ban-do-360" },
   },
   {
     id: "student",
@@ -245,7 +245,7 @@ export const HOME_ROLE_PATHS: HomeRolePath[] = [
 /** The lifecycle the platform covers end to end, which is what sets it apart from job-only boards. */
 export const HOME_CAREER_JOURNEY: Array<{ step: string; title: string; description: string; href: string; cta: string }> = [
   { step: "01", title: "Hiểu bản thân", description: "Làm trắc nghiệm MBTI, Holland, DISC để biết điểm mạnh và nhóm nghề hợp với mình.", href: "/cong-cu/trac-nghiem-tinh-cach", cta: "Làm trắc nghiệm" },
-  { step: "02", title: "Chọn ngành, chọn trường", description: "Xem điểm chuẩn nhiều năm, so sánh chương trình và cơ hội nghề nghiệp sau tốt nghiệp.", href: "/diem-chuan", cta: "Tra điểm chuẩn" },
+  { step: "02", title: "Chọn ngành, chọn trường", description: "Tìm ngành hợp với em, so sánh trường, điểm chuẩn và chi phí trên Bản đồ 360°.", href: "/dinh-huong/ban-do-360", cta: "Mở Bản đồ 360°" },
   { step: "03", title: "Thực tập đúng chuyên ngành", description: "Ứng tuyển thực tập tại doanh nghiệp, theo dõi trạng thái hồ sơ trên một trang.", href: "/thuc-tap", cta: "Tìm thực tập" },
   { step: "04", title: "Việc làm đầu tiên", description: "Tìm việc cho người mới tốt nghiệp, chuẩn bị CV và phỏng vấn với cẩm nang.", href: "/viec-lam?cap-bac=fresher", cta: "Việc cho fresher" },
   { step: "05", title: "Phát triển sự nghiệp", description: "Tra cứu lương, theo dõi doanh nghiệp và đón cơ hội tốt hơn khi bạn sẵn sàng.", href: "/luong", cta: "Tra cứu lương" },

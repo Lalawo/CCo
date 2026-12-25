@@ -8,6 +8,7 @@ import ScrollRow from "@/components/public/ScrollRow";
 import PageHero from "@/components/public/PageHero";
 
 export const discoveryNav = [
+  { href: "/dinh-huong/ban-do-360", label: "Bản đồ 360°" },
   { href: "/dinh-huong/ban-than", label: "Hiểu mình" },
   { href: "/dinh-huong/nganh-nghe", label: "Khám phá ngành nghề" },
   { href: "/dinh-huong/chon-nganh", label: "Chọn ngành học" },

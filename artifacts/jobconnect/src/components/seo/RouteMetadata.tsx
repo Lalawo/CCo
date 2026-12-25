@@ -74,6 +74,7 @@ const PUBLIC_PAGES: Record<string, Omit<PageMetadata, "indexable">> = {
   "/hoc-bong": { title: "Học bổng", description: "Tìm hiểu điều kiện, thời hạn và thông tin nguồn của các nội dung học bổng đang được hiển thị." },
   "/quy-doi-diem": { title: "Tra cứu bảng quy đổi điểm", description: "Tra cứu giá trị có trong bảng quy đổi theo trường, năm và nguồn; không nội suy hay áp dụng công thức chung." },
   "/tin-tuyen-sinh": { title: "Tin tuyển sinh", description: "Đọc và tìm kiếm các nội dung tuyển sinh được hiển thị trên CareerConnect." },
+  "/dinh-huong/ban-do-360": { title: "Bản đồ 360° chọn ngành, chọn trường", description: "Tìm khối ngành hợp với sở thích và sức học, so sánh điểm chuẩn, chi phí, chất lượng trường và xếp nguyện vọng trên một trang." },
   "/dinh-huong/ban-than": { title: "Khám phá bản thân", description: "Bộ câu hỏi sở thích nghề nghiệp tham khảo giúp bạn tìm hiểu bản thân và định hướng bước tiếp theo." },
   "/dinh-huong/nganh-nghe": { title: "Khám phá ngành nghề", description: "Khám phá danh mục ngành nghề và cơ hội việc làm hiện có trên CareerConnect." },
   "/dinh-huong/chon-nganh": { title: "Chọn ngành học", description: "Tìm hiểu lựa chọn ngành học và chương trình đào tạo theo trường để xây dựng kế hoạch học tập." },
