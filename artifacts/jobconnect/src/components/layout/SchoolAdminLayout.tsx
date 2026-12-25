@@ -125,6 +125,7 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
         title: schoolName,
         subtitle: roleSummary,
         initials: schoolName.replace(/^\[[^\]]*\]\s*/, "").replace(/^(Trường|Đại học|Cao đẳng)\s+/i, "").trim().slice(0, 1).toLocaleUpperCase("vi-VN") || "T",
+        logo: schoolAccess.school?.logo,
         href: R.settings,
       }}
       primaryAction={{ label: "Đăng tin cho sinh viên", href: "/school-admin/jobs/create", icon: PlusCircle }}

@@ -187,6 +187,13 @@ function SchoolAccounts({ items }: { items: SchoolAccessQueueItem[] }) {
               <p className="break-all text-sm text-slate-600">{item.email} · {item.phone}</p>
               <p className="text-xs text-slate-500">Gửi {timeAgo(item.createdAt)}{item.schoolWebsite && <> · Website trường: {item.schoolWebsite}</>}</p>
               {item.note && <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{item.note}</p>}
+              {(item.logo || item.coverImage) && (
+                <div className="mt-2 flex flex-wrap items-end gap-3 text-xs text-slate-500">
+                  {([["Logo gửi kèm", item.logo, item.schoolLogo, "h-14 w-14 object-contain"], ["Ảnh trường gửi kèm", item.coverImage, item.schoolCoverImage, "h-14 w-28 object-cover"]] as const).map(([label, src, current, look]) => src && (
+                    <figure key={label}><img src={src} alt={label} className={`${look} rounded-lg border border-slate-200 bg-white`} /><figcaption className="mt-1">{label}{current && " (không dùng, trường đã có ảnh)"}</figcaption></figure>
+                  ))}
+                </div>
+              )}
               <p className="mt-2 text-xs text-amber-700">Người được duyệt sẽ sửa được mọi dữ liệu của trường này. Nên kiểm tra email có đúng tên miền của trường.</p>
             </div>
             <div className="flex shrink-0 gap-2">

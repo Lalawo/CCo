@@ -3,6 +3,7 @@ import { adminRecruitmentRoutes } from "./admin-routes";
 import { employerRoutes } from "./employer-routes";
 import { recruitmentErrorHandler } from "./http";
 import { clerkIdentityResolver, createAuth, type IdentityResolver } from "./identity";
+import { imageRoutes } from "./image-routes";
 import { meRoutes } from "./me-routes";
 import { publicRoutes } from "./public-routes";
 import { engagementMeRoutes, engagementPublicRoutes } from "./engagement-routes";
@@ -35,6 +36,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2/school", internshipOpsSchoolRoutes(auth));
   router.use("/v2/school", admissionsSchoolRoutes(auth));
   router.use("/v2/school", admissionsEditorRoutes(auth));
+  router.use("/v2", imageRoutes(auth));
   router.use("/v2", admissionsPublicRoutes(auth));
   router.use("/v2", internshipConfirmationRoutes());
   router.use("/v2", internshipOpsPublicRoutes(auth));

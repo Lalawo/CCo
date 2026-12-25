@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, ChevronDown, ExternalLink, Home, LogOut, Menu, Search, X } from "lucide-react";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import BrandAvatar from "@/components/public/BrandAvatar";
 import { DEMO_PATHS, initials } from "@/recruitment/shared";
 import { api, useSession } from "@/recruitment/api";
 
@@ -44,7 +45,7 @@ export type PortalShellProps = {
   portal: PortalId;
   groups: PortalNavGroup[];
   /** Workspace card under the logo: who / which organisation the person is acting for. */
-  identity: { title: string; subtitle?: string; initials: string; href?: string; extra?: ReactNode };
+  identity: { title: string; subtitle?: string; initials: string; logo?: string | null; href?: string; extra?: ReactNode };
   /** The one action this role does most; always visible above the menu. */
   primaryAction?: { label: string; href: string; icon: ElementType };
   /** Links at the bottom of the menu, e.g. the public company page. */
@@ -162,7 +163,8 @@ export default function PortalShell(props: PortalShellProps) {
             {(() => {
               const body = (
                 <span className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#bd1e46] to-[#7a1430] text-xs font-bold text-white">{identity.initials}</span>
+                  {identity.logo ? <BrandAvatar name={identity.title} src={identity.logo} className="h-9 w-9" rounded="rounded-lg" />
+                    : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#bd1e46] to-[#7a1430] text-xs font-bold text-white">{identity.initials}</span>}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold text-white">{identity.title}</span>
                     {identity.subtitle && <span className="block truncate text-[11px] text-slate-400">{identity.subtitle}</span>}

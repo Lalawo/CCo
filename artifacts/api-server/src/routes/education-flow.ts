@@ -455,6 +455,7 @@ router.get("/education/me/school", async (req, res): Promise<void> => {
     name: schoolsTable.name,
     code: schoolsTable.code,
     province: schoolsTable.province,
+    logo: schoolsTable.logo,
   }).from(schoolMembershipsTable)
     .innerJoin(schoolsTable, eq(schoolMembershipsTable.schoolId, schoolsTable.id))
     .where(eq(schoolMembershipsTable.userId, userId));
@@ -465,7 +466,7 @@ router.get("/education/me/school", async (req, res): Promise<void> => {
   res.json({
     schoolId: first.schoolId,
     roles: [...new Set(memberships.map(row => row.role))],
-    school: { id: first.id, name: first.name, code: first.code, province: first.province },
+    school: { id: first.id, name: first.name, code: first.code, province: first.province, logo: first.logo },
   });
 });
 

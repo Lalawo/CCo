@@ -63,6 +63,7 @@ export default function EmployerAdminLayout({ children }: { children: ReactNode 
         title: company?.name ?? "Chưa có doanh nghiệp",
         subtitle: company ? `${role} · ${company.status === "active" ? "Đã xác minh" : "Chờ xác minh"}` : "Tạo hồ sơ doanh nghiệp để bắt đầu",
         initials: companyInitials,
+        logo: company?.logo,
         href: company ? "/employer/settings" : undefined,
         extra: (me?.companies.length ?? 0) > 1 ? (
           <label className="block">

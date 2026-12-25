@@ -21,6 +21,9 @@ export const schoolAccessRequestsTable = pgTable("school_access_requests", {
   position: text("position").notNull(),
   phone: text("phone").notNull(),
   note: text("note"),
+  /** Shown to the reviewer; copied to the school only on approval. */
+  logo: text("logo"),
+  coverImage: text("cover_image"),
   status: text("status").$type<"pending" | "approved" | "rejected">().notNull().default("pending"),
   decisionNote: text("decision_note"),
   decidedBy: bigint("decided_by", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),

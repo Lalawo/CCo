@@ -336,13 +336,14 @@ export const useSchoolAccess = (enabled: boolean) => useAuthed<SchoolAccess>(["s
 export function useRequestSchoolAccess() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: (body: { schoolId: number; position: string; phone: string; note: string | null }) => api<{ id: number }>("/me/school-access", { method: "POST", body }),
+    mutationFn: (body: { schoolId: number; position: string; phone: string; note: string | null; logo: string | null; coverImage: string | null }) => api<{ id: number }>("/me/school-access", { method: "POST", body }),
     onSuccess: () => invalidate("school-access"),
   });
 }
 export type SchoolAccessQueueItem = {
   id: number; schoolId: number; schoolName: string; schoolWebsite: string | null; fullName: string; email: string;
   position: string; phone: string; note: string | null; createdAt: string;
+  logo: string | null; coverImage: string | null; schoolLogo: string | null; schoolCoverImage: string | null;
 };
 export const useSchoolAccessQueue = () =>
   useQuery({ queryKey: ["v2", "moderation", "school-access"], queryFn: () => adminApi<SchoolAccessQueueItem[]>("/school-access"), retry: false });

@@ -30,7 +30,7 @@ Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệ
 | GAP-07 | P0 | Thư viện phụ thuộc có lỗ hổng mức critical theo bản audit 01/10/2026 | NFR-14 | Nâng Orval, Vite và các gói được nêu; chạy lại codegen và build |
 | GAP-03 | P1 | Giới hạn tần suất lưu trong bộ nhớ từng máy | NFR-08, NFR-13 | Chuyển sang Redis trước khi chạy nhiều máy chủ |
 | GAP-04 | P1 | Chưa gửi email, Zalo cho thông báo việc làm, lịch phỏng vấn, kết quả duyệt | ENG-10 | Hàng đợi gửi ngoài ứng dụng, mẫu nội dung, nút hủy nhận |
-| GAP-08 | P1 | Chưa tải tệp lên được: CV dạng PDF, logo doanh nghiệp | CAN-04, EMP-06 | Dùng lại dịch vụ lưu tệp đã có của phân hệ minh chứng trường (`objectStorage.ts`) |
+| GAP-08 | P1 | Chưa tải được tệp CV dạng PDF lên (logo doanh nghiệp đã xong) | CAN-04 | Dùng lại dịch vụ lưu tệp đã có của phân hệ minh chứng trường (`objectStorage.ts`) |
 | GAP-12 | P1 | Quản trị nền tảng: người dùng, phân quyền, nhật ký, phân tích, thanh toán, mẫu email, thư viện ảnh là màn hình mẫu | ADM-08 đến ADM-12 | Ưu tiên phân quyền và nhật ký vì liên quan bảo mật |
 | GAP-06 | P1 | API `/api/v2` chưa có trong OpenAPI nên chưa sinh mã tự động | NFR-11 | Bổ sung vào `openapi.yaml` sau khi nâng Orval (GAP-07) |
 | GAP-11 | P1 | Trường chưa tự đăng ký được | SCH-06 | Form đăng ký trường và bước duyệt tương tự doanh nghiệp |

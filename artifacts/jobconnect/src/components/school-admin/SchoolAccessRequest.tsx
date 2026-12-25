@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock, School } from "lucide-react";
+import ImageInput, { isImageAddress } from "@/components/ImageInput";
 import { Button } from "@/components/ui/button";
 import { ErrorNote, Field, Spinner, formatDate, inputClass } from "@/recruitment/shared";
 import { useRequestSchoolAccess, useSchoolAccess } from "@/recruitment/api";
@@ -42,7 +43,7 @@ function RequestForm({ rejected }: { rejected: { school: string; note: string | 
   const send = useRequestSchoolAccess();
   const [search, setSearch] = useState("");
   const [school, setSchool] = useState<SchoolOption | null>(null);
-  const [form, setForm] = useState({ position: "", phone: "", note: "" });
+  const [form, setForm] = useState({ position: "", phone: "", note: "", logo: "", coverImage: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const matches = useMemo(() => {
     const words = fold(search).split(/\s+/).filter(Boolean);
@@ -56,9 +57,10 @@ function RequestForm({ rejected }: { rejected: { school: string; note: string | 
     if (!school) problems.school = "Tìm và chọn trường của bạn.";
     if (form.position.trim().length < 2) problems.position = "Nhập chức vụ hoặc phòng ban.";
     if (!/^[0-9+\s().-]{8,20}$/.test(form.phone.trim())) problems.phone = "Nhập số điện thoại liên hệ.";
+    for (const key of ["logo", "coverImage"] as const) if (form[key] && !isImageAddress(form[key])) problems[key] = "Chọn ảnh từ máy hoặc dán đường dẫn bắt đầu bằng https://";
     setErrors(problems);
     if (!school || Object.keys(problems).length) return;
-    send.mutate({ schoolId: school.id, position: form.position.trim(), phone: form.phone.trim(), note: form.note.trim() || null });
+    send.mutate({ schoolId: school.id, position: form.position.trim(), phone: form.phone.trim(), note: form.note.trim() || null, logo: form.logo || null, coverImage: form.coverImage || null });
   }
 
   return (
@@ -91,6 +93,11 @@ function RequestForm({ rejected }: { rejected: { school: string; note: string | 
         <Field label="Chức vụ, phòng ban" required error={errors.position}><input className={inputClass} value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })} maxLength={120} name="position" /></Field>
         <Field label="Điện thoại liên hệ" required error={errors.phone}><input className={inputClass} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" name="phone" /></Field>
         <Field label="Ghi chú" hint="Nếu không dùng email của trường, hãy cho biết cách để CareerConnect xác minh bạn."><textarea rows={3} className={inputClass} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} maxLength={1000} /></Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ImageInput kind="logo" label="Logo trường" value={form.logo} onChange={(logo) => setForm((f) => ({ ...f, logo }))} error={errors.logo} />
+          <ImageInput kind="cover" label="Ảnh trường" value={form.coverImage} onChange={(coverImage) => setForm((f) => ({ ...f, coverImage }))} error={errors.coverImage} />
+        </div>
+        <p className="text-xs text-slate-500">Khi yêu cầu được duyệt, logo và ảnh sẽ được đưa vào hồ sơ trường nếu trường chưa có. Sau đó bạn đổi được trong phần Thông tin & cài đặt.</p>
       </div>
       {send.isError && <p role="alert" className="mt-3 text-sm text-red-600">{send.error.message}</p>}
       <Button type="submit" className="mt-4 w-full" disabled={send.isPending}>{send.isPending ? "Đang gửi…" : "Gửi yêu cầu"}</Button>

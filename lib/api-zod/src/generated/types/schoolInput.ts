@@ -18,7 +18,8 @@ export interface SchoolInput {
   /** @nullable */
   address?: string | null;
   website?: string;
-  logo?: string;
+  /** @nullable */
+  logo?: string | null;
   /** @nullable */
   coverImage?: string | null;
   description: string;
