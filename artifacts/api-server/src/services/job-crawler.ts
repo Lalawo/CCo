@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import { and, asc, count, desc, eq, inArray, isNull, lte, notInArray, sql } from "drizzle-orm";
 import {
-  companiesTable, db, jobCrawlerItemsTable, jobCrawlerRunsTable, jobCrawlerSettingsTable, jobCrawlerSourcesTable,
-  jobIndustriesTable, jobPostingsTable, jobsTable, provincesTable, type JobCrawlerSettings, type JobCrawlerSource,
+  companiesTable, companyLogosTable, db, jobCrawlerItemsTable, jobCrawlerRunsTable, jobCrawlerSettingsTable, jobCrawlerSourcesTable,
+  jobIndustriesTable, jobPostingSkillsTable, jobPostingsTable, jobsTable, provincesTable, skillsTable, type JobCrawlerSettings, type JobCrawlerSource,
 } from "@workspace/db";
-import { PoliteFetcher, RobotsDenied } from "./crawler-fetch";
+import { HttpError, PoliteFetcher, RobotsDenied } from "./crawler-fetch";
 import { nextRunAt, type Frequency, type Schedule } from "./crawler-schedule";
-import { externalIdOf, jobLinks, NotAJob, parseJobPage, provinceOf, UNKNOWN_COMPANY, type SourceSite, type StructuredJob } from "./crawler-sources";
+import { ExpiredJob, externalIdOf, jobLinks, NO_REQUIREMENTS, NotAJob, parseJobPage, provinceOf, UNKNOWN_COMPANY, type SourceSite, type StructuredJob } from "./crawler-sources";
 
 /** A request the admin can correct; the message is shown as is. */
 export class CrawlerError extends Error {
@@ -61,12 +61,13 @@ const problems = sql<string[]>`array_remove(array[
   case when s.auto_require_company and (c.id is null or c.name like ${`${UNKNOWN_COMPANY}%`}) then 'company' end,
   case when s.auto_require_province and cc_province_id(j.province) is null then 'province' end,
   case when s.auto_require_industry and j.industry in ('', 'Khác') then 'industry' end,
+  case when p.expires_at <= now() then 'expired' end,
   case when cardinality(s.auto_blocked_keywords) > 0 and exists (
     select 1 from (select ' ' || cc_search_text(j.title || ' ' || j.description || ' ' || j.requirements) || ' ' as body offset 0) t, unnest(s.auto_blocked_keywords) k
     where position(' ' || trim(cc_search_text(k)) || ' ' in t.body) > 0) then 'keyword' end
 ], null)`;
 const pendingFrom = sql`from job_crawler_items i join jobs j on j.id = i.job_id and j.status = 'pending'
-  left join companies c on c.id = j.company_id cross join job_crawler_settings s`;
+  left join companies c on c.id = j.company_id left join job_postings p on p.legacy_job_id = j.id cross join job_crawler_settings s`;
 
 /** Publishes waiting collected postings: every one, only those that pass the auto-approval conditions, or only some ids. */
 export async function approvePending({ onlyEligible, jobId }: { onlyEligible: boolean; jobId?: number }): Promise<number> {
@@ -161,7 +162,7 @@ export async function removeSource(key: string): Promise<void> {
 }
 
 // ── Import ───────────────────────────────────────────────────────────────────
-type Catalogue = { industries: { label: string; words: string[] }[]; provinces: string[] };
+type Catalogue = { industries: { label: string; words: string[] }[]; provinces: string[]; skills: Map<string, number> };
 
 function normalizedWords(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -169,11 +170,12 @@ function normalizedWords(value: string) {
 }
 
 async function loadCatalogue(): Promise<Catalogue> {
-  const [industries, provinces] = await Promise.all([
+  const [industries, provinces, skills] = await Promise.all([
     db.select({ label: jobIndustriesTable.label }).from(jobIndustriesTable).where(eq(jobIndustriesTable.active, true)),
     db.select({ name: provincesTable.name }).from(provincesTable),
+    db.select({ id: skillsTable.id, name: skillsTable.name }).from(skillsTable),
   ]);
-  return { industries: industries.map(({ label }) => ({ label, words: normalizedWords(label) })), provinces: provinces.map((p) => p.name) };
+  return { industries: industries.map(({ label }) => ({ label, words: normalizedWords(label) })), provinces: provinces.map((p) => p.name), skills: new Map(skills.map((s) => [s.name.toLowerCase(), s.id])) };
 }
 
 function resolveIndustry(sourceIndustry: string, { industries }: Catalogue): string {
@@ -186,6 +188,82 @@ function resolveIndustry(sourceIndustry: string, { industries }: Catalogue): str
   return best;
 }
 
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+const COMPANY_NOTE = "Hồ sơ được tạo khi nhập tin tuyển dụng từ ";
+const NO_SIZE = "Chưa cập nhật";
+
+/** Postings without an employer name share one stand-in company, which must not take on any one employer's logo or story. */
+const isEmployer = (job: StructuredJob) => and(sql`lower(${companiesTable.name}) = lower(${job.companyName})`, sql`${companiesTable.name} not like ${`${UNKNOWN_COMPANY}%`}`);
+
+/** Fills what is still empty on the posting and its company. Whatever an admin or the employer entered stays. */
+async function applyDetails(tx: Tx, jobId: number, job: StructuredJob, catalogue: Catalogue): Promise<void> {
+  const [before] = await tx.select().from(jobsTable).where(eq(jobsTable.id, jobId)).for("update");
+  const [posting] = await tx.select().from(jobPostingsTable).where(eq(jobPostingsTable.legacyJobId, jobId));
+  if (!before || !posting) return;
+  const { details, company } = job;
+  await tx.update(jobPostingsTable).set({
+    expiresAt: posting.expiresAt ?? details.expiresAt,
+    level: posting.level ?? details.level,
+    // These two always hold a value, so only the default gives way.
+    employmentType: posting.employmentType === "full_time" ? details.employmentType ?? "full_time" : posting.employmentType,
+    workMode: posting.workMode === "onsite" && details.remote ? "remote" : posting.workMode,
+    headcount: posting.headcount ?? details.headcount,
+    minYearsExperience: posting.minYearsExperience ?? details.minYearsExperience,
+    benefits: posting.benefits || details.benefits || null,
+    benefitCodes: posting.benefitCodes.length ? posting.benefitCodes : details.benefitCodes,
+  }).where(eq(jobPostingsTable.id, posting.id));
+  // Setting the closing date makes a trigger rewrite the jobs row from the posting, which would end "pending".
+  // Writing the row back restores it, and carries the salary to the posting.
+  const noSalary = before.salaryMin === null && before.salaryMax === null;
+  await tx.update(jobsTable).set({
+    status: before.status, location: before.location, province: before.province, industry: before.industry,
+    salaryMin: noSalary ? details.salaryMin : before.salaryMin, salaryMax: noSalary ? details.salaryMax : before.salaryMax,
+    description: before.description.length < 200 && job.description.length > before.description.length ? job.description : before.description,
+    requirements: before.requirements === NO_REQUIREMENTS ? job.requirements : before.requirements,
+  }).where(eq(jobsTable.id, jobId));
+
+  const skillIds = [...new Set(details.skills.map((name) => catalogue.skills.get(name.toLowerCase())).filter((id) => id !== undefined))];
+  if (skillIds.length) await tx.insert(jobPostingSkillsTable).values(skillIds.map((skillId) => ({ jobPostingId: posting.id, skillId }))).onConflictDoNothing();
+  if (before.companyId) {
+    await tx.update(companiesTable).set({
+      description: sql`case when ${company.description} <> '' and (coalesce(${companiesTable.description}, '') = '' or ${companiesTable.description} like ${`${COMPANY_NOTE}%`}) then ${company.description} else ${companiesTable.description} end`,
+      address: sql`coalesce(nullif(${companiesTable.address}, ''), nullif(${company.address}, ''))`,
+      size: sql`case when ${company.size} <> '' and coalesce(${companiesTable.size}, '') in ('', ${NO_SIZE}) then ${company.size} else ${companiesTable.size} end`,
+    }).where(and(eq(companiesTable.id, before.companyId), isEmployer(job)));
+  }
+}
+
+/** The source says the posting has closed, so it stops showing here too. */
+async function expirePosting(jobId: number, expiresAt: Date): Promise<void> {
+  await db.transaction(async (tx) => {
+    const [before] = await tx.select().from(jobsTable).where(eq(jobsTable.id, jobId)).for("update");
+    await tx.update(jobPostingsTable).set({ expiresAt }).where(and(eq(jobPostingsTable.legacyJobId, jobId), isNull(jobPostingsTable.expiresAt)));
+    const { id: _, ...row } = before!;
+    await tx.update(jobsTable).set(row).where(eq(jobsTable.id, jobId)); // undoes the trigger described above
+  });
+}
+
+/** Copies the logo when the company has none. A logo that cannot be read never costs the posting. */
+async function saveLogo(web: PoliteFetcher, jobId: number, job: StructuredJob, tried: Set<string>): Promise<boolean> {
+  const { logoUrl } = job.company;
+  if (!logoUrl) return false;
+  const noLogo = sql`coalesce(${companiesTable.logo}, '') = ''`;
+  const [company] = await db.select({ id: companiesTable.id }).from(companiesTable)
+    .innerJoin(jobsTable, eq(jobsTable.companyId, companiesTable.id)).where(and(eq(jobsTable.id, jobId), noLogo, isEmployer(job)));
+  const attempt = `${company?.id} ${logoUrl}`;
+  if (!company || tried.has(attempt)) return false;
+  tried.add(attempt);
+  const image = await web.image(logoUrl).catch(() => null);
+  if (!image) return false;
+  const version = createHash("sha256").update(image.data).digest("hex").slice(0, 12);
+  return db.transaction(async (tx) => {
+    const row = { ...image, sourceUrl: logoUrl, fetchedAt: new Date() };
+    await tx.insert(companyLogosTable).values({ companyId: company.id, ...row }).onConflictDoUpdate({ target: companyLogosTable.companyId, set: row });
+    const set = await tx.update(companiesTable).set({ logo: `/api/companies/${company.id}/logo?v=${version}` }).where(and(eq(companiesTable.id, company.id), noLogo)).returning({ id: companiesTable.id });
+    return set.length > 0;
+  });
+}
+
 /** Saves the posting as waiting. The caller then applies auto-approval, so both paths use the same check. */
 async function saveJob(site: SourceSite, job: StructuredJob, catalogue: Catalogue): Promise<number> {
   const industry = resolveIndustry(job.industry, catalogue);
@@ -196,7 +274,7 @@ async function saveJob(site: SourceSite, job: StructuredJob, catalogue: Catalogu
     if (!company) {
       [company] = await tx.insert(companiesTable).values({
         name: job.companyName, industry, province, website: job.companyUrl ?? null,
-        description: `Hồ sơ được tạo khi nhập tin tuyển dụng từ ${site.name}.`, size: "Chưa cập nhật", status: "active",
+        description: `${COMPANY_NOTE}${site.name}.`, size: NO_SIZE, status: "active",
       }).returning({ id: companiesTable.id });
     }
     const [created] = await tx.insert(jobsTable).values({
@@ -204,11 +282,12 @@ async function saveJob(site: SourceSite, job: StructuredJob, catalogue: Catalogu
       description: job.description, requirements: job.requirements, status: "pending",
     }).returning({ id: jobsTable.id });
     await tx.insert(jobCrawlerItemsTable).values({
-      sourceKey: site.key, externalId: job.externalId, sourceUrl: job.sourceUrl, jobId: created!.id,
+      sourceKey: site.key, externalId: job.externalId, sourceUrl: job.sourceUrl, jobId: created!.id, detailsAt: new Date(),
       contentHash: createHash("sha256").update(JSON.stringify(job)).digest("hex"),
     });
     // The posting is created by a database trigger that runs before the item above exists.
     await tx.update(jobPostingsTable).set({ source: "crawler", sourceUrl: job.sourceUrl }).where(eq(jobPostingsTable.legacyJobId, created!.id));
+    await applyDetails(tx, created!.id, job, catalogue);
     return created!.id;
   });
 }
@@ -216,8 +295,15 @@ async function saveJob(site: SourceSite, job: StructuredJob, catalogue: Catalogu
 const MAX_FAILURES_IN_A_ROW = 10;
 const MAX_NON_JOBS_IN_A_ROW = 40;
 
+/** Postings taken before full details were read, least recently tried first so one bad page cannot block the rest. */
+const incompleteItems = (site: SourceSite, limit: number) => db
+  .select({ id: jobCrawlerItemsTable.id, jobId: jobCrawlerItemsTable.jobId, url: jobCrawlerItemsTable.sourceUrl, title: jobsTable.title })
+  .from(jobCrawlerItemsTable).innerJoin(jobsTable, eq(jobsTable.id, jobCrawlerItemsTable.jobId))
+  .where(and(eq(jobCrawlerItemsTable.sourceKey, site.key), isNull(jobCrawlerItemsTable.detailsAt), inArray(jobsTable.status, ["pending", "active"])))
+  .orderBy(asc(jobCrawlerItemsTable.updatedAt), asc(jobCrawlerItemsTable.id)).limit(limit);
+
 async function executeCrawler(site: SourceSite, runId: number, target: number, baseDelayMs: number) {
-  const tally = { scanned: 0, imported: 0, approved: 0, duplicates: 0, skipped: 0, failed: 0 };
+  const tally = { scanned: 0, imported: 0, approved: 0, duplicates: 0, skipped: 0, failed: 0, enriched: 0, logos: 0 };
   const save = (extra: Partial<typeof jobCrawlerRunsTable.$inferInsert> = {}) =>
     db.update(jobCrawlerRunsTable).set({ ...tally, ...extra }).where(eq(jobCrawlerRunsTable.id, runId)).returning({ stop: jobCrawlerRunsTable.stopRequested });
   const finish = (status: string, error?: string) => save({ status, error, finishedAt: new Date() });
@@ -226,6 +312,7 @@ async function executeCrawler(site: SourceSite, runId: number, target: number, b
     const catalogue = await loadCatalogue();
     const delayMs = Math.max(baseDelayMs, Math.min(30_000, (await web.robotsFor(site.baseUrl)).delayMs));
     const pause = () => new Promise((resolve) => setTimeout(resolve, delayMs));
+    const triedLogos = new Set<string>();
     let failures = 0, nonJobs = 0;
     pages: for await (const links of jobLinks(web, site)) {
       if ((await save())[0]?.stop) { await finish("stopped"); return; }
@@ -246,6 +333,7 @@ async function executeCrawler(site: SourceSite, runId: number, target: number, b
           const job = parseJobPage((await web.get(link.url)).body, site, link);
           const jobId = await saveJob(site, job, catalogue);
           tally.imported += 1;
+          if (await saveLogo(web, jobId, job, triedLogos)) tally.logos += 1;
           if ((await crawlerSettings()).autoApprove) tally.approved += await approvePending({ onlyEligible: true, jobId });
           failures = nonJobs = 0;
         } catch (error) {
@@ -257,6 +345,30 @@ async function executeCrawler(site: SourceSite, runId: number, target: number, b
         if ((await save())[0]?.stop) { await finish("stopped"); return; }
       }
       await pause();
+    }
+    // Older postings are completed last and within the same limit, so a run never reads more than twice what the admin asked for.
+    failures = 0;
+    for (const item of await incompleteItems(site, target)) {
+      await pause();
+      const done = (tx: Tx | typeof db) => tx.update(jobCrawlerItemsTable).set({ detailsAt: new Date() }).where(eq(jobCrawlerItemsTable.id, item.id));
+      try {
+        const job = parseJobPage((await web.get(item.url)).body, site, item);
+        await db.transaction(async (tx) => { await applyDetails(tx, item.jobId, job, catalogue); await done(tx); });
+        tally.enriched += 1;
+        failures = 0;
+        if (await saveLogo(web, item.jobId, job, triedLogos)) tally.logos += 1;
+      } catch (error) {
+        // Closed, removed or forbidden at the source: there is nothing more to read, now or later.
+        const gone = error instanceof NotAJob || error instanceof RobotsDenied || (error instanceof HttpError && [404, 410].includes(error.status));
+        if (error instanceof ExpiredJob) await expirePosting(item.jobId, error.expiresAt);
+        if (gone) { await done(db); tally.skipped += 1; failures = 0; }
+        else {
+          await db.update(jobCrawlerItemsTable).set({ updatedAt: new Date() }).where(eq(jobCrawlerItemsTable.id, item.id));
+          tally.failed += 1; failures += 1;
+        }
+        if (failures >= MAX_FAILURES_IN_A_ROW) throw new Error(`Dừng vì ${failures} trang liên tiếp bị lỗi. Lỗi cuối: ${error instanceof Error ? error.message : "không rõ"}`);
+      }
+      if ((await save())[0]?.stop) { await finish("stopped"); return; }
     }
     await finish("completed");
     await db.update(jobCrawlerSourcesTable).set({ lastRunAt: new Date() }).where(eq(jobCrawlerSourcesTable.key, site.key));
@@ -354,7 +466,8 @@ export async function getCrawlerDashboard() {
     db.select({ value: count() }).from(jobsTable),
     db.select({ value: count() }).from(companiesTable),
     pendingCounts(settings),
-    db.execute(sql`select j.id as "jobId", j.title, c.name as "companyName", i.source_key as "sourceKey", i.source_url as "sourceUrl",
+    db.execute(sql`select j.id as "jobId", j.title, c.name as "companyName", c.logo as "companyLogo",
+        j.location, j.salary_min as "salaryMin", j.salary_max as "salaryMax", p.expires_at as "expiresAt", i.source_key as "sourceKey", i.source_url as "sourceUrl",
         i.imported_at as "importedAt", ${problems} as problems ${pendingFrom} order by i.imported_at desc, i.id desc limit 50`),
   ]);
   return {

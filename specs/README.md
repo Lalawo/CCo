@@ -59,6 +59,6 @@ Các màn hình sau đăng nhập chưa được chạy thử trên trình duy�
 | CAN | 14 | 9 | 3 | 1 | 1 |
 | EMP | 18 | 14 | 2 | 1 | 1 |
 | SCH | 11 | 3 | 6 | 1 | 1 |
-| ADM | 16 | 8 | 3 | 5 | 0 |
+| ADM | 17 | 8 | 4 | 5 | 0 |
 | ENG | 12 | 8 | 1 | 0 | 3 |
 | ADS | 10 | 0 | 8 | 1 | 1 |
