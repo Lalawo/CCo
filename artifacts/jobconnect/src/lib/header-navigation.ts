@@ -66,6 +66,7 @@ const META: Record<string, Omit<Slot, "id">> = {
   "employer-post": { label: "Đăng tin tuyển dụng", href: "/dang-tin", desc: "Tiếp cận ứng viên và sinh viên phù hợp", icon: "megaphone" },
   "employer-portal": { label: "Không gian nhà tuyển dụng", href: "/employer", desc: "Quản lý tin đăng và hồ sơ ứng tuyển", icon: "layout" },
 
+  "career-360": { label: "Bản đồ 360° chọn ngành, trường", href: "/dinh-huong/ban-do-360", desc: "So sánh ngành, trường, điểm và chi phí", icon: "map" },
   "career-discover": { desc: "Hiểu điểm mạnh, sở thích và giá trị", icon: "user", managed: true },
   "career-industries": { desc: "Tìm hiểu công việc thực tế từng ngành", icon: "compass", managed: true },
   "career-majors": { desc: "Chọn ngành học phù hợp với bạn", icon: "target", managed: true },
@@ -171,13 +172,13 @@ export function buildHeaderMenus(
         column("admissions-info", "Thông tin tuyển sinh", managed("admissions-programs", "admissions-methods", "admissions-combinations", "admissions-targets", "admissions-calendar", "admissions-floor", "admissions-conversion", "admissions-scholarships")),
         column("admissions-compare", "So sánh & bản đồ", managed("compare-schools", "compare-majors", "compare-programs", "compare-benchmarks", "explore-map")),
       ],
-      promo: { eyebrow: "Chưa chọn được ngành?", title: "Tìm ngành hợp với bạn", text: "Trả lời vài câu hỏi về sở thích và thế mạnh để nhận gợi ý ngành học.", href: "/dinh-huong/chon-nganh", cta: "Bắt đầu" },
+      promo: { eyebrow: "Chưa chọn được ngành?", title: "Bản đồ 360° của riêng em", text: "Tìm ngành hợp với mình, so sánh trường, điểm chuẩn và chi phí trên một trang.", href: "/dinh-huong/ban-do-360", cta: "Mở bản đồ" },
       all: { label: "Cổng thông tin tuyển sinh", href: "/tuyen-sinh" },
     },
     {
       id: "career", label: "Hướng nghiệp", icon: "compass",
       columns: [
-        column("career-self", "Hiểu mình, chọn ngành", managed("career-discover", "career-majors", "career-industries"), { rich: true }),
+        column("career-self", "Hiểu mình, chọn ngành", ["career-360", ...managed("career-discover", "career-majors", "career-industries")], { rich: true }),
         column("career-path", "Lộ trình & cơ hội", managed("career-path", "career-opportunities", "career-library"), { rich: true }),
       ],
       promo: { eyebrow: "Miễn phí", title: "Bạn hợp với nghề nào?", text: "Làm trắc nghiệm MBTI, Holland, DISC… và nhận gợi ý ngành nghề ngay.", href: "/cong-cu/trac-nghiem-tinh-cach", cta: "Làm trắc nghiệm" },

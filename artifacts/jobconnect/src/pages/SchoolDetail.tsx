@@ -3,7 +3,7 @@ import BrandAvatar from "@/components/public/BrandAvatar";
 import SchoolCover from "@/components/public/SchoolCover";
 import { useParams, Link } from "wouter";
 import PublicLayout from "@/components/layout/PublicLayout";
-import { Building2, CalendarDays, ChevronRight, Clock, Globe, GraduationCap, Landmark, MapPin, Scale, Target, Users, Wallet, BookOpen } from "lucide-react";
+import { Building2, CalendarDays, ChevronRight, Clock, Compass, Globe, GraduationCap, Landmark, MapPin, Scale, Target, Users, Wallet, BookOpen } from "lucide-react";
 import HutechOverview from "@/components/schools/HutechOverview";
 import { HUTECH_SCHOOL_ID } from "@/data/hutech-admissions";
 import { shortMethod, tuitionText, viDate } from "@/components/admissions/AdmissionCycleView";
@@ -73,7 +73,7 @@ export default function SchoolDetail() {
           </SideCard>
           <SideCard title="Khám phá thêm">
             <ul className="-mx-2 space-y-1">
-              {EXPLORE_LINKS.map(({ label, href, icon: Icon }) => (
+              {[{ label: "So sánh trên Bản đồ 360°", href: `/dinh-huong/ban-do-360?truong=${schoolId}`, icon: Compass }, ...EXPLORE_LINKS].map(({ label, href, icon: Icon }) => (
                 <li key={href}>
                   <Link href={href} className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium text-[#344054] hover:bg-[#f6f7f9] hover:text-[#bd1e46]">
                     <Icon className="h-4 w-4 text-[#bd1e46]" />{label}<ChevronRight className="ml-auto h-4 w-4 text-[#c0c6d0]" />

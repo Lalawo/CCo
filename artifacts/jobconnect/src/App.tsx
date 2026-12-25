@@ -15,6 +15,7 @@ import CompareMajorsPage, { CompareProgramsPage } from "./pages/explore-tools/Co
 import SchoolMap from "./pages/explore-tools/SchoolMap";
 import AdminAdmissionsDiscovery from "./pages/super-admin/AdmissionsWorkspace/AdmissionsWorkspace";
 import AdminCareerDiscovery from "./pages/super-admin/CareerWorkspace/CareerWorkspace";
+import Career360Page from "./pages/career-360";
 import CareerLibraryPage from "./pages/career-library/CareerLibraryPage";
 import AdminExploreTools from "./pages/super-admin/ExploreWorkspace/ExploreWorkspace";
 import { useEffect, useState, type ComponentType } from "react";
@@ -339,6 +340,7 @@ function Router() {
         <Route path="/tin-tuyen-sinh" component={AdmissionNews} />
         <Route path="/dinh-huong/thu-vien" component={CareerLibraryPage} />
         <Route path="/dinh-huong/thu-vien/:slug" component={CareerLibraryPage} />
+        <Route path="/dinh-huong/ban-do-360" component={Career360Page} />
         <Route path="/dinh-huong/ban-than" component={SelfDiscoveryPage} />
         <Route path="/dinh-huong/nganh-nghe" component={IndustryExplorePage} />
         <Route path="/dinh-huong/chon-nganh" component={MajorChoicePage} />

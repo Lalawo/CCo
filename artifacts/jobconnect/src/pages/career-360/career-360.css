@@ -1,0 +1,15 @@
+.c360-fill { transform-origin: 0 0; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.c360-wedge:hover path:first-child { fill-opacity: .26; }
+.c360-wedge:focus-visible .c360-ring { stroke-width: 4; }
+.c360-in { animation: cc-rise .4s cubic-bezier(.2, .8, .2, 1) both; }
+.c360-range { accent-color: #bd1e46; }
+@media (prefers-reduced-motion: reduce) {
+  .c360-fill { transition: none; }
+  .c360-in { animation: none; }
+}
+@media print {
+  body:has(#ket-qua-360) * { visibility: hidden; }
+  body:has(#ket-qua-360) #ket-qua-360, body:has(#ket-qua-360) #ket-qua-360 * { visibility: visible; }
+  body:has(#ket-qua-360) #ket-qua-360 { position: absolute; inset: 0 0 auto; }
+  #ket-qua-360 [data-no-print] { display: none; }
+}

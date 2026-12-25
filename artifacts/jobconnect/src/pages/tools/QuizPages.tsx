@@ -9,6 +9,7 @@ import { DISC_ORDER, DISC_PROFILES, scoreDisc } from "@/data/tools/disc";
 import { HOLLAND_ORDER, HOLLAND_PROFILES, scoreHolland } from "@/data/tools/holland";
 import { IQ_QUIZ, scoreIq } from "@/data/tools/iq";
 import { EQ_COMPONENTS, EQ_ORDER, scoreEq } from "@/data/tools/eq";
+import { saveHollandToMap } from "@/pages/career-360/use-career-360";
 import { Article, Bar, Card, Notice, ToolPage } from "./ToolLayout";
 
 const PAGE_SIZE = 6;
@@ -258,6 +259,10 @@ function HollandResult({ answers }: { answers: Answers }) {
         </Card>
       );
     })}
+    <Card className="flex flex-wrap items-center justify-between gap-4">
+      <p className="max-w-lg text-[13px] leading-6 text-[#4a556b]"><b className="text-[#172235]">Em đang chọn ngành, chọn trường?</b> Đưa mã {code} vào Bản đồ 360° để xem khối ngành nào hợp và so sánh các trường.</p>
+      <Link href="/dinh-huong/ban-do-360#nganh-hop" onClick={() => saveHollandToMap(scores)} className="inline-flex items-center gap-1.5 rounded-md bg-[#c51e4b] px-4 py-2 text-xs font-semibold text-white" data-testid="link-holland-to-map">Đưa vào Bản đồ 360° <ArrowRight className="h-3.5 w-3.5" /></Link>
+    </Card>
     <Card><p className="text-[13px] leading-6 text-[#4a556b]">Bước tiếp theo: xem <Link href="/cong-cu/la-ban-huong-nghiep" className="font-semibold text-[#bd1e46]">La bàn hướng nghiệp</Link> để tìm hiểu lộ trình của khối ngành có mã Holland gần với {code}.</p></Card>
   </>;
 }
