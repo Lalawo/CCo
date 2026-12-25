@@ -8,7 +8,7 @@ API: `GET /api/v2/job-postings`, `/job-postings/suggest`, `/job-postings/:ref`, 
 | --- | --- | --- | --- | --- |
 | CAT-01 | Tìm việc theo từ khóa, có dấu hoặc không dấu | "ke toan" và "Kế toán" cho cùng kết quả; "node.js" tìm được tin có "Node.js" | Đạt | T1 |
 | CAT-02 | Lọc theo tỉnh, ngành, cấp bậc, hình thức, lương tối thiểu, kinh nghiệm, thời gian đăng | Mỗi bộ lọc thu hẹp kết quả và nằm trên URL để chia sẻ được | Đạt | T1, B1 |
-| CAT-03 | Chỉ tin đã duyệt, còn hạn, chưa xóa mới hiển thị | Tin nháp, chờ duyệt, bị từ chối, hết hạn trả 404 ở trang chi tiết | Đạt | T1 |
+| CAT-03 | Chỉ tin đã duyệt, còn hạn, chưa xóa mới hiển thị | Tin nháp, chờ duyệt, bị từ chối, đã đóng trả 404 ở trang chi tiết; tin hết hạn theo CAT-13 | Đạt | T1 |
 | CAT-04 | Phân trang có giới hạn độ sâu | Quá 2.000 kết quả đầu thì trả danh sách rỗng kèm cờ `tooDeep` | Đạt | `job-search.ts`, T1 |
 | CAT-05 | Gợi ý từ khóa khi gõ | Từ 2 ký tự trở lên trả tiêu đề và công ty gợi ý | Một phần | Có mã, đo tải 8 ms; chưa có kiểm thử tự động |
 | CAT-06 | Trang chi tiết có đủ lương, địa điểm, hạn nộp, mô tả, yêu cầu, quyền lợi, tin tương tự | Hiển thị đúng dữ liệu đã lưu; có dữ liệu có cấu trúc JobPosting cho công cụ tìm kiếm | Đạt | B1 |
@@ -18,3 +18,4 @@ API: `GET /api/v2/job-postings`, `/job-postings/suggest`, `/job-postings/:ref`, 
 | CAT-10 | Tỷ lệ phản hồi của doanh nghiệp chỉ hiện khi đủ mẫu | Dưới 5 hồ sơ trong 90 ngày thì ghi "Chưa đủ dữ liệu" | Đạt | T1, B1 |
 | CAT-11 | Tra cứu lương chỉ hiện số tổng hợp | Mỗi cấp bậc cần từ 3 chia sẻ đã duyệt; không xem được chia sẻ riêng lẻ | Đạt | T1, B1 |
 | CAT-12 | Cảnh báo an toàn trên mọi tin | Trang chi tiết có dòng cảnh báo không đặt cọc, không nộp phí | Một phần | Có trên trang chi tiết; chưa có nút "Báo cáo tin" (xem GAP-09) |
+| CAT-13 | Tin hết hạn không còn trong danh sách, mở lại thì hiện mờ | Quá hạn nộp là rời ngay tìm kiếm, trang chủ và các số đếm; liên kết trực tiếp và mục Đã lưu vẫn mở được, hiện mờ kèm nhãn "Đã hết hạn", không nhận hồ sơ, không cho công cụ tìm kiếm lập chỉ mục | Đạt | T1, B1 |

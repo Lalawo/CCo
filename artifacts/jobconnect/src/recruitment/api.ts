@@ -70,7 +70,7 @@ export type PostingSummary = {
   level: Level | null; employmentType: EmploymentType; workMode: WorkMode;
   salaryMin: number | null; salaryMax: number | null; salaryNegotiable: boolean;
   minYearsExperience: number | null; durationWeeks: number | null;
-  publishedAt: string | null; expiresAt: string | null; featured: boolean; applyCount: number; skills: Skill[];
+  publishedAt: string | null; expiresAt: string | null; expired: boolean; featured: boolean; applyCount: number; skills: Skill[];
   jobFunctionId: number | null; benefitCodes: BenefitCode[];
   /** Fictional posting shown while the site is new; it cannot receive applications. */
   isSample: boolean;

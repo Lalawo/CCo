@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Gift, Bookmark, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Eye, MapPin, Send, Share2, ShieldAlert, UserPlus, Users, Wallet } from "lucide-react";
+import { BadgeCheck, CalendarX2, Gift, Bookmark, Briefcase, Building2, CalendarClock, CheckCircle2, ExternalLink, Eye, MapPin, Send, Share2, ShieldAlert, UserPlus, Users, Wallet } from "lucide-react";
 import { DetailHero, DetailLayout, DetailSection, DetailText, FactList, MobileActionBar, SideCard, heroPrimary, heroSecondary } from "@/components/public/Detail";
 import PublicLayout from "@/components/layout/PublicLayout";
 import { Badge } from "@/components/ui/badge";
@@ -38,8 +38,8 @@ function useSeo(posting: PostingDetail | undefined) {
     if (!posting) return;
     const previous = document.title;
     document.title = `${posting.title} – ${posting.companyName ?? posting.schoolName ?? "CareerConnect"} | CareerConnect.vn`;
-    if (posting.isSample) {
-      // Sample postings must never reach search engines as real vacancies.
+    if (posting.isSample || posting.expired) {
+      // Sample and expired postings must not reach search engines as open vacancies.
       const robots = document.createElement("meta");
       robots.name = "robots";
       robots.content = "noindex";
@@ -86,7 +86,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
     return (
       <PublicLayout><div className="mx-auto max-w-3xl px-4 py-12">
         {notFound
-          ? <Empty title="Tin tuyển dụng không còn hiển thị" hint="Tin có thể đã hết hạn hoặc nhà tuyển dụng đã đóng tin." action={<Button asChild><Link href={listHref}>Xem việc làm khác</Link></Button>} />
+          ? <Empty title="Tin tuyển dụng không còn hiển thị" hint="Nhà tuyển dụng có thể đã đóng hoặc gỡ tin này." action={<Button asChild><Link href={listHref}>Xem việc làm khác</Link></Button>} />
           : <ErrorNote error={legacy.error ?? query.error} onRetry={() => query.refetch()} />}
       </div></PublicLayout>
     );
@@ -95,6 +95,9 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
   const owner = posting.companyName ?? posting.schoolName ?? "Đơn vị tuyển dụng";
   const application = posting.viewer?.application ?? null;
   const saved = posting.viewer?.saved ?? false;
+  const expired = posting.expired;
+  const deadline = !posting.expiresAt ? (expired ? "Đã hết hạn" : "Đến khi tuyển đủ") : `${formatDate(posting.expiresAt)}${expired ? " (đã hết hạn)" : ""}`;
+  const dimmed = expired ? "opacity-60" : "";
   const signIn = () => navigate(`/sign-in?redirect_url=${encodeURIComponent(location)}`);
 
   function openApply() {
@@ -119,7 +122,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
     [MapPin, "Địa điểm", [posting.address, posting.provinceName].filter(Boolean).join(", ") || "Chưa cập nhật"],
     [Briefcase, "Hình thức", `${EMPLOYMENT_LABEL[posting.employmentType]} · ${WORK_MODE_LABEL[posting.workMode]}`],
     [Users, "Cấp bậc", posting.level ? LEVEL_LABEL[posting.level] : "Không yêu cầu"],
-    [CalendarClock, "Hạn nộp hồ sơ", posting.expiresAt ? formatDate(posting.expiresAt) : "Đến khi tuyển đủ"],
+    [CalendarClock, "Hạn nộp hồ sơ", deadline],
     [Eye, "Kinh nghiệm", posting.minYearsExperience ? `Từ ${posting.minYearsExperience} năm` : "Không yêu cầu"],
     ...(posting.headcount ? [[UserPlus, "Số lượng tuyển", `${posting.headcount} người`] as [typeof Wallet, string, string]] : []),
   ];
@@ -129,6 +132,8 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
     ? <span aria-disabled className={`${heroPrimary} cursor-not-allowed opacity-60 ${extra}`}>Tin mẫu, không nhận hồ sơ</span>
     : application
     ? <Link href={ph("/candidate/applied-jobs")} className={`${heroPrimary} bg-emerald-600 hover:bg-emerald-700 ${extra}`}><CheckCircle2 className="h-4 w-4" />Đã ứng tuyển · xem trạng thái</Link>
+    : expired
+    ? <span aria-disabled className={`${heroPrimary} cursor-not-allowed !bg-slate-500 hover:!bg-slate-500 ${extra}`}><CalendarX2 className="h-4 w-4" />Tin đã hết hạn</span>
     : <button type="button" onClick={openApply} className={`${heroPrimary} ${extra}`}><Send className="h-4 w-4" />Ứng tuyển ngay</button>;
   const toggleSave = () => (isSignedIn ? actions.toggleSaved.mutate({ publicId: posting.publicId, saved: !saved }) : signIn());
 
@@ -153,7 +158,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
           { icon: Wallet, label: formatSalary(posting), tone: "brand" },
           { icon: MapPin, label: posting.provinceName ?? "Chưa cập nhật địa điểm" },
           { icon: Eye, label: posting.minYearsExperience ? `Từ ${posting.minYearsExperience} năm kinh nghiệm` : "Không yêu cầu kinh nghiệm" },
-          { icon: CalendarClock, label: posting.expiresAt ? `Hạn nộp ${formatDate(posting.expiresAt)}` : "Nhận hồ sơ đến khi tuyển đủ" },
+          { icon: expired ? CalendarX2 : CalendarClock, label: expired ? (posting.expiresAt ? `Đã hết hạn ngày ${formatDate(posting.expiresAt)}` : "Đã hết hạn") : posting.expiresAt ? `Hạn nộp ${formatDate(posting.expiresAt)}` : "Nhận hồ sơ đến khi tuyển đủ" },
         ]}
         actions={<>
           {applyButton()}
@@ -166,9 +171,9 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
 
       <DetailLayout
         aside={<>
-          <SideCard title="Thông tin chung">
+          <div className={dimmed}><SideCard title="Thông tin chung">
             <FactList items={facts.map(([icon, label, value]) => ({ icon, label, value }))} />
-          </SideCard>
+          </SideCard></div>
           <SideCard title={`Về ${posting.companyName ? "doanh nghiệp" : "đơn vị tuyển dụng"}`}>
             <div className="flex items-center gap-3">
               <Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} />
@@ -189,6 +194,13 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
         </>}
       >
         {posting.isSample && <SampleNotice><strong>Đây là tin mẫu.</strong> Doanh nghiệp và vị trí này do C-Co đặt ra để minh họa, không phải cơ hội việc làm thật và không nhận hồ sơ. <Link href={listHref} className="font-semibold underline">Xem các tin khác</Link></SampleNotice>}
+        {expired && (
+          <div role="note" data-testid="expired-notice" className="flex gap-3 rounded-xl border border-slate-300 bg-slate-100 p-4 text-sm leading-6 text-slate-700">
+            <CalendarX2 className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
+            <p><strong className="text-slate-900">Tin tuyển dụng này đã hết hạn{posting.expiresAt ? ` từ ngày ${formatDate(posting.expiresAt)}` : ""}.</strong> Nhà tuyển dụng không còn nhận hồ sơ. <Link href={posting.industryId ? `${listHref}?nganh=${posting.industryId}` : listHref} className="font-semibold text-[#bd1e49] underline">Xem các tin còn hạn</Link></p>
+          </div>
+        )}
+        <div className={`space-y-4 ${dimmed}`} data-testid="posting-body">
         <DetailSection title="Mô tả công việc" icon={Briefcase}><DetailText text={posting.description} /></DetailSection>
         <DetailSection title="Yêu cầu ứng viên" icon={Users}><DetailText text={posting.requirements} /></DetailSection>
         <InternshipPostingDetails posting={posting} />
@@ -209,7 +221,8 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
           <p className="text-[15px] text-[#344054]">{[posting.address, posting.provinceName].filter(Boolean).join(", ") || "Chưa cập nhật"}</p>
           <p className="mt-1 text-sm text-[#667085]">{EMPLOYMENT_LABEL[posting.employmentType]} · {WORK_MODE_LABEL[posting.workMode]}</p>
         </DetailSection>
-        {!posting.isSample && <DetailSection title="Cách ứng tuyển">
+        </div>
+        {!posting.isSample && !expired && <DetailSection title="Cách ứng tuyển">
           <p className="text-[15px] leading-7 text-[#344054]">Bấm “Ứng tuyển ngay”, chọn CV và gửi kèm thư giới thiệu nếu có. Bạn theo dõi trạng thái hồ sơ trong mục Việc đã ứng tuyển.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {application

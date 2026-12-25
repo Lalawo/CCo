@@ -269,7 +269,24 @@ test("self-service flows: company profile, moderation feedback, school postings,
   const mirror = await pool.query(`select j.status from jobs j join job_postings p on p.legacy_job_id = j.id where p.public_id = $1`, [second]);
   assert.equal(mirror.rows[0]?.status, "active");
   await pool.query(`update job_postings set expires_at = now() - interval '1 hour' where public_id = $1`, [second]);
+  // CAT-13: lists drop it at once; a direct link and the saved list still show it, flagged as expired, and it takes no applications.
+  const inFeed = async () => (await call("GET", "/v2/job-postings?pageSize=50")).body.items.some((i: Json) => i.publicId === second);
+  await call("PUT", `/v2/me/saved-jobs/${second}`, "fan");
+  const { publicJobCondition } = await import("../services/job-visibility");
+  const { db, jobsTable } = await import("@workspace/db");
+  const legacyListed = async () => (await db.select({ title: jobsTable.title }).from(jobsTable).where(publicJobCondition)).some((j) => j.title === expiring.title);
+  const [expiring] = (await pool.query(`select title from job_postings where public_id = $1`, [second])).rows;
+  const checkExpired = async () => {
+    assert.equal(await inFeed(), false);
+    assert.equal(await legacyListed(), false);
+    const opened = await call("GET", `/v2/job-postings/${second}`);
+    assert.deepEqual([opened.status, opened.body.expired], [200, true]);
+    assert.equal((await call("GET", "/v2/me/saved-jobs", "fan")).body.find((i: Json) => i.publicId === second).expired, true);
+    assert.equal((await call("POST", `/v2/job-postings/${second}/apply`, "fan", {})).status, 404);
+  };
+  await checkExpired();
   assert.equal(await expireDuePostings(), 1);
+  await checkExpired();
   assert.equal((await call("GET", `/v2/employer/job-postings/${second}`, "ceo")).body.status, "expired");
   assert.equal((await pool.query(`select j.status from jobs j join job_postings p on p.legacy_job_id = j.id where p.public_id = $1`, [second])).rows[0].status, "closed");
   // ...and a posting created through a legacy path (crawler, admin form) shows up in v2 search.

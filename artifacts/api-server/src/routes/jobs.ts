@@ -115,7 +115,7 @@ router.get("/jobs/:id", async (req, res): Promise<void> => {
     .from(jobsTable)
     .leftJoin(companiesTable, eq(jobsTable.companyId, companiesTable.id))
     .leftJoin(schoolsTable, eq(jobsTable.schoolId, schoolsTable.id))
-    .where(and(eq(jobsTable.id, params.data.id), eq(jobsTable.status, "active")));
+    .where(and(eq(jobsTable.id, params.data.id), publicJobCondition));
 
   if (!job) {
     res.status(404).json({ error: "Job not found" });

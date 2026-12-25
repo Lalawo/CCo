@@ -45,6 +45,12 @@ export const publicPostingCondition = and(
 
 const p = jobPostingsTable;
 
+/** Past its deadline, whether or not the background run has already moved it to "expired". */
+export const postingExpired = sql<boolean>`(${p.status} = 'expired' or coalesce(${p.expiresAt} <= now(), false))`;
+
+/** What a direct link may open: live postings, plus expired ones, which are shown read-only. Lists use publicPostingCondition. */
+export const viewablePostingCondition = and(inArray(p.status, ["published", "expired"]), isNull(p.deletedAt))!;
+
 /** Leaves out postings of fictional sample companies. */
 export const notSamplePosting = sql`not exists (select 1 from companies sc where sc.id = ${p.companyId} and sc.is_sample)`;
 
@@ -75,7 +81,8 @@ export const postingListColumns = {
   durationWeeks: p.durationWeeks,
   publishedAt: p.publishedAt,
   expiresAt: p.expiresAt,
-  featured: sql<boolean>`coalesce(${p.featuredUntil} > now(), false)`,
+  expired: postingExpired,
+  featured: sql<boolean>`coalesce(${p.featuredUntil} > now(), false) and not ${postingExpired}`,
   applyCount: p.applyCount,
   jobFunctionId: p.jobFunctionId,
   benefitCodes: p.benefitCodes,

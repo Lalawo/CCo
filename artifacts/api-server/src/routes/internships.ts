@@ -6,6 +6,7 @@ import {
   GetInternshipParams,
   ListInternshipsQueryParams,
 } from "@workspace/api-zod";
+import { publicInternshipCondition } from "../services/job-visibility";
 
 const router: IRouter = Router();
 
@@ -17,7 +18,7 @@ router.get("/internships", async (req, res): Promise<void> => {
   }
   const { search, industry, province, limit = 20, offset = 0 } = query.data;
 
-  const conditions = [];
+  const conditions = [publicInternshipCondition];
   if (search) conditions.push(ilike(internshipsTable.title, `%${search}%`));
   if (industry) conditions.push(eq(internshipsTable.industry, industry));
   if (province) conditions.push(eq(internshipsTable.province, province));
@@ -42,7 +43,7 @@ router.get("/internships", async (req, res): Promise<void> => {
     })
     .from(internshipsTable)
     .leftJoin(companiesTable, eq(internshipsTable.companyId, companiesTable.id))
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .where(and(...conditions))
     .limit(limit ?? 20)
     .offset(offset ?? 0)
     .orderBy(internshipsTable.createdAt);

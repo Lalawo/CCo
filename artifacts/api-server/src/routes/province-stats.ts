@@ -8,7 +8,7 @@ import {
   jobsTable,
   schoolsTable,
 } from "@workspace/db";
-import { publicJobCondition } from "../services/job-visibility";
+import { publicInternshipCondition, publicJobCondition } from "../services/job-visibility";
 
 const router: IRouter = Router();
 
@@ -82,7 +82,8 @@ router.get("/admin/province-stats", async (_req, res): Promise<void> => {
     db.select({ place: schoolsTable.province, value: count() }).from(schoolsTable).groupBy(schoolsTable.province),
     db.select({ place: jobsTable.province, value: count() }).from(jobsTable)
       .where(publicJobCondition).groupBy(jobsTable.province),
-    db.select({ place: internshipsTable.province, value: count() }).from(internshipsTable).groupBy(internshipsTable.province),
+    db.select({ place: internshipsTable.province, value: count() }).from(internshipsTable)
+      .where(publicInternshipCondition).groupBy(internshipsTable.province),
     db.select({ place: careerFairsTable.location, value: count() }).from(careerFairsTable).groupBy(careerFairsTable.location),
     getProfileAllocations(),
   ]);
