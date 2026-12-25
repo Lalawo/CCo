@@ -2,6 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, jobPostingsTable, notificationsTable, schoolMembershipsTable, schoolsTable, type User } from "@workspace/db";
 import { HttpError } from "./http";
 import { requireCompanyRole } from "./identity";
+import { enqueueMatch } from "./match-push";
 
 const PLATFORM_ADMIN_ROLES = ["SYSTEM_ADMIN", "SUPER_ADMIN"];
 type MinRole = "VIEWER" | "HIRING_MANAGER" | "RECRUITER" | "ADMIN" | "OWNER";
@@ -85,5 +86,5 @@ export async function onCompanyReviewed(companyId: number, decision: string, not
     .set({ status: "published", publishedAt: sql`coalesce(${jobPostingsTable.publishedAt}, now())`, moderatedAt: new Date() })
     .where(and(eq(jobPostingsTable.companyId, companyId), eq(jobPostingsTable.status, "pending_review"), sql`${jobPostingsTable.moderationNote} is null`, sql`${jobPostingsTable.deletedAt} is null`))
     .returning({ id: jobPostingsTable.id });
-  for (const row of released) await notifyFollowers(row.id);
+  for (const row of released) { await notifyFollowers(row.id); await enqueueMatch("posting", row.id); }
 }

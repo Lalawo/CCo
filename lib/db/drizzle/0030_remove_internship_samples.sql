@@ -1,4 +1,4 @@
--- 0028: nút "Gỡ dữ liệu mẫu" tắt luôn nội dung minh họa của sàn thực tập (INT-26). Thân hàm giữ nguyên như 0014, chỉ thêm dòng tắt cờ.
+-- 0030: nút "Gỡ dữ liệu mẫu" tắt luôn nội dung minh họa của sàn thực tập (INT-26). Thân hàm giữ nguyên như 0014, chỉ thêm dòng tắt cờ.
 create or replace function cc_remove_sample_data() returns table (removed_companies integer, removed_postings integer) language plpgsql as $$
 begin
   update site_feature_flags set enabled = false, updated_at = now() where key = 'internship_samples';

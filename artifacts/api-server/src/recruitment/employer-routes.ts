@@ -12,6 +12,10 @@ import { imageAddress } from "./image-routes";
 import { requireCompanyRole, userOf, type createAuth } from "./identity";
 import { notify } from "./me-routes";
 import { notifyFollowers, requirePostingAccess } from "./access";
+import { insertPostingSkills } from "./skills";
+import { recommendProfiles } from "./match-data";
+import { enqueueMatch } from "./match-push";
+import { invitationStatuses } from "./job-invitation-routes";
 import { internshipContextForApplication, onInternshipHired } from "./internship-routes";
 
 const p = jobPostingsTable;
@@ -47,6 +51,8 @@ export const postingBody = z.object({
   benefitCodes: z.array(z.enum(BENEFIT_CODES)).max(15).default([]).transform((v) => [...new Set(v)]),
   expiresAt: z.iso.datetime().nullable().optional(),
   skills: z.array(z.union([z.number().int().positive(), text(40).pipe(z.string().min(1))])).max(15).default([]),
+  /** Nice-to-have skills; matching weighs them less than `skills`, which are required. */
+  preferredSkills: z.array(z.union([z.number().int().positive(), text(40).pipe(z.string().min(1))])).max(15).default([]),
   // Internship details (INT-11). Required to publish an internship, optional while drafting.
   internshipStartDate: z.iso.date().nullable().optional(),
   internshipEndDate: z.iso.date().nullable().optional(),
@@ -104,7 +110,7 @@ export function normalizePosting(body: z.infer<typeof postingBody>) {
   if (body.internshipStartDate && body.internshipEndDate && body.internshipEndDate <= body.internshipStartDate) {
     throw new HttpError(400, "Ngày kết thúc thực tập phải sau ngày bắt đầu.");
   }
-  const { skills: _skills, ...rest } = body;
+  const { skills: _skills, preferredSkills: _preferred, ...rest } = body;
   return {
     ...rest,
     internshipTrack: body.kind === "internship" ? body.internshipTrack ?? "employment" : null,
@@ -113,18 +119,7 @@ export function normalizePosting(body: z.infer<typeof postingBody>) {
   };
 }
 
-export async function resolveSkillIds(tx: Pick<typeof db, "insert" | "select">, skills: (number | string)[]): Promise<number[]> {
-  const ids = skills.filter((s): s is number => typeof s === "number");
-  const rows = skills.filter((s): s is string => typeof s === "string").map((name) => ({ name, slug: slugify(name) })).filter((r) => r.slug);
-  if (rows.length) {
-    await tx.insert(skillsTable).values(rows).onConflictDoNothing();
-    const found = await tx.select({ id: skillsTable.id }).from(skillsTable).where(inArray(skillsTable.slug, rows.map((r) => r.slug)));
-    ids.push(...found.map((f) => f.id));
-  }
-  if (!ids.length) return [];
-  const valid = await tx.select({ id: skillsTable.id }).from(skillsTable).where(inArray(skillsTable.id, [...new Set(ids)]));
-  return valid.map((v) => v.id);
-}
+export { resolveSkillIds } from "./skills";
 
 export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
   const router = Router();
@@ -273,8 +268,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
         ...values, companyId, createdBy: user.id, status: "draft",
         slug: `${slugify(body.title) || "tin-tuyen-dung"}-${crypto.randomUUID().slice(0, 8)}`,
       }).returning();
-      const skillIds = await resolveSkillIds(tx, body.skills);
-      if (skillIds.length) await tx.insert(jobPostingSkillsTable).values(skillIds.map((skillId) => ({ jobPostingId: row!.id, skillId })));
+      await insertPostingSkills(tx, row!.id, body.skills, body.preferredSkills);
       return row!;
     });
     res.status(201).json({ publicId: created.publicId, slug: created.slug, status: created.status });
@@ -283,7 +277,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
   router.get("/job-postings/:publicId", async (req, res) => {
     const { publicId } = parse(uuidParam, req.params);
     const { posting } = await ownedPosting(res, publicId);
-    const skills = await db.select({ id: skillsTable.id, name: skillsTable.name }).from(jobPostingSkillsTable)
+    const skills = await db.select({ id: skillsTable.id, name: skillsTable.name, required: jobPostingSkillsTable.required }).from(jobPostingSkillsTable)
       .innerJoin(skillsTable, eq(skillsTable.id, jobPostingSkillsTable.skillId)).where(eq(jobPostingSkillsTable.jobPostingId, posting.id));
     const { id: _id, searchVector: _sv, legacyJobId: _l1, legacyInternshipId: _l2, createdBy: _cb, ...rest } = posting;
     res.json({ ...rest, skills });
@@ -297,8 +291,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     await db.transaction(async (tx) => {
       await tx.update(p).set(values).where(eq(p.id, posting.id));
       await tx.delete(jobPostingSkillsTable).where(eq(jobPostingSkillsTable.jobPostingId, posting.id));
-      const skillIds = await resolveSkillIds(tx, body.skills);
-      if (skillIds.length) await tx.insert(jobPostingSkillsTable).values(skillIds.map((skillId) => ({ jobPostingId: posting.id, skillId })));
+      await insertPostingSkills(tx, posting.id, body.skills, body.preferredSkills);
     });
     res.json({ publicId, status: posting.status });
   });
@@ -330,6 +323,8 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     }).where(eq(p.id, posting.id));
     // Followers hear about a posting once, the first time it goes live.
     if (goesLive && !posting.publishedAt && posting.companyId) await notifyFollowers(posting.id);
+    // Matching skips pairs it already pushed, so a posting that goes live again is safe to queue.
+    if (goesLive) await enqueueMatch("posting", posting.id);
     res.json({ publicId, status: next, expiresAt });
   });
 
@@ -523,6 +518,27 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     res.json({
       page: query.page,
       items: rows.map((r) => ({ ...r, skills: skills.filter((s) => s.profileId === r.profileId).map((s) => s.name) })),
+    });
+  });
+
+  /** Profiles that fit one posting, with reasons. Same visibility rules as talent search: no contact details. */
+  router.get("/job-postings/:publicId/recommended-candidates", async (req, res) => {
+    const { publicId } = parse(uuidParam, req.params);
+    const [posting] = await db.select().from(p).where(and(eq(p.publicId, publicId), isNull(p.deletedAt)));
+    if (!posting?.companyId) throw new HttpError(404, "Không tìm thấy tin tuyển dụng.");
+    const membership = await requireCompanyRole(userOf(res), posting.companyId, "HIRING_MANAGER");
+    if (membership.companyStatus !== "active") throw new HttpError(403, "Doanh nghiệp cần được xác minh trước khi tìm ứng viên.");
+    const [found, invited] = await Promise.all([recommendProfiles(posting.id, 20), invitationStatuses(posting.id)]);
+    const applied = found.length ? new Set((await db.select({ profileId: a.profileId }).from(a).innerJoin(p, eq(p.id, a.jobPostingId))
+      .where(and(eq(p.companyId, posting.companyId), inArray(a.profileId, found.map((f) => f.profileId))))).map((r) => r.profileId)) : new Set<number>();
+    res.json({
+      posting: { publicId: posting.publicId, title: posting.title, status: posting.status },
+      items: found.map((f) => ({
+        profileId: f.profileId, fullName: f.fullName, avatarUrl: f.avatarUrl, headline: f.headline, currentLevel: f.currentLevel,
+        yearsExperience: f.yearsExperience, provinceName: f.provinceName, jobSeekingStatus: f.jobSeekingStatus, updatedAt: f.updatedAt,
+        skills: f.skills.map((x) => x.name), appliedToCompany: applied.has(f.profileId), invitation: invited.get(f.profileId) ?? null,
+        tier: f.match.tier, reasons: f.match.reasons, gaps: f.match.gaps, matchedSkills: f.match.matchedSkills, missingSkills: f.match.missingSkills,
+      })),
     });
   });
 

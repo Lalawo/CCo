@@ -21,6 +21,7 @@ export function adminNav(opts: { queue: number; scores?: number; companyTour: bo
     { label: "Điều hành", items: [
       { href: "/super-admin", label: "Trung tâm điều hành", icon: LayoutDashboard, exact: true, keywords: "dashboard tổng quan" },
       { href: "/super-admin/analytics", label: "Phân tích", icon: BarChart3 },
+      { href: "/super-admin/matching", label: "Hiệu quả gợi ý", icon: BarChart3, keywords: "ghép đẩy tin matching" },
     ]},
     { label: "Kiểm duyệt", items: [
       { href: "/super-admin/recruitment-moderation", label: "Duyệt tin, đánh giá, lương", icon: ShieldCheck, badge: opts.queue || undefined, keywords: "hàng chờ moderation" },

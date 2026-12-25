@@ -14,7 +14,7 @@ import { InternshipPostingSection, blankInternship, internshipFromDetail, intern
 type Form = {
   kind: Kind; internshipTrack: string; title: string; industryId: string; jobFunctionId: string; benefitCodes: BenefitCode[]; provinceId: string; address: string; level: string; employmentType: EmploymentType; workMode: WorkMode;
   headcount: string; salaryMin: string; salaryMax: string; salaryNegotiable: boolean; minYearsExperience: string; durationWeeks: string;
-  description: string; requirements: string; benefits: string; expiresAt: string; skills: { id?: number; name: string }[];
+  description: string; requirements: string; benefits: string; expiresAt: string; skills: { id?: number; name: string; required?: boolean }[];
   intern: InternshipForm;
 };
 const blank = (kind: Kind): Form => ({
@@ -96,7 +96,9 @@ function Content() {
       salaryMin: min != null ? Math.round(min * 1_000_000) : null, salaryMax: max != null ? Math.round(max * 1_000_000) : null, salaryNegotiable: f.salaryNegotiable,
       minYearsExperience: num(f.minYearsExperience), durationWeeks: f.kind === "internship" ? num(f.durationWeeks) : null,
       description: f.description, requirements: f.requirements, benefits: f.benefits || null,
-      expiresAt: f.expiresAt ? new Date(`${f.expiresAt}T23:59:59`).toISOString() : null, skills: f.skills.map((s) => s.id ?? s.name),
+      expiresAt: f.expiresAt ? new Date(`${f.expiresAt}T23:59:59`).toISOString() : null,
+      skills: f.skills.filter((s) => s.required !== false).map((s) => s.id ?? s.name),
+      preferredSkills: f.skills.filter((s) => s.required === false).map((s) => s.id ?? s.name),
       ...(f.kind === "internship" ? internshipPayload(f.intern) : {}),
     };
   }
@@ -202,7 +204,7 @@ function Content() {
           <p className="mb-2 text-xs text-slate-500">Ứng viên lọc tin theo các phúc lợi này ở trang tìm việc.</p>
           <BenefitTiles columns={5} selected={form.benefitCodes} onToggle={(code) => set("benefitCodes", form.benefitCodes.includes(code) ? form.benefitCodes.filter((c) => c !== code) : [...form.benefitCodes, code])} />
         </div>
-        <Field label="Kỹ năng yêu cầu (tối đa 15)" hint="Kỹ năng dùng để gợi ý tin cho ứng viên phù hợp. Nhấn Enter để thêm.">
+        <Field label="Kỹ năng (tối đa 15)" hint="Kỹ năng dùng để gợi ý tin cho ứng viên phù hợp. Nhấn Enter để thêm. Bấm vào một kỹ năng để chuyển giữa Bắt buộc và Nên có.">
           <div className="relative max-w-md">
             <input className={inputClass} value={skillText} maxLength={40} onChange={(e) => setSkillText(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(skillOptions.data?.find((o) => o.name.toLowerCase() === skillText.trim().toLowerCase()) ?? { name: skillText }); } }} />
@@ -212,7 +214,7 @@ function Content() {
               </div>
             )}
           </div>
-          <span className="mt-2 flex flex-wrap gap-1.5">{form.skills.map((s) => <Badge key={s.name} variant="secondary" className="gap-1 font-normal">{s.name}<button type="button" aria-label={`Xóa ${s.name}`} onClick={() => set("skills", form.skills.filter((x) => x.name !== s.name))}><X className="h-3 w-3" /></button></Badge>)}</span>
+          <span className="mt-2 flex flex-wrap gap-1.5">{form.skills.map((s) => <Badge key={s.name} variant={s.required === false ? "outline" : "secondary"} className="gap-1 font-normal"><button type="button" title="Bấm để đổi Bắt buộc / Nên có" onClick={() => set("skills", form.skills.map((x) => (x.name === s.name ? { ...x, required: x.required === false } : x)))}>{s.name}<span className="ml-1 text-[10px] text-slate-500">{s.required === false ? "nên có" : "bắt buộc"}</span></button><button type="button" aria-label={`Xóa ${s.name}`} onClick={() => set("skills", form.skills.filter((x) => x.name !== s.name))}><X className="h-3 w-3" /></button></Badge>)}</span>
         </Field>
       </section>
 
