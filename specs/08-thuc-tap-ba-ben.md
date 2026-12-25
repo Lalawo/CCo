@@ -52,6 +52,7 @@ Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt v
 | INT-23 | Báo doanh nghiệp khi có đơn phù hợp | Tối đa một thông báo và một email mỗi ngày cho mỗi doanh nghiệp, chỉ khi có đơn mới khớp ngành hoặc từ hai kỹ năng | Đạt | T1; tiến trình nền chạy mỗi giờ |
 | INT-24 | Trường thấy sinh viên chưa có nơi và nhắc | Chỉ sinh viên của trường mình; mỗi bạn được nhắc tối đa một lần trong 7 ngày; trường không xem CV hay tin nhắn | Đạt | T1; trình duyệt |
 | INT-25 | Sàn thực tập của quản trị dùng số liệu thật | Giới thiệu đơn tới tối đa 5 doanh nghiệp đã xác minh mỗi lần, mỗi nơi một lần; ẩn đơn vi phạm phải có lý do gửi sinh viên; chỉ ra ngành thiếu doanh nghiệp | Đạt | T1; trình duyệt |
+| INT-26 | Nội dung minh họa cho sàn mới, đủ các vai trò | Khách, sinh viên, doanh nghiệp, trường và quản trị đều thấy ví dụ trong khung riêng có nhãn Minh họa và tiền tố `[Mẫu]`; không tạo người dùng, công ty hay đơn trong cơ sở dữ liệu nên không vào số liệu, thông báo, email; không mời, không lưu được; tự ẩn khi có từ 20 đơn thật; gỡ cùng nút Gỡ nội dung mẫu | Đạt | T1 (`internship-samples.integration.test.ts`); trình duyệt |
 
 ## Quyền và dữ liệu nhạy cảm
 

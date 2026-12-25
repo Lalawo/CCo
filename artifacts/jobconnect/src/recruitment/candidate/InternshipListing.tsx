@@ -12,6 +12,7 @@ import { useMyInternships, weeksBetween } from "../internships";
 import { PURPOSE_LABEL, type RequestPurpose } from "../internship-requests";
 import { ListingBody } from "../internship-listing-ui";
 import { useMyListing, useMyListingActions, type ListingInput, type MyListing } from "../internship-listings";
+import { SampleListingCards, SampleSection, useInternshipSamples } from "../internship-samples";
 
 /** Đơn xin thực tập (INT-19): một đơn kèm CV, mọi doanh nghiệp đã xác minh cùng xem và gửi lời mời. */
 export default function InternshipListing() {
@@ -34,8 +35,17 @@ function Content() {
     <div className="mx-auto max-w-4xl">
       <PageTitle title="Đơn xin thực tập" subtitle="Viết một đơn kèm CV. Các doanh nghiệp đã xác minh cùng xem, và doanh nghiệp phù hợp gửi lời mời cho bạn." />
       {showForm ? <ListingForm data={query.data} userId={userId} onDone={() => setEditing(false)} /> : <Published data={query.data} onEdit={() => setEditing(true)} />}
+      {showForm && <Examples major={query.data.defaults.major} />}
     </div>
   );
+}
+
+/** Đơn viết tốt để tham khảo cách viết; ngành gần với sinh viên lên trước. */
+function Examples({ major }: { major: string | null }) {
+  const items = useInternshipSamples().data?.listings ?? [];
+  if (!items.length) return null;
+  const near = (m: string) => Number(!!major && (m.toLowerCase().includes(major.toLowerCase()) || major.toLowerCase().includes(m.toLowerCase())));
+  return <SampleSection title="Tham khảo đơn mẫu" note="Các đơn dưới đây do CareerConnect viết để bạn xem cách nêu mong muốn và kết quả cụ thể. Hãy viết bằng việc bạn đã làm thật, đừng chép lại."><SampleListingCards items={[...items].sort((a, b) => near(b.major) - near(a.major))} limit={4} /></SampleSection>;
 }
 
 function Published({ data, onEdit }: { data: MyListing; onEdit: () => void }) {

@@ -11,6 +11,7 @@ import { PURPOSE_LABEL, REQUEST_STATUS_LABEL, isLive } from "../internship-reque
 import { periodText, scheduleText } from "../internship-request-ui";
 import { ListingBody, MatchReasons, Skills, StudyLine, TierBadge } from "../internship-listing-ui";
 import { placeText, useListing, useListingActions, useListings, type ListingCard, type ListingDetail, type ListingView } from "../internship-listings";
+import { SampleListingCards, SampleSection } from "../internship-samples";
 import { canRecruit, useCompany } from "./company";
 
 const BASE = "/employer/internship-students";
@@ -55,6 +56,7 @@ function Content() {
         <ul className="grid gap-3 lg:grid-cols-2">{list.data.items.map((l) => <Card key={l.publicId} listing={l} companyId={company.companyId} onOpen={() => navigate(`${BASE}?don=${l.publicId}`)} />)}</ul>
         {list.data.total > list.data.pageSize && <div className="mt-4 flex items-center justify-center gap-3 text-sm"><Button size="sm" variant="outline" disabled={filter.page === 1} onClick={() => setFilter({ ...filter, page: filter.page - 1 })}>Trang trước</Button><span>Trang {filter.page} / {Math.ceil(list.data.total / list.data.pageSize)}</span><Button size="sm" variant="outline" disabled={filter.page * list.data.pageSize >= list.data.total} onClick={() => setFilter({ ...filter, page: filter.page + 1 })}>Trang sau</Button></div>}
       </>}
+      {!!list.data?.samples.length && <SampleSection title="Đơn minh họa" note="Các đơn này do CareerConnect viết để minh họa, đơn gần nhu cầu công ty bạn đã khai lên trước. Không phải sinh viên thật, không mời được và không tính vào số đơn phía trên."><SampleListingCards key={current} items={list.data.samples} /></SampleSection>}
       <Sheet open={!!openId} onOpenChange={(open) => !open && navigate(BASE, { replace: true })}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">{openId && <Detail key={openId} publicId={openId} />}</SheetContent>
       </Sheet>

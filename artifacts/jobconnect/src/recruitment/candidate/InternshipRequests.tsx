@@ -15,6 +15,7 @@ import {
   type HostCompany, type MyRequests, type RequestDetail, type RequestInput, type RequestPurpose,
 } from "../internship-requests";
 import { Conversation, Facts, OfferFacts, RequestBadge, ResumeSnapshot, periodText, scheduleText } from "../internship-request-ui";
+import { SampleConversation, SampleHosts, useInternshipSamples } from "../internship-samples";
 
 const BASE = "/student/internship-requests";
 
@@ -66,6 +67,8 @@ function Finder({ data, onPick }: { data: MyRequests; onPick: (c: HostCompany) =
   const list = useHostCompanies(filter);
   const live = new Map(data.items.filter((i) => isLive(i.status)).map((i) => [i.companyId, i]));
   const suggestion = data.defaults.major;
+  const samples = useInternshipSamples().data;
+  const filtered = !!(filter.q || filter.province || filter.industry);
   return (
     <div>
       <form className="mb-4 grid gap-3 rounded-2xl border border-[#e6e8ed] bg-white p-4 sm:grid-cols-[1fr_180px_200px_auto]" onSubmit={(e) => { e.preventDefault(); setFilter({ ...filter, q: draft.trim(), page: 1 }); }}>
@@ -107,12 +110,13 @@ function Finder({ data, onPick }: { data: MyRequests; onPick: (c: HostCompany) =
         </ul>
         {list.data.total > list.data.pageSize && <div className="mt-4 flex items-center justify-center gap-3 text-sm"><Button size="sm" variant="outline" disabled={filter.page === 1} onClick={() => setFilter({ ...filter, page: filter.page - 1 })}>Trang trước</Button><span>Trang {filter.page} / {Math.ceil(list.data.total / list.data.pageSize)}</span><Button size="sm" variant="outline" disabled={filter.page * list.data.pageSize >= list.data.total} onClick={() => setFilter({ ...filter, page: filter.page + 1 })}>Trang sau</Button></div>}
       </>}
+      {samples && !filtered && filter.page === 1 && <SampleHosts hosts={samples.hosts} />}
     </div>
   );
 }
 
 function SentList({ data }: { data: MyRequests }) {
-  if (!data.items.length) return <Empty title="Bạn chưa gửi đề nghị nào" action={<Button asChild size="sm"><Link href={`${BASE}?muc=tim`}>Tìm doanh nghiệp</Link></Button>} />;
+  if (!data.items.length) return <><Empty title="Bạn chưa có đề nghị hay lời mời nào" action={<Button asChild size="sm"><Link href={`${BASE}?muc=tim`}>Tìm doanh nghiệp</Link></Button>} /><SampleConversation me="student" /></>;
   return (
     <>
       <p className="mb-3 text-sm text-[#667085]">Đang chờ trả lời hoặc đang trao đổi: {data.live}/{data.maxLive}. Nên gửi vài nơi cùng lúc, đừng chờ một nơi.</p>

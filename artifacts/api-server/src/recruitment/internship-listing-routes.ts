@@ -20,7 +20,9 @@ import { requireSchoolAccess } from "./access";
 import { HttpError, parse, plainText, rateLimit, uuidParam } from "./http";
 import { getOrCreateProfile, requireCompanyRole, userOf, type createAuth } from "./identity";
 import { maskContact, maskResume, matchListing, norm, type CompanyDemand, type PostingDemand } from "./internship-listing-match";
+import { GRACE_DAYS } from "./internship-listing-rules";
 import { canReceive, companyLink, mailCompany, mailProfile, studentLink } from "./internship-request-routes";
+import { allSamples, samplesFor } from "./internship-samples";
 import { notifyCompany, notifyProfile, studentOf, today, weeksBetween } from "./internship-routes";
 
 const L = internshipListingsTable;
@@ -29,8 +31,6 @@ const Q = internshipRequestsTable;
 const C = companiesTable;
 const R = internshipRegistrationsTable;
 const DAY = 86_400_000;
-/** A listing stays up a little after its start date: plans slip, but a stale one wastes the company's time. */
-const GRACE_DAYS = 14;
 const MAX_PENDING_INVITES = 30;
 const INVITE_DAYS = 14;
 const PAGE = 20;
@@ -139,6 +139,9 @@ export async function expireInvitations(): Promise<number> {
 // ── Công khai ────────────────────────────────────────────────────────────────
 export function internshipListingPublicRoutes(): Router {
   const router = Router();
+  /** INT-26: fictional content that shows each party what the exchange is for. Empty once an admin removes it. */
+  router.get("/internship-listings/samples", async (_req, res) => { res.json(await allSamples()); });
+
   /** No name, school, CV or id: enough for a company to see that fitting students are here, not enough to identify one. */
   router.get("/internship-listings/preview", async (req, res) => {
     const { q } = parse(z.object({ q: z.string().trim().max(80).optional() }), req.query);
@@ -294,7 +297,9 @@ export function internshipListingEmployerRoutes(auth: ReturnType<typeof createAu
     const list = query.view === "match" ? fitting.sort((a, b) => Number(introduced.has(b.id)) - Number(introduced.has(a.id)) || b.match.points - a.match.points || b.publishedAt.getTime() - a.publishedAt.getTime()) : found;
     const page = list.slice((query.page - 1) * PAGE, query.page * PAGE);
     const marks = await relation(companyId, page.map((l) => l.id));
+    const samples = query.view === "saved" || query.page > 1 ? [] : await samplesFor(demand!, { q: query.q, provinceId: query.provinceId, purpose: query.purpose });
     res.json({
+      samples: samples.map(({ provinceIds: _p, ...l }) => l),
       page: query.page, pageSize: PAGE, total: list.length, counts: { match: fitting.length, all: found.length },
       needs: { majors: [...new Set([...demand!.majors, ...demand!.postings.flatMap((p) => p.majors)])], postings: demand!.postings.length },
       items: page.map(({ id, provinceIds: _p, ...l }) => ({ ...l, ...marks.get(id)! })),

@@ -9,6 +9,7 @@ import { SCHEDULE_LABEL } from "./internships";
 import { PURPOSE_LABEL } from "./internship-requests";
 import { Skills } from "./internship-listing-ui";
 import { placeText, useListingPreview } from "./internship-listings";
+import { SampleListingCards, SampleSection, useInternshipSamples } from "./internship-samples";
 
 /** Trang công khai cho doanh nghiệp (INT-22): tóm tắt ẩn danh của những sinh viên đã cho phép hiện. */
 export default function StudentsForInternship() {
@@ -16,6 +17,7 @@ export default function StudentsForInternship() {
   const [q, setQ] = useState("");
   const list = useListingPreview(q || undefined);
   const data = list.data;
+  const samples = useInternshipSamples().data?.listings ?? [];
   const search = (value: string) => { setDraft(value); setQ(value); };
   return (
     <PublicLayout>
@@ -47,6 +49,7 @@ export default function StudentsForInternship() {
             ))}</ul>
           )}
         </div>
+        {samples.length > 0 && !q && <SampleSection title="Một đơn xin thực tập gồm những gì" note="Các đơn dưới đây do CareerConnect viết để doanh nghiệp hình dung nội dung sẽ nhận được. Đây không phải sinh viên thật và không nhận lời mời."><SampleListingCards items={samples} /></SampleSection>}
         <section className="mt-10 rounded-2xl border border-[#f3c4d1] bg-[#fdf0f3] p-6">
           <h2 className="font-display text-xl font-bold text-[#141d2f]">Mời sinh viên trong ba bước</h2>
           <ol className="mt-3 grid gap-4 text-sm text-[#344054] sm:grid-cols-3">
