@@ -10,8 +10,10 @@ import { formatDay } from "@/recruitment/internships";
 import { PURPOSE_LABEL, REQUEST_STATUS_LABEL } from "@/recruitment/internship-requests";
 import { periodText } from "@/recruitment/internship-request-ui";
 import { ListingBody, MatchReasons, StudyLine, TierBadge } from "@/recruitment/internship-listing-ui";
+import { SampleGaps, SampleListingCards, SampleSection, SampleTerms, useInternshipSamples } from "@/recruitment/internship-samples";
 import { placeText, useExchangeActions, useExchangeDetail, useExchangeListings, useExchangeSummary, type AdminListing, type AdminListingView, type ExchangeSummary } from "@/recruitment/internship-listings";
 
+const SAMPLE_NOTE = "Nội dung dưới đây do CareerConnect viết để minh họa, không tính vào các con số phía trên và không giới thiệu cho doanh nghiệp được. Gỡ ở trang Duyệt nội dung tuyển dụng.";
 type Tab = "listings" | "gaps" | "terms";
 const TERM_STATUS: Record<string, string> = { open: "Đang nhận đăng ký", closed: "Đã khóa đăng ký", grading: "Đang chấm điểm" };
 
@@ -19,6 +21,7 @@ const TERM_STATUS: Record<string, string> = { open: "Đang nhận đăng ký", c
 export default function InternshipExchange() {
   const [tab, setTab] = useState<Tab>("listings");
   const summary = useExchangeSummary();
+  const samples = useInternshipSamples().data;
   return (
     <SuperAdminLayout>
       <div className="mx-auto max-w-6xl">
@@ -28,6 +31,8 @@ export default function InternshipExchange() {
           {([["listings", "Đơn sinh viên"], ["gaps", "Ngành thiếu chỗ"], ["terms", "Đợt của các trường"]] as [Tab, string][]).map(([k, label]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${tab === k ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#667085]"}`}>{label}</button>)}
         </div>
         {tab === "listings" ? <Listings /> : summary.data && (tab === "gaps" ? <Gaps rows={summary.data.majors} /> : <Terms rows={summary.data.terms} />)}
+        {tab === "gaps" && !!samples?.gaps.length && !summary.data?.majors.length && <SampleSection title="Bảng này khi có đơn" note={SAMPLE_NOTE}><SampleGaps rows={samples.gaps} /></SampleSection>}
+        {tab === "terms" && samples?.school && !summary.data?.terms.length && <SampleSection title="Bảng này khi có đợt" note={SAMPLE_NOTE}><SampleTerms school={samples.school} /></SampleSection>}
       </div>
     </SuperAdminLayout>
   );
@@ -50,6 +55,7 @@ function Listings() {
   const [filter, setFilter] = useState<{ q: string; status: AdminListingView; page: number }>({ q: "", status: "open", page: 1 });
   const [open, setOpen] = useState<AdminListing | null>(null);
   const list = useExchangeListings({ ...filter, q: filter.q || undefined });
+  const samples = useInternshipSamples().data?.listings ?? [];
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -71,6 +77,7 @@ function Listings() {
         ))}</ul>
         {list.data.total > list.data.pageSize && <div className="mt-4 flex items-center justify-center gap-3 text-sm"><Button size="sm" variant="outline" disabled={filter.page === 1} onClick={() => setFilter({ ...filter, page: filter.page - 1 })}>Trang trước</Button><span>Trang {filter.page} / {Math.ceil(list.data.total / list.data.pageSize)}</span><Button size="sm" variant="outline" disabled={filter.page * list.data.pageSize >= list.data.total} onClick={() => setFilter({ ...filter, page: filter.page + 1 })}>Trang sau</Button></div>}
       </>}
+      {samples.length > 0 && filter.status === "open" && !filter.q && filter.page === 1 && <SampleSection title="Đơn minh họa" note={SAMPLE_NOTE}><SampleListingCards items={samples} footer={(l) => <p className="mt-2 text-sm text-[#344054]">{l.views} doanh nghiệp xem · {l.invitations} lời mời · tự gửi {l.requests} đề nghị</p>} /></SampleSection>}
       <Sheet open={!!open} onOpenChange={(v) => !v && setOpen(null)}><SheetContent className="w-full overflow-y-auto sm:max-w-2xl">{open && <Detail listing={open} onClose={() => setOpen(null)} />}</SheetContent></Sheet>
     </div>
   );

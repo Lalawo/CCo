@@ -7,6 +7,7 @@ import { enqueueMatch } from "./match-push";
 import { matchMetrics } from "./match-metrics";
 import { notSamplePosting } from "./job-search";
 import { socialAdminRoutes } from "./social-routes";
+import { samplesOn } from "./internship-samples";
 import { HttpError, idParam, parse, uuidParam } from "./http";
 
 /**
@@ -42,7 +43,7 @@ export function adminRecruitmentRoutes(): Router {
     const { rows: [row] } = await db.execute<{ companies: number; postings: number } & Record<string, unknown>>(sql`select
       (select count(*)::int from companies where is_sample and status <> 'inactive') as companies,
       (select count(*)::int from job_postings p join companies c on c.id = p.company_id where c.is_sample and p.status = 'published' and p.deleted_at is null) as postings`);
-    res.json(row);
+    res.json({ ...row, internshipSamples: await samplesOn() });
   });
   router.post("/sample-data/remove", async (_req, res) => {
     const { rows: [row] } = await db.execute<{ companies: number; postings: number } & Record<string, unknown>>(sql`

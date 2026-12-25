@@ -12,6 +12,7 @@ import {
   type CompanyRequestDetail, type CompanyRequestView, type Intake, type RequestOffer,
 } from "../internship-requests";
 import { Conversation, Facts, OfferFacts, RequestBadge, ResumeSnapshot, periodText, scheduleText } from "../internship-request-ui";
+import { SampleConversation } from "../internship-samples";
 import { canRecruit, useCompany } from "./company";
 
 const VIEWS: [CompanyRequestView, string][] = [["open", "Chờ trả lời"], ["invited", "Đã mời"], ["accepted", "Đã nhận"], ["closed", "Đã đóng"]];
@@ -48,6 +49,7 @@ export function CompanyInternshipRequests() {
           </button></li>
         ))}</ul>
       )}
+      {list.data && !Object.values(list.data.counts).some(Boolean) && <SampleConversation me="company" />}
       <Sheet open={editing} onOpenChange={setEditing}><SheetContent className="w-full overflow-y-auto sm:max-w-lg">{editing && intake.data && <IntakeForm companyId={company.companyId} value={intake.data} onDone={() => setEditing(false)} />}</SheetContent></Sheet>
     </div>
   );

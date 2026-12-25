@@ -79,6 +79,7 @@ Build từ mã nguồn cần khoảng 1,1 GB RAM và 1 đến 2 GB đĩa tạm (
 Cơ sở dữ liệu mới chưa có doanh nghiệp, trường hay tin đăng nên trang chủ hiện các con số 0. Có hai cách để có nội dung:
 
 - **Tin mẫu khi mới ra mắt.** Lần triển khai đầu tiên tự nạp 30 doanh nghiệp giả định và 121 tin (109 việc làm, 12 thực tập), tên công ty có tiền tố `[Mẫu]`. Các tin này không nhận hồ sơ, không tính vào số liệu trang chủ và tự hết hạn sau 90 ngày. Gỡ sớm hơn ở trang quản trị "Duyệt tin, đánh giá, lương", hoặc chạy `psql "$DATABASE_URL" -f deploy/remove-sample-data.sql`. Không muốn nạp thì đặt `SEED_SAMPLE_DATA=off` trước khi triển khai.
+- **Nội dung minh họa của sàn thực tập.** Lần triển khai đầu tiên có tính năng này tự bật 22 đơn sinh viên kèm CV, 10 doanh nghiệp, một cuộc trao đổi và một đợt của trường, đều mang nhãn Minh họa và nằm riêng khỏi dữ liệu thật. Nội dung ở `artifacts/api-server/src/recruitment/internship-samples.ts`, không ghi vào bảng người dùng hay bảng đơn. Tự ẩn khi sàn có từ 20 đơn thật; gỡ sớm hơn bằng cùng nút và cùng tệp SQL ở mục trên (gỡ một lần cho cả hai). `SEED_SAMPLE_DATA=off` cũng bỏ qua phần này.
 - **Nhập dữ liệu thật.** Đăng ký tài khoản, tạo hồ sơ doanh nghiệp tại `/employer`, rồi đăng tin tại `/employer/jobs/create`. Tin của doanh nghiệp chưa được xác minh sẽ chờ quản trị viên duyệt.
 
 ## 8. Cập nhật phiên bản

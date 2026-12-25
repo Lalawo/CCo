@@ -23,8 +23,10 @@ type CardFacts = {
 };
 export type ListingCard = CardFacts & { match: ListingMatch; viewed: boolean; saved: boolean; introduced: boolean; request: { publicId: string; status: RequestStatus } | null };
 export type ListingDetail = ListingCard & { strengths: string; portfolioUrl: string | null; resume: { title: string; data: Record<string, unknown> }; gpa: string | null };
+/** Đơn minh họa (INT-26): đủ nội dung ngay trong danh sách, không có thao tác nào phía máy chủ. */
+export type SampleListing = CardFacts & { strengths: string; portfolioUrl: null; resume: { title: string; data: Record<string, unknown> }; views: number; invitations: number; requests: number };
 export type ListingView = "match" | "all" | "saved";
-export type ListingSearch = { items: ListingCard[]; total: number; page: number; pageSize: number; counts: { match: number; all: number }; needs: { majors: string[]; postings: number } };
+export type ListingSearch = { items: ListingCard[]; samples: (SampleListing & { match: ListingMatch })[]; total: number; page: number; pageSize: number; counts: { match: number; all: number }; needs: { majors: string[]; postings: number } };
 export type InviteInput = { position: string; stipendVnd: number | null; workAddress: string | null; message: string };
 export type ListingPreview = {
   total: number; companies: number; majors: { major: string; n: number }[];

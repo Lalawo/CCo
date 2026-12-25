@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useSchoolAdminSchool } from "@/hooks/use-school-admin-school";
 import { Empty, ErrorNote, PageTitle, Spinner } from "@/recruitment/shared";
 import { useSchoolInternshipActions, useSchoolPlacements, useSchoolTerms, type PlacementView, type SchoolPlacement } from "@/recruitment/internships";
+import { SampleSchool } from "@/recruitment/internship-samples";
 import { useRemindUnplaced, useUnplaced } from "@/recruitment/internship-listings";
 import { ROUTE_LABEL, formatDay } from "@/recruitment/internships";
 import { ConfirmationLinkNote, ReasonPrompt, SchoolPlacementCard, TabBar, TermFilter, useQueryParam } from "./internship-shared";
@@ -58,6 +59,7 @@ function Content() {
       ) : (
         <ul className="space-y-3">{placements.data.items.map((p) => <Row key={p.publicId} schoolId={schoolId} placement={p} onLink={setLink} />)}</ul>
       )}
+      {terms.data?.length === 0 && <SampleSchool />}
     </div>
   );
 }

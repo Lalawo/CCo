@@ -389,11 +389,11 @@ export async function adminApi<T>(path: string, body?: unknown): Promise<T> {
 }
 export const useMatchMetrics = (days: number) => useQuery({ queryKey: ["v2", "match-metrics", days], queryFn: () => adminApi<MatchMetrics>(`/matching?days=${days}`), retry: false });
 export const useModerationQueue = () => useQuery({ queryKey: ["v2", "moderation"], queryFn: () => adminApi<ModerationQueue>("/moderation"), retry: false });
-export type SampleData = { companies: number; postings: number };
+export type SampleData = { companies: number; postings: number; internshipSamples: boolean };
 export const useSampleData = () => useQuery({ queryKey: ["v2", "sample-data"], queryFn: () => adminApi<SampleData>("/sample-data"), retry: false });
 export function useRemoveSampleData() {
   const client = useQueryClient();
-  return useMutation({ mutationFn: () => adminApi<SampleData>("/sample-data/remove", {}), onSuccess: () => client.invalidateQueries() });
+  return useMutation({ mutationFn: () => adminApi<Omit<SampleData, "internshipSamples">>("/sample-data/remove", {}), onSuccess: () => client.invalidateQueries() });
 }
 export function useModerationActions() {
   const invalidate = useInvalidate();

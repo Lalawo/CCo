@@ -41,5 +41,11 @@ if [ "${SEED_SAMPLE_DATA:-on}" != "off" ]; then
     q -f "$(dirname "$0")/sample-data.sql"
     q -c "insert into cc_schema_migrations (name) values ('sample-postings-1')"
   fi
+  seeded=$(q -Atc "select count(*) from cc_schema_migrations where name = 'sample-internships-1'")
+  if [ "$seeded" = "0" ]; then
+    echo "migrate: turning on sample internship content"
+    q -f "$(dirname "$0")/sample-internships.sql"
+    q -c "insert into cc_schema_migrations (name) values ('sample-internships-1')"
+  fi
 fi
 echo "migrate: database is up to date"
