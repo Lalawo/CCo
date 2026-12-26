@@ -1,0 +1,148 @@
+/** Types, labels and requests of the recruitment reports. Field names are the KPI codes of specs/10-thong-ke-tuyen-dung.md. */
+import { useAuth } from "@clerk/react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError, toQuery } from "../api";
+
+export type Counts = Record<
+  "impressions" | "unique_viewers" | "total_views" | "clicks" | "saved_count" | "shared_count" | "apply_clicks" | "total_applications" | "unique_applicants"
+  | "valid_applications" | "rejected_applications" | "viewed_applications" | "contacted_candidates" | "shortlisted" | "interview_invited" | "interview_confirmed"
+  | "interview_attended" | "interview_passed" | "interview_failed" | "offers_sent" | "offers_accepted" | "offers_declined" | "hired" | "started"
+  | "probation_passed" | "probation_failed" | "withdrawn", number>;
+export type RateKey = "view_to_apply_rate" | "impression_ctr" | "apply_completion_rate" | "valid_cv_rate" | "shortlist_rate" | "interview_rate" | "interview_pass_rate"
+  | "offer_rate" | "offer_acceptance_rate" | "hire_rate" | "joining_rate" | "probation_success_rate";
+export type Rates = Record<RateKey, number | null>;
+export type Span = { from: string; to: string };
+export type Head = { period: Span; basis: "period" | "cohort"; tracking: { since: string | null; complete: boolean } };
+export type Current = Record<"total_jobs" | "active_jobs" | "pending_jobs" | "expired_jobs" | "closed_jobs" | "paused_jobs" | "rejected_jobs" | "draft_jobs", number> & { applications_by_status: Record<string, number> };
+export type SeriesPoint = { bucket: string } & Pick<Counts, "impressions" | "total_views" | "unique_viewers" | "total_applications" | "interview_attended" | "hired">;
+export type Overview = Head & { previous_period: Span; overview: Counts; previous: Counts; conversion: Rates; current: Current; series: { unit: "day" | "month"; points: SeriesPoint[] } };
+/** Shares are against the first step: readers of the postings, or whoever enters a school's funnel. */
+export type FunnelStep = { step: string; count: number; percent_of_viewers?: number | null; percent_of_first?: number | null; percent_of_previous: number | null; drop_off_rate: number | null };
+export type Withdrawal = { stage: string; reached: number; withdrawn: number; candidate_drop_off_rate: number | null };
+export type Funnel = Head & { steps: FunnelStep[]; withdrawals: Withdrawal[] };
+export type Conversion = Head & { previous_period: Span; conversion: Rates; previous: Rates; by_month: { month: string; metrics: Counts; conversion: Rates }[] };
+export type SourceRow = { source: string; metrics: Counts; conversion: Rates };
+export type JobRow = {
+  job_id: string; title: string; slug: string; kind: string; status: string; headcount: number | null; published_at: string | null; expires_at: string | null; company_id: number | null;
+  owner_name: string | null; department: string | null; featured: boolean; metrics: Counts; conversion: Rates; fulfillment_rate: number | null;
+};
+export type Efficiency = Record<"average_time_to_hire" | "average_time_to_fill" | "total_cost" | "cost_per_application" | "cost_per_valid_application" | "cost_per_interview" | "cost_per_hire"
+  | "applications_per_job" | "hired_per_job" | "job_fulfillment_rate", number | null> & { jobs_filled: number; jobs_in_period: number };
+export type LogItem = { event_id: string; event_name: string; created_at: string; source: string; device: string; inferred: boolean; job_id: string; job_title: string; application_id: string | null; candidate_name: string | null; signed_in: boolean };
+export type Cost = { id: number; category: string; amount: number; spent_on: string; note: string | null; job_id: string | null; job_title: string | null };
+export type CompanyRow = { company_id: number; name: string; status: string; province: string | null; registered: boolean; active_jobs: number; metrics: Counts; conversion: Rates };
+export type CompanyKpis = Record<"total_companies" | "registered_companies" | "new_companies" | "active_companies" | "inactive_companies" | "verified_companies" | "unverified_companies", number>
+  & Record<"paid_companies" | "free_companies" | "renewed_companies" | "churned_companies", number | null>;
+export type JobKpis = {
+  current: Record<"total_jobs" | "published_jobs" | "pending_jobs" | "featured_jobs", number> & { average_jobs_per_company: number | null };
+  period: Record<"new_jobs" | "approved_jobs" | "rejected_jobs" | "expired_jobs" | "closed_jobs", number> & { reported_jobs: number | null };
+};
+export type AdminOverview = Overview & { companies: CompanyKpis; jobs: JobKpis; candidates: Record<"total_candidates" | "new_candidates" | "active_candidates", number> };
+
+export const RATE_INFO: Record<RateKey, [label: string, formula: string]> = {
+  view_to_apply_rate: ["Xem tin → ứng tuyển", "người ứng tuyển ÷ người xem"],
+  impression_ctr: ["Hiển thị → click", "lượt click ÷ lượt hiển thị"],
+  apply_completion_rate: ["Hoàn tất ứng tuyển", "hồ sơ gửi thành công ÷ lượt bấm ứng tuyển"],
+  valid_cv_rate: ["CV đạt yêu cầu", "CV đạt ÷ hồ sơ ứng tuyển"],
+  shortlist_rate: ["Qua vòng lọc", "qua lọc ÷ hồ sơ ứng tuyển"],
+  interview_rate: ["Tham gia phỏng vấn", "đã phỏng vấn ÷ hồ sơ ứng tuyển"],
+  interview_pass_rate: ["Đạt phỏng vấn", "đạt ÷ đã phỏng vấn"],
+  offer_rate: ["Gửi offer", "offer đã gửi ÷ đã phỏng vấn"],
+  offer_acceptance_rate: ["Chấp nhận offer", "offer được nhận ÷ offer đã gửi"],
+  hire_rate: ["Tuyển thành công", "được tuyển ÷ hồ sơ ứng tuyển"],
+  joining_rate: ["Đi làm thực tế", "đã đi làm ÷ offer được nhận"],
+  probation_success_rate: ["Hoàn thành thử việc", "đạt thử việc ÷ đã kết thúc thử việc"],
+};
+export const STEP_LABEL: Record<string, string> = {
+  viewers: "Người xem tin", applicants: "Người ứng tuyển", valid: "CV đạt yêu cầu", shortlisted: "Qua vòng lọc", interview_invited: "Được mời phỏng vấn",
+  interview_attended: "Đã phỏng vấn", offers_sent: "Nhận offer", offers_accepted: "Chấp nhận offer", hired: "Được tuyển", started: "Đã đi làm",
+};
+export const SOURCE_LABEL: Record<string, string> = {
+  website: "Website C-Co", facebook: "Facebook", google: "Google", zalo: "Zalo", tiktok: "TikTok", linkedin: "LinkedIn", email: "Email", other: "Nguồn khác", unknown: "Chưa xác định",
+};
+export const EVENT_NAME: Record<string, string> = {
+  job_impression: "Tin được hiển thị", job_view: "Xem tin", job_click: "Click vào tin", job_save: "Lưu tin", job_share: "Chia sẻ tin", apply_click: "Bấm ứng tuyển",
+  application_submitted: "Nộp hồ sơ", application_viewed: "Nhà tuyển dụng xem hồ sơ", candidate_contacted: "Đã liên hệ ứng viên", application_validated: "CV đạt yêu cầu",
+  application_rejected: "Từ chối hồ sơ", application_shortlisted: "Qua vòng lọc", interview_invited: "Mời phỏng vấn", interview_confirmed: "Xác nhận phỏng vấn",
+  interview_attended: "Tham gia phỏng vấn", interview_passed: "Đạt phỏng vấn", interview_failed: "Trượt phỏng vấn", offer_sent: "Gửi offer", offer_accepted: "Chấp nhận offer",
+  offer_declined: "Từ chối offer", candidate_hired: "Được tuyển", candidate_started: "Đã đi làm", probation_passed: "Đạt thử việc", probation_failed: "Không đạt thử việc", application_withdrawn: "Ứng viên rút hồ sơ",
+};
+export const COST_LABEL: Record<string, string> = { posting: "Phí đăng tin", advertising: "Quảng cáo", agency: "Dịch vụ tuyển dụng", event: "Sự kiện, ngày hội", referral: "Thưởng giới thiệu", other: "Khác" };
+
+export const num = (n: number | null | undefined) => (n == null ? "–" : n.toLocaleString("vi-VN"));
+export const pct = (n: number | null | undefined) => (n == null ? "–" : `${n.toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%`);
+export const vnd = (n: number | null | undefined) => (n == null ? "–" : `${n.toLocaleString("vi-VN")} đ`);
+export const day = (iso: string) => iso.split("-").reverse().join("/");
+
+// ── Kỳ thống kê, theo lịch Việt Nam ──
+const shift = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+export const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+const monthStart = (iso: string, offset = 0) => new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 10);
+export const PRESETS: [key: string, label: string][] = [["month", "Tháng này"], ["last_month", "Tháng trước"], ["30d", "30 ngày qua"], ["quarter", "Quý này"], ["last_quarter", "Quý trước"], ["year", "Năm nay"], ["custom", "Tùy chọn ngày"]];
+export function presetSpan(key: string, now = today()): Span {
+  const quarter = monthStart(now, -((Number(now.slice(5, 7)) - 1) % 3));
+  switch (key) {
+    case "last_month": return { from: monthStart(now, -1), to: shift(monthStart(now), -1) };
+    case "30d": return { from: shift(now, -29), to: now };
+    case "quarter": return { from: quarter, to: now };
+    case "last_quarter": return { from: monthStart(quarter, -3), to: shift(quarter, -1) };
+    case "year": return { from: `${now.slice(0, 4)}-01-01`, to: now };
+    default: return { from: monthStart(now), to: now };
+  }
+}
+
+// ── Requests ──
+/** `root` is /company/analytics, /admin/analytics or /admin/analytics/company/:id; the server checks the right to each. */
+export type Source = { root: string; companyId?: number; schoolId?: number; jobId?: string };
+export type Filters = Span & { job_id?: string; department_id?: string; source?: string; basis?: string };
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api`;
+export async function call<T>(path: string, init?: { method: string; body?: unknown }): Promise<T> {
+  const response = await fetch(`${base}${path}`, {
+    method: init?.method ?? "GET", credentials: "same-origin", headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" }, body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  if (!response.ok) throw new ApiError(response.status, (await response.json().catch(() => ({}))).error || `Yêu cầu thất bại (${response.status})`);
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+export function useReport<T>(source: Source, name: string, filters: Partial<Filters> & Record<string, string | number | undefined>, enabled = true) {
+  const { userId } = useAuth();
+  const path = `${source.root}/${name}${toQuery({ ...filters, ...(source.jobId ? { job_id: source.jobId } : {}), company_id: source.companyId, school_id: source.schoolId })}`;
+  // The figures of the previous filter stay on screen, dimmed, while the new ones load.
+  return useQuery({ queryKey: ["analytics", path, userId ?? null], queryFn: () => call<T>(path), placeholderData: keepPreviousData, retry: false, enabled });
+}
+export function useCostActions(source: Source) {
+  const client = useQueryClient();
+  const query = toQuery({ company_id: source.companyId });
+  const onSuccess = () => client.invalidateQueries({ queryKey: ["analytics"] });
+  return {
+    add: useMutation({ mutationFn: (body: { job_id: string | null; category: string; amount: number; spent_on: string; note: string | null }) => call(`${source.root}/costs${query}`, { method: "POST", body }), onSuccess }),
+    remove: useMutation({ mutationFn: (id: number) => call(`${source.root}/costs/${id}${query}`, { method: "DELETE" }), onSuccess }),
+  };
+}
+
+/** Excel workbook of what the report shows; one sheet per table. A missing figure is an empty cell. */
+export async function exportWorkbook(name: string, sheets: { name: string; columns: string[]; rows: (string | number | null)[][] }[]) {
+  const { default: ExcelJS } = await import("exceljs");
+  const book = new ExcelJS.Workbook();
+  for (const sheet of sheets) {
+    const page = book.addWorksheet(sheet.name, { views: [{ state: "frozen", ySplit: 1 }] });
+    page.addRow(sheet.columns).font = { bold: true };
+    // Text from postings could start with "=", so it is written as text, never as a formula.
+    sheet.rows.forEach((row) => page.addRow(row));
+    page.columns.forEach((column, i) => { column.width = i === 0 ? 42 : 18; });
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  link.download = `${name}.xlsx`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+const JOB_COLUMNS: [string, (j: JobRow) => string | number | null][] = [
+  ["Tin tuyển dụng", (j) => j.title], ["Đơn vị", (j) => j.owner_name], ["Phòng ban", (j) => j.department], ["Số lượng tuyển", (j) => j.headcount],
+  ["Lượt hiển thị", (j) => j.metrics.impressions], ["Người xem", (j) => j.metrics.unique_viewers], ["Lượt xem", (j) => j.metrics.total_views], ["Click", (j) => j.metrics.clicks],
+  ["Lưu tin", (j) => j.metrics.saved_count], ["Chia sẻ", (j) => j.metrics.shared_count], ["Bấm ứng tuyển", (j) => j.metrics.apply_clicks],
+  ["Hồ sơ", (j) => j.metrics.total_applications], ["CV đạt", (j) => j.metrics.valid_applications], ["CV loại", (j) => j.metrics.rejected_applications], ["Qua lọc", (j) => j.metrics.shortlisted],
+  ["Mời phỏng vấn", (j) => j.metrics.interview_invited], ["Đã phỏng vấn", (j) => j.metrics.interview_attended], ["Đạt phỏng vấn", (j) => j.metrics.interview_passed],
+  ["Offer đã gửi", (j) => j.metrics.offers_sent], ["Nhận offer", (j) => j.metrics.offers_accepted], ["Được tuyển", (j) => j.metrics.hired], ["Đã đi làm", (j) => j.metrics.started],
+  ["Xem → ứng tuyển (%)", (j) => j.conversion.view_to_apply_rate], ["Tuyển thành công (%)", (j) => j.conversion.hire_rate], ["Đáp ứng nhu cầu (%)", (j) => j.fulfillment_rate],
+];
+export const jobSheet = (jobs: JobRow[]) => ({ name: "Theo tin", columns: JOB_COLUMNS.map(([label]) => label), rows: jobs.map((j) => JOB_COLUMNS.map(([, value]) => value(j))) });

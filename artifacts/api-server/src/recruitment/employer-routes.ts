@@ -5,13 +5,14 @@ import {
   db, usersTable, companiesTable, companyMembershipsTable, jobPostingsTable, jobPostingSkillsTable, skillsTable,
   jobApplicationsTable, applicationEventsTable, interviewsTable, candidateProfilesTable, candidateSkillsTable,
   candidateExperiencesTable, candidateEducationsTable, profileViewsTable, provincesTable, jobIndustriesTable,
-  APPLICATION_STAGES, BENEFIT_CODES, COMPANY_ROLES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS, JOB_KINDS, JOB_LEVELS, WORK_MODES,
+  companyDepartmentsTable, APPLICATION_STAGES, APPLICATION_STATUSES, BENEFIT_CODES, COMPANY_ROLES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS, JOB_KINDS, JOB_LEVELS, WORK_MODES,
 } from "@workspace/db";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { imageAddress } from "./image-routes";
 import { requireCompanyRole, userOf, type createAuth } from "./identity";
 import { notify } from "./me-routes";
 import { notifyFollowers, requirePostingAccess } from "./access";
+import { vietnamToday } from "./analytics-kpi";
 import { insertPostingSkills } from "./skills";
 import { recommendProfiles } from "./match-data";
 import { enqueueMatch } from "./match-push";
@@ -36,6 +37,8 @@ export const postingBody = z.object({
   jobFunctionId: z.number().int().positive().nullable().optional(),
   provinceId: z.number().int().positive().nullable().optional(),
   address: text(300).nullable().optional(),
+  /** Phòng ban, created on first use; reports can be filtered by it. Companies only. */
+  department: text(80).nullable().optional(),
   level: z.enum(JOB_LEVELS).nullable().optional(),
   employmentType: z.enum(EMPLOYMENT_TYPES).default("full_time"),
   workMode: z.enum(WORK_MODES).default("onsite"),
@@ -110,7 +113,7 @@ export function normalizePosting(body: z.infer<typeof postingBody>) {
   if (body.internshipStartDate && body.internshipEndDate && body.internshipEndDate <= body.internshipStartDate) {
     throw new HttpError(400, "Ngày kết thúc thực tập phải sau ngày bắt đầu.");
   }
-  const { skills: _skills, preferredSkills: _preferred, ...rest } = body;
+  const { skills: _skills, preferredSkills: _preferred, department: _department, ...rest } = body;
   return {
     ...rest,
     internshipTrack: body.kind === "internship" ? body.internshipTrack ?? "employment" : null,
@@ -120,6 +123,24 @@ export function normalizePosting(body: z.infer<typeof postingBody>) {
 }
 
 export { resolveSkillIds } from "./skills";
+
+async function departmentIdOf(companyId: number | null, name: string | null | undefined): Promise<number | null> {
+  if (!companyId || !name) return null;
+  const d = companyDepartmentsTable;
+  const find = () => db.select({ id: d.id }).from(d).where(and(eq(d.companyId, companyId), sql`lower(${d.name}) = lower(${name})`));
+  const [found] = await find();
+  if (found) return found.id;
+  await db.insert(d).values({ companyId, name }).onConflictDoNothing();
+  return (await find())[0]?.id ?? null;
+}
+
+/** The stage each detailed status belongs to; the same mapping as cc_status_stage in the database. */
+const STATUS_STAGE: Record<(typeof APPLICATION_STATUSES)[number], (typeof APPLICATION_STAGES)[number]> = {
+  applied: "new", under_review: "screening", qualified: "screening", shortlisted: "screening",
+  interview_invited: "interview", interview_scheduled: "interview", interviewed: "interview", interview_passed: "interview", interview_failed: "rejected",
+  offer_sent: "offer", offer_accepted: "offer", offer_declined: "withdrawn", hired: "hired", started: "hired", probation_passed: "hired", probation_failed: "hired",
+  rejected: "rejected", withdrawn: "withdrawn",
+};
 
 export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
   const router = Router();
@@ -263,9 +284,10 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const values = normalizePosting(body);
     const [today] = await db.select({ n: sql<number>`count(*)::int` }).from(p).where(and(eq(p.companyId, companyId), sql`${p.createdAt} > now() - interval '1 day'`));
     if ((today?.n ?? 0) >= MAX_NEW_POSTINGS_PER_DAY) throw new HttpError(429, `Mỗi doanh nghiệp tạo tối đa ${MAX_NEW_POSTINGS_PER_DAY} tin trong 24 giờ.`);
+    const departmentId = await departmentIdOf(companyId, body.department);
     const created = await db.transaction(async (tx) => {
       const [row] = await tx.insert(p).values({
-        ...values, companyId, createdBy: user.id, status: "draft",
+        ...values, departmentId, companyId, createdBy: user.id, status: "draft",
         slug: `${slugify(body.title) || "tin-tuyen-dung"}-${crypto.randomUUID().slice(0, 8)}`,
       }).returning();
       await insertPostingSkills(tx, row!.id, body.skills, body.preferredSkills);
@@ -279,8 +301,9 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const { posting } = await ownedPosting(res, publicId);
     const skills = await db.select({ id: skillsTable.id, name: skillsTable.name, required: jobPostingSkillsTable.required }).from(jobPostingSkillsTable)
       .innerJoin(skillsTable, eq(skillsTable.id, jobPostingSkillsTable.skillId)).where(eq(jobPostingSkillsTable.jobPostingId, posting.id));
-    const { id: _id, searchVector: _sv, legacyJobId: _l1, legacyInternshipId: _l2, createdBy: _cb, ...rest } = posting;
-    res.json({ ...rest, skills });
+    const { id: _id, searchVector: _sv, legacyJobId: _l1, legacyInternshipId: _l2, createdBy: _cb, departmentId, ...rest } = posting;
+    const departments = posting.companyId ? await db.select({ id: companyDepartmentsTable.id, name: companyDepartmentsTable.name }).from(companyDepartmentsTable).where(eq(companyDepartmentsTable.companyId, posting.companyId)) : [];
+    res.json({ ...rest, department: departments.find((d) => d.id === departmentId)?.name ?? null, skills });
   });
 
   router.put("/job-postings/:publicId", async (req, res) => {
@@ -288,8 +311,10 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const { posting } = await ownedPosting(res, publicId, "RECRUITER");
     const body = parse(postingBody, req.body);
     const values = normalizePosting(body);
+    // An older client that does not send the field leaves the department as it is.
+    const departmentId = body.department === undefined ? posting.departmentId : await departmentIdOf(posting.companyId, body.department);
     await db.transaction(async (tx) => {
-      await tx.update(p).set(values).where(eq(p.id, posting.id));
+      await tx.update(p).set({ ...values, departmentId }).where(eq(p.id, posting.id));
       await tx.delete(jobPostingSkillsTable).where(eq(jobPostingSkillsTable.jobPostingId, posting.id));
       await insertPostingSkills(tx, posting.id, body.skills, body.preferredSkills);
     });
@@ -397,7 +422,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const internship = row.postingKind === "internship" ? await internshipContextForApplication(app.profileId) : null;
     const visibleEducations = internship && !internship.shareGpa ? educations.map((e) => ({ ...e, gpa: null, gpaScale: null })) : educations;
     res.json({
-      publicId: app.publicId, stage: app.stage, rating: app.rating, rejectionReason: app.rejectionReason, coverLetter: app.coverLetter,
+      publicId: app.publicId, stage: app.stage, status: app.status, contactedAt: app.contactedAt, channel: app.channel, rating: app.rating, rejectionReason: app.rejectionReason, coverLetter: app.coverLetter,
       resumeSnapshot: app.resumeSnapshot, appliedAt: app.appliedAt, postingTitle: row.postingTitle, postingPublicId: row.postingPublicId,
       candidate, skills, experiences, educations: visibleEducations, events, interviews, internship,
     });
@@ -408,44 +433,69 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const { publicId } = parse(uuidParam, req.params);
     const body = parse(z.object({
       stage: z.enum(["screening", "interview", "offer", "hired", "rejected"]).optional(),
+      /** Detailed status; sets the stage it belongs to. Withdrawing is the candidate's to do. */
+      status: z.enum(APPLICATION_STATUSES).exclude(["applied", "withdrawn"]).optional(),
+      /** The day it happened, when it is recorded later (first working day, end of probation). */
+      occurredOn: z.iso.date().optional(),
+      contacted: z.literal(true).optional(),
       rating: z.number().int().min(1).max(5).nullable().optional(),
       rejectionReason: text(1000).nullable().optional(),
       messageToCandidate: text(1000).nullable().optional(),
     }), req.body);
     const row = await ownedApplication(res, publicId, "HIRING_MANAGER");
     const app = row.application;
-    if (body.stage && app.stage === "withdrawn") throw new HttpError(409, "Ứng viên đã rút đơn ứng tuyển.");
-    const stageChanged = body.stage !== undefined && body.stage !== app.stage;
+    if ((body.stage || body.status) && app.status === "withdrawn") throw new HttpError(409, "Ứng viên đã rút đơn ứng tuyển.");
+    const stage = body.status ? STATUS_STAGE[body.status] : body.stage;
+    const stageChanged = stage !== undefined && stage !== app.stage;
+    const statusChanged = stageChanged || (body.status !== undefined && body.status !== app.status);
+    let occurredAt: Date | undefined;
+    if (body.occurredOn && statusChanged) {
+      if (body.occurredOn > vietnamToday()) throw new HttpError(400, "Ngày ghi nhận không được ở tương lai.");
+      if (body.occurredOn < vietnamToday(app.appliedAt)) throw new HttpError(400, "Ngày ghi nhận không được trước ngày ứng tuyển.");
+      // Noon Vietnam time keeps the day right everywhere; today, or the day of applying, uses the real order of events.
+      if (body.occurredOn !== vietnamToday()) occurredAt = new Date(Math.max(new Date(`${body.occurredOn}T12:00:00+07:00`).getTime(), app.appliedAt.getTime()));
+    }
+    // A message or an interview is a contact too.
+    const contacted = !app.contactedAt && (body.contacted || (stageChanged && !!body.messageToCandidate));
 
+    const changes = {
+      ...(statusChanged ? { ...(body.status ? { status: body.status } : { stage }), ...(occurredAt ? { statusChangedAt: occurredAt } : {}) } : {}),
+      ...(contacted ? { contactedAt: new Date() } : {}),
+      ...(body.rating !== undefined ? { rating: body.rating } : {}),
+      ...(body.rejectionReason !== undefined ? { rejectionReason: body.rejectionReason } : {}),
+    };
     await db.transaction(async (tx) => {
-      await tx.update(a).set({
-        ...(stageChanged ? { stage: body.stage } : {}),
-        ...(body.rating !== undefined ? { rating: body.rating } : {}),
-        ...(body.rejectionReason !== undefined ? { rejectionReason: body.rejectionReason } : {}),
-      }).where(eq(a.id, app.id));
+      if (Object.keys(changes).length) await tx.update(a).set(changes).where(eq(a.id, app.id));
       if (stageChanged) {
         await tx.insert(applicationEventsTable).values({
-          applicationId: app.id, actorUserId: user.id, eventType: "stage_changed", fromStage: app.stage, toStage: body.stage,
+          applicationId: app.id, actorUserId: user.id, eventType: "stage_changed", fromStage: app.stage, toStage: stage,
           note: body.messageToCandidate ?? null, isPrivate: false,
         });
+      }
+      if (statusChanged && body.status) {
+        await tx.insert(applicationEventsTable).values({ applicationId: app.id, actorUserId: user.id, eventType: "status_changed", fromStage: app.stage, toStage: stage, note: body.status, isPrivate: true });
+      }
+      if (contacted) await tx.insert(applicationEventsTable).values({ applicationId: app.id, actorUserId: user.id, eventType: "contacted", isPrivate: true });
+      if (statusChanged && body.status && ["interviewed", "interview_passed", "interview_failed"].includes(body.status)) {
+        await tx.update(interviewsTable).set({ status: "completed" }).where(and(eq(interviewsTable.applicationId, app.id), eq(interviewsTable.status, "scheduled"), sql`${interviewsTable.scheduledStart} <= now()`));
       }
       if (body.rating !== undefined && body.rating !== app.rating) {
         await tx.insert(applicationEventsTable).values({ applicationId: app.id, actorUserId: user.id, eventType: "rated", note: body.rating ? `${body.rating}/5` : null, isPrivate: true });
       }
     });
 
-    if (stageChanged && body.stage === "hired") await onInternshipHired(app.id, user);
-    if (stageChanged) {
+    if (stageChanged && stage === "hired") await onInternshipHired(app.id, user);
+    if (stageChanged && stage !== "withdrawn") {
       const labels: Record<string, string> = { screening: "đang được xem xét", interview: "được mời phỏng vấn", offer: "nhận được đề nghị làm việc", hired: "đã trúng tuyển", rejected: "chưa phù hợp ở lần này" };
       const [owner] = await db.select({ userId: candidateProfilesTable.userId }).from(candidateProfilesTable).where(eq(candidateProfilesTable.id, app.profileId));
       if (owner) {
         await notify(owner.userId, {
-          type: "application_stage_changed", title: `Hồ sơ "${row.postingTitle}" ${labels[body.stage!]}`,
+          type: "application_stage_changed", title: `Hồ sơ "${row.postingTitle}" ${labels[stage]}`,
           body: body.messageToCandidate ?? undefined, link: `/candidate/applied-jobs?application=${app.publicId}`,
         });
       }
     }
-    res.json({ publicId, stage: body.stage ?? app.stage, rating: body.rating === undefined ? app.rating : body.rating });
+    res.json({ publicId, stage: stage ?? app.stage, status: body.status ?? (stageChanged ? undefined : app.status), rating: body.rating === undefined ? app.rating : body.rating });
   });
 
   router.post("/applications/:publicId/notes", async (req, res) => {
@@ -471,7 +521,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     if (["withdrawn", "rejected", "hired"].includes(app.stage)) throw new HttpError(409, "Đơn ứng tuyển đã kết thúc.");
     const interview = await db.transaction(async (tx) => {
       const [created] = await tx.insert(interviewsTable).values({ applicationId: app.id, mode: body.mode, scheduledStart: start, scheduledEnd: end, locationOrLink: body.locationOrLink ?? null, note: body.note ?? null }).returning();
-      if (app.stage === "new" || app.stage === "screening") await tx.update(a).set({ stage: "interview" }).where(eq(a.id, app.id));
+      await tx.update(a).set({ ...(["new", "screening", "interview"].includes(app.stage) ? { status: "interview_scheduled" as const } : {}), contactedAt: app.contactedAt ?? new Date() }).where(eq(a.id, app.id));
       await tx.insert(applicationEventsTable).values({
         applicationId: app.id, actorUserId: user.id, eventType: "interview_scheduled",
         fromStage: app.stage, toStage: app.stage === "new" || app.stage === "screening" ? "interview" : app.stage,

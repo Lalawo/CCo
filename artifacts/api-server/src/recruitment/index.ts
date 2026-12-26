@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { analyticsEventRoutes } from "./analytics-events";
+import { adminAnalyticsRoutes, companyAnalyticsRoutes, schoolAnalyticsRoutes } from "./analytics-routes";
 import { adminActivityRoutes } from "./admin-activity-routes";
 import { adminRecruitmentRoutes } from "./admin-routes";
 import { eventManagementRoutes, eventPublicRoutes } from "./event-routes";
@@ -25,12 +27,16 @@ import { admissionsPublicRoutes, admissionsSchoolRoutes } from "./admissions-rou
  * Recruitment API v2.
  *   /v2/...                  public catalogue + signed-in candidate features (ownership enforced per handler)
  *   /v2/employer/...         company-scoped; every handler checks company membership
+ *   /company/analytics/...   reports of the signed-in person's company (/school/analytics: of their school); /admin/analytics/... reports of the whole platform
  *   /admin/recruitment/...   platform moderation (guarded by the global /admin policy)
  * `resolveIdentity` is injectable so integration tests do not need a live identity provider.
  */
 export function createRecruitmentRouter(resolveIdentity: IdentityResolver = clerkIdentityResolver): Router {
   const auth = createAuth(resolveIdentity);
   const router = Router();
+  router.use("/company/analytics", companyAnalyticsRoutes(auth));
+  router.use("/school/analytics", schoolAnalyticsRoutes(auth));
+  router.use("/admin/analytics", adminAnalyticsRoutes());
   router.use("/v2/employer", employerRoutes(auth));
   router.use("/v2/employer", jobInvitationEmployerRoutes(auth));
   router.use("/v2/employer", internshipEmployerRoutes(auth));
@@ -56,6 +62,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2", internshipListingPublicRoutes());
   router.use("/v2", internshipListingMeRoutes(auth));
   router.use("/v2", jobInvitationMeRoutes(auth));
+  router.use("/v2", analyticsEventRoutes(auth));
   router.use("/v2", publicRoutes(auth));
   router.use("/v2", engagementPublicRoutes(auth));
   router.use("/v2", socialPublicRoutes());

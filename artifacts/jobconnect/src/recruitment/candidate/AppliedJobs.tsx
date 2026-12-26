@@ -11,7 +11,7 @@ const TABS: [string, string, Stage[]][] = [
   ["all", "Tất cả", []], ["active", "Đang xử lý", ["new", "screening"]], ["interview", "Phỏng vấn", ["interview"]],
   ["offer", "Đề nghị & trúng tuyển", ["offer", "hired"]], ["closed", "Đã kết thúc", ["rejected", "withdrawn"]],
 ];
-const EVENT_LABEL: Record<string, string> = { applied: "Bạn đã nộp hồ sơ", stage_changed: "Cập nhật trạng thái", viewed: "Nhà tuyển dụng đã xem hồ sơ", withdrawn: "Bạn đã rút đơn", interview_scheduled: "Nhà tuyển dụng đặt lịch phỏng vấn" };
+const EVENT_LABEL: Record<string, string> = { applied: "Bạn đã nộp hồ sơ", stage_changed: "Cập nhật trạng thái", viewed: "Nhà tuyển dụng đã xem hồ sơ", withdrawn: "Bạn đã rút đơn", interview_scheduled: "Nhà tuyển dụng đặt lịch phỏng vấn", status_changed: "Bạn đã trả lời đề nghị" };
 
 export default function CandidateAppliedJobs({ initialTab = "all" }: { initialTab?: string }) {
   return <CandidateLayout><Content initialTab={initialTab} /></CandidateLayout>;
@@ -33,6 +33,14 @@ function Content({ initialTab }: { initialTab: string }) {
     actions.withdraw.mutate(publicId, {
       onSuccess: () => toast({ title: "Đã rút đơn ứng tuyển" }),
       onError: (e) => toast({ title: "Không rút được đơn", description: e.message, variant: "destructive" }),
+    });
+  }
+
+  function answer(publicId: string, accept: boolean) {
+    if (!window.confirm(accept ? "Chấp nhận đề nghị làm việc này? Nhà tuyển dụng sẽ được báo ngay." : "Từ chối đề nghị làm việc này? Bạn không đổi lại được trên C-Co sau khi gửi.")) return;
+    actions.answerOffer.mutate({ publicId, accept }, {
+      onSuccess: () => toast({ title: accept ? "Bạn đã chấp nhận đề nghị" : "Bạn đã từ chối đề nghị" }),
+      onError: (e) => toast({ title: "Không gửi được câu trả lời", description: e.message, variant: "destructive" }),
     });
   }
 
@@ -59,7 +67,7 @@ function Content({ initialTab }: { initialTab: string }) {
               </div>
               <StageBadge stage={a.stage} />
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => setOpenId(a.publicId)}>Chi tiết</Button>
+                {a.status === "offer_sent" ? <Button size="sm" onClick={() => setOpenId(a.publicId)}>Trả lời đề nghị</Button> : <Button variant="outline" size="sm" onClick={() => setOpenId(a.publicId)}>Chi tiết</Button>}
                 {!["hired", "rejected", "withdrawn"].includes(a.stage) && <Button variant="ghost" size="sm" className="text-red-600" onClick={() => withdraw(a.publicId)}>Rút đơn</Button>}
               </div>
             </li>
@@ -75,6 +83,13 @@ function Content({ initialTab }: { initialTab: string }) {
           </SheetHeader>
           {detail.isLoading ? <Spinner /> : detail.isError ? <ErrorNote error={detail.error} /> : detail.data && (
             <div className="mt-4 space-y-5 px-4 pb-6 text-sm">
+              {detail.data.status === "offer_sent" && (
+                <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                  <h3 className="font-bold text-slate-900">Bạn nhận được đề nghị làm việc</h3>
+                  <p className="mb-2 text-slate-700">Hãy trả lời sau khi đã thống nhất điều kiện với nhà tuyển dụng.</p>
+                  <div className="flex gap-2"><Button size="sm" disabled={actions.answerOffer.isPending} onClick={() => answer(detail.data!.publicId, true)}>Chấp nhận</Button><Button size="sm" variant="outline" disabled={actions.answerOffer.isPending} onClick={() => answer(detail.data!.publicId, false)}>Từ chối</Button></div>
+                </section>
+              )}
               {detail.data.interviews.length > 0 && (
                 <section>
                   <h3 className="mb-2 font-bold text-slate-900">Lịch phỏng vấn</h3>

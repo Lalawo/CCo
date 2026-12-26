@@ -78,6 +78,10 @@ test("admissions consolidation pages are registered: inquiry queue and student a
   assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.studentAccounts), "studentAccounts");
 });
 
+test("the analytics page is registered", () => {
+  assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.analytics), "analytics");
+});
+
 test("the notification bell opens a registered page", () => {
   assert.equal(schoolAdminPageForPath(SCHOOL_ADMIN_ROUTES.notifications), "notifications");
 });

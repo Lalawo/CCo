@@ -26,6 +26,8 @@ export function apiGuardPolicy(method: string, rawPath: string): GuardPolicy {
   const path = rawPath.replace(/\/+$/, "") || "/";
   // Recruitment v2 authenticates and checks ownership inside each handler (see src/recruitment).
   if (path === "/v2" || path.startsWith("/v2/")) return "delegated";
+  // Company and school reports resolve the owner from the session and check membership themselves.
+  if (/^\/(?:company|school)\/analytics(?:\/|$)/.test(path)) return "delegated";
   if (path === "/auth/test-login" && method === "POST") return "public";
   if (path.startsWith("/education/") || /^\/students\/\d+\/timeline$/.test(path)) return "education";
   if (/^\/schools\/\d+\/admission-news(?:\/[^/]+)?$/.test(path)) return "education";

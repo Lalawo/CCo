@@ -29,6 +29,11 @@ export const EMPLOYMENT_TYPES = ["full_time", "part_time", "contract", "freelanc
 export const WORK_MODES = ["onsite", "hybrid", "remote"] as const;
 export const JOB_STATUSES = ["draft", "pending_review", "published", "paused", "closed", "expired", "rejected"] as const;
 export const APPLICATION_STAGES = ["new", "screening", "interview", "offer", "hired", "rejected", "withdrawn"] as const;
+/** Detailed state inside a stage. The database keeps the two in step (0032), so either one can be set. */
+export const APPLICATION_STATUSES = [
+  "applied", "under_review", "qualified", "shortlisted", "interview_invited", "interview_scheduled", "interviewed", "interview_passed", "interview_failed",
+  "offer_sent", "offer_accepted", "offer_declined", "hired", "started", "probation_passed", "probation_failed", "rejected", "withdrawn",
+] as const;
 /** Company benefits a posting can tick, shown as icon tiles and filterable on job search. */
 export const BENEFIT_CODES = ["award", "bonus", "canteen", "health_check", "childcare", "phone", "leave", "team_activity", "training", "transport", "laptop", "library", "travel", "gift", "other"] as const;
 export const COMPANY_ROLES = ["OWNER", "ADMIN", "RECRUITER", "HIRING_MANAGER", "VIEWER"] as const;
@@ -121,6 +126,8 @@ export const jobPostingsTable = pgTable("job_postings", {
   /** Group or specialisation; filled from the industry's default group when left empty (0012 trigger). */
   jobFunctionId: integer("job_function_id").references(() => jobFunctionsTable.id),
   provinceId: smallint("province_id").references(() => provincesTable.id),
+  /** company_departments.id (0032). */
+  departmentId: integer("department_id"),
   address: text("address"),
   level: text("level"),
   employmentType: text("employment_type").notNull().default("full_time"),
@@ -306,6 +313,12 @@ export const jobApplicationsTable = pgTable("job_applications", {
   resumeSnapshot: jsonb("resume_snapshot").$type<Record<string, unknown>>(),
   coverLetter: text("cover_letter"),
   stage: text("stage").notNull().default("new"),
+  status: text("status").$type<(typeof APPLICATION_STATUSES)[number]>().notNull().default("applied"),
+  /** When the current status was reached. Set it with `status` to record something that happened on an earlier day. */
+  statusChangedAt: timestamp("status_changed_at", { withTimezone: true }),
+  contactedAt: timestamp("contacted_at", { withTimezone: true }),
+  /** Where the applicant came from (EVENT_SOURCES); `source` below names the exact Facebook link. */
+  channel: text("channel").notNull().default("unknown"),
   rejectionReason: text("rejection_reason"),
   rating: smallint("rating"),
   employerViewedAt: timestamp("employer_viewed_at", { withTimezone: true }),
@@ -335,7 +348,7 @@ export const applicationEventsTable = pgTable("application_events", {
   createdAt: createdAt(),
 }, (t) => [
   index("application_events_application").on(t.applicationId, t.createdAt),
-  check("application_events_type_check", sql`${t.eventType} in ('applied','stage_changed','note','viewed','rated','withdrawn','interview_scheduled')`),
+  check("application_events_type_check", sql`${t.eventType} in ('applied','stage_changed','note','viewed','rated','withdrawn','interview_scheduled','status_changed','contacted')`),
 ]);
 
 export const interviewsTable = pgTable("interviews", {

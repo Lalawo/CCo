@@ -133,7 +133,7 @@ function JobRow({ posting, saved, onToggleSave, onSkill }: { posting: PostingSum
   ].filter(Boolean) as string[];
   return (
     <article className={`group relative rounded-2xl border bg-white p-3.5 transition-all active:border-[#bd1e46]/40 sm:rounded-xl sm:p-4 hover:border-[#bd1e46]/40 hover:shadow-[0_6px_24px_rgba(20,31,52,.08)] lg:p-5 ${posting.featured ? "border-amber-300 bg-gradient-to-r from-amber-50/70 to-white" : "border-slate-200"}`}
-      data-testid="job-row">
+      data-testid="job-row" data-job-id={posting.publicId}>
       <div className="flex gap-3 sm:gap-4">
         <Link href={href} className="shrink-0" tabIndex={-1} aria-hidden>
           <span className="grid h-14 w-14 place-items-center rounded-lg border border-slate-100 bg-white p-1 sm:h-20 sm:w-20 sm:p-1.5">

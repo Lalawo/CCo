@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearch } from "wouter";
-import { ExternalLink, Eye, Pencil, Plus, Users } from "lucide-react";
+import { BarChart3, ExternalLink, Eye, Pencil, Plus, Users } from "lucide-react";
 import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -78,6 +78,7 @@ function Content({ kind }: { kind?: Kind }) {
                   <td className="px-3 py-3 text-slate-600">{p.expiresAt ? formatDate(p.expiresAt) : "Đặt khi đăng"}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap justify-end gap-1.5">
+                      {p.publishedAt && <Button asChild size="sm" variant="ghost"><Link href={`${owner.base}/analytics/jobs/${p.publicId}`}><BarChart3 className="mr-1 h-3.5 w-3.5" />Thống kê</Link></Button>}
                       {p.status === "published" && <Button asChild size="sm" variant="ghost"><Link href={postingHref(p)}><ExternalLink className="mr-1 h-3.5 w-3.5" />Xem</Link></Button>}
                       {editable && <>
                         <Button asChild size="sm" variant="outline"><Link href={`${owner.base}/jobs/${p.publicId}/edit`}><Pencil className="mr-1 h-3.5 w-3.5" />Sửa</Link></Button>
