@@ -92,6 +92,9 @@ import EmployerJobForm from "./recruitment/employer/JobForm";
 
 // Legacy backward-compat pages (still used on /ung-vien/* and /sinh-vien/*)
 import InternshipRequests from "./recruitment/candidate/InternshipRequests";
+import InternshipListing from "./recruitment/candidate/InternshipListing";
+import StudentsForInternship from "./recruitment/StudentsForInternship";
+import EmployerInternshipStudents from "./recruitment/employer/InternshipStudents";
 import StudentInternships from "./recruitment/candidate/StudentInternships";
 import InternshipConfirmationPage from "./recruitment/InternshipConfirmationPage";
 import EmployerInterns from "./recruitment/employer/Interns";
@@ -111,6 +114,7 @@ import CandidateAchievements from "./recruitment/candidate/Achievements";
 import CompanyPage from "./recruitment/CompanyPage";
 import SalaryPage from "./recruitment/SalaryPage";
 import FacebookSharing from "./recruitment/admin/FacebookSharing";
+import MatchingMetrics from "./recruitment/admin/MatchingMetrics";
 import RecruitmentModeration from "./recruitment/admin/Moderation";
 import AdmissionScoreReview from "./recruitment/admin/AdmissionScoreReview";
 import EmployerCompanySettings from "./recruitment/employer/CompanySettings";
@@ -375,6 +379,7 @@ function Router() {
         <Route path="/student/job-alerts" component={CandidateJobAlerts} />
         <Route path="/student/profile-views" component={CandidateProfileViews} />
         <Route path="/student/internships" component={StudentInternships} />
+        <Route path="/student/internship-listing" component={InternshipListing} />
         <Route path="/student/internship-requests" component={InternshipRequests} />
         <Route path="/student/company-tour" component={GatedStudentCompanyTour} />
         <Route path="/student/career-fair" component={GatedStudentCareerFair} />
@@ -403,6 +408,7 @@ function Router() {
         {/* Public listing pages */}
         <Route path="/thuc-tap">{() => <JobSearchPage kind="internship" />}</Route>
         <Route path="/thuc-tap/tot-nghiep" component={GraduationInternship} />
+        <Route path="/thuc-tap/sinh-vien" component={StudentsForInternship} />
         <Route path="/xac-nhan-thuc-tap/:token" component={InternshipConfirmationPage} />
         <Route path="/danh-gia-thuc-tap/:token" component={InternshipEvaluationPage} />
         <Route path="/thuc-tap/giay-to/:publicId" component={InternshipDocumentPage} />
@@ -429,6 +435,7 @@ function Router() {
         <Route path="/employer/applications" component={EmployerApplications} />
         <Route path="/employer/candidates" component={EmployerCandidates} />
         <Route path="/employer/internships">{() => <EmployerJobs kind="internship" />}</Route>
+        <Route path="/employer/internship-students" component={EmployerInternshipStudents} />
         <Route path="/employer/interns" component={EmployerInterns} />
         <Route path="/employer/notifications" component={EmployerNotifications} />
         <Route path="/employer/analytics">{() => <Redirect to="/employer" />}</Route>
@@ -443,6 +450,7 @@ function Router() {
         <Route path="/super-admin/admission-scores" component={AdmissionScoreReview} />
         <Route path="/super-admin/recruitment-moderation" component={RecruitmentModeration} />
         <Route path="/super-admin/facebook" component={FacebookSharing} />
+        <Route path="/super-admin/matching" component={MatchingMetrics} />
         <Route path="/school-admin/jobs/create" component={SchoolJobForm} />
         <Route path="/school-admin/jobs/:publicId/edit" component={SchoolJobForm} />
         <Route path="/school-admin/job-applications" component={SchoolJobApplications} />

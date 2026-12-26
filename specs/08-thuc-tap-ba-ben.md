@@ -18,6 +18,7 @@ Thiết kế đầy đủ: tài liệu "Thiết kế tuyển sinh và thực t�
 | A. Ứng tuyển tin trên sàn | Sinh viên ứng tuyển, doanh nghiệp chọn "Trúng tuyển" | Doanh nghiệp chuyển hồ sơ sang Trúng tuyển; doanh nghiệp coi như đã xác nhận, chờ trường duyệt |
 | B. Tự liên hệ | Sinh viên khai doanh nghiệp và người hướng dẫn | Sinh viên gửi đăng ký; trường duyệt rồi gửi link xác nhận cho người hướng dẫn |
 | A2. Xin thực tập | Sinh viên gửi đề nghị thẳng cho doanh nghiệp, kể cả khi chưa có tin | Doanh nghiệp nhận kèm điều kiện, sinh viên chọn nơi đó; phần doanh nghiệp đã xác nhận, chờ trường duyệt |
+| A3. Đăng đơn, doanh nghiệp mời | Sinh viên đăng một đơn kèm CV, doanh nghiệp đã xác minh đọc và mời | Sinh viên đồng ý trao đổi, sau đó như đường A2 |
 | C. Trường phân bổ | Doanh nghiệp khai chỉ tiêu, nhà trường ghép | Trường ghép sinh viên vào chỉ tiêu; người hướng dẫn xác nhận qua link |
 
 Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt và doanh nghiệp đã xác nhận. Một bên từ chối thì thỏa thuận thành `rejected` và đăng ký trở lại "Đủ điều kiện".
@@ -44,6 +45,14 @@ Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt v
 | INT-16 | Hai bên nhắn tin trong đề nghị | Chỉ sinh viên gửi và thành viên doanh nghiệp đó đọc được; trả lời cần vai trò Chuyên viên tuyển dụng trở lên; điểm TB ẩn khi sinh viên không chia sẻ; đề nghị đã kết thúc thì không nhắn thêm | Đạt | T1 |
 | INT-17 | Doanh nghiệp nhận kèm điều kiện, sinh viên chọn | Từ chối phải có lý do; sinh viên chọn thì thỏa thuận sinh ra với phần doanh nghiệp đã xác nhận; chưa đăng ký đợt hoặc không đủ số tuần của trường thì báo rõ và chưa tạo thỏa thuận | Đạt | T1; chạy thử trên trình duyệt với đăng nhập giả lập |
 | INT-18 | Chốt một nơi thì giải phóng các nơi còn lại | Thỏa thuận được xác nhận thì các đề nghị khác của sinh viên tự đóng và doanh nghiệp được báo | Đạt | T1 |
+| INT-19 | Sinh viên đăng một đơn xin thực tập kèm CV cho nhiều doanh nghiệp | Mỗi sinh viên một đơn; cần CV có nội dung, từ 3 kỹ năng và đồng ý chia sẻ; email và số điện thoại trong đơn và CV bị che; tạm ẩn, sửa, xóa được; tự rời danh sách khi đã có nơi được xác nhận | Đạt | T1 (`internship-listings.integration.test.ts`); chạy thử trên trình duyệt với đăng nhập giả lập |
+| INT-20 | Doanh nghiệp tìm đơn theo nhu cầu | Chỉ doanh nghiệp đã xác minh xem được; xếp theo ngành nhận, kỹ năng, tỉnh, thời gian và luôn kèm lý do bằng lời, không có điểm phần trăm, không dùng điểm TB; sinh viên biết ai đã xem | Đạt | T1; trình duyệt |
+| INT-21 | Doanh nghiệp mời, sinh viên đồng ý thì mở liên hệ | Cần vai trò Chuyên viên tuyển dụng trở lên; tối đa 30 lời mời đang chờ; lời mời hết hạn sau 14 ngày; sinh viên không nhận thì CV kèm lời mời bị xóa và 30 ngày sau mới mời lại được | Đạt | T1; trình duyệt |
+| INT-22 | Trang công khai `/thuc-tap/sinh-vien` cho doanh nghiệp | Chỉ gồm đơn sinh viên cho phép hiện; không có họ tên, tên trường, link sản phẩm hay CV | Đạt | T1; trình duyệt |
+| INT-23 | Báo doanh nghiệp khi có đơn phù hợp | Tối đa một thông báo và một email mỗi ngày cho mỗi doanh nghiệp, chỉ khi có đơn mới khớp ngành hoặc từ hai kỹ năng | Đạt | T1; tiến trình nền chạy mỗi giờ |
+| INT-24 | Trường thấy sinh viên chưa có nơi và nhắc | Chỉ sinh viên của trường mình; mỗi bạn được nhắc tối đa một lần trong 7 ngày; trường không xem CV hay tin nhắn | Đạt | T1; trình duyệt |
+| INT-25 | Sàn thực tập của quản trị dùng số liệu thật | Giới thiệu đơn tới tối đa 5 doanh nghiệp đã xác minh mỗi lần, mỗi nơi một lần; ẩn đơn vi phạm phải có lý do gửi sinh viên; chỉ ra ngành thiếu doanh nghiệp | Đạt | T1; trình duyệt |
+| INT-26 | Nội dung minh họa cho sàn mới, đủ các vai trò | Khách, sinh viên, doanh nghiệp, trường và quản trị đều thấy ví dụ trong khung riêng có nhãn Minh họa và tiền tố `[Mẫu]`; không tạo người dùng, công ty hay đơn trong cơ sở dữ liệu nên không vào số liệu, thông báo, email; không mời, không lưu được; tự ẩn khi có từ 20 đơn thật; gỡ cùng nút Gỡ nội dung mẫu | Đạt | T1 (`internship-samples.integration.test.ts`); trình duyệt |
 
 ## Quyền và dữ liệu nhạy cảm
 
@@ -51,9 +60,12 @@ Thỏa thuận chỉ có hiệu lực (`confirmed`) khi trường đã duyệt v
 - Cán bộ trường chỉ thấy đăng ký và thỏa thuận của trường mình (`requireSchoolAccess`).
 - Doanh nghiệp chỉ thấy thỏa thuận có `company_id` của mình; trả lời cần vai trò Chuyên viên tuyển dụng trở lên.
 - Đề nghị thực tập chia sẻ email, số điện thoại và bản chụp CV của sinh viên với đúng một doanh nghiệp, sau khi sinh viên đồng ý.
+- Đơn xin thực tập cho doanh nghiệp đã xác minh xem họ tên, đơn và bản CV đã che liên hệ. Email và số điện thoại chỉ mở cho doanh nghiệp mà sinh viên đồng ý trao đổi.
 - Email người hướng dẫn trên tin thực tập không công khai; trang tin chỉ hiện tên và chức vụ.
 - Người liên hệ khẩn cấp của sinh viên chỉ cán bộ trường xem được. Hiện lưu dạng văn bản thường trong cơ sở dữ liệu (xem GAP-02).
 
 ## Màn hình đã chạy thử
 
-Các màn hình sau đăng nhập chưa chạy thử trên trình duyệt vì môi trường phát triển không có khóa Clerk thật; API phía sau nằm trong T1. Kiểm tra kiểu (T3) và điều hướng cổng trường (T4) đạt.
+Luồng đăng đơn, mời, đồng ý, nhận, chọn nơi, nhắc sinh viên và sàn quản trị (INT-19 đến INT-25) đã chạy trên trình duyệt với đăng nhập giả lập, ở khổ máy tính và 390 px. Chưa chạy với khóa Clerk thật.
+
+Các màn hình sau đăng nhập khác chưa chạy thử trên trình duyệt vì môi trường phát triển không có khóa Clerk thật; API phía sau nằm trong T1. Kiểm tra kiểu (T3) và điều hướng cổng trường (T4) đạt.

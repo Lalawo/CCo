@@ -47,22 +47,24 @@ function SampleDataCard() {
   const remove = useRemoveSampleData();
   const { toast } = useToast();
   const [confirming, setConfirming] = useState(false);
-  if (!sample.data?.companies) return null;
+  if (!sample.data || (!sample.data.companies && !sample.data.internshipSamples)) return null;
+  const { postings, companies, internshipSamples } = sample.data;
+  const what = [companies ? `${postings} tin mẫu của ${companies} doanh nghiệp giả định` : "", internshipSamples ? "nội dung minh họa ở sàn thực tập" : ""].filter(Boolean).join(" và ");
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" data-testid="sample-data-card">
       <p className="min-w-0 flex-1">
-        <strong>Đang hiển thị {sample.data.postings} tin mẫu của {sample.data.companies} doanh nghiệp giả định.</strong>{" "}
-        {confirming ? "Gỡ rồi thì không nạp lại được từ trang này." : "Các tin này không nhận hồ sơ. Hãy gỡ khi đã có đủ tin thật."}
+        <strong>Đang hiển thị {what}.</strong>{" "}
+        {confirming ? "Gỡ rồi thì không nạp lại được từ trang này." : "Phần này không nhận hồ sơ, lời mời và không tính vào số liệu. Hãy gỡ khi đã có đủ nội dung thật."}
       </p>
       {confirming
         ? <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => setConfirming(false)}>Hủy</Button>
             <Button size="sm" variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate(undefined, {
-              onSuccess: (r) => toast({ title: `Đã gỡ ${r.postings} tin mẫu` }),
-              onError: (e) => toast({ title: "Chưa gỡ được tin mẫu", description: e.message, variant: "destructive" }),
+              onSuccess: (r) => toast({ title: r.postings ? `Đã gỡ ${r.postings} tin mẫu` : "Đã gỡ nội dung mẫu" }),
+              onError: (e) => toast({ title: "Chưa gỡ được nội dung mẫu", description: e.message, variant: "destructive" }),
             })}>Gỡ toàn bộ</Button>
           </div>
-        : <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>Gỡ tin mẫu</Button>}
+        : <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>Gỡ nội dung mẫu</Button>}
     </div>
   );
 }

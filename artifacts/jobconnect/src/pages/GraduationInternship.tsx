@@ -22,9 +22,9 @@ const roles = [
     icon: Building2,
     color: "blue",
     description: "Đề xuất bài toán thực tế, tiếp nhận sinh viên và cử người hướng dẫn chuyên môn tại doanh nghiệp.",
-    tasks: ["Đăng nhu cầu và danh sách đề tài", "Phỏng vấn, tiếp nhận sinh viên phù hợp", "Phân công mentor và xác nhận tiến độ", "Đánh giá thái độ, năng lực và sản phẩm"],
-    href: "/employer/interns",
-    action: "Xác nhận thực tập sinh",
+    tasks: ["Đăng nhu cầu, đọc đơn và mời sinh viên phù hợp", "Phỏng vấn, tiếp nhận sinh viên phù hợp", "Phân công mentor và xác nhận tiến độ", "Đánh giá thái độ, năng lực và sản phẩm"],
+    href: "/employer/internship-students",
+    action: "Tìm sinh viên thực tập",
   },
   {
     title: "Trường đại học",
@@ -66,10 +66,10 @@ export default function GraduationInternship() {
               </p>
               <div className="flex flex-wrap gap-3 mt-7">
                 <Button asChild className="bg-emerald-500 hover:bg-emerald-400 text-white">
-                  <Link href="/student/internship-requests?muc=tim">Tìm doanh nghiệp nhận thực tập <ArrowRight className="w-4 h-4 ml-2" /></Link>
+                  <Link href="/student/internship-listing">Đăng đơn xin thực tập <ArrowRight className="w-4 h-4 ml-2" /></Link>
                 </Button>
                 <Button asChild variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-                  <Link href="/student/internships">Đăng ký đợt của trường</Link>
+                  <Link href="/thuc-tap/sinh-vien">Doanh nghiệp: xem sinh viên</Link>
                 </Button>
               </div>
             </div>

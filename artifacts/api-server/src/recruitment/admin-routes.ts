@@ -3,8 +3,11 @@ import { Router } from "express";
 import { z } from "zod/v4";
 import { db, jobPostingsTable, companiesTable, schoolsTable, companyReviewsTable, salaryReportsTable } from "@workspace/db";
 import { notifyFollowers, notifyPostingOwners } from "./access";
+import { enqueueMatch } from "./match-push";
+import { matchMetrics } from "./match-metrics";
 import { notSamplePosting } from "./job-search";
 import { socialAdminRoutes } from "./social-routes";
+import { samplesOn } from "./internship-samples";
 import { HttpError, idParam, parse, uuidParam } from "./http";
 
 /**
@@ -15,6 +18,12 @@ export function adminRecruitmentRoutes(): Router {
   const router = Router();
   router.use("/social", socialAdminRoutes());
   const decision = z.object({ decision: z.enum(["approved", "rejected"]), note: z.string().trim().max(1000).optional() });
+
+  /** How well matching and pushes work: opened, acted on, past screening, and how often people turn them off. */
+  router.get("/matching", async (req, res) => {
+    const { days } = parse(z.object({ days: z.coerce.number().int().refine((d) => [7, 30, 90].includes(d)).default(30) }), req.query);
+    res.json(await matchMetrics(days));
+  });
 
   router.get("/moderation", async (_req, res) => {
     const [postings, reviews, salaries] = await Promise.all([
@@ -34,7 +43,7 @@ export function adminRecruitmentRoutes(): Router {
     const { rows: [row] } = await db.execute<{ companies: number; postings: number } & Record<string, unknown>>(sql`select
       (select count(*)::int from companies where is_sample and status <> 'inactive') as companies,
       (select count(*)::int from job_postings p join companies c on c.id = p.company_id where c.is_sample and p.status = 'published' and p.deleted_at is null) as postings`);
-    res.json(row);
+    res.json({ ...row, internshipSamples: await samplesOn() });
   });
   router.post("/sample-data/remove", async (_req, res) => {
     const { rows: [row] } = await db.execute<{ companies: number; postings: number } & Record<string, unknown>>(sql`
@@ -98,7 +107,7 @@ export function adminRecruitmentRoutes(): Router {
     await notifyPostingOwners(row.id, d === "approved"
       ? { type: "posting_approved", title: `Tin "${row.title}" đã được duyệt và đang hiển thị`, link }
       : { type: "posting_rejected", title: `Tin "${row.title}" cần chỉnh sửa`, body: note, link });
-    if (d === "approved") await notifyFollowers(row.id);
+    if (d === "approved") { await notifyFollowers(row.id); await enqueueMatch("posting", row.id); }
     res.json({ status: row.status });
   });
 

@@ -101,6 +101,11 @@ async function migrate() {
       await runFile(path.join(root, "deploy/sample-data.sql"));
       await markDone("sample-postings-1");
     }
+    if (process.env.SEED_SAMPLE_DATA !== "off" && !(await isDone("sample-internships-1"))) {
+      console.log("migrate: turning on sample internship content");
+      await runFile(path.join(root, "deploy/sample-internships.sql"));
+      await markDone("sample-internships-1");
+    }
     console.log("migrate: database is up to date");
   } catch (err) {
     console.error(`migrate: ${err.message}`);

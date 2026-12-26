@@ -6,7 +6,7 @@ import {
   skillsTable, resumesTable, jobPostingsTable, jobPostingSkillsTable, jobApplicationsTable, applicationEventsTable,
   interviewsTable, savedJobsTable, jobAlertsTable, notificationsTable, companyFollowersTable, companiesTable,
   companyMembershipsTable, companyReviewsTable, salaryReportsTable, profileViewsTable, provincesTable, schoolsTable,
-  JOB_KINDS, JOB_LEVELS, WORK_MODES,
+  notificationPreferencesTable, CANDIDATE_MATCH_FREQUENCIES, JOB_KINDS, JOB_LEVELS, JOB_MATCH_FREQUENCIES, WORK_MODES,
 } from "@workspace/db";
 import { SOURCE_RE } from "./social";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
@@ -15,6 +15,13 @@ import { attachSkills, postingListQuery, publicPostingCondition } from "./job-se
 import { isPlatformAdmin } from "./access";
 import { touchStreak } from "./engagement-routes";
 import { activateStudentByEmail } from "./admissions-routes";
+import { resolveSkillIds } from "./skills";
+import { recommendPostings } from "./match-data";
+import { enqueueMatch, preferencesOf } from "./match-push";
+import { markInvitationApplied } from "./job-invitation-routes";
+
+/** Completeness from which a saved profile is matched against open postings and may be pushed to employers. */
+const MATCH_READY_COMPLETENESS = 60;
 
 const p = jobPostingsTable;
 const text = (max: number) => z.string().trim().max(max).transform(plainText);
@@ -179,20 +186,12 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
         }));
       }
 
-      const ids = body.skills.filter((s): s is number => typeof s === "number");
-      const names = body.skills.filter((s): s is string => typeof s === "string");
-      if (names.length) {
-        const rows = names.map((name) => ({ name, slug: slugify(name) })).filter((r) => r.slug);
-        if (rows.length) {
-          await tx.insert(skillsTable).values(rows).onConflictDoNothing();
-          const found = await tx.select({ id: skillsTable.id }).from(skillsTable).where(inArray(skillsTable.slug, rows.map((r) => r.slug)));
-          ids.push(...found.map((f) => f.id));
-        }
-      }
+      const skillIds = await resolveSkillIds(tx, body.skills);
       await tx.delete(candidateSkillsTable).where(eq(candidateSkillsTable.profileId, profile.id));
-      const valid = ids.length ? await tx.select({ id: skillsTable.id }).from(skillsTable).where(inArray(skillsTable.id, [...new Set(ids)])) : [];
-      if (valid.length) await tx.insert(candidateSkillsTable).values(valid.map((s) => ({ profileId: profile.id, skillId: s.id })));
+      if (skillIds.length) await tx.insert(candidateSkillsTable).values(skillIds.map((skillId) => ({ profileId: profile.id, skillId })));
     });
+    // A profile complete enough to judge is matched against open postings; pairs already pushed are skipped.
+    if (completenessOf(body) >= MATCH_READY_COMPLETENESS && body.jobSeekingStatus !== "not_looking" && body.visibility !== "hidden") await enqueueMatch("profile", profile.id);
     res.json(await loadFullProfile(user.id));
   });
 
@@ -282,6 +281,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       return row;
     });
     if (!created) throw new HttpError(409, "Bạn đã ứng tuyển vị trí này rồi.");
+    await markInvitationApplied(posting.id, profile.id);
 
     if (posting.companyId) {
       const recruiters = await db.select({ userId: companyMembershipsTable.userId }).from(companyMembershipsTable)
@@ -438,35 +438,45 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     res.sendStatus(204);
   });
 
-  // ── Recommendations: transparent skill overlap, no invented score ────────
+  // ── Recommendations: two-way match with reasons, no percentage shown ─────
   router.get("/me/recommended-jobs", async (_req, res) => {
     const profile = await getOrCreateProfile(userOf(res));
-    const mySkills = await db.select({ id: candidateSkillsTable.skillId }).from(candidateSkillsTable).where(eq(candidateSkillsTable.profileId, profile.id));
-    if (mySkills.length === 0) {
+    const [[skills], [titles]] = await Promise.all([
+      db.select({ n: sql<number>`count(*)::int` }).from(candidateSkillsTable).where(eq(candidateSkillsTable.profileId, profile.id)),
+      db.select({ n: sql<number>`cardinality(${candidateProfilesTable.desiredTitles}) + (${candidateProfilesTable.headline} is not null)::int` }).from(candidateProfilesTable).where(eq(candidateProfilesTable.id, profile.id)),
+    ]);
+    if (!skills?.n && !titles?.n) {
       res.json({ reason: "no_skills", items: [] });
       return;
     }
-    const matches = await db.select({ jobPostingId: jobPostingSkillsTable.jobPostingId, matched: sql<number>`count(*)::int` })
-      .from(jobPostingSkillsTable).innerJoin(p, eq(p.id, jobPostingSkillsTable.jobPostingId))
-      .where(and(
-        publicPostingCondition, inArray(jobPostingSkillsTable.skillId, mySkills.map((s) => s.id)),
-        sql`not exists (select 1 from job_applications ja where ja.job_posting_id = ${p.id} and ja.profile_id = ${profile.id})`,
-      ))
-      .groupBy(jobPostingSkillsTable.jobPostingId, p.provinceId, p.publishedAt)
-      .orderBy(sql`count(*) desc`, sql`(${p.provinceId} = any(${profile.desiredProvinceIds.length ? sql`array[${sql.join(profile.desiredProvinceIds.map((i) => sql`${i}`), sql`, `)}]::smallint[]` : sql`'{}'::smallint[]`})) desc nulls last`, desc(p.publishedAt))
-      .limit(20);
-    if (matches.length === 0) {
+    const found = await recommendPostings(profile.id, 20);
+    if (!found.length) {
       res.json({ reason: "no_match", items: [] });
       return;
     }
-    const rows = await attachSkills(await postingListQuery().where(inArray(p.id, matches.map((m) => m.jobPostingId))));
-    const mine = new Set(mySkills.map((s) => s.id));
-    const items = rows.map((r) => ({
-      ...r,
-      matchedSkills: r.skills.filter((s) => mine.has(s.id)).map((s) => s.name),
-      missingSkills: r.skills.filter((s) => !mine.has(s.id)).map((s) => s.name),
-    })).sort((x, y) => y.matchedSkills.length - x.matchedSkills.length);
-    res.json({ reason: "skills", items });
+    const rows = await attachSkills(await postingListQuery().where(inArray(p.id, found.map((f) => f.postingId))));
+    const rank = new Map(found.map((f, i) => [f.publicId, { i, match: f.match }]));
+    const items = rows.filter((r) => rank.has(r.publicId)).map((r) => {
+      const { match } = rank.get(r.publicId)!;
+      return { ...r, tier: match.tier, reasons: match.reasons, gaps: match.gaps, matchedSkills: match.matchedSkills, missingSkills: match.missingSkills };
+    }).sort((x, y) => rank.get(x.publicId)!.i - rank.get(y.publicId)!.i);
+    res.json({ reason: "match", items });
+  });
+
+  // ── Notification preferences for matches ─────────────────────────────────
+  router.get("/me/notification-preferences", async (_req, res) => {
+    const userId = userOf(res).id;
+    res.json((await preferencesOf([userId])).get(userId));
+  });
+  router.put("/me/notification-preferences", async (req, res) => {
+    const userId = userOf(res).id;
+    const body = parse(z.object({
+      jobMatches: z.enum(JOB_MATCH_FREQUENCIES), jobMatchEmail: z.boolean(), candidateMatches: z.enum(CANDIDATE_MATCH_FREQUENCIES),
+    }), req.body);
+    const [row] = await db.insert(notificationPreferencesTable).values({ userId, ...body })
+      .onConflictDoUpdate({ target: notificationPreferencesTable.userId, set: { ...body, updatedAt: new Date() } })
+      .returning({ jobMatches: notificationPreferencesTable.jobMatches, jobMatchEmail: notificationPreferencesTable.jobMatchEmail, candidateMatches: notificationPreferencesTable.candidateMatches });
+    res.json(row);
   });
 
   // ── Follow companies ─────────────────────────────────────────────────────

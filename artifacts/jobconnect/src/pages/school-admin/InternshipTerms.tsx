@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import { useSchoolAdminSchool } from "@/hooks/use-school-admin-school";
+import { SampleSchool } from "@/recruitment/internship-samples";
 import { Empty, ErrorNote, Field, PageTitle, Spinner, inputClass } from "@/recruitment/shared";
 import {
   ROUTE_LABEL, TERM_KIND_LABEL, TERM_STATUS_LABEL, formatDay, useSchoolInternshipActions, useSchoolTerms, useTermOptions,
@@ -48,7 +49,7 @@ function Content() {
       <PageTitle title="Đợt thực tập" subtitle="Mở đợt cho đúng ngành, khóa, lớp. Sinh viên đăng ký, khai nơi thực tập; trường duyệt; doanh nghiệp xác nhận."
         actions={<Button onClick={() => setEditing("new")}><CalendarPlus className="mr-1.5 h-4 w-4" />Tạo đợt</Button>} />
       {terms.isLoading ? <Spinner /> : terms.isError ? <ErrorNote error={terms.error} onRetry={() => terms.refetch()} /> : !terms.data?.length ? (
-        <Empty title="Chưa có đợt thực tập nào" hint="Tạo đợt đầu tiên, ví dụ Thực tập tốt nghiệp học kỳ 2." action={<Button onClick={() => setEditing("new")}>Tạo đợt</Button>} />
+        <><Empty title="Chưa có đợt thực tập nào" hint="Tạo đợt đầu tiên, ví dụ Thực tập tốt nghiệp học kỳ 2." action={<Button onClick={() => setEditing("new")}>Tạo đợt</Button>} /><SampleSchool /></>
       ) : (
         <ul className="space-y-3">
           {terms.data.map((term) => (

@@ -7,7 +7,7 @@
  * - internship_confirmation_tokens: đường link xác nhận cho người hướng dẫn, không cần tài khoản.
  */
 import { sql } from "drizzle-orm";
-import { bigint, bigserial, boolean, check, date, index, integer, jsonb, numeric, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, check, date, index, integer, jsonb, numeric, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { schoolsTable } from "./schools";
 import { studentsTable } from "./students";
 import { companiesTable } from "./companies";
@@ -235,7 +235,7 @@ export const internshipGradesTable = pgTable("internship_grades", {
   publishedAt: timestamp("published_at", { withTimezone: true }),
 });
 
-export const INTERNSHIP_REQUEST_STATUSES = ["sent", "discussing", "accepted", "declined", "withdrawn"] as const;
+export const INTERNSHIP_REQUEST_STATUSES = ["invited", "sent", "discussing", "accepted", "declined", "withdrawn"] as const;
 export const INTERNSHIP_REQUEST_PURPOSES = ["graduation", "course", "other"] as const;
 /** Điều kiện doanh nghiệp đưa ra khi nhận; trở thành thỏa thuận khi sinh viên chọn nơi này. */
 export type InternshipRequestOffer = {
@@ -263,6 +263,9 @@ export const internshipRequestsTable = pgTable("internship_requests", {
   resumeSnapshot: jsonb("resume_snapshot").$type<{ title: string; data: Record<string, unknown> }>(),
   shareGpa: boolean("share_gpa").notNull().default(false),
   status: text("status").notNull().default("sent"),
+  /** 0027: "company" when the company invited the student from their listing (INT-21). */
+  initiatedBy: text("initiated_by").$type<"student" | "company">().notNull().default("student"),
+  invite: jsonb("invite").$type<{ position: string; stipendVnd: number | null; workAddress: string | null }>(),
   companyViewedAt: timestamp("company_viewed_at", { withTimezone: true }),
   studentReadAt: timestamp("student_read_at", { withTimezone: true }).notNull().defaultNow(),
   companyReadAt: timestamp("company_read_at", { withTimezone: true }),
@@ -274,7 +277,7 @@ export const internshipRequestsTable = pgTable("internship_requests", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [
-  uniqueIndex("internship_requests_one_live").on(t.profileId, t.companyId).where(sql`${t.status} in ('sent', 'discussing', 'accepted')`),
+  uniqueIndex("internship_requests_one_live").on(t.profileId, t.companyId).where(sql`${t.status} in ('invited', 'sent', 'discussing', 'accepted')`),
   index("internship_requests_company_status").on(t.companyId, t.status, t.createdAt),
 ]);
 
@@ -287,6 +290,50 @@ export const internshipRequestMessagesTable = pgTable("internship_request_messag
   createdAt: createdAt(),
 }, (t) => [index("internship_request_messages_request").on(t.requestId, t.createdAt)]);
 
+export const INTERNSHIP_LISTING_STATUSES = ["open", "paused", "placed", "hidden"] as const;
+/** Đơn xin thực tập cho nhiều doanh nghiệp cùng xem, mỗi sinh viên một đơn (INT-19). DDL: `0027_internship_listings.sql`. */
+export const internshipListingsTable = pgTable("internship_listings", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  publicId: uuid("public_id").notNull().defaultRandom().unique(),
+  profileId: bigint("profile_id", { mode: "number" }).notNull().unique().references(() => candidateProfilesTable.id, { onDelete: "cascade" }),
+  purpose: text("purpose").$type<(typeof INTERNSHIP_REQUEST_PURPOSES)[number]>().notNull(),
+  position: text("position").notNull(),
+  wishes: text("wishes").notNull(),
+  strengths: text("strengths").notNull(),
+  thesisTopic: text("thesis_topic"),
+  skills: text("skills").array().notNull().default(sql`'{}'::text[]`),
+  portfolioUrl: text("portfolio_url"),
+  schoolName: text("school_name").notNull(),
+  major: text("major").notNull(),
+  studyYear: smallint("study_year"),
+  startDate: date("start_date", { mode: "string" }).notNull(),
+  endDate: date("end_date", { mode: "string" }).notNull(),
+  workSchedule: text("work_schedule").$type<(typeof WORK_SCHEDULES)[number]>().notNull().default("full_time"),
+  daysPerWeek: smallint("days_per_week"),
+  provinceIds: smallint("province_ids").array().notNull().default(sql`'{}'::smallint[]`),
+  remoteOk: boolean("remote_ok").notNull().default(false),
+  resumeId: bigint("resume_id", { mode: "number" }).references(() => resumesTable.id, { onDelete: "set null" }),
+  /** CV without e-mail and phone: a company gets those only when the student agrees to talk. */
+  resumeSnapshot: jsonb("resume_snapshot").$type<{ title: string; data: Record<string, unknown> }>().notNull(),
+  shareGpa: boolean("share_gpa").notNull().default(false),
+  publicPreview: boolean("public_preview").notNull().default(false),
+  consentAt: timestamp("consent_at", { withTimezone: true }).notNull().defaultNow(),
+  status: text("status").$type<(typeof INTERNSHIP_LISTING_STATUSES)[number]>().notNull().default("open"),
+  moderationNote: text("moderation_note"),
+  publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index("internship_listings_open").on(t.publishedAt.desc()).where(sql`${t.status} = 'open'`)]);
+
+export const internshipListingCompaniesTable = pgTable("internship_listing_companies", {
+  listingId: bigint("listing_id", { mode: "number" }).notNull().references(() => internshipListingsTable.id, { onDelete: "cascade" }),
+  companyId: integer("company_id").notNull().references(() => companiesTable.id, { onDelete: "cascade" }),
+  viewedAt: timestamp("viewed_at", { withTimezone: true }),
+  savedAt: timestamp("saved_at", { withTimezone: true }),
+  introducedAt: timestamp("introduced_at", { withTimezone: true }),
+}, (t) => [primaryKey({ columns: [t.listingId, t.companyId] }), index("internship_listing_companies_company").on(t.companyId)]);
+
+export type InternshipListing = typeof internshipListingsTable.$inferSelect;
 export type InternshipRequest = typeof internshipRequestsTable.$inferSelect;
 export type InternshipTerm = typeof internshipTermsTable.$inferSelect;
 export type InternshipRegistration = typeof internshipRegistrationsTable.$inferSelect;

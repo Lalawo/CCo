@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Bell, CheckCheck } from "lucide-react";
 import CandidateLayout from "@/components/layout/CandidateLayout";
 import { Button } from "@/components/ui/button";
-import { useCandidateActions, useNotifications } from "../api";
+import { useCandidateActions, useNotificationPreferences, useNotifications, type NotificationPreferences } from "../api";
 import { Empty, ErrorNote, PageTitle, Spinner, formatDateTime, usePortalHref } from "../shared";
 
 export function NotificationList() {
@@ -38,6 +38,32 @@ export function NotificationList() {
   );
 }
 
+const JOB_MATCH_LABEL: Record<NotificationPreferences["jobMatches"], string> = {
+  instant: "Báo ngay khi có tin rất phù hợp (tối đa 3 lần mỗi ngày)",
+  daily: "Gom lại, báo một lần mỗi ngày",
+  off: "Không báo",
+};
+
+/** Lets a job seeker choose how often new well-matched postings reach them. */
+export function MatchNotificationSettings() {
+  const prefs = useNotificationPreferences();
+  const actions = useCandidateActions();
+  if (!prefs.data) return null;
+  const save = (patch: Partial<NotificationPreferences>) => actions.saveNotificationPreferences.mutate({ ...prefs.data!, ...patch });
+  return (
+    <section className="mx-auto mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-4">
+      <h2 className="font-bold text-slate-900">Báo việc làm phù hợp</h2>
+      <p className="mb-3 text-xs text-slate-500">Khi có tin tuyển dụng rất hợp với hồ sơ và mong muốn của bạn, chúng tôi sẽ báo cho bạn. Không gửi email từ 21 giờ đến 7 giờ sáng. Nếu bạn bỏ qua nhiều thông báo liên tiếp, chúng tôi tự chuyển sang báo gộp mỗi ngày cho tới khi bạn mở lại.</p>
+      <fieldset className="space-y-1.5 text-sm" disabled={actions.saveNotificationPreferences.isPending}>
+        {(Object.keys(JOB_MATCH_LABEL) as NotificationPreferences["jobMatches"][]).map((k) => (
+          <label key={k} className="flex items-center gap-2"><input type="radio" name="jobMatches" checked={prefs.data!.jobMatches === k} onChange={() => save({ jobMatches: k })} />{JOB_MATCH_LABEL[k]}</label>
+        ))}
+        <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={prefs.data.jobMatchEmail} disabled={prefs.data.jobMatches === "off"} onChange={(e) => save({ jobMatchEmail: e.target.checked })} />Gửi thêm email tóm tắt mỗi ngày</label>
+      </fieldset>
+    </section>
+  );
+}
+
 export default function CandidateNotifications() {
-  return <CandidateLayout><NotificationList /></CandidateLayout>;
+  return <CandidateLayout><NotificationList /><MatchNotificationSettings /></CandidateLayout>;
 }

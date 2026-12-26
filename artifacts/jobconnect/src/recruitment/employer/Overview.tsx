@@ -4,6 +4,8 @@ import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Button } from "@/components/ui/button";
 import { useEmployerApplications, useEmployerOverview, type Stage } from "../api";
 import { Empty, ErrorNote, PageTitle, STAGE_LABEL, Spinner, StageBadge, initials, timeAgo } from "../shared";
+import { useListings } from "../internship-listings";
+import { SampleBadge } from "../internship-samples";
 import { canRecruit, useCompany } from "./company";
 
 const FUNNEL: Stage[] = ["new", "screening", "interview", "offer", "hired"];
@@ -81,6 +83,8 @@ function Content() {
         </section>
       </div>
 
+      <InternshipStudents />
+
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="mb-3 font-bold text-slate-900">Tin tuyển dụng theo trạng thái</h2>
         <div className="flex flex-wrap gap-2 text-sm">
@@ -90,5 +94,26 @@ function Content() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** Đơn xin thực tập khớp nhu cầu của công ty, để người tuyển dụng gặp sinh viên ngay ở trang đầu (INT-20). */
+function InternshipStudents() {
+  const company = useCompany();
+  const list = useListings(company.companyId, { view: "match" }, company.status === "active");
+  if (!list.data?.counts.all && !list.data?.samples.length) return null;
+  const { counts, items, samples } = list.data;
+  const illustrated = !counts.all;
+  const shown = illustrated ? samples : items;
+  return (
+    <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-bold text-slate-900">Sinh viên đang tìm nơi thực tập {illustrated && <SampleBadge />}</h2><Link href="/employer/internship-students" className="shrink-0 text-xs font-semibold text-[#bd1e46] hover:underline">{illustrated ? "Mở danh sách" : `Xem tất cả (${counts.all})`}</Link></div>
+      {illustrated && <p className="mb-3 text-sm text-slate-600">Chưa có đơn thật nào đang mở. Dưới đây là ví dụ do CareerConnect viết, xếp theo nhu cầu công ty đã khai.</p>}
+      {!shown.length ? <p className="text-sm text-slate-600">Có {counts.all} đơn đang mở nhưng chưa đơn nào khớp nhu cầu công ty đã khai. <Link href="/employer/interns" className="font-semibold text-[#bd1e46] hover:underline">Ghi ngành công ty nhận</Link> để được gợi ý.</p> : (
+        <ul className="grid gap-3 md:grid-cols-3">{shown.slice(0, 3).map((l) => (
+          <li key={l.publicId}><Link href={illustrated ? "/employer/internship-students" : `/employer/internship-students?don=${l.publicId}`} className="block h-full rounded-xl border border-slate-200 p-3 hover:border-[#bd1e46]"><span className="block font-semibold text-slate-900">{l.position}</span><span className="block text-xs text-slate-500">{l.major}, {l.schoolName}</span><span className="mt-1 block text-xs text-emerald-700">{l.match.reasons[0] ?? ""}</span></Link></li>
+        ))}</ul>
+      )}
+    </section>
   );
 }
