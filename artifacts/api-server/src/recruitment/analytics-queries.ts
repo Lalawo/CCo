@@ -6,7 +6,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { bucketsOf, conversionRates, daysIn, emptyCounts, percent, ratio, type CountKey, type Counts, type Period } from "./analytics-kpi";
 
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
 export type Scope = {
   period: Period;
   companyId?: number;
@@ -26,14 +26,14 @@ export type Scope = {
   basis: "period" | "cohort";
 };
 export type GroupBy = "none" | "job" | "company" | "source" | "industry" | "province" | "kind" | "day" | "month";
-const TZ = sql.raw(`'Asia/Ho_Chi_Minh'`);
-const all = (parts: (SQL | undefined)[]) => sql.join(parts.filter((p): p is SQL => !!p), sql` and `);
-const between = (column: SQL, p: Period) => sql`${column} >= ${p.start.toISOString()}::timestamptz and ${column} < ${p.end.toISOString()}::timestamptz`;
+export const TZ = sql.raw(`'Asia/Ho_Chi_Minh'`);
+export const all = (parts: (SQL | undefined)[]) => sql.join(parts.filter((p): p is SQL => !!p), sql` and `);
+export const between = (column: SQL, p: Period) => sql`${column} >= ${p.start.toISOString()}::timestamptz and ${column} < ${p.end.toISOString()}::timestamptz`;
 
 const ownerIndustry = sql`(select oc.industry_id from companies oc where oc.id = jp.company_id)`;
 const ownerProvince = sql`coalesce((select oc.province_id from companies oc where oc.id = jp.company_id), (select cc_province_id(os.province) from schools os where os.id = jp.school_id))`;
 /** Postings a scope covers, alias `jp`. Sample companies never count towards real figures. */
-const postings = (s: Omit<Scope, "period" | "basis">) => all([
+export const postings = (s: Omit<Scope, "period" | "basis">) => all([
   sql`not exists (select 1 from companies sc where sc.id = jp.company_id and sc.is_sample)`,
   s.companyId ? sql`jp.company_id = ${s.companyId}` : undefined,
   s.schoolId ? sql`jp.school_id = ${s.schoolId}` : undefined,
@@ -48,7 +48,7 @@ const postings = (s: Omit<Scope, "period" | "basis">) => all([
 
 const realCompany = sql`not c.is_sample`;
 /** Companies a scope covers, alias `c`. */
-const companyIs = (s: Partial<Scope>) => all([realCompany, s.industryId ? sql`c.industry_id = ${s.industryId}` : undefined, s.provinceId ? sql`c.province_id = ${s.provinceId}` : undefined]);
+export const companyIs = (s: Partial<Scope>) => all([realCompany, s.industryId ? sql`c.industry_id = ${s.industryId}` : undefined, s.provinceId ? sql`c.province_id = ${s.provinceId}` : undefined]);
 
 const MILESTONE_KEY: Record<string, CountKey> = {
   application_submitted: "total_applications", application_validated: "valid_applications", application_rejected: "rejected_applications",
@@ -112,8 +112,8 @@ export async function trackingInfo(p: Period) {
   return { since, complete: since != null && p.from >= since };
 }
 
-const jobStatus = sql`case when jp.status = 'published' and jp.expires_at < now() then 'expired' else jp.status end`;
-const live = sql`(jp.deleted_at is null)`;
+export const jobStatus = sql`case when jp.status = 'published' and jp.expires_at < now() then 'expired' else jp.status end`;
+export const live = sql`(jp.deleted_at is null)`;
 
 /** The situation right now. Never add these to the figures of a period. */
 export async function currentState(s: Scope) {
@@ -132,7 +132,7 @@ export async function currentState(s: Scope) {
 }
 
 /** Postings on show at some point in the period. */
-const shownIn = (p: Period) => sql`(jp.published_at < ${p.end.toISOString()}::timestamptz and (jp.status = 'published' or exists (
+export const shownIn = (p: Period) => sql`(jp.published_at < ${p.end.toISOString()}::timestamptz and (jp.status = 'published' or exists (
   select 1 from posting_status_history h where h.job_posting_id = jp.id and h.from_status = 'published' and h.changed_at >= ${p.start.toISOString()}::timestamptz)))`;
 
 /** Every posting that was on show or had any activity in the period, with its own figures. Level 3 of the reports. */

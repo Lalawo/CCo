@@ -15,6 +15,7 @@ import { conversionRates, funnelSteps, lastMonths, bucketsOf, emptyCounts, perio
 import {
   breakdown, candidateKpis, companyBenchmark, companyKpis, companyTable, countMetrics, currentState, efficiency, eventLog, growth, jobKpis, jobTable, series, sourceTable, totals, trackingInfo, withdrawals, type Scope,
 } from "./analytics-queries";
+import { accounts, dashboard, operations } from "./analytics-dashboard";
 import { HttpError, idParam, parse, plainText } from "./http";
 import { requireSchoolAccess } from "./access";
 import { ADMISSION_ROLES } from "./admissions-routes";
@@ -91,6 +92,7 @@ function postingReports(resolve: Resolve<Owner>): Router {
   });
 
   report("/overview", overviewOf);
+  report("/dashboard", async (s) => ({ ...(await head(s)), ...(await dashboard(s)) }));
   report("/jobs", async (s) => ({ ...(await head(s)), items: await jobTable(s) }));
   report("/funnel", funnelOf);
   report("/candidates", async (s) => {
@@ -291,6 +293,20 @@ export function adminAnalyticsRoutes(): Router {
     const s = platformScope(req.query);
     const { by } = parse(z.object({ by: z.enum(["industry", "province", "kind"]) }), req.query);
     res.json({ ...(await head(s)), by, items: await breakdown(s, by) });
+  });
+
+  // ── Bảng điều khiển theo vai trò ──
+  router.get("/dashboard", async (req, res) => {
+    const s = platformScope(req.query);
+    res.json({ ...(await head(s)), ...(await dashboard(s)) });
+  });
+  router.get("/accounts", async (req, res) => {
+    const s = platformScope(req.query);
+    res.json({ period: span(s), ...(await accounts({ ...s, owner: "company" })) });
+  });
+  router.get("/operations", async (req, res) => {
+    const s = platformScope(req.query);
+    res.json({ period: span(s), ...(await operations(s)) });
   });
 
   router.get("/overview", async (req, res) => {

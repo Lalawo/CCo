@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { PageTitle, inputClass } from "../shared";
 import { KIND_LABEL, exportWorkbook, jobSheet, num, pct, useReport, type AdminOverview, type BreakdownRow, type Growth, type GroupFilters, type CompanyKpis, type CompanyRow, type Conversion, type Efficiency, type Filters, type FunnelStep, type Head, type JobKpis, type JobRow, type SourceRow, type Withdrawal } from "./data";
 import CompanyReport, { EfficiencyStats, Loaded, PeriodStats } from "./CompanyReport";
+import AdminDashboard from "./AdminDashboard";
 import SchoolReport, { type SchoolRow } from "./SchoolReport";
 import { BasisSwitch, Card, RankedChart, RatesChart, RECRUITMENT_MEASURES, SourcesChart, DataTable, FilterBar, FunnelChart, JobsTable, MonthsTable, RateGrid, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters } from "./parts";
 
 const ROOT = { root: "/admin/analytics" };
-const BASE = "/super-admin/analytics";
-const TABS: [string, string][] = [["tong-quan", "Tổng quan"], ["doanh-nghiep", "Doanh nghiệp"], ["truong", "Trường học"], ["tin", "Tin tuyển dụng"], ["ung-tuyen", "Ứng tuyển"], ["doanh-thu", "Doanh thu"]];
+export const BASE = "/super-admin/analytics";
+const TABS: [string, string][] = [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ["doanh-nghiep", "Doanh nghiệp"], ["truong", "Trường học"], ["tin", "Tin tuyển dụng"], ["ung-tuyen", "Ứng tuyển"], ["doanh-thu", "Doanh thu"]];
 
 export default function AdminAnalytics() {
   return <SuperAdminLayout><System /></SuperAdminLayout>;
@@ -44,7 +45,7 @@ function System() {
   const state = useFilters();
   const { group, set } = state;
   const choices = useReport<{ industries: { id: number; name: string }[]; provinces: { id: number; name: string }[] }>(ROOT, "filters", {});
-  const tab = TABS.some(([key]) => key === state.tab) ? state.tab! : "tong-quan";
+  const tab = TABS.some(([key]) => key === state.tab) ? state.tab! : TABS[0]![0];
   const recruiting = tab !== "truong" && tab !== "doanh-thu";
   // The companies tab is about companies whatever was picked elsewhere.
   const filters: AdminFilters = { ...state.filters, ...group, ...(tab === "doanh-nghiep" ? { owner: undefined } : {}) };
@@ -61,7 +62,8 @@ function System() {
           <option value="">Mọi tỉnh thành</option>{choices.data?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
         {(Object.values(group).some(Boolean) || state.filters.kind || state.filters.source) && <Button size="sm" variant="ghost" onClick={() => set({ donvi: undefined, nganh: undefined, tinh: undefined, loai: undefined, nguon: undefined })}>Xóa bộ lọc</Button>}
       </FilterBar>
-      <Tabs tabs={TABS} value={tab} onChange={(key) => state.set({ muc: key === "tong-quan" ? undefined : key })} />
+      <Tabs tabs={TABS} value={tab} onChange={(key) => state.set({ muc: key === TABS[0]![0] ? undefined : key })} />
+      {tab === "vai-tro" && <AdminDashboard filters={filters} state={state} />}
       {tab === "tong-quan" && <OverviewTab filters={filters} />}
       {tab === "doanh-nghiep" && <CompaniesTab filters={filters} periodQuery={state.periodQuery} />}
       {tab === "truong" && <SchoolsTab filters={filters} periodQuery={state.periodQuery} />}
@@ -72,7 +74,7 @@ function System() {
   );
 }
 
-type AdminFilters = Filters & GroupFilters;
+export type AdminFilters = Filters & GroupFilters;
 type Partner = { type: "company" | "school"; id: number; name: string; province: string | null };
 /** Goes straight to the report of one company or school, for the period already chosen. */
 function PartnerSearch({ periodQuery }: { periodQuery: string }) {
@@ -96,7 +98,7 @@ function PartnerSearch({ periodQuery }: { periodQuery: string }) {
   );
 }
 
-function BreakdownChart({ by, title, filters }: { by: "industry" | "province" | "kind"; title: string; filters: AdminFilters }) {
+export function BreakdownChart({ by, title, filters }: { by: "industry" | "province" | "kind"; title: string; filters: AdminFilters }) {
   const query = useReport<{ items: BreakdownRow[] }>(ROOT, "breakdown", { ...filters, basis: undefined, by });
   const unknown = by === "industry" ? (filters.owner === "company" ? "Chưa rõ ngành" : "Trường hoặc chưa rõ ngành") : "Chưa rõ";
   return <Loaded query={query}>{(d) => <RankedChart title={title} rows={d.items} measures={RECRUITMENT_MEASURES} item={(r) => ({ key: r.key ?? "", label: r.name ?? KIND_LABEL[r.key ?? ""] ?? unknown })} />}</Loaded>;

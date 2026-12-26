@@ -4,6 +4,7 @@ import CandidateLayout from "@/components/layout/CandidateLayout";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
+import MyApplicationStats from "../analytics/MyApplicationStats";
 import { useCandidateActions, useMyApplication, useMyApplications, type Stage } from "../api";
 import { Empty, ErrorNote, Logo, PageTitle, STAGE_LABEL, Spinner, StageBadge, formatDate, formatDateTime, postingHref, usePortalHref } from "../shared";
 
@@ -47,6 +48,7 @@ function Content({ initialTab }: { initialTab: string }) {
   return (
     <div className="mx-auto max-w-4xl">
       <PageTitle title="Việc đã ứng tuyển" subtitle="Trạng thái được nhà tuyển dụng cập nhật trực tiếp." actions={<Button asChild size="sm"><Link href="/viec-lam">Tìm thêm việc làm</Link></Button>} />
+      {(applications.data?.length ?? 0) >= 3 && <MyApplicationStats applications={applications.data!} />}
       <div className="mb-4 flex flex-wrap gap-1.5" role="tablist">
         {TABS.map(([key, label, st]) => {
           const count = (applications.data ?? []).filter((a) => st.length === 0 || st.includes(a.stage)).length;

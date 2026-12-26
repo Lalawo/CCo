@@ -111,6 +111,10 @@ test("school analytics: internships, student careers, admissions, own postings, 
   assert.deepEqual([careers.totals.students_with_profile, careers.totals.applications, careers.totals.applied, careers.totals.offered, careers.totals.hired, careers.totals.started, careers.totals.hire_rate], [5, 4, 3, 2, 1, 0, 33.33], JSON.stringify(careers.totals));
   assert.deepEqual(careers.by_major.map((m: any) => [m.major, m.applied, m.students_with_profile]).sort(), [["Công nghệ thông tin", 2, 2], ["Marketing", 1, 1]]);
   assert.equal(careers.by_company[0].hired, 1);
+  assert.deepEqual([careers.by_month.length, careers.by_month[5].applied, careers.by_month[5].hired], [6, 3, 1]);
+  const placedNow = (await call("GET", `/school/analytics/internships?${range}`, "dean")).body;
+  assert.deepEqual([placedNow.by_month.length, placedNow.by_month[5].registered, placedNow.by_month[5].confirmed], [6, placedNow.totals.registered, placedNow.totals.confirmed]);
+  assert.equal(placedNow.waiting_now["0_3"], placedNow.totals.unplaced);
   assert.equal((await call("GET", `/school/analytics/internships?${range}`, "dean")).body.totals.hired_by_host, 1, "thực tập xong được chính nơi đó tuyển");
 
   // ── Tuyển sinh: thí sinh bỏ cuộc vẫn được tính ở các bước đã qua ──
@@ -128,6 +132,7 @@ test("school analytics: internships, student careers, admissions, own postings, 
   assert.deepEqual([admissions.totals.dropped, admissions.totals.appointment, admissions.totals.waiting_now, admissions.totals.enrollment_rate, admissions.totals.average_reply_hours], [1, 0, 1, 25, null]);
   assert.deepEqual(admissions.by_source.map((r: any) => [r.source, r.inquiries]).sort(), [["school_page", 2], ["scores", 2]]);
   assert.equal(admissions.by_program[0].inquiries, 4);
+  assert.deepEqual([admissions.by_month.length, admissions.by_month[5].inquiries, admissions.by_month[5].enrolled, admissions.waiting_ages["0_3"]], [6, 4, 1, 1]);
 
   // ── Sự kiện ──
   const event = (await query(`insert into org_events(school_id, slug, title, event_type, mode, starts_at, ends_at, capacity, description, status) values ($1, $2, 'Ngày hội việc làm', 'job_fair', 'onsite', now(), now() + interval '2 hours', 10, 'x', 'published') returning id`, [mine, `su-kien-${randomUUID()}`])).rows[0].id;
@@ -156,7 +161,7 @@ test("school analytics: internships, student careers, admissions, own postings, 
   assert.deepEqual([placed.own, placed.peer], [overview.internships.placement_rate, null], "chưa đủ ba trường khác thì không có mặt bằng");
 
   // ── Tách dữ liệu ──
-  for (const path of ["overview", "internships", "careers", "admissions", "activities", "filters", "recruitment/overview", "recruitment/jobs", "recruitment/funnel", "recruitment/events"]) {
+  for (const path of ["overview", "internships", "careers", "admissions", "activities", "filters", "recruitment/overview", "recruitment/dashboard", "recruitment/jobs", "recruitment/funnel", "recruitment/events"]) {
     assert.equal((await call("GET", `/school/analytics/${path}?${range}`)).status, 401, path);
     assert.equal((await call("GET", `/school/analytics/${path}?${range}`, "s1")).status, 403, path);
     assert.equal((await call("GET", `/school/analytics/${path}?${range}&school_id=${mine}`, "otherdean")).status, 403, path);

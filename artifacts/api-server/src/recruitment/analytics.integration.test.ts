@@ -216,7 +216,7 @@ test("three levels: tracking, statuses, figures, corrections and company isolati
   // ── Tách dữ liệu ──
   assert.equal((await call("GET", `/company/analytics/overview?${range}`)).status, 401);
   assert.equal((await call("GET", `/company/analytics/overview?${range}`, "c1")).status, 403);
-  for (const path of ["overview", "jobs", "funnel", "candidates", "conversion", "efficiency", "events", "filters", "costs"]) {
+  for (const path of ["overview", "dashboard", "jobs", "funnel", "candidates", "conversion", "efficiency", "events", "filters", "costs"]) {
     assert.equal((await call("GET", `/company/analytics/${path}?${range}&company_id=${a}`, "ownb")).status, 403, path);
     const own = await call("GET", `/company/analytics/${path}?${range}`, "ownb");
     assert.equal(own.status, 200, path);
@@ -294,4 +294,39 @@ test("three levels: tracking, statuses, figures, corrections and company isolati
   assert.equal(crowd.items.find((x: any) => x.key === "hire_rate").peer, 33.33, "một trong ba hồ sơ của các doanh nghiệp khác được tuyển");
   await query(`update companies set industry_id = $1 where id <> $2 and tax_code like '99%'`, [first, a]);
   assert.equal((await compare()).group, "industry");
+
+  // ── Bảng điều khiển theo vai trò: cùng số với các báo cáo khác, thêm tháng, thời gian từng bước và việc đang chờ ──
+  const [board, figures] = [(await call("GET", `/company/analytics/dashboard?${range}`, "owna")).body, (await call("GET", `/company/analytics/overview?${range}`, "owna")).body];
+  assert.deepEqual([board.metrics, board.previous, board.conversion], [figures.overview, figures.previous, figures.conversion]);
+  assert.deepEqual(board.steps, (await call("GET", `/company/analytics/funnel?${range}`, "owna")).body.steps);
+  assert.deepEqual([board.by_month.length, board.by_month[5].applications, board.by_month[5].hired], [6, figures.overview.total_applications, figures.overview.hired]);
+  assert.equal(board.demand.by_job.length, 1, "tin không ghi số lượng thì không đo được");
+  assert.deepEqual([board.demand.by_department[0].name, board.demand.by_department[0].needed, board.demand.by_level[0].name], ["Kỹ thuật", 2, "middle"]);
+  const waiting = async () => (await call("GET", `/company/analytics/dashboard?${range}`, "owna")).body.workload;
+  const calm = await waiting();
+  const open = Object.entries(figures.current.applications_by_status as Record<string, number>).filter(([status]) => !["hired", "started", "probation_passed", "probation_failed", "rejected", "interview_failed", "withdrawn", "offer_declined"].includes(status)).reduce((n, [, x]) => n + x, 0);
+  assert.equal(calm.backlog.reduce((n: number, r: any) => n + r["0_3"] + r["4_7"] + r["8_14"] + r["15_plus"], 0), open, "hồ sơ đang chờ khớp với tình trạng hiện tại");
+  assert.equal(calm.jobs.total, 0);
+  const newcomer = await apply("c3", a2);
+  await query(`update job_applications set applied_at = now() - interval '5 days', status_changed_at = now() - interval '5 days' where public_id = $1`, [newcomer]);
+  await query(`update job_postings set expires_at = now() + interval '2 days' where public_id = $1`, [a2]);
+  const busy = await waiting();
+  assert.deepEqual([busy.now.unread - calm.now.unread, busy.now.unread_late - calm.now.unread_late, busy.backlog[0]["4_7"]], [1, 1, 1]);
+  assert.deepEqual(busy.jobs.items.map((j: any) => [j.job_id, j.unread_late, j.reasons]), [[a2, 1, ["unread", "expiring"]]]);
+  // Mốc suy ra từ bước sau không có thời gian riêng nên không tính vào thời gian từng bước.
+  await query(`update application_milestones set inferred = true where event_name = 'application_shortlisted'`);
+  const times = (await call("GET", `/company/analytics/dashboard?${range}`, "owna")).body.step_times;
+  assert.deepEqual([times.length, times.find((t: any) => t.step === "to_shortlist").median_days, times.find((t: any) => t.step === "to_shortlist").applications], [5, null, 0]);
+
+  // ── Quản trị: doanh nghiệp cần liên hệ, tốc độ duyệt tin và xử lý hồ sơ ──
+  const platform = (await call("GET", `/admin/analytics/dashboard?${range}`)).body;
+  assert.deepEqual(platform.metrics, (await system()).overview);
+  const accounts = (await call("GET", `/admin/analytics/accounts?${range}`)).body;
+  assert.equal(accounts.by_state.reduce((n: number, x: any) => n + x.companies, 0), accounts.total, "mỗi doanh nghiệp nằm ở đúng một nhóm");
+  const state = (id: number) => accounts.items.find((x: any) => x.company_id === id);
+  assert.deepEqual([state(a).expiring_jobs, state(a).active_jobs, state(b).state], [1, 2, "steady"]);
+  const slow = (await call("GET", `/admin/analytics/operations?${range}`)).body;
+  assert.deepEqual(slow.slow_companies.map((c: any) => [c.company_id, c.unread_late, c.oldest_days]), [[a, 1, 5]]);
+  const pendingNow = (await query(`select count(*)::int as n from job_postings where status = 'pending_review' and deleted_at is null`)).rows[0].n;
+  assert.equal(Object.values(slow.pending_jobs as Record<string, number>).reduce((x, y) => x + y, 0), pendingNow);
 });
