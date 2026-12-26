@@ -9,7 +9,8 @@ import {
   COST_LABEL, RATE_INFO, day, exportWorkbook, jobSheet, num, pct, today, useCostActions, useReport, vnd,
   type Conversion, type Cost, type Efficiency, type Filters, type Funnel, type Head, type JobRow, type Overview, type RateKey, type Source, type SourceRow, type Withdrawal,
 } from "./data";
-import { BasisSwitch, Card, DataTable, EventLog, FilterBar, FunnelChart, JobsTable, MonthsTable, NoData, RateGrid, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters } from "./parts";
+import { CompanyDiscussion } from "./PartnerReport";
+import { BasisSwitch, Card, DataTable, EventLog, FilterBar, FunnelChart, JobsTable, MonthsTable, NoData, RateGrid, RatesChart, SourcesChart, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters } from "./parts";
 
 type Options = { company: { id: number; name: string }; departments: { id: number; name: string }[]; jobs: { job_id: string; title: string }[]; can_edit: boolean };
 
@@ -25,8 +26,10 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
   const { filters, set, periodQuery } = state;
   const options = useReport<Options>({ ...source, root: optionsRoot, jobId: undefined }, "filters", {});
   const single = !!source.jobId;
+  // Only platform admins compare a company with the others.
+  const partnerId = /^\/admin\/analytics\/company\/(\d+)$/.exec(source.root)?.[1];
   const school = source.root.includes("/school/");
-  const tabs: [string, string][] = [["tong-quan", "Tổng quan"], ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", school ? "Hiệu quả" : "Hiệu quả và chi phí"], ["nhat-ky", "Đối soát"]];
+  const tabs: [string, string][] = [["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", school ? "Hiệu quả" : "Hiệu quả và chi phí"], ["nhat-ky", "Đối soát"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : "tong-quan";
   const title = single ? options.data?.jobs.find((j) => j.job_id === source.jobId)?.title ?? "Thống kê tin tuyển dụng" : source.root.startsWith("/admin") ? options.data?.company.name ?? "Thống kê doanh nghiệp" : "Thống kê tuyển dụng";
   const { toast } = useToast();
@@ -48,10 +51,10 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
 
   return (
     <div className="mx-auto max-w-6xl">
-      {back && <Link href={`${back.href}${back.href.includes("?") ? "&" : "?"}${periodQuery}`} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900"><ArrowLeft className="h-4 w-4" />{back.label}</Link>}
+      {back && <Link href={`${back.href}${back.href.includes("?") ? "&" : "?"}${periodQuery}`} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-slate-600 print:hidden hover:text-slate-900"><ArrowLeft className="h-4 w-4" />{back.label}</Link>}
       <PageTitle title={title} subtitle={single ? options.data?.company.name : "Tính trực tiếp từ sự kiện trên tin và lịch sử xử lý hồ sơ, theo giờ Việt Nam."}
-        actions={<Button variant="outline" size="sm" onClick={() => void download()} disabled={!overview.data}><Download className="mr-1.5 h-4 w-4" />Xuất Excel</Button>} />
-      <FilterBar state={state}>
+        actions={<Button variant="outline" size="sm" className="print:hidden" onClick={() => void download()} disabled={!overview.data}><Download className="mr-1.5 h-4 w-4" />Xuất Excel</Button>} />
+      <FilterBar state={state} byKind={!single}>
         {!single && <select aria-label="Tin tuyển dụng" className={`${inputClass} !w-auto max-w-[220px]`} value={filters.job_id ?? ""} onChange={(e) => set({ tin: e.target.value })}>
           <option value="">Tất cả tin</option>{options.data?.jobs.map((j) => <option key={j.job_id} value={j.job_id}>{j.title}</option>)}</select>}
         {!single && !!options.data?.departments.length && <select aria-label="Phòng ban" className={`${inputClass} !w-auto max-w-[220px]`} value={filters.department_id ?? ""} onChange={(e) => set({ phong: e.target.value })}>
@@ -59,6 +62,7 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
       </FilterBar>
       <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === "tong-quan" ? undefined : key })} />
       {tab === "tong-quan" && <OverviewTab query={overview} source={source} filters={filters} single={single} onOpenFunnel={() => set({ muc: "pheu" })} />}
+      {tab === "trao-doi" && partnerId && <CompanyDiscussion source={source} filters={filters} partnerId={partnerId} />}
       {tab === "pheu" && <FunnelTab source={source} filters={filters} basis={<BasisSwitch state={state} />} />}
       {tab === "tin" && <Loaded query={jobs}>{(d) => <><TrackingNote head={d} /><Card title="Hiệu quả từng tin" hint="Bấm vào tên tin để xem phễu, nguồn và nhật ký của riêng tin đó.">
         <JobsTable jobs={d.items} link={(j, text) => <Link href={`${base}/jobs/${j.job_id}?${periodQuery}`} className="hover:underline">{text}</Link>} /></Card></>}</Loaded>}
@@ -96,7 +100,7 @@ function OverviewTab({ query, source, filters, single, onOpenFunnel }: { query: 
       <TrackingNote head={d} />
       <Card title="Phễu tuyển dụng" hint="Đếm việc xảy ra trong kỳ, kể cả của hồ sơ nộp từ trước, nên bước sau có thể nhiều hơn bước trước." action={<button type="button" onClick={onOpenFunnel} className="text-xs font-semibold text-[#bd1e46] hover:underline">Xem tỷ lệ từng bước</button>}>{funnel.data ? <FunnelChart steps={funnel.data.steps} /> : <Spinner />}</Card>
       <PeriodStats data={d} />
-      <div className="grid gap-4 lg:grid-cols-2"><TrendChart title="Lượt xem tin" points={d.series.points} unit={d.series.unit} field="total_views" /><TrendChart title="Hồ sơ ứng tuyển" points={d.series.points} unit={d.series.unit} field="total_applications" /></div>
+      <div className="grid gap-4 lg:grid-cols-2"><TrendChart title="Lượt xem tin" points={d.series.points} unit={d.series.unit} field="total_views" /><TrendChart title="Hồ sơ ứng tuyển" points={d.series.points} unit={d.series.unit} field="total_applications" /><TrendChart title="Lượt phỏng vấn" points={d.series.points} unit={d.series.unit} field="interview_attended" /><TrendChart title="Người được tuyển" points={d.series.points} unit={d.series.unit} field="hired" /></div>
       <Card title="Tình trạng hiện tại" hint="Tính đến lúc này, không phụ thuộc kỳ đang chọn.">
         {!single && <Stats columns="sm:grid-cols-5" items={[["Tổng số tin", d.current.total_jobs], ["Đang hiển thị", d.current.active_jobs], ["Chờ duyệt", d.current.pending_jobs], ["Hết hạn", d.current.expired_jobs], ["Đã đóng", d.current.closed_jobs]].map(([label, value]) => ({ label: label as string, value: value as number }))} />}
         <StatusList counts={d.current.applications_by_status} />
@@ -119,6 +123,7 @@ function FunnelTab({ source, filters, basis }: { source: Source; filters: Filter
       {basis}
       <Loaded query={funnel}>{(d) => <><TrackingNote head={d} /><Card title="Phễu tuyển dụng"><FunnelChart steps={d.steps} /></Card></>}</Loaded>
       <Loaded query={conversion}>{(d) => <><Card title="Tỷ lệ chuyển đổi" hint="Chưa có mẫu số thì ghi “Chưa có dữ liệu”, không ghi 0%."><RateGrid rates={d.conversion} previous={d.previous} /></Card>
+        <RatesChart months={d.by_month} />
         <Card title="So sánh 6 tháng gần nhất" hint={`Đến ${day(filters.to)}`}><MonthsTable months={d.by_month} /></Card></>}</Loaded>
       {funnel.data && <Card title="Ứng viên tự bỏ cuộc theo bước"><WithdrawalsTable rows={funnel.data.withdrawals} /></Card>}
     </div>
@@ -127,7 +132,7 @@ function FunnelTab({ source, filters, basis }: { source: Source; filters: Filter
 
 function SourcesTab({ source, filters }: { source: Source; filters: Filters }) {
   const query = useReport<Head & { by_source: SourceRow[] }>(source, "candidates", { ...filters, basis: undefined });
-  return <Loaded query={query}>{(d) => <><TrackingNote head={d} /><Card title="Ứng viên đến từ đâu" hint="Theo liên kết mà ứng viên bấm vào để đến C-Co. Hồ sơ nộp trước khi có tính năng này ghi là chưa xác định."><SourcesTable rows={d.by_source} /></Card></>}</Loaded>;
+  return <Loaded query={query}>{(d) => <><TrackingNote head={d} /><SourcesChart rows={d.by_source} /><Card title="Chi tiết theo nguồn" hint="Theo liên kết mà ứng viên bấm vào để đến C-Co. Hồ sơ nộp trước khi có tính năng này ghi là chưa xác định."><SourcesTable rows={d.by_source} /></Card></>}</Loaded>;
 }
 
 export function EfficiencyStats({ e, costs = true }: { e: Efficiency; costs?: boolean }) {

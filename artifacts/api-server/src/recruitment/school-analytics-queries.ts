@@ -7,6 +7,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { percent, ratio, type Period } from "./analytics-kpi";
+import { MIN_PEERS, type Compared } from "./analytics-queries";
 
 type Row = Record<string, unknown>;
 const all = (parts: (SQL | undefined)[]) => sql.join(parts.filter((p): p is SQL => !!p), sql` and `);
@@ -28,14 +29,14 @@ const schoolPeople = (schoolId: number) => sql`(
   ) x order by profile_id, pref, graduation_year desc nulls last)`;
 
 export async function studentKpis(schoolId: number, p: Period) {
-  const { rows: [row] } = await db.execute<Record<string, number>>(sql`select
+  const { rows: [row] } = await db.execute<Record<"total_students" | "activated_students" | "students_with_profile" | "verified_educations" | "pending_verifications" | "verified_in_period", number>>(sql`select
     (select count(*)::int from students where school_id = ${schoolId}) as total_students,
     (select count(*)::int from students where school_id = ${schoolId} and activated_user_id is not null) as activated_students,
     (select count(*)::int from ${schoolPeople(schoolId)} x) as students_with_profile,
     (select count(*)::int from candidate_educations where school_id = ${schoolId} and verification_status = 'verified') as verified_educations,
     (select count(*)::int from candidate_educations where school_id = ${schoolId} and verification_status = 'unverified') as pending_verifications,
     (select count(*)::int from candidate_educations where school_id = ${schoolId} and verification_status = 'verified' and ${between(sql`verified_at`, p)}) as verified_in_period`);
-  return { ...row!, activation_rate: percent(row!["activated_students"]!, row!["total_students"]!) };
+  return { ...row!, activation_rate: percent(row!.activated_students, row!.total_students) };
 }
 
 // ── Thực tập ──
@@ -174,10 +175,10 @@ export async function eventReport(schoolId: number, p: Period) {
 }
 
 /** Every school that did something in the period, for platform admins. Built from the same totals as the school's own report. */
-export async function schoolTable(p: Period, q: string | undefined) {
+export async function schoolTable(p: Period, q: string | undefined, provinceId?: number) {
   const { rows } = await db.execute<{ school_id: number; name: string; province: string | null; managed: boolean } & Row>(sql`
     select s.id as school_id, s.name, s.province, exists (select 1 from school_memberships m where m.school_id = s.id and m.role = 'SCHOOL_ADMIN') as managed from schools s
-    where ${q ? sql`cc_unaccent(lower(s.name)) like '%' || cc_unaccent(lower(${q.replace(/[%_\\]/g, "\\$&")})) || '%'` : sql`(
+    where ${provinceId ? sql`cc_province_id(s.province) = ${provinceId}` : sql`true`} and ${q ? sql`cc_unaccent(lower(s.name)) like '%' || cc_unaccent(lower(${q.replace(/[%_\\]/g, "\\$&")})) || '%'` : sql`(
       exists (select 1 from school_memberships m where m.school_id = s.id and m.role = 'SCHOOL_ADMIN')
       or exists (select 1 from students st where st.school_id = s.id) or exists (select 1 from candidate_educations e where e.school_id = s.id)
       or exists (select 1 from admission_inquiries i where i.school_id = s.id and ${between(sql`i.created_at`, p)}))`}
@@ -193,4 +194,35 @@ export async function schoolTable(p: Period, q: string | undefined) {
     })));
   }
   return out;
+}
+
+type SchoolRow = Awaited<ReturnType<typeof schoolTable>>[number];
+/** One school against the pooled figures of the others. Each figure needs enough schools that have something to divide by. */
+export async function schoolBenchmark(schoolId: number, p: Period) {
+  const others = (await schoolTable(p, undefined)).filter((r) => r.school_id !== schoolId);
+  const [students, internships, careers, admissions] = await Promise.all([
+    studentKpis(schoolId, p), internshipTotals({ schoolId, period: p }), careerTotals({ schoolId, period: p, basis: "period" }), admissionTotals(schoolId, p),
+  ]);
+  const own = { students, internships, careers, admissions };
+  type Figures = Pick<SchoolRow, keyof typeof own>;
+  const sum = (list: Figures[], pick: (f: Figures) => number) => list.reduce((n, f) => n + pick(f), 0);
+  const rate = (key: string, part: (f: Figures) => number, whole: (f: Figures) => number): Compared => {
+    const group = others.filter((f) => whole(f) > 0);
+    return { key, own: percent(part(own), whole(own)), peer: group.length < MIN_PEERS ? null : percent(sum(group, part), sum(group, whole)), peers: group.length };
+  };
+  const average = (key: string, value: (f: Figures) => number | null, weight: (f: Figures) => number): Compared => {
+    const group = others.filter((f) => value(f) != null && weight(f) > 0);
+    return { key, own: value(own), peer: group.length < MIN_PEERS ? null : ratio(sum(group, (f) => value(f)! * weight(f)), sum(group, weight), 1), peers: group.length };
+  };
+  return { group: "all" as const, industry: null, min_peers: MIN_PEERS, peers: others.filter((f) => f.managed).length, items: [
+    rate("activation_rate", (f) => f.students.activated_students, (f) => f.students.total_students),
+    rate("placement_rate", (f) => f.internships.confirmed, (f) => f.internships.eligible),
+    rate("completion_rate", (f) => f.internships.completed, (f) => f.internships.confirmed),
+    rate("student_hire_rate", (f) => f.careers.hired, (f) => f.careers.applied),
+    rate("contact_rate", (f) => f.admissions.contacted, (f) => f.admissions.inquiries),
+    rate("application_rate", (f) => f.admissions.applied, (f) => f.admissions.inquiries),
+    rate("enrollment_rate", (f) => f.admissions.enrolled, (f) => f.admissions.inquiries),
+    average("average_days_to_place", (f) => f.internships.average_days_to_place, (f) => f.internships.confirmed),
+    average("average_reply_hours", (f) => f.admissions.average_reply_hours, (f) => f.admissions.replied),
+  ] };
 }

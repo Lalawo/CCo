@@ -21,6 +21,9 @@ export type FunnelStep = { step: string; count: number; percent_of_viewers?: num
 export type Withdrawal = { stage: string; reached: number; withdrawn: number; candidate_drop_off_rate: number | null };
 export type Funnel = Head & { steps: FunnelStep[]; withdrawals: Withdrawal[] };
 export type Conversion = Head & { previous_period: Span; conversion: Rates; previous: Rates; by_month: { month: string; metrics: Counts; conversion: Rates }[] };
+export type Growth = { unit: "day" | "month"; points: { bucket: string; new_companies: number; new_candidates: number | null; new_jobs: number }[] };
+export type BreakdownRow = { key: string | null; name: string | null; metrics: Counts; conversion: Rates };
+export type Benchmark = { group: "industry" | "all"; industry: string | null; peers: number; min_peers: number; items: { key: string; own: number | null; peer: number | null; peers: number }[] };
 export type SourceRow = { source: string; metrics: Counts; conversion: Rates };
 export type JobRow = {
   job_id: string; title: string; slug: string; kind: string; status: string; headcount: number | null; published_at: string | null; expires_at: string | null; company_id: number | null;
@@ -67,6 +70,7 @@ export const EVENT_NAME: Record<string, string> = {
   interview_attended: "Tham gia phỏng vấn", interview_passed: "Đạt phỏng vấn", interview_failed: "Trượt phỏng vấn", offer_sent: "Gửi offer", offer_accepted: "Chấp nhận offer",
   offer_declined: "Từ chối offer", candidate_hired: "Được tuyển", candidate_started: "Đã đi làm", probation_passed: "Đạt thử việc", probation_failed: "Không đạt thử việc", application_withdrawn: "Ứng viên rút hồ sơ",
 };
+export const KIND_LABEL: Record<string, string> = { job: "Việc làm", internship: "Thực tập" };
 export const COST_LABEL: Record<string, string> = { posting: "Phí đăng tin", advertising: "Quảng cáo", agency: "Dịch vụ tuyển dụng", event: "Sự kiện, ngày hội", referral: "Thưởng giới thiệu", other: "Khác" };
 
 export const num = (n: number | null | undefined) => (n == null ? "–" : n.toLocaleString("vi-VN"));
@@ -94,7 +98,9 @@ export function presetSpan(key: string, now = today()): Span {
 // ── Requests ──
 /** `root` is /company/analytics, /admin/analytics or /admin/analytics/company/:id; the server checks the right to each. */
 export type Source = { root: string; companyId?: number; schoolId?: number; jobId?: string };
-export type Filters = Span & { job_id?: string; department_id?: string; source?: string; basis?: string };
+export type Filters = Span & { job_id?: string; department_id?: string; source?: string; kind?: string; basis?: string };
+/** Platform filters on who posts: companies or schools, their industry and home province. */
+export type GroupFilters = { owner?: string; industry_id?: string; province_id?: string };
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api`;
 export async function call<T>(path: string, init?: { method: string; body?: unknown }): Promise<T> {
   const response = await fetch(`${base}${path}`, {
