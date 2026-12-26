@@ -12,6 +12,7 @@
     "test:navigation": "node --test src/lib/header-navigation.test.ts src/lib/auth-gate.test.ts",
     "test:career-360": "node --test src/lib/career-360.test.ts src/lib/career-360-advice.test.ts",
     "test:facebook-groups": "node --test src/recruitment/group-detect.test.ts",
+    "test:visit-source": "node --test src/recruitment/visit.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

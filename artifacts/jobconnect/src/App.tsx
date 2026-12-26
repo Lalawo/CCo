@@ -75,7 +75,10 @@ import SuperAdminPayments from "./pages/super-admin/Payments";
 import SuperAdminPermissions from "./pages/super-admin/Permissions";
 import SuperAdminLogs from "./pages/super-admin/Logs";
 import SuperAdminSystem from "./pages/super-admin/System";
-import SuperAdminAnalytics from "./pages/super-admin/Analytics";
+import AdminAnalytics, { AdminCompanyAnalytics, AdminSchoolAnalytics } from "./recruitment/analytics/AdminAnalytics";
+import EmployerAnalytics from "./recruitment/analytics/EmployerAnalytics";
+import SchoolAnalytics, { SchoolPostingAnalytics } from "./recruitment/analytics/SchoolAnalytics";
+import { useJobTracking } from "./recruitment/tracking";
 import SuperAdminCampusEngagement from "./pages/super-admin/CampusEngagement";
 import SuperAdminInternshipExchange from "./pages/super-admin/InternshipExchange";
 import SuperAdminRecruitmentSettings from "./pages/super-admin/RecruitmentSettings";
@@ -272,6 +275,7 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
   internshipGrades: SchoolInternshipGrades,
   internshipAllocation: SchoolInternshipAllocation,
   companies: SchoolAdminCompanies,
+  analytics: SchoolAnalytics,
   reports: SchoolAdminReports,
   notifications: SchoolNotifications,
   admissions: SchoolAdminAdmissions,
@@ -297,6 +301,7 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
 
 function Router() {
   const [location] = useLocation();
+  useJobTracking();
   const admissionsDemo = useAdmissionsDemoMode(location);
   if (admissionsDemo && isAdmissionsDemoPath(location)) {
     return <><HooksCatcher /><AdmissionsDemoPage key={location} /></>;
@@ -448,7 +453,8 @@ function Router() {
         <Route path="/employer/internship-students" component={EmployerInternshipStudents} />
         <Route path="/employer/interns" component={EmployerInterns} />
         <Route path="/employer/notifications" component={EmployerNotifications} />
-        <Route path="/employer/analytics">{() => <Redirect to="/employer" />}</Route>
+        <Route path="/employer/analytics" component={EmployerAnalytics} />
+        <Route path="/employer/analytics/jobs/:jobId" component={EmployerAnalytics} />
         <Route path="/employer/campus-tours" component={GatedEmployerCampusTours} />
         <Route path="/employer/team" component={EmployerTeam} />
         <Route path="/employer/settings" component={EmployerCompanySettings} />
@@ -461,6 +467,7 @@ function Router() {
         <Route path="/super-admin/recruitment-moderation" component={RecruitmentModeration} />
         <Route path="/super-admin/facebook" component={FacebookSharing} />
         <Route path="/super-admin/matching" component={MatchingMetrics} />
+        <Route path="/school-admin/analytics/jobs/:jobId?" component={SchoolPostingAnalytics} />
         <Route path="/school-admin/jobs/create" component={SchoolJobForm} />
         <Route path="/school-admin/jobs/:publicId/edit" component={SchoolJobForm} />
         <Route path="/school-admin/events/create" component={SchoolEventForm} />
@@ -469,7 +476,11 @@ function Router() {
         <Route path="/super-admin/admissions-discovery" component={AdminAdmissionsDiscovery} />
         <Route path="/super-admin/career-discovery" component={AdminCareerDiscovery} />
         <Route path="/super-admin/explore-tools" component={AdminExploreTools} />
-        <Route path="/super-admin/analytics" component={SuperAdminAnalytics} />
+        <Route path="/super-admin/analytics" component={AdminAnalytics} />
+        <Route path="/super-admin/analytics/companies/:companyId" component={AdminCompanyAnalytics} />
+        <Route path="/super-admin/analytics/companies/:companyId/jobs/:jobId" component={AdminCompanyAnalytics} />
+        <Route path="/super-admin/analytics/schools/:schoolId" component={AdminSchoolAnalytics} />
+        <Route path="/super-admin/analytics/schools/:schoolId/jobs/:jobId?" component={AdminSchoolAnalytics} />
         <Route path="/super-admin/users" component={SuperAdminUsers} />
         <Route path="/super-admin/schools" component={SuperAdminSchools} />
         <Route path="/super-admin/companies" component={SuperAdminCompanies} />

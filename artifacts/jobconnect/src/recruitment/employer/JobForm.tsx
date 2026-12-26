@@ -9,17 +9,18 @@ import { useEmployerActions, useEmployerPosting, useJobFunctions, useMeta, useSk
 import { scrollToFirstError, EMPLOYMENT_LABEL, Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, Spinner, WORK_MODE_LABEL, formatSalary, inputClass } from "../shared";
 import { usePostingOwner } from "./company";
 import { BenefitTiles } from "../benefits";
+import { useReport } from "../analytics/data";
 import { InternshipPostingSection, blankInternship, internshipFromDetail, internshipPayload, missingInternship, type InternshipForm } from "./InternshipPostingSection";
 
 type Form = {
   kind: Kind; internshipTrack: string; title: string; industryId: string; jobFunctionId: string; benefitCodes: BenefitCode[]; provinceId: string; address: string; level: string; employmentType: EmploymentType; workMode: WorkMode;
   headcount: string; salaryMin: string; salaryMax: string; salaryNegotiable: boolean; minYearsExperience: string; durationWeeks: string;
   description: string; requirements: string; benefits: string; expiresAt: string; skills: { id?: number; name: string; required?: boolean }[];
-  intern: InternshipForm;
+  intern: InternshipForm; department: string;
 };
 const blank = (kind: Kind): Form => ({
   kind, internshipTrack: "employment", title: "", industryId: "", jobFunctionId: "", benefitCodes: [], provinceId: "", address: "", level: kind === "internship" ? "intern" : "", employmentType: kind === "internship" ? "internship" : "full_time",
-  workMode: "onsite", headcount: "1", salaryMin: "", salaryMax: "", salaryNegotiable: false, minYearsExperience: "", durationWeeks: "", description: "", requirements: "", benefits: "", expiresAt: "", skills: [], intern: blankInternship(),
+  workMode: "onsite", headcount: "1", salaryMin: "", salaryMax: "", salaryNegotiable: false, minYearsExperience: "", durationWeeks: "", description: "", requirements: "", benefits: "", expiresAt: "", skills: [], intern: blankInternship(), department: "",
 });
 const fromDetail = (d: EmployerPostingDetail): Form => ({
   kind: d.kind, internshipTrack: d.internshipTrack ?? "employment", title: d.title, industryId: d.industryId ? String(d.industryId) : "", jobFunctionId: d.jobFunctionId ? String(d.jobFunctionId) : "", benefitCodes: d.benefitCodes ?? [], provinceId: d.provinceId ? String(d.provinceId) : "",
@@ -27,7 +28,7 @@ const fromDetail = (d: EmployerPostingDetail): Form => ({
   salaryMin: d.salaryMin ? String(d.salaryMin / 1_000_000) : "", salaryMax: d.salaryMax ? String(d.salaryMax / 1_000_000) : "", salaryNegotiable: d.salaryNegotiable,
   minYearsExperience: d.minYearsExperience != null ? String(d.minYearsExperience) : "", durationWeeks: d.durationWeeks ? String(d.durationWeeks) : "",
   description: d.description, requirements: d.requirements, benefits: d.benefits ?? "", expiresAt: d.expiresAt ? d.expiresAt.slice(0, 10) : "", skills: d.skills,
-  intern: internshipFromDetail(d),
+  intern: internshipFromDetail(d), department: d.department ?? "",
 });
 const num = (text: string) => (text.trim() === "" ? null : Number(text));
 
@@ -48,6 +49,7 @@ function Content() {
   const { publicId } = useParams<{ publicId?: string }>();
   const initialKind: Kind = new URLSearchParams(useSearch()).get("kind") === "internship" ? "internship" : "job";
   const existing = useEmployerPosting(publicId ?? null);
+  const departments = useReport<{ departments: { id: number; name: string }[] }>({ root: "/company/analytics", companyId: owner.id }, "filters", {}, owner.type === "company");
   const { data: meta } = useMeta();
   const functions = useJobFunctions();
   const actions = useEmployerActions(owner.id, owner);
@@ -99,6 +101,7 @@ function Content() {
       expiresAt: f.expiresAt ? new Date(`${f.expiresAt}T23:59:59`).toISOString() : null,
       skills: f.skills.filter((s) => s.required !== false).map((s) => s.id ?? s.name),
       preferredSkills: f.skills.filter((s) => s.required === false).map((s) => s.id ?? s.name),
+      ...(owner.type === "company" ? { department: f.department.trim() || null } : {}),
       ...(f.kind === "internship" ? internshipPayload(f.intern) : {}),
     };
   }
@@ -175,6 +178,7 @@ function Content() {
           {!isInternship && <Field label="Cấp bậc"><select className={inputClass} {...input("level")}><option value="">Không yêu cầu</option>{Object.entries(LEVEL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>}
           {!isInternship && <Field label="Loại hợp đồng"><select className={inputClass} {...input("employmentType")}>{Object.entries(EMPLOYMENT_LABEL).filter(([k]) => k !== "internship").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>}
           <Field label="Hình thức làm việc"><select className={inputClass} {...input("workMode")}>{Object.entries(WORK_MODE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+          {owner.type === "company" && <Field label="Phòng ban" hint="Không bắt buộc. Dùng để lọc thống kê theo phòng ban."><input className={inputClass} maxLength={80} list="departments" {...input("department")} /><datalist id="departments">{departments.data?.departments.map((x) => <option key={x.id} value={x.name} />)}</datalist></Field>}
           <Field label="Số lượng tuyển"><input type="number" min={1} max={10000} className={inputClass} {...input("headcount")} /></Field>
           {isInternship ? <Field label="Thời lượng (tuần)"><input type="number" min={1} max={104} className={inputClass} {...input("durationWeeks")} /></Field>
             : <Field label="Kinh nghiệm tối thiểu (năm)"><input type="number" min={0} max={50} className={inputClass} {...input("minYearsExperience")} /></Field>}

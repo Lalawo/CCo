@@ -1,0 +1,46 @@
+# ANA: Thống kê tuyển dụng và thống kê trường
+
+Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032, 0033. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
+
+## Nguyên tắc tính
+
+- Ba cấp dùng chung một hàm đếm (`countMetrics`), nên tổng các tin bằng số của doanh nghiệp, tổng các doanh nghiệp và trường bằng số toàn hệ thống. Chỉ tiêu đếm người (người xem, người ứng tuyển) không cộng được qua nhiều tin.
+- Mẫu số bằng 0 thì trả `null` và hiện "Chưa có dữ liệu", không ghi 0%.
+- "Phát sinh trong kỳ" và "tình trạng hiện tại" luôn nằm ở hai khối riêng. Ngày và tháng theo giờ Việt Nam. Kỳ trước có cùng số ngày, liền trước kỳ đang xem.
+- Phễu có hai cách đọc: việc xảy ra trong kỳ, hoặc số phận của các hồ sơ nộp trong kỳ.
+- Hồ sơ giữ mốc thời gian của mọi bước đã qua. Bị loại sau phỏng vấn vẫn được tính là đã phỏng vấn. "Được tuyển" và "đã đi làm" là hai mốc riêng.
+- Lượt xem chỉ ghi từ ngày triển khai. Kỳ có phần trước ngày đó phải hiện ghi chú.
+
+## Phần A: ghi nhận và API chung
+
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- | --- |
+| ANA-01 | Ghi nhận hiển thị, xem, click, bấm ứng tuyển, chia sẻ, lưu tin | Bỏ bot, tin mẫu, thành viên của đơn vị đăng tin, sự kiện gửi lặp; không lưu địa chỉ IP | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-02 | Nguồn ứng viên | Lấy từ link rồi đến trang giới thiệu; hồ sơ cũ ghi "chưa xác định" | Đạt | T1; `test:visit-source` |
+| ANA-03 | 18 trạng thái hồ sơ thống nhất và lịch sử đầy đủ | Trạng thái chi tiết và bước lớn luôn khớp; mỗi lần đổi lưu người đổi và ngày thực tế | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-04 | Ứng viên trả lời offer | Chỉ chủ hồ sơ trả lời, chỉ khi offer đang chờ | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-05 | Tách dữ liệu | Đơn vị lấy từ tài khoản đăng nhập, `company_id` hoặc `school_id` gửi lên phải là đơn vị người đó thuộc về, nếu không thì 403 | Đạt | T1, T2 |
+
+## Phần B: hệ thống, doanh nghiệp, tin
+
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- | --- |
+| ANA-06 | Tổng quan doanh nghiệp và từng tin | Đủ chỉ tiêu, so với kỳ trước, lọc theo ngày, tin, phòng ban, nguồn | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-07 | Phễu 10 bước và 12 tỷ lệ | Mỗi bước có phần trăm so với người xem và mức rơi so với bước trước | Đạt | T1 |
+| ANA-08 | Hiệu quả và chi phí | Thời gian tuyển, thời gian lấp đầy, đáp ứng nhu cầu; chi phí do doanh nghiệp tự nhập | Đạt | T1 |
+| ANA-09 | Đối soát | Từng con số mở ra được danh sách sự kiện tạo nên nó; người xem được ẩn danh | Đạt | T1 |
+| ANA-10 | Thống kê toàn hệ thống | Doanh nghiệp, trường, tin, ứng viên, hồ sơ; mở được từng đơn vị | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-11 | Xuất Excel | Tệp có cùng số với màn hình | Đạt | Tải và đọc lại tệp trên trình duyệt |
+| ANA-12 | Doanh thu, gói trả phí, hiệu quả tin VIP | Số lấy từ đơn hàng thật | Chưa có | Chưa có dữ liệu đơn hàng, API trả `null`. GAP-29 |
+| ANA-13 | Dự báo nhu cầu tuyển, xuất PDF | | Chưa có | GAP-29 |
+
+## Phần C: đặc thù của trường
+
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- | --- |
+| ANA-14 | Phễu thực tập | Đăng ký, đủ điều kiện, có nơi, ba bên xác nhận, được đánh giá, hoàn thành; chia theo đợt, ngành, cách tìm nơi, doanh nghiệp | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-15 | Việc làm sinh viên | Đếm mỗi sinh viên một lần; chia theo ngành, năm tốt nghiệp, doanh nghiệp; ghi rõ chỉ gồm việc làm trên C-Co | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-16 | Phễu tuyển sinh | Câu hỏi, liên hệ, nộp hồ sơ, trúng tuyển, nhập học; thời gian trả lời; đạt chỉ tiêu theo đợt | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-17 | Tin của trường | Cùng cách tính với tin của doanh nghiệp | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-18 | Sự kiện của trường | Số đăng ký và mức lấp đầy; người đến dự là `null` vì chưa có điểm danh | Đạt | T1 |
+| ANA-19 | Cán bộ tuyển sinh | Chỉ xem được phần Tuyển sinh | Đạt | T1 |

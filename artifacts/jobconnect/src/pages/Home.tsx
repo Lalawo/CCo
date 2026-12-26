@@ -509,7 +509,7 @@ function FeaturedPostingsSection() {
 function PostingTile({ posting }: { posting: PostingSummary }) {
   const owner = posting.companyName || posting.schoolName || "Đơn vị đăng tuyển";
   return (
-    <Link href={postingHref(posting)} className="cc-card cc-card-hover group relative flex min-w-0 flex-col overflow-hidden p-4 sm:p-5" data-testid={`card-home-job-${posting.publicId}`}>
+    <Link href={postingHref(posting)} className="cc-card cc-card-hover group relative flex min-w-0 flex-col overflow-hidden p-4 sm:p-5" data-testid={`card-home-job-${posting.publicId}`} data-job-id={posting.publicId}>
       <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#bd1e46] via-[#ff7a59] to-[#ffa93e] transition-transform duration-500 group-hover:scale-x-100" />
       <div className="flex items-start gap-3">
         <Monogram name={owner} logo={posting.companyLogo ?? posting.schoolLogo} />

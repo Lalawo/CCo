@@ -4,13 +4,18 @@ import { Link, useLocation } from "wouter";
 import { Bookmark, Building2, Clock, GraduationCap, Loader2, LogIn, MapPin, Users, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { EmploymentType, Level, PostingStatus, PostingSummary, Stage, WorkMode } from "./api";
+import type { EmploymentType, Level, PostingStatus, PostingSummary, ApplicationStatus, Stage, WorkMode } from "./api";
 import { useSession } from "./api";
 
 export const LEVEL_LABEL: Record<Level, string> = { intern: "Thực tập sinh", fresher: "Mới tốt nghiệp", junior: "Nhân viên", middle: "Chuyên viên", senior: "Chuyên viên cao cấp", lead: "Trưởng nhóm", manager: "Quản lý", director: "Giám đốc" };
 export const WORK_MODE_LABEL: Record<WorkMode, string> = { onsite: "Tại văn phòng", hybrid: "Linh hoạt (hybrid)", remote: "Từ xa" };
 export const EMPLOYMENT_LABEL: Record<EmploymentType, string> = { full_time: "Toàn thời gian", part_time: "Bán thời gian", contract: "Hợp đồng", freelance: "Freelance", internship: "Thực tập", seasonal: "Thời vụ" };
 export const STAGE_LABEL: Record<Stage, string> = { new: "Mới nộp", screening: "Đang xem xét", interview: "Phỏng vấn", offer: "Đề nghị", hired: "Trúng tuyển", rejected: "Không phù hợp", withdrawn: "Đã rút đơn" };
+export const STATUS_LABEL: Record<ApplicationStatus, string> = {
+  applied: "Đã nộp hồ sơ", under_review: "Đang xem hồ sơ", qualified: "CV đạt yêu cầu", shortlisted: "Qua vòng lọc", interview_invited: "Đã mời phỏng vấn", interview_scheduled: "Đã đặt lịch phỏng vấn",
+  interviewed: "Đã phỏng vấn", interview_passed: "Đạt phỏng vấn", interview_failed: "Không đạt phỏng vấn", offer_sent: "Đã gửi offer", offer_accepted: "Đã nhận offer", offer_declined: "Từ chối offer",
+  hired: "Được tuyển", started: "Đã đi làm", probation_passed: "Hoàn thành thử việc", probation_failed: "Không đạt thử việc", rejected: "Không phù hợp", withdrawn: "Đã rút hồ sơ",
+};
 export const STAGE_STYLE: Record<Stage, string> = { new: "bg-blue-50 text-blue-700 border-blue-200", screening: "bg-amber-50 text-amber-700 border-amber-200", interview: "bg-violet-50 text-violet-700 border-violet-200", offer: "bg-emerald-50 text-emerald-700 border-emerald-200", hired: "bg-emerald-600 text-white border-emerald-600", rejected: "bg-slate-100 text-slate-600 border-slate-200", withdrawn: "bg-slate-100 text-slate-500 border-slate-200" };
 export const POSTING_STATUS_LABEL: Record<PostingStatus, string> = { draft: "Bản nháp", pending_review: "Chờ duyệt", published: "Đang hiển thị", paused: "Tạm ẩn", closed: "Đã đóng", expired: "Hết hạn", rejected: "Bị từ chối" };
 export const POSTING_STATUS_STYLE: Record<PostingStatus, string> = { draft: "bg-slate-100 text-slate-600", pending_review: "bg-amber-50 text-amber-700", published: "bg-emerald-50 text-emerald-700", paused: "bg-orange-50 text-orange-700", closed: "bg-slate-100 text-slate-500", expired: "bg-slate-100 text-slate-500", rejected: "bg-red-50 text-red-700" };
@@ -93,7 +98,7 @@ export function PostingCard({ posting, saved, onToggleSave, footer }: {
 }) {
   const owner = posting.companyName ?? posting.schoolName ?? "Đơn vị tuyển dụng";
   return (
-    <article data-expired={posting.expired || undefined} className={`cc-card cc-card-hover group relative overflow-hidden p-5 ${posting.expired ? "!bg-slate-50" : ""} ${posting.featured ? "!border-amber-300 ring-1 ring-amber-100" : ""}`}>
+    <article data-job-id={posting.publicId} data-expired={posting.expired || undefined} className={`cc-card cc-card-hover group relative overflow-hidden p-5 ${posting.expired ? "!bg-slate-50" : ""} ${posting.featured ? "!border-amber-300 ring-1 ring-amber-100" : ""}`}>
       <span aria-hidden className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-[#bd1e46] via-[#ff7a59] to-[#ffa93e] transition-transform duration-500 group-hover:scale-y-100" />
       <div className="flex gap-3">
         <div className={posting.expired ? "opacity-50 grayscale" : ""}><Logo src={posting.companyLogo ?? posting.schoolLogo} name={owner} school={!posting.companyName} /></div>
@@ -178,7 +183,7 @@ export function usePortalHref(): (href: string) => string {
 
 /** Screens that still show sample content. Listed here so every one of them carries the same visible label. */
 export const DEMO_PATHS = [
-  "/super-admin/analytics", "/super-admin/recruitment-settings", "/super-admin/email-templates",
+  "/super-admin/recruitment-settings", "/super-admin/email-templates",
   "/super-admin/media", "/super-admin/payments", "/super-admin/permissions", "/super-admin/logs", "/super-admin/system",
   "/super-admin/campus-engagement", "/super-admin/social-marketing",
   "/employer/billing", "/employer/campus-tours", "/employer/social-connections",

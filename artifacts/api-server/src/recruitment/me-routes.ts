@@ -9,10 +9,11 @@ import {
   notificationPreferencesTable, CANDIDATE_MATCH_FREQUENCIES, JOB_KINDS, JOB_LEVELS, JOB_MATCH_FREQUENCIES, WORK_MODES,
 } from "@workspace/db";
 import { SOURCE_RE } from "./social";
+import { recordEvents, visitOf } from "./analytics-events";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { getOrCreateProfile, userOf, type createAuth } from "./identity";
 import { attachSkills, postingListQuery, publicPostingCondition } from "./job-search";
-import { isPlatformAdmin } from "./access";
+import { isPlatformAdmin, notifyPostingOwners } from "./access";
 import { touchStreak } from "./engagement-routes";
 import { activateStudentByEmail } from "./admissions-routes";
 import { resolveSkillIds } from "./skills";
@@ -275,6 +276,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       const [row] = await tx.insert(jobApplicationsTable).values({
         jobPostingId: posting.id, profileId: profile.id, resumeId: resume?.id ?? null,
         resumeSnapshot: snapshot as Record<string, unknown>, coverLetter: body.coverLetter ?? null, source: body.source ?? null,
+        channel: body.source ? "facebook" : visitOf(req).source,
       }).onConflictDoNothing().returning();
       if (!row) return null;
       await tx.insert(applicationEventsTable).values({ applicationId: row.id, actorUserId: user.id, eventType: "applied", toStage: "new" });
@@ -301,7 +303,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const { page } = parse(z.object({ page: z.coerce.number().int().min(1).max(100).default(1) }), req.query);
     const a = jobApplicationsTable;
     const rows = await db.select({
-      publicId: a.publicId, stage: a.stage, appliedAt: a.appliedAt, updatedAt: a.updatedAt, employerViewedAt: a.employerViewedAt,
+      publicId: a.publicId, stage: a.stage, status: a.status, appliedAt: a.appliedAt, updatedAt: a.updatedAt, employerViewedAt: a.employerViewedAt,
       postingPublicId: p.publicId, postingSlug: p.slug, postingTitle: p.title, postingKind: p.kind, postingStatus: p.status,
       companyId: companiesTable.id, companyName: companiesTable.name, companyLogo: companiesTable.logo,
       schoolName: schoolsTable.name, provinceName: provincesTable.name,
@@ -317,7 +319,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const profile = await getOrCreateProfile(userOf(res));
     const { publicId } = parse(uuidParam, req.params);
     const a = jobApplicationsTable;
-    const [app] = await db.select({ id: a.id, publicId: a.publicId, stage: a.stage, appliedAt: a.appliedAt, coverLetter: a.coverLetter, employerViewedAt: a.employerViewedAt, postingTitle: p.title, postingSlug: p.slug })
+    const [app] = await db.select({ id: a.id, publicId: a.publicId, stage: a.stage, status: a.status, appliedAt: a.appliedAt, coverLetter: a.coverLetter, employerViewedAt: a.employerViewedAt, postingTitle: p.title, postingSlug: p.slug })
       .from(a).innerJoin(p, eq(p.id, a.jobPostingId)).where(and(eq(a.publicId, publicId), eq(a.profileId, profile.id)));
     if (!app) throw new HttpError(404, "Không tìm thấy đơn ứng tuyển.");
     const [events, interviews] = await Promise.all([
@@ -343,6 +345,26 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       await tx.insert(applicationEventsTable).values({ applicationId: app.id, actorUserId: user.id, eventType: "withdrawn", fromStage: app.stage, toStage: "withdrawn" });
     });
     res.json({ stage: "withdrawn" });
+  });
+
+  /** The candidate's own answer to an offer. */
+  router.post("/me/applications/:publicId/offer", async (req, res) => {
+    const user = userOf(res);
+    const profile = await getOrCreateProfile(user);
+    const { publicId } = parse(uuidParam, req.params);
+    const { accept } = parse(z.object({ accept: z.boolean() }), req.body);
+    const a = jobApplicationsTable;
+    const status = accept ? "offer_accepted" as const : "offer_declined" as const;
+    const answered = await db.transaction(async (tx) => {
+      const [row] = await tx.update(a).set({ status }).where(and(eq(a.publicId, publicId), eq(a.profileId, profile.id), eq(a.status, "offer_sent")))
+        .returning({ id: a.id, stage: a.stage, jobPostingId: a.jobPostingId });
+      if (!row) return null;
+      await tx.insert(applicationEventsTable).values({ applicationId: row.id, actorUserId: user.id, eventType: "status_changed", fromStage: "offer", toStage: row.stage, note: accept ? "Ứng viên chấp nhận đề nghị" : "Ứng viên từ chối đề nghị" });
+      return row;
+    });
+    if (!answered) throw new HttpError(409, "Không có đề nghị làm việc nào đang chờ bạn trả lời.");
+    await notifyPostingOwners(answered.jobPostingId, { type: "offer_answered", title: `${user.fullName} ${accept ? "đã chấp nhận" : "đã từ chối"} đề nghị làm việc`, link: `/employer/applications?application=${publicId}` });
+    res.json({ stage: answered.stage, status });
   });
 
   router.get("/me/interviews", async (_req, res) => {
@@ -386,7 +408,8 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     if (!posting) throw new HttpError(404, "Không tìm thấy tin tuyển dụng.");
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(savedJobsTable).where(eq(savedJobsTable.userId, userOf(res).id)) as [{ n: number }];
     if (n >= 500) throw new HttpError(409, "Bạn đã lưu tối đa 500 việc làm.");
-    await db.insert(savedJobsTable).values({ userId: userOf(res).id, jobPostingId: posting.id }).onConflictDoNothing();
+    const [added] = await db.insert(savedJobsTable).values({ userId: userOf(res).id, jobPostingId: posting.id }).onConflictDoNothing().returning({ jobPostingId: savedJobsTable.jobPostingId });
+    if (added) await recordEvents(visitOf(req), userOf(res), [{ eventId: crypto.randomUUID(), name: "job_save", publicId }]);
     res.sendStatus(204);
   });
 

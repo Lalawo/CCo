@@ -35,6 +35,7 @@ Thư mục này là nguồn sự thật về việc hệ thống **phải làm g
 | `07-tuyen-sinh-huong-nghiep-noi-dung.md` | Tuyển sinh, điểm chuẩn, hướng nghiệp, nội dung website | `ADS` |
 | `08-thuc-tap-ba-ben.md` | Đợt thực tập, đăng ký, duyệt và xác nhận ba bên, đánh giá | `INT` |
 | `09-dang-tin-facebook.md` | Đăng tin lên Fanpage, hàng chờ đăng group, thẻ xem trước, đo hiệu quả | `SOC` |
+| `10-thong-ke-tuyen-dung.md` | Thống kê toàn hệ thống, doanh nghiệp, trường và từng tin | `ANA` |
 | `90-so-khoang-lech.md` | Khoảng lệch giữa spec và mã, xếp theo mức ưu tiên | `GAP` |
 
 ## Cách chạy bằng chứng
@@ -59,6 +60,7 @@ Các màn hình sau đăng nhập chưa được chạy thử trên trình duy�
 | CAN | 14 | 9 | 3 | 1 | 1 |
 | EMP | 18 | 15 | 2 | 1 | 0 |
 | SCH | 12 | 4 | 6 | 1 | 1 |
-| ADM | 17 | 8 | 4 | 5 | 0 |
+| ADM | 17 | 8 | 5 | 4 | 0 |
 | ENG | 12 | 8 | 1 | 0 | 3 |
 | ADS | 10 | 0 | 8 | 1 | 1 |
+| ANA | 19 | 17 | 0 | 0 | 2 |

@@ -1,0 +1,256 @@
+/**
+ * Thống kê tuyển dụng ba cấp (specs/10-thong-ke-tuyen-dung.md) against a real PostgreSQL database.
+ * Requires RECRUITMENT_TEST_DATABASE_URL pointing at a DISPOSABLE database with migrations up to 0032 applied.
+ * Run: pnpm run test:recruitment
+ */
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import type { AddressInfo } from "node:net";
+import test, { after, before } from "node:test";
+import express from "express";
+import { bucketsOf, conversionRates, emptyCounts, funnelSteps, periodOf, previousPeriod, vietnamToday } from "./analytics-kpi";
+
+const url = process.env.RECRUITMENT_TEST_DATABASE_URL;
+process.env.DATABASE_URL = url ?? "postgres://unused";
+delete process.env.SMTP_HOST;
+
+let base = "";
+let close: () => Promise<void> = async () => {};
+let query: (sql: string, params?: unknown[]) => Promise<{ rows: any[] }> = async () => ({ rows: [] });
+const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1";
+
+async function call(method: string, path: string, as?: string, body?: unknown, headers: Record<string, string> = {}): Promise<{ status: number; body: any }> {
+  const response = await fetch(`${base}${path}`, {
+    method, headers: { "content-type": "application/json", "user-agent": PHONE, ...(as ? { "x-test-user": as } : {}), ...headers }, body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  return { status: response.status, body: text ? JSON.parse(text) : null };
+}
+
+before(async () => {
+  if (!url) return;
+  const { createRecruitmentRouter } = await import("./index");
+  const { pool } = await import("@workspace/db");
+  const router = createRecruitmentRouter(async (req) => {
+    const id = req.header("x-test-user");
+    return id ? { authId: `test_${id}`, loadProfile: async () => ({ email: `${id}@test.local`, emailVerified: true, fullName: `User ${id}`, avatarUrl: null }) } : null;
+  });
+  const app = express();
+  app.use(express.json());
+  app.use("/api", router);
+  const server = app.listen(0);
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
+  close = async () => { server.close(); await pool.end(); };
+  query = (sql, params) => pool.query(sql, params as any[]);
+  await query(`truncate users, job_postings restart identity cascade`);
+  await query(`delete from companies where tax_code like '99%'`);
+});
+after(() => close());
+
+test("KPI formulas: no denominator means no figure, not zero", () => {
+  assert.deepEqual([...new Set(Object.values(conversionRates(emptyCounts())))], [null]);
+  const c = { ...emptyCounts(), unique_viewers: 1250, unique_applicants: 146, impressions: 10_000, clicks: 850, total_applications: 150, valid_applications: 90, interview_attended: 0, offers_sent: 3 };
+  const r = conversionRates(c);
+  assert.deepEqual([r.view_to_apply_rate, r.impression_ctr, r.valid_cv_rate, r.hire_rate, r.offer_rate, r.probation_success_rate], [11.68, 8.5, 60, 0, null, null]);
+  const steps = funnelSteps(c);
+  assert.equal(steps.length, 10);
+  assert.deepEqual([steps[1]!.percent_of_viewers, steps[1]!.drop_off_rate, steps[6]!.drop_off_rate], [11.68, 88.32, null]);
+});
+
+test("periods follow the Vietnamese calendar", () => {
+  const march = periodOf("2028-03-01", "2028-03-31");
+  assert.equal(march.start.toISOString(), "2028-02-29T17:00:00.000Z");
+  assert.equal(march.end.toISOString(), "2028-03-31T17:00:00.000Z");
+  assert.deepEqual([previousPeriod(march).from, previousPeriod(march).to], ["2028-02-01", "2028-02-29"]);
+  assert.deepEqual([previousPeriod(periodOf("2028-01-01", "2028-03-31")).from, previousPeriod(periodOf("2028-01-01", "2028-03-31")).to], ["2027-10-01", "2027-12-31"]);
+  assert.deepEqual([previousPeriod(periodOf("2028-03-05", "2028-03-10")).from, previousPeriod(periodOf("2028-03-05", "2028-03-10")).to], ["2028-02-28", "2028-03-04"]);
+  assert.equal(vietnamToday(new Date("2028-03-31T17:30:00Z")), "2028-04-01");
+  assert.deepEqual(bucketsOf(periodOf("2027-11-15", "2028-02-02"), "month"), ["2027-11", "2027-12", "2028-01", "2028-02"]);
+  assert.equal(bucketsOf(march, "day").length, 31);
+});
+
+test("three levels: tracking, statuses, figures, corrections and company isolation", { skip: !url }, async () => {
+  const today = vietnamToday();
+  const range = `from=${today}&to=${today}`;
+  const company = async (owner: string, tax: string) => {
+    const made = await call("POST", "/v2/employer/companies", owner, { name: `Công ty ${owner}`, taxCode: tax, industry: "CNTT", province: "Hà Nội", size: "50-199", description: "Doanh nghiệp dùng cho kiểm thử thống kê." });
+    assert.equal(made.status, 201, JSON.stringify(made.body));
+    await query(`update companies set status = 'active' where id = $1`, [made.body.id]);
+    return made.body.id as number;
+  };
+  const a = await company("owna", "9900000101"), b = await company("ownb", "9900000102");
+  const posting = async (owner: string, companyId: number, extra: object = {}) => {
+    const made = await call("POST", `/v2/employer/companies/${companyId}/job-postings`, owner, {
+      kind: "job", title: `Kỹ sư phần mềm ${owner}`, provinceId: 1, level: "middle", workMode: "hybrid", description: "Phát triển API cho nền tảng tuyển dụng quy mô lớn.", requirements: "Thành thạo Node.js.", ...extra,
+    });
+    assert.equal(made.status, 201, JSON.stringify(made.body));
+    const published = await call("POST", `/v2/employer/job-postings/${made.body.publicId}/status`, owner, { status: "published" });
+    assert.equal(published.body.status, "published", JSON.stringify(published.body));
+    return made.body.publicId as string;
+  };
+  const a1 = await posting("owna", a, { headcount: 2, department: "Kỹ thuật" }), a2 = await posting("owna", a, { department: "kỹ thuật" }), b1 = await posting("ownb", b);
+  assert.equal((await query(`select count(*)::int as n from company_departments where company_id = $1`, [a])).rows[0].n, 1, "một phòng ban dù viết hoa khác nhau");
+
+  // ── Ghi nhận sự kiện ──
+  const visitor = randomUUID();
+  const from = (id: string, source = "website") => ({ "x-cc-visit": `${id};${source}` });
+  const send = (events: [string, string][], as?: string, headers: Record<string, string> = from(visitor)) =>
+    call("POST", "/v2/events", as, { events: events.map(([name, jobId]) => ({ eventId: randomUUID(), name, jobId })) }, headers);
+  const count = async (where: string) => (await query(`select count(*)::int as n from recruitment_events e join job_postings jp on jp.id = e.job_id where ${where}`)).rows[0].n as number;
+
+  assert.equal((await send([["job_impression", a1], ["job_impression", a2], ["job_click", a1], ["job_view", a1]])).status, 204);
+  await send([["job_view", a1], ["job_impression", a1]]);
+  assert.equal(await count(`e.event_name = 'job_view'`), 1, "tải lại trang ngay không tính thêm lượt xem");
+  await query(`update recruitment_events set created_at = created_at - interval '10 minutes' where event_name = 'job_view'`);
+  await send([["job_view", a1], ["apply_click", a1]]);
+  assert.equal(await count(`e.event_name = 'job_view'`), 2, "quay lại sau đó là lượt xem mới");
+  assert.equal((await query(`select view_count from job_postings where public_id = $1`, [a1])).rows[0].view_count, 2);
+  await call("GET", `/v2/job-postings/${a1}`);
+  assert.equal((await query(`select view_count from job_postings where public_id = $1`, [a1])).rows[0].view_count, 2, "gọi API đọc tin không làm tăng lượt xem");
+
+  const before = await count("true");
+  await send([["job_view", a1]], "owna", from(randomUUID()));
+  await send([["job_view", a1]], undefined, { ...from(randomUUID()), "user-agent": "Googlebot/2.1" });
+  await send([["job_view", a1]], undefined, {});
+  await send([["job_view", randomUUID()]]);
+  assert.equal(await count("true"), before, "chủ tin, bot, khách không có mã và tin không tồn tại đều không tính");
+  assert.equal((await send([["job_save", a1]])).status, 400, "trình duyệt không tự khai lượt lưu");
+  assert.equal((await send([["candidate_hired", a1]])).status, 400);
+
+  // Cùng một mã sự kiện gửi lại chỉ ghi một lần; hai nguồn khác nhau tách riêng.
+  const repeated = { events: [{ eventId: randomUUID(), name: "job_view", jobId: a2 }] };
+  const second = randomUUID();
+  await call("POST", "/v2/events", undefined, repeated, from(second, "facebook"));
+  await query(`update recruitment_events set created_at = created_at - interval '1 hour' where event_id = $1`, [repeated.events[0]!.eventId]);
+  await call("POST", "/v2/events", undefined, repeated, from(second, "facebook"));
+  assert.equal(await count(`e.event_id = '${repeated.events[0]!.eventId}'`), 1);
+
+  // Khách đăng nhập: vẫn là một người xem.
+  await send([["job_view", a1]], "c1", from(visitor));
+  await query(`update recruitment_events set created_at = now() - interval '10 minutes' where event_name = 'job_view'`);
+  await send([["job_view", a1]], "c1", from(visitor));
+  assert.equal((await query(`select count(distinct viewer_key)::int as n from recruitment_events e join job_postings jp on jp.id = e.job_id where event_name = 'job_view' and jp.public_id = $1`, [a1])).rows[0].n, 1);
+  await call("PUT", `/v2/me/saved-jobs/${a1}`, "c1", undefined, from(visitor));
+  await call("PUT", `/v2/me/saved-jobs/${a1}`, "c1", undefined, from(visitor));
+  assert.equal(await count(`e.event_name = 'job_save'`), 1);
+
+  // ── Ứng tuyển và trạng thái ──
+  const apply = async (who: string, job: string, source = "website") => {
+    const made = await call("POST", `/v2/job-postings/${job}/apply`, who, {}, from(randomUUID(), source));
+    assert.equal(made.status, 201, JSON.stringify(made.body));
+    return made.body.publicId as string;
+  };
+  const set = async (id: string, body: object, owner = "owna", status = 200) => {
+    const done = await call("PATCH", `/v2/employer/applications/${id}`, owner, body);
+    assert.equal(done.status, status, JSON.stringify(done.body));
+    return done.body;
+  };
+  const c1a1 = await apply("c1", a1), c1a2 = await apply("c1", a2, "facebook"), c2a1 = await apply("c2", a1, "google"), c3a1 = await apply("c3", a1), c4a1 = await apply("c4", a1), c1b1 = await apply("c1", b1);
+
+  // c1/a1 đi hết hành trình; bấm lại một trạng thái không tính hai lần.
+  await set(c1a1, { status: "qualified" }); await set(c1a1, { status: "shortlisted" });
+  const start = new Date(Date.now() + 86_400_000);
+  const interview = await call("POST", `/v2/employer/applications/${c1a1}/interviews`, "owna", { scheduledStart: start.toISOString(), scheduledEnd: new Date(start.getTime() + 3_600_000).toISOString(), mode: "video", location: "https://meet.example.com/a" });
+  assert.equal(interview.status, 201, JSON.stringify(interview.body));
+  const mine = await call("GET", `/v2/me/applications/${c1a1}`, "c1");
+  assert.equal(mine.body.status, "interview_scheduled");
+  await set(c1a1, { status: "interviewed" }); await set(c1a1, { status: "interview_passed" }); await set(c1a1, { status: "offer_sent" }); await set(c1a1, { status: "offer_sent" });
+  assert.equal((await call("POST", `/v2/me/applications/${c1a1}/offer`, "c2", { accept: true })).status, 409, "không trả lời thay người khác");
+  assert.equal((await call("POST", `/v2/me/applications/${c1a1}/offer`, "c1", { accept: true })).body.status, "offer_accepted");
+  assert.equal((await call("POST", `/v2/me/applications/${c1a1}/offer`, "c1", { accept: false })).status, 409, "chỉ trả lời một lần");
+  await set(c1a1, { status: "hired" });
+  const at = async (job = "") => (await call("GET", `/company/analytics/overview?${range}${job && `&job_id=${job}`}`, "owna")).body;
+  assert.deepEqual([(await at()).overview.hired, (await at()).overview.started], [1, 0], "nhận việc và đã đi làm là hai số khác nhau");
+  await set(c1a1, { status: "started", occurredOn: "2020-01-01" }, "owna", 400);
+  await set(c1a1, { status: "started", occurredOn: today });
+
+  await set(c1a2, { status: "rejected", rejectionReason: "Chưa phù hợp" });
+  await set(c2a1, { stage: "interview" });                       // màn hình cũ chỉ gửi stage
+  await set(c2a1, { status: "interview_failed" });
+  await set(c3a1, { status: "offer_sent" });                     // offer không qua phỏng vấn
+  assert.equal((await call("POST", `/v2/me/applications/${c3a1}/offer`, "c3", { accept: false })).body.stage, "withdrawn");
+  await set(c4a1, { contacted: true }); await set(c4a1, { contacted: true });
+  assert.equal((await call("POST", `/v2/me/applications/${c4a1}/withdraw`, "c4")).status, 200);
+  await set(c4a1, { status: "qualified" }, "owna", 409);
+  await set(c1b1, { stage: "hired" }, "ownb");
+
+  const whole = await at();
+  const o = whole.overview;
+  assert.deepEqual({ v: o.total_views, u: o.unique_viewers, i: o.impressions, c: o.clicks, s: o.saved_count, k: o.apply_clicks }, { v: 4, u: 2, i: 2, c: 1, s: 1, k: 1 }, JSON.stringify(o));
+  assert.deepEqual(
+    [o.total_applications, o.unique_applicants, o.valid_applications, o.rejected_applications, o.shortlisted, o.interview_invited, o.interview_attended, o.interview_passed, o.interview_failed, o.offers_sent, o.offers_accepted, o.offers_declined, o.hired, o.started, o.withdrawn],
+    [5, 4, 3, 2, 3, 2, 2, 1, 1, 2, 1, 1, 1, 1, 1], JSON.stringify(o));
+  assert.equal(o.contacted_candidates, 2, "mời phỏng vấn cũng là một lần liên hệ");
+  assert.deepEqual([whole.conversion.view_to_apply_rate, whole.conversion.interview_pass_rate, whole.conversion.offer_acceptance_rate, whole.conversion.probation_success_rate], [200, 50, 50, null]);
+  assert.equal(whole.company_id, a);
+  assert.deepEqual(whole.current.applications_by_status, { started: 1, rejected: 1, interview_failed: 1, offer_declined: 1, withdrawn: 1 });
+  assert.deepEqual([whole.current.total_jobs, whole.current.active_jobs], [2, 2]);
+
+  // ── Ba cấp khớp nhau ──
+  const jobs = (await call("GET", `/company/analytics/jobs?${range}`, "owna")).body.items as any[];
+  assert.deepEqual(jobs.map((j) => j.job_id).sort(), [a1, a2].sort());
+  const admin = (await call("GET", `/admin/analytics/overview?${range}`)).body;
+  const adminJobs = (await call("GET", `/admin/analytics/jobs?${range}`)).body.items as any[];
+  const adminCompanies = (await call("GET", `/admin/analytics/companies?${range}`)).body.items as any[];
+  const adminOfA = (await call("GET", `/admin/analytics/company/${a}/overview?${range}`)).body;
+  assert.deepEqual(adminOfA.overview, o);
+  const sources = (await call("GET", `/company/analytics/candidates?${range}`, "owna")).body.by_source as any[];
+  for (const key of ["total_applications", "total_views", "impressions", "rejected_applications", "offers_sent", "hired", "started"]) {
+    const sum = (items: any[]) => items.reduce((n, item) => n + item.metrics[key], 0);
+    assert.equal(sum(jobs), o[key], `tin → doanh nghiệp: ${key}`);
+    assert.equal(sum(sources), o[key], `nguồn → doanh nghiệp: ${key}`);
+    assert.equal(sum(adminJobs), admin.overview[key], `tin → hệ thống: ${key}`);
+    assert.equal(sum(adminCompanies), admin.overview[key], `doanh nghiệp → hệ thống: ${key}`);
+    assert.deepEqual((await at(a1)).overview[key], jobs.find((j) => j.job_id === a1).metrics[key], `chi tiết tin: ${key}`);
+  }
+  assert.equal(admin.overview.unique_applicants, 4, "một người nộp hai công ty vẫn là một người");
+  assert.equal(admin.companies.paid_companies, null);
+  assert.deepEqual([admin.jobs.current.total_jobs, admin.jobs.period.new_jobs], [3, 3]);
+  assert.equal((await call("GET", `/admin/analytics/revenue?${range}`)).body.revenue.total_revenue, null);
+  assert.equal(sources.find((s) => s.source === "facebook").metrics.total_applications, 1);
+  assert.equal((await call("GET", `/company/analytics/overview?${range}&source=google`, "owna")).body.overview.total_applications, 1);
+  const log = (await call("GET", `/company/analytics/events?${range}&event_name=application_submitted&job_id=${a1}`, "owna")).body;
+  assert.deepEqual([log.total, log.items.length], [4, 4], "từng con số truy được về sự kiện");
+  assert.equal((await call("GET", `/company/analytics/events?${range}&event_name=job_view`, "owna")).body.items.some((e: any) => e.candidate_name), false, "không lộ tên người xem");
+
+  // ── Tách dữ liệu ──
+  assert.equal((await call("GET", `/company/analytics/overview?${range}`)).status, 401);
+  assert.equal((await call("GET", `/company/analytics/overview?${range}`, "c1")).status, 403);
+  for (const path of ["overview", "jobs", "funnel", "candidates", "conversion", "efficiency", "events", "filters", "costs"]) {
+    assert.equal((await call("GET", `/company/analytics/${path}?${range}&company_id=${a}`, "ownb")).status, 403, path);
+    const own = await call("GET", `/company/analytics/${path}?${range}`, "ownb");
+    assert.equal(own.status, 200, path);
+    assert.equal(JSON.stringify(own.body).includes(a1), false, `${path} không chứa tin của công ty khác`);
+  }
+  assert.equal((await call("GET", `/company/analytics/overview?${range}&job_id=${a1}`, "ownb")).status, 404);
+  assert.equal((await call("GET", `/company/analytics/overview?${range}`, "ownb")).body.overview.total_applications, 1);
+
+  // ── Sửa nhầm, lịch sử giữ nguyên ──
+  await set(c1b1, { stage: "interview" }, "ownb");
+  const corrected = (await call("GET", `/company/analytics/overview?${range}`, "ownb")).body.overview;
+  assert.deepEqual([corrected.hired, corrected.offers_sent, corrected.interview_invited], [0, 0, 1], "lùi trạng thái là sửa nhầm nên không còn tính tuyển được");
+  assert.equal((await query(`select count(*)::int as n from application_stage_history h join job_applications j on j.id = h.application_id where j.public_id = $1`, [c1b1])).rows[0].n, 3);
+
+  // ── Chi phí và hiệu quả ──
+  assert.equal((await call("POST", "/company/analytics/costs", "ownb", { job_id: a1, category: "advertising", amount: 1, spent_on: today })).status, 404);
+  const spent = await call("POST", "/company/analytics/costs", "owna", { job_id: a1, category: "advertising", amount: 1_000_000, spent_on: today });
+  assert.equal(spent.status, 201, JSON.stringify(spent.body));
+  assert.equal((await call("DELETE", `/company/analytics/costs/${spent.body.id}`, "ownb")).status, 404);
+  const e = (await call("GET", `/company/analytics/efficiency?${range}`, "owna")).body.efficiency;
+  assert.deepEqual([e.total_cost, e.cost_per_application, e.cost_per_hire, e.job_fulfillment_rate, e.jobs_in_period, e.applications_per_job], [1_000_000, 200_000, 1_000_000, 50, 2, 2.5], JSON.stringify(e));
+  assert.equal((await call("GET", `/company/analytics/efficiency?${range}`, "ownb")).body.efficiency.cost_per_hire, null, "chưa nhập chi phí thì không phải 0 đồng");
+
+  // ── Ranh giới ngày theo giờ Việt Nam; "hồ sơ nộp trong kỳ" khác "phát sinh trong kỳ" ──
+  await query(`update job_applications set applied_at = '2026-03-31T16:59:59Z' where public_id = $1`, [c1a1]);
+  await query(`update application_milestones m set reached_at = x.at::timestamptz from job_applications j, (values ('application_submitted', '2026-03-31T16:59:59Z'), ('candidate_hired', '2026-03-31T17:00:00Z')) x(name, at)
+    where j.id = m.application_id and j.public_id = $1 and m.event_name = x.name`, [c1a1]);
+  const month = async (m: string, last: number, basis = "period") => (await call("GET", `/company/analytics/overview?from=${m}-01&to=${m}-${last}&basis=${basis}`, "owna")).body.overview;
+  const [march, april, cohort] = [await month("2026-03", 31), await month("2026-04", 30), await month("2026-03", 31, "cohort")];
+  assert.deepEqual([march.total_applications, march.hired, april.total_applications, april.hired], [1, 0, 0, 1]);
+  assert.deepEqual([cohort.total_applications, cohort.hired, cohort.started], [1, 1, 1]);
+  const conv = (await call("GET", "/company/analytics/conversion?from=2026-04-01&to=2026-04-30", "owna")).body;
+  assert.deepEqual([conv.by_month.length, conv.by_month[4].month, conv.by_month[4].metrics.total_applications, conv.by_month[5].metrics.hired, conv.tracking.complete], [6, "2026-03", 1, 1, false]);
+  assert.equal((await call("GET", "/company/analytics/funnel?from=2026-03-01&to=2026-03-31&basis=cohort", "owna")).body.steps[8].count, 1);
+
+  for (const bad of ["from=2026-05-01&to=2026-04-01", "from=2020-01-01&to=2026-04-01", "from=x", "source=abc", "job_id=1"]) assert.equal((await call("GET", `/company/analytics/overview?${bad}`, "owna")).status, 400, bad);
+});

@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { useClerk } from "@clerk/react";
 import {
   LayoutDashboard, Briefcase, Users, FileText, GraduationCap, Settings, Bell, CreditCard, UserCheck, Camera, Share2,
-  PlusCircle, Building2, KanbanSquare, UserSearch, CalendarDays,
+  PlusCircle, Building2, KanbanSquare, UserSearch, CalendarDays, BarChart3,
 } from "lucide-react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { useOwnerApplications, useSession } from "@/recruitment/api";
@@ -18,7 +18,8 @@ import PortalShell, { type PortalNavGroup } from "./PortalShell";
 export function employerNav(opts: { newApplications: number; newInternshipRequests?: number; companyId?: number; companyTour: boolean; social: boolean }): PortalNavGroup[] {
   return [
     { label: "Tổng quan", items: [
-      { href: "/employer", label: "Hiệu quả tuyển dụng", icon: LayoutDashboard, exact: true, keywords: "dashboard thống kê phễu" },
+      { href: "/employer", label: "Hiệu quả tuyển dụng", icon: LayoutDashboard, exact: true, keywords: "dashboard" },
+      { href: "/employer/analytics", label: "Thống kê tuyển dụng", icon: BarChart3, keywords: "phân tích phễu tỷ lệ chuyển đổi chi phí nguồn ứng viên báo cáo" },
     ]},
     { label: "Tin đăng & sự kiện", items: [
       { href: "/employer/jobs", label: "Tin tuyển dụng", icon: Briefcase, keywords: "việc làm đăng tin" },

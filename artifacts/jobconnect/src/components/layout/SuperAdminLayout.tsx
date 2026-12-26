@@ -20,7 +20,7 @@ export function adminNav(opts: { queue: number; scores?: number; events?: number
   return [
     { label: "Điều hành", items: [
       { href: "/super-admin", label: "Trung tâm điều hành", icon: LayoutDashboard, exact: true, keywords: "dashboard tổng quan" },
-      { href: "/super-admin/analytics", label: "Phân tích", icon: BarChart3 },
+      { href: "/super-admin/analytics", label: "Thống kê hệ thống", icon: BarChart3, keywords: "phân tích phễu tỷ lệ doanh thu báo cáo" },
       { href: "/super-admin/matching", label: "Hiệu quả gợi ý", icon: BarChart3, keywords: "ghép đẩy tin matching" },
     ]},
     { label: "Kiểm duyệt", items: [

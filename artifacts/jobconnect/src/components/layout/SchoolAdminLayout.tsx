@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { useClerk } from "@clerk/react";
 import {
-  Activity, BadgeCheck, BookOpen, ListChecks, BriefcaseBusiness, Building2, CalendarDays, Database, FileText, GraduationCap, Handshake,
+  Activity, BadgeCheck, BarChart3, BookOpen, ListChecks, BriefcaseBusiness, Building2, CalendarDays, Database, FileText, GraduationCap, Handshake,
   Globe, Inbox, MessageCircleQuestion, UserCheck, LayoutDashboard, Newspaper, PlusCircle, Settings2, Share2, TrendingUp, Users, Layers,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -41,6 +41,7 @@ export function schoolNav(opts: { pendingVerifications: number; internshipQueue?
   return [
     { label: "Tổng quan", items: [
       { href: R.dashboard, label: "Bảng điều khiển", icon: LayoutDashboard, exact: true },
+      { href: R.analytics, label: "Thống kê", icon: BarChart3, keywords: "phân tích thực tập việc làm tuyển sinh tỷ lệ phễu sự kiện" },
       { href: R.reports, label: "Báo cáo & kết quả", icon: Activity, exact: true },
     ]},
     { label: "Tuyển sinh", items: [

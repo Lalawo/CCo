@@ -7,13 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
-import { useEmployerActions, useEmployerApplication, useOwnerApplications, useOwnerPostings, type EmployerApplication, type Stage } from "../api";
-import { Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, STAGE_LABEL, Spinner, StageBadge, formatDate, formatDateTime, initials, inputClass, timeAgo } from "../shared";
+import { useEmployerActions, useEmployerApplication, useOwnerApplications, useOwnerPostings, type ApplicationStatus, type EmployerApplication, type EmployerApplicationDetail, type Stage } from "../api";
+import { Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, STAGE_LABEL, STATUS_LABEL, Spinner, StageBadge, formatDate, formatDateTime, initials, inputClass, timeAgo } from "../shared";
 import { usePostingOwner } from "./company";
 
 const STAGES: Stage[] = ["new", "screening", "interview", "offer", "hired", "rejected", "withdrawn"];
 const MOVE_TO: Stage[] = ["screening", "interview", "offer", "hired", "rejected"];
-const EVENT_LABEL: Record<string, string> = { applied: "Ứng viên nộp hồ sơ", stage_changed: "Chuyển bước", note: "Ghi chú nội bộ", viewed: "Đã mở hồ sơ", rated: "Đánh giá", withdrawn: "Ứng viên rút đơn", interview_scheduled: "Đặt lịch phỏng vấn" };
+const EVENT_LABEL: Record<string, string> = { applied: "Ứng viên nộp hồ sơ", stage_changed: "Chuyển bước", note: "Ghi chú nội bộ", viewed: "Đã mở hồ sơ", rated: "Đánh giá", withdrawn: "Ứng viên rút đơn", interview_scheduled: "Đặt lịch phỏng vấn", status_changed: "Cập nhật trạng thái", contacted: "Đã liên hệ ứng viên" };
 
 export default function EmployerApplications() {
   return <EmployerAdminLayout><Content /></EmployerAdminLayout>;
@@ -152,6 +152,42 @@ function Board({ items, counts, onOpen }: { items: EmployerApplication[]; counts
   );
 }
 
+const STATUS_GROUPS: [string, ApplicationStatus[]][] = [
+  ["Sàng lọc", ["under_review", "qualified", "shortlisted"]], ["Phỏng vấn", ["interview_invited", "interview_scheduled", "interviewed", "interview_passed", "interview_failed"]],
+  ["Offer", ["offer_sent", "offer_accepted", "offer_declined"]], ["Nhận việc", ["hired", "started", "probation_passed", "probation_failed"]], ["Kết thúc", ["rejected"]],
+];
+const todayInVietnam = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+
+/** The exact point an application has reached. The reports count from here, including after the person is hired. */
+function StatusPanel({ detail: d }: { detail: EmployerApplicationDetail }) {
+  const owner = usePostingOwner();
+  const { updateApplication } = useEmployerActions(owner.id, owner);
+  const { toast } = useToast();
+  const [status, setStatus] = useState<ApplicationStatus>(d.status);
+  const [on, setOn] = useState(todayInVietnam());
+  const fail = (e: Error) => toast({ title: "Không cập nhật được", description: e.message, variant: "destructive" });
+  const save = () => {
+    if (["rejected", "interview_failed"].includes(status) && !window.confirm("Ứng viên sẽ nhận thông báo là chưa phù hợp. Tiếp tục?")) return;
+    updateApplication.mutate({ publicId: d.publicId, status, occurredOn: on }, { onSuccess: () => toast({ title: `Đã cập nhật: ${STATUS_LABEL[status]}` }), onError: fail });
+  };
+  return (
+    <section className="rounded-xl border border-slate-200 p-3">
+      <h3 className="font-bold text-slate-900">Trạng thái chi tiết: {STATUS_LABEL[d.status]}</h3>
+      <p className="mb-2 text-xs text-slate-500">Dùng để tính phễu và tỷ lệ tuyển dụng. Chọn lại bước trước đó nếu ghi nhầm. Ứng viên được báo khi hồ sơ sang bước lớn mới.</p>
+      <div className="flex flex-wrap items-end gap-2">
+        <Field label="Trạng thái"><select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value as ApplicationStatus)}>
+          {d.status === "applied" && <option value="applied">{STATUS_LABEL.applied}</option>}
+          {STATUS_GROUPS.map(([label, items]) => <optgroup key={label} label={label}>{items.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</optgroup>)}
+        </select></Field>
+        <Field label="Ngày thực tế"><input type="date" className={inputClass} min={new Date(new Date(d.appliedAt).getTime() + 7 * 3_600_000).toISOString().slice(0, 10)} max={todayInVietnam()} value={on} onChange={(e) => setOn(e.target.value)} /></Field>
+        <Button size="sm" disabled={status === d.status || !on || updateApplication.isPending} onClick={save}>Cập nhật</Button>
+        {d.contactedAt ? <span className="pb-2 text-xs text-slate-600">Đã liên hệ ngày {formatDate(d.contactedAt)}</span>
+          : <Button size="sm" variant="outline" disabled={updateApplication.isPending} onClick={() => updateApplication.mutate({ publicId: d.publicId, contacted: true }, { onError: fail })}><Phone className="mr-1 h-4 w-4" />Đánh dấu đã liên hệ</Button>}
+      </div>
+    </section>
+  );
+}
+
 function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onClose: () => void }) {
   const owner = usePostingOwner();
   const detail = useEmployerApplication(publicId);
@@ -224,6 +260,8 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
               </section>
             )}
 
+            {editable && d.status !== "withdrawn" && <StatusPanel key={`${d.publicId}:${d.status}`} detail={d} />}
+
             {d.interviews.length > 0 && <section><h3 className="mb-1 font-bold text-slate-900">Lịch phỏng vấn</h3><ul className="space-y-1">{d.interviews.map((i) => <li key={i.id} className="rounded-lg bg-violet-50 p-2 text-violet-900">{formatDateTime(i.scheduledStart)} · {i.mode === "video" ? "Trực tuyến" : i.mode === "phone" ? "Điện thoại" : "Trực tiếp"}{i.locationOrLink ? ` · ${i.locationOrLink}` : ""} · {i.candidateConfirmedAt ? "Ứng viên đã xác nhận" : "Chờ ứng viên xác nhận"}</li>)}</ul></section>}
             {d.coverLetter && <section><h3 className="mb-1 font-bold text-slate-900">Thư giới thiệu</h3><p className="whitespace-pre-line rounded-lg bg-slate-50 p-3 text-slate-700">{d.coverLetter}</p></section>}
 
@@ -263,7 +301,7 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
                 {[...d.events].reverse().map((e) => (
                   <li key={e.id}>
                     <p className="text-slate-800"><span className="font-medium">{EVENT_LABEL[e.eventType] ?? e.eventType}</span>{e.eventType === "stage_changed" && e.toStage ? `: ${STAGE_LABEL[e.toStage]}` : ""}{e.isPrivate && <Badge variant="outline" className="ml-2 text-[10px]">Nội bộ</Badge>}</p>
-                    {e.note && <p className="rounded bg-slate-50 p-1.5 text-slate-600">{e.note}</p>}
+                    {e.note && <p className="rounded bg-slate-50 p-1.5 text-slate-600">{STATUS_LABEL[e.note as ApplicationStatus] ?? e.note}</p>}
                     <p className="text-xs text-slate-400">{e.actorName ? `${e.actorName} · ` : ""}{formatDateTime(e.createdAt)}</p>
                   </li>
                 ))}

@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { InternshipPostingDetails } from "./InternshipPostingDetails";
 import { BenefitTiles } from "./benefits";
 import { shareSource, useShareVisit } from "./social";
+import { track } from "./tracking";
 import { ApiError, api, useCandidateActions, usePosting, useResumes, useSession, type Kind, type PostingDetail } from "./api";
 import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Logo, PostingCard, SampleNotice, Spinner, StageBadge, WORK_MODE_LABEL, formatDate, formatSalary, inputClass, postingHref, usePortalHref } from "./shared";
 
@@ -71,6 +72,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
   const posting = query.data;
   useSeo(posting);
   useShareVisit(posting?.publicId);
+  useEffect(() => { if (posting?.publicId) track("job_view", posting.publicId); }, [posting?.publicId]);
   const { isSignedIn } = useSession();
   const ph = usePortalHref();
   const resumes = useResumes();
@@ -101,6 +103,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
   const signIn = () => navigate(`/sign-in?redirect_url=${encodeURIComponent(location)}`);
 
   function openApply() {
+    track("apply_click", posting!.publicId);
     if (!isSignedIn) return signIn();
     setResumeId(resumes.data?.find((r) => r.isDefault)?.id ?? resumes.data?.[0]?.id ?? null);
     setApplyOpen(true);
@@ -113,6 +116,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
   }
   async function share() {
     const url = window.location.href;
+    track("job_share", posting!.publicId);
     if (navigator.share) await navigator.share({ title: posting!.title, url }).catch(() => undefined);
     else { await navigator.clipboard.writeText(url); toast({ title: "Đã sao chép liên kết" }); }
   }

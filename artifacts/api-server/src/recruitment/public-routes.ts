@@ -148,9 +148,7 @@ export function publicRoutes(auth: ReturnType<typeof createAuth>): Router {
           .where(and(eq(candidateProfilesTable.userId, user.id), eq(jobApplicationsTable.jobPostingId, id))),
       ]) : null,
     ]);
-    // Fire-and-forget counter; a lost increment is acceptable, a slow page is not.
-    void db.update(p).set({ viewCount: sql`${p.viewCount} + 1`, updatedAt: sql`${p.updatedAt}` }).where(eq(p.id, id)).catch(() => undefined);
-
+    // Views are counted by POST /v2/events, which leaves out bots, reloads and the poster's own visits.
     res.json({
       ...withSkills,
       similar,

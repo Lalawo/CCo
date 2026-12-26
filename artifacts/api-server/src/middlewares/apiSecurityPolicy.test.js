@@ -53,3 +53,11 @@ test("editor routes require education authorization and unknown reads deny by de
   assert.equal(apiGuardPolicy("PUT", "/schools/14"), "admin");
   assert.equal(apiGuardPolicy("GET", "/legacy/secret-records"), "admin");
 });
+test("company analytics authenticates itself; platform analytics stays with administrators", () => {
+  assert.equal(apiGuardPolicy("GET", "/company/analytics/overview"), "delegated");
+  assert.equal(apiGuardPolicy("GET", "/school/analytics/overview"), "delegated");
+  assert.equal(apiGuardPolicy("GET", "/company/analyticsx"), "admin");
+  assert.equal(apiGuardPolicy("GET", "/school/analyticsx"), "school-portal");
+  assert.equal(apiGuardPolicy("GET", "/admin/analytics/overview"), "admin");
+  assert.equal(apiGuardPolicy("GET", "/admin/analytics/company/1/overview"), "admin");
+});

@@ -6,6 +6,7 @@ import { runDraftWriter } from "./page-drafts";
 import { runPagePublisher } from "./social";
 import { runInternshipReminders } from "./internship-ops-routes";
 import { expireInvitations, runListingDigests } from "./internship-listing-routes";
+import { purgeOldImpressions } from "./analytics-events";
 import { runMatchDigests, runMatchQueue } from "./match-push";
 
 const BATCH = 200;
@@ -101,7 +102,7 @@ export function startJobAlertWorker(log: { error: (o: unknown, m: string) => voi
       // Matching is bounded per run; what is left waits for the next tick.
       for (let i = 0; i < 10 && (await runMatchQueue()) > 0; i++);
       // Internship reminders are deduplicated per person per week; once an hour is enough.
-      if (Date.now() - lastInternshipRun > 3_600_000) { lastInternshipRun = Date.now(); await runInternshipReminders(); await expireInvitations(); await runListingDigests(); await runMatchDigests(); }
+      if (Date.now() - lastInternshipRun > 3_600_000) { lastInternshipRun = Date.now(); await runInternshipReminders(); await expireInvitations(); await runListingDigests(); await runMatchDigests(); await purgeOldImpressions(); }
       await runPagePublisher();
       await runDraftWriter();
     }

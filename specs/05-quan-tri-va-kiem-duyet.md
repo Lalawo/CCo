@@ -14,7 +14,7 @@ Màn hình: `/super-admin/*`. API: `/api/admin/*`. Mọi đường dẫn `/api/a
 | ADM-08 | Quản lý người dùng | Xem, khóa, mở khóa tài khoản | Demo | Màn hình chỉ đọc; thao tác khóa chưa có mutation. GAP-12 |
 | ADM-09 | Phân quyền | Cấp, thu hồi vai trò qua giao diện | Demo | `/super-admin/permissions` dùng dữ liệu mẫu. GAP-12 |
 | ADM-10 | Nhật ký thao tác | Xem ai đã làm gì, khi nào | Demo | Bảng `audit_logs` có, màn hình `/super-admin/logs` dùng dữ liệu mẫu. GAP-12 |
-| ADM-11 | Phân tích và thanh toán | Số liệu thật về lượt xem, doanh thu | Demo | `/super-admin/analytics`, `/payments` dùng dữ liệu mẫu. GAP-12 |
+| ADM-11 | Phân tích và thanh toán | Số liệu thật về lượt xem, doanh thu | Một phần | `/super-admin/analytics` dùng số liệu thật (ANA-10); `/payments` và doanh thu chưa có dữ liệu. GAP-12, GAP-29 |
 | ADM-12 | Mẫu email, thư viện ảnh, cấu hình tuyển dụng | Lưu và áp dụng cấu hình | Demo | Ba màn hình dùng dữ liệu mẫu. GAP-12 |
 | ADM-13 | Duyệt tất cả tin thu thập đang chờ | Xác nhận trước khi đăng; báo số tin có cảnh báo và cho chọn chỉ duyệt tin không có cảnh báo; không đụng tới tin chờ duyệt của doanh nghiệp | Đạt | T1; thử trên trình duyệt với phiên giả lập |
 | ADM-14 | Duyệt tự động theo điều kiện | Bật tắt được; điều kiện về tên công ty, tỉnh thành, ngành nghề, độ dài mô tả, từ khóa cảnh báo; tin không đạt vẫn chờ và ghi rõ lý do | Đạt | T1; thử trên trình duyệt với phiên giả lập |
