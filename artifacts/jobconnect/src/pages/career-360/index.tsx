@@ -3,9 +3,10 @@ import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import { getGetSchoolQueryKey, useGetSchool } from "@workspace/api-client-react";
 import PublicLayout from "@/components/layout/PublicLayout";
 import PageHero from "@/components/public/PageHero";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import ScrollRow from "@/components/public/ScrollRow";
 import { REF_SCHOOLS } from "@/data/admissions-2026";
-import { newChoice } from "@/lib/career-360";
+import { emptyState, newChoice } from "@/lib/career-360";
 import CompareStep from "./CompareStep";
 import FieldsStep from "./FieldsStep";
 import MapStep, { angleProgress } from "./MapStep";
@@ -32,6 +33,8 @@ export default function Career360Page() {
   const { state, inExample, updateOwn, closeExample } = map;
   const [step, setStep] = useState(stepFromHash);
   const [jumps, setJumps] = useState(0);
+  const [asking, setAsking] = useState(false);
+  const started = !inExample && JSON.stringify(state) !== JSON.stringify(emptyState());
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -82,13 +85,22 @@ export default function Career360Page() {
       </PageHero>
       <div ref={bodyRef} className="scroll-mt-16" />
       <nav aria-label="Các bước" className="sticky top-16 z-30 border-b border-[#e7e9ee] bg-white/95 backdrop-blur">
-        <ScrollRow key={step} nowrap className="mx-auto max-w-7xl gap-1 px-3 sm:px-6 lg:px-8">
-          {STEPS.map((item, index) => (
-            <button key={item.id} type="button" onClick={() => go(item.id)} aria-current={index === step ? "true" : undefined} data-testid={`step-${item.id}`} className={`flex items-center gap-2 whitespace-nowrap border-b-[3px] px-3 py-3.5 text-[14px] font-semibold transition ${index === step ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#4a556b] hover:text-[#bd1e46]"}`}>
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold ${done[index] ? "bg-[#1f9d61] text-white" : index === step ? "bg-[#bd1e46] text-white" : "bg-[#eef0f4] text-[#4a556b]"}`}>{done[index] ? "✓" : index + 1}</span>{item.label}
+        <div className="mx-auto flex max-w-7xl items-center sm:px-6 lg:px-8">
+          <div className="min-w-0 flex-1">
+            <ScrollRow key={step} nowrap className="gap-1 px-3 sm:px-0">
+              {STEPS.map((item, index) => (
+                <button key={item.id} type="button" onClick={() => go(item.id)} aria-current={index === step ? "true" : undefined} data-testid={`step-${item.id}`} className={`flex items-center gap-2 whitespace-nowrap border-b-[3px] px-3 py-3.5 text-[14px] font-semibold transition ${index === step ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-[#4a556b] hover:text-[#bd1e46]"}`}>
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold ${done[index] ? "bg-[#1f9d61] text-white" : index === step ? "bg-[#bd1e46] text-white" : "bg-[#eef0f4] text-[#4a556b]"}`}>{done[index] ? "✓" : index + 1}</span>{item.label}
+                </button>
+              ))}
+            </ScrollRow>
+          </div>
+          {started && (
+            <button type="button" onClick={() => setAsking(true)} aria-label="Làm lại từ đầu" data-testid="button-restart-360" className="mx-2 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#bd1e46] bg-white px-3 text-[13px] font-bold text-[#bd1e46] transition hover:bg-[#bd1e46] hover:text-white sm:mr-0 sm:px-4">
+              <RotateCcw className="h-4 w-4" /><span className="lg:hidden">Làm lại</span><span className="hidden lg:inline">Làm lại từ đầu</span>
             </button>
-          ))}
-        </ScrollRow>
+          )}
+        </div>
       </nav>
       {inExample && (
         <div className="border-b border-[#f0d9b5] bg-[#fff8ec]" role="status" data-testid="example-banner">
@@ -112,10 +124,24 @@ export default function Career360Page() {
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-[12.5px] leading-5 text-[#667085]">
             <p className="max-w-2xl">Dữ liệu của em chỉ lưu trên trình duyệt này, không gửi về CareerConnect. Điểm ở đây là gợi ý để em so sánh các lựa chọn của mình, không phải xếp hạng trường hay dự báo trúng tuyển.</p>
-            <button type="button" onClick={() => { if (window.confirm(inExample ? "Đưa ví dụ về như ban đầu?" : "Xóa toàn bộ dữ liệu bản đồ 360° trên máy này?")) map.reset(); }} className="inline-flex items-center gap-1.5 py-2 font-semibold hover:text-[#bd1e46]"><RotateCcw className="h-4 w-4" />Làm lại từ đầu</button>
+            {inExample
+              ? <button type="button" onClick={map.reset} className={quietButton} data-testid="button-reset-example"><RotateCcw className="h-4 w-4" />Đưa ví dụ về ban đầu</button>
+              : started && <button type="button" onClick={() => setAsking(true)} className={quietButton}><RotateCcw className="h-4 w-4" />Làm lại từ đầu</button>}
           </div>
         </div>
       </div>
+      <AlertDialog open={asking} onOpenChange={setAsking}>
+        <AlertDialogContent className="max-w-[calc(100vw-2rem)] rounded-2xl sm:max-w-md" data-testid="dialog-restart-360">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Làm lại từ đầu?</AlertDialogTitle>
+            <AlertDialogDescription>Mọi thứ em đã nhập ở cả sáu bước sẽ bị xóa: sở thích, điểm, ngành đã ghim, trường đang so sánh và các mục đã đánh dấu. Không khôi phục lại được. Nếu cần giữ, em hãy in kết quả ở bước Lời khuyên trước.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Giữ lại</AlertDialogCancel>
+            <AlertDialogAction className="rounded-full bg-[#bd1e46] font-bold text-white hover:bg-[#a91840]" onClick={() => { map.reset(); go("hieu-minh"); }} data-testid="button-confirm-restart">Xóa và làm lại</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PublicLayout>
   );
 }
