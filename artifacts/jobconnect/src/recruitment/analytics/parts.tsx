@@ -1,20 +1,20 @@
 /** Building blocks shared by the company and the platform reports. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useLocation, useSearch } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { ArrowDownRight, ArrowUpRight, Info } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "../shared";
 import {
-  EVENT_NAME, PRESETS, RATE_INFO, SOURCE_LABEL, STEP_LABEL, day, num, pct, presetSpan, useReport,
-  type Conversion, type Filters, type FunnelStep, type Head, type JobRow, type LogItem, type RateKey, type Rates, type SeriesPoint, type Source, type SourceRow, type Withdrawal,
+  EVENT_NAME, KIND_LABEL, PRESETS, RATE_INFO, SOURCE_LABEL, STEP_LABEL, day, num, pct, presetSpan, useReport,
+  type Benchmark, type Conversion, type Counts, type Filters, type FunnelStep, type GroupFilters, type Head, type JobRow, type LogItem, type RateKey, type Rates, type Source, type SourceRow, type Withdrawal,
 } from "./data";
 
 const BRAND = "#bd1e46";
 
 export function Card({ title, hint, action, children, className = "" }: { title?: string; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 ${className}`}>
+    <section className={`min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 print:break-inside-avoid ${className}`}>
       {title && <div className="mb-3 flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-bold text-slate-900">{title}</h2>{hint && <p className="text-xs text-slate-500">{hint}</p>}</div>{action}</div>}
       {children}
     </section>
@@ -58,25 +58,26 @@ export function useFilters() {
   const preset = q.get("ky") ?? "month";
   const span = preset === "custom" && q.get("from") && q.get("to") ? { from: q.get("from")!, to: q.get("to")! } : presetSpan(preset);
   const get = (key: string) => q.get(key) || undefined;
-  const filters: Filters = { ...span, job_id: get("tin"), department_id: get("phong"), source: get("nguon"), basis: get("cach") };
+  const filters: Filters = { ...span, job_id: get("tin"), department_id: get("phong"), source: get("nguon"), kind: get("loai"), basis: get("cach") };
+  const group: GroupFilters = { owner: get("donvi"), industry_id: get("nganh"), province_id: get("tinh") };
   const set = (changes: Record<string, string | undefined>) => {
     const next = new URLSearchParams(search);
     for (const [key, value] of Object.entries(changes)) if (value) next.set(key, value); else next.delete(key);
     navigate(`${path}${next.size ? `?${next}` : ""}`, { replace: true });
   };
   const periodQuery = new URLSearchParams(preset === "custom" ? { ky: preset, ...span } : { ky: preset }).toString();
-  return { filters, preset, tab: get("muc"), set, periodQuery };
+  return { filters, group, preset, tab: get("muc"), set, periodQuery };
 }
 type FilterState = ReturnType<typeof useFilters>;
 
-export function FilterBar({ state, bySource = true, children }: { state: FilterState; bySource?: boolean; children?: ReactNode }) {
+export function FilterBar({ state, bySource = true, byKind = false, children }: { state: FilterState; bySource?: boolean; byKind?: boolean; children?: ReactNode }) {
   const { filters, preset, set } = state;
   const [draft, setDraft] = useState({ from: filters.from, to: filters.to });
   useEffect(() => setDraft({ from: filters.from, to: filters.to }), [filters.from, filters.to]);
   const select = `${inputClass} !w-auto max-w-[220px]`;
   const apply = (next: typeof draft) => { setDraft(next); if (next.from && next.to && next.from <= next.to) set({ ky: "custom", ...next }); };
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Bộ lọc">
+    <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Bộ lọc">
       <select aria-label="Kỳ thống kê" className={select} value={preset} onChange={(e) => (e.target.value === "custom" ? set({ ky: "custom", ...draft }) : set({ ky: e.target.value, from: undefined, to: undefined }))}>
         {PRESETS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select>
@@ -85,6 +86,9 @@ export function FilterBar({ state, bySource = true, children }: { state: FilterS
           <input type="date" aria-label="Đến ngày" className={select} value={draft.to} min={draft.from} onChange={(e) => apply({ ...draft, to: e.target.value })} /></>
         : <span className="text-sm text-slate-600">{day(filters.from)} – {day(filters.to)}</span>}
       {children}
+      {byKind && <select aria-label="Loại tin" className={select} value={filters.kind ?? ""} onChange={(e) => set({ loai: e.target.value })}>
+        <option value="">Việc làm và thực tập</option>{Object.entries(KIND_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select>}
       {bySource && <select aria-label="Nguồn ứng viên" className={select} value={filters.source ?? ""} onChange={(e) => set({ nguon: e.target.value })}>
         <option value="">Mọi nguồn</option>
         {Object.entries(SOURCE_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
@@ -101,7 +105,7 @@ export function Tabs({ tabs, value, onChange }: { tabs: [string, string][]; valu
     if (open && row.current) row.current.scrollLeft = open.offsetLeft - row.current.offsetLeft - (row.current.clientWidth - open.offsetWidth) / 2;
   }, [value]);
   return (
-    <div ref={row} className="-mx-1 mb-4 flex gap-1 overflow-x-auto border-b border-slate-200 px-1" role="tablist">
+    <div ref={row} className="-mx-1 mb-4 flex gap-1 overflow-x-auto print:hidden border-b border-slate-200 px-1" role="tablist">
       {tabs.map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={value === key} onClick={() => onChange(key)}
           className={`shrink-0 border-b-2 px-3 py-2.5 text-sm font-semibold ${value === key ? "border-[#bd1e46] text-[#bd1e46]" : "border-transparent text-slate-600 hover:text-slate-900"}`}>{label}</button>
@@ -158,14 +162,15 @@ export function FunnelChart({ steps: raw, labels = STEP_LABEL, base = "người 
 
 const bucketLabel = (b: string) => (b.length === 7 ? `${b.slice(5)}/${b.slice(0, 4)}` : `${b.slice(8)}/${b.slice(5, 7)}`);
 /** One measure over time. Views and applications differ by orders of magnitude, so each gets its own chart and axis. */
-export function TrendChart({ title, points, field, unit }: { title: string; points: SeriesPoint[]; field: Exclude<keyof SeriesPoint, "bucket">; unit: "day" | "month" }) {
-  const total = points.reduce((sum, p) => sum + p[field], 0);
+export function TrendChart<K extends string>({ title, points: raw, field, unit }: { title: string; points: ({ bucket: string } & Record<K, number | null>)[]; field: K; unit: "day" | "month" }) {
+  const points = raw.map((p) => ({ bucket: p.bucket, value: p[field] ?? 0 }));
+  const total = points.reduce((sum, p) => sum + p.value, 0);
   const [table, setTable] = useState(false);
   const label = title.toLowerCase();
   return (
-    <Card title={title} hint={unit === "day" ? "Theo ngày" : "Theo tháng"} action={total > 0 && <button type="button" className="text-xs font-semibold text-slate-600 underline" onClick={() => setTable(!table)}>{table ? "Xem biểu đồ" : "Xem bảng số"}</button>}>
+    <Card title={title} hint={unit === "day" ? "Theo ngày" : "Theo tháng"} action={total > 0 && <button type="button" className="text-xs font-semibold text-slate-600 underline print:hidden" onClick={() => setTable(!table)}>{table ? "Xem biểu đồ" : "Xem bảng số"}</button>}>
       {total === 0 ? <div className="grid h-48 place-items-center"><NoData>Chưa có {label} trong kỳ này</NoData></div> : table ? (
-        <div className="h-48 overflow-y-auto"><table className="w-full text-sm"><tbody>{points.map((p) => <tr key={p.bucket} className="border-b border-slate-100"><td className="py-1 text-slate-600">{bucketLabel(p.bucket)}</td><td className="py-1 text-right tabular-nums text-slate-900">{num(p[field])}</td></tr>)}</tbody></table></div>
+        <div className="h-48 overflow-y-auto"><table className="w-full text-sm"><tbody>{points.map((p) => <tr key={p.bucket} className="border-b border-slate-100"><td className="py-1 text-slate-600">{bucketLabel(p.bucket)}</td><td className="py-1 text-right tabular-nums text-slate-900">{num(p.value)}</td></tr>)}</tbody></table></div>
       ) : (
         <div className="h-48" role="img" aria-label={`${title}: tổng ${num(total)}`}>
           <ResponsiveContainer width="100%" height="100%">
@@ -174,8 +179,8 @@ export function TrendChart({ title, points, field, unit }: { title: string; poin
               <XAxis dataKey="bucket" tickFormatter={bucketLabel} tick={{ fontSize: 11, fill: "#667085" }} tickLine={false} axisLine={{ stroke: "#d0d5dd" }} minTickGap={24} />
               <YAxis allowDecimals={false} width={40} tick={{ fontSize: 11, fill: "#667085" }} tickLine={false} axisLine={false} tickFormatter={(v: number) => num(v)} />
               <Tooltip cursor={{ fill: "#f2f4f7" }} content={({ active, payload }) => active && payload?.[0] ? (
-                <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-md"><p className="text-slate-500">{bucketLabel((payload[0].payload as SeriesPoint).bucket)}</p><p className="font-bold text-slate-900">{num(payload[0].value as number)} {label}</p></div>) : null} />
-              <Bar dataKey={field} fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+                <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-md"><p className="text-slate-500">{bucketLabel((payload[0].payload as { bucket: string }).bucket)}</p><p className="font-bold text-slate-900">{num(payload[0].value as number)} {label}</p></div>) : null} />
+              <Bar dataKey="value" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -202,6 +207,107 @@ export function RateGrid({ rates, previous }: { rates: Rates; previous?: Rates }
         );
       })}
     </dl>
+  );
+}
+
+export type BarItem = { key: string; label: string; value: number; note?: string; href?: string };
+/** Ranked horizontal bars of one measure. The value is written next to every bar, so it reads without colour or hover. */
+export function BarList({ items, unit, empty = "Chưa có dữ liệu trong kỳ này", limit = 10 }: { items: BarItem[]; unit: string; empty?: string; limit?: number }) {
+  const shown = items.filter((i) => i.value > 0).sort((a, b) => b.value - a.value);
+  const max = Math.max(1, ...shown.map((i) => i.value)), total = shown.reduce((n, i) => n + i.value, 0);
+  if (!shown.length) return <p className="grid min-h-24 place-items-center"><NoData>{empty}</NoData></p>;
+  return (
+    <ol className="space-y-1 text-sm">
+      {shown.slice(0, limit).map((i) => (
+        <li key={i.key} title={`${i.label}: ${num(i.value)} ${unit}, ${pct(Math.round((i.value / total) * 1000) / 10)} tổng số${i.note ? ` · ${i.note}` : ""}`} className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-3 rounded-lg px-1 py-1 hover:bg-slate-50 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_3.5rem]">
+          <span className="min-w-0 break-words font-medium leading-5 text-slate-800">{i.href ? <Link href={i.href} className="hover:underline">{i.label}</Link> : i.label}{i.note && <span className="block text-xs font-normal text-slate-500">{i.note}</span>}</span>
+          <span aria-hidden className="order-last col-span-2 h-3 sm:order-none sm:col-span-1 sm:h-4"><span className="block h-full rounded-r bg-[#bd1e46]" style={{ width: `${(i.value / max) * 100}%`, minWidth: 2 }} /></span>
+          <span className="text-right font-bold tabular-nums text-slate-900">{num(i.value)}</span>
+        </li>
+      ))}
+      {shown.length > limit && <li className="px-1 pt-1 text-xs text-slate-500">Và {num(shown.length - limit)} mục khác.</li>}
+    </ol>
+  );
+}
+
+export type Measure<T> = { key: string; label: string; unit: string; value: (row: T) => number };
+/** Bars with a choice of what to measure. Each measure keeps its own scale instead of sharing one chart. */
+export function RankedChart<T>({ title, hint, rows, measures, item, empty }: { title: string; hint?: ReactNode; rows: T[]; measures: Measure<NoInfer<T>>[]; item: (row: NoInfer<T>) => Omit<BarItem, "value">; empty?: string }) {
+  const [key, setKey] = useState(measures[0]!.key);
+  const measure = measures.find((m) => m.key === key) ?? measures[0]!;
+  return (
+    <Card title={title} hint={hint} action={measures.length > 1 && <select aria-label={`Chỉ tiêu của biểu đồ ${title}`} className={`${inputClass} !w-auto !py-1.5 text-xs print:hidden`} value={key} onChange={(e) => setKey(e.target.value)}>{measures.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}</select>}>
+      <BarList items={rows.map((row) => ({ ...item(row), value: measure.value(row) }))} unit={measure.unit} empty={empty} />
+    </Card>
+  );
+}
+type Counted = { metrics: Counts };
+export const RECRUITMENT_MEASURES: Measure<Counted>[] = [
+  { key: "applications", label: "Hồ sơ", unit: "hồ sơ", value: (r) => r.metrics.total_applications }, { key: "viewers", label: "Người xem", unit: "người xem", value: (r) => r.metrics.unique_viewers },
+  { key: "interviews", label: "Đã phỏng vấn", unit: "lượt phỏng vấn", value: (r) => r.metrics.interview_attended }, { key: "hired", label: "Được tuyển", unit: "người được tuyển", value: (r) => r.metrics.hired },
+];
+export const SourcesChart = ({ rows }: { rows: SourceRow[] }) => <RankedChart title="Ứng viên đến từ đâu" rows={rows} measures={RECRUITMENT_MEASURES} item={(r) => ({ key: r.source, label: SOURCE_LABEL[r.source] ?? r.source })} />;
+
+const RATE_LINES = [["view_to_apply_rate", "Xem tin → ứng tuyển", "#bd1e46"], ["valid_cv_rate", "CV đạt yêu cầu", "#2a78d6"], ["hire_rate", "Tuyển thành công", "#1baf7a"]] as const;
+/** Three rates over six months on one percentage axis. A month without a denominator leaves a gap. */
+export function RatesChart({ months }: { months: Conversion["by_month"] }) {
+  const points = months.map((m) => ({ month: m.month, ...m.conversion }));
+  const [table, setTable] = useState(false);
+  const any = points.some((p) => RATE_LINES.some(([key]) => p[key] != null));
+  return (
+    <Card title="Tỷ lệ chuyển đổi qua các tháng" hint={`6 tháng gần nhất, đến ${bucketLabel(months.at(-1)?.month ?? "")}.`} action={any && <button type="button" className="text-xs font-semibold text-slate-600 underline print:hidden" onClick={() => setTable(!table)}>{table ? "Xem biểu đồ" : "Xem bảng số"}</button>}>
+      {!table && <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">{RATE_LINES.map(([key, label, color]) => <li key={key} className="inline-flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4 rounded" style={{ background: color }} />{label}</li>)}</ul>}
+      {table ? <DataTable rows={points} rowKey={(p) => p.month} columns={[{ label: "Tháng", value: (p) => bucketLabel(p.month) }, ...RATE_LINES.map(([key, label]) => ({ label, value: (p: (typeof points)[number]) => pct(p[key]) }))]} /> : !any ? <div className="grid h-56 place-items-center"><NoData /></div> : (
+        <div className="h-56" role="img" aria-label="Ba tỷ lệ chuyển đổi trong 6 tháng gần nhất"><ResponsiveContainer width="100%" height="100%">
+          <LineChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+            <CartesianGrid vertical={false} stroke="#e8eaef" />
+            <XAxis dataKey="month" tickFormatter={bucketLabel} tick={{ fontSize: 11, fill: "#667085" }} tickLine={false} axisLine={{ stroke: "#d0d5dd" }} padding={{ left: 12, right: 12 }} />
+            <YAxis width={44} tick={{ fontSize: 11, fill: "#667085" }} tickLine={false} axisLine={false} tickFormatter={(v: number) => `${num(v)}%`} />
+            <Tooltip content={({ active, payload, label }) => active && payload?.length ? (
+              <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-md"><p className="text-slate-500">{bucketLabel(String(label))}</p>{RATE_LINES.map(([key, name]) => <p key={key} className="text-slate-900">{name}: <b>{pct((payload[0]!.payload as Record<string, number | null>)[key])}</b></p>)}</div>) : null} />
+            {RATE_LINES.map(([key, label, color]) => <Line key={key} dataKey={key} name={label} stroke={color} strokeWidth={2} dot={{ r: 4, fill: color, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} connectNulls={false} />)}
+          </LineChart>
+        </ResponsiveContainer></div>
+      )}
+    </Card>
+  );
+}
+
+type Unit = "%" | "ngày" | "giờ" | "";
+/** [label, unit, lower is better] */
+const COMPARED: Record<string, [string, Unit, boolean?]> = {
+  view_to_apply_rate: ["Xem tin → ứng tuyển", "%"], valid_cv_rate: ["CV đạt yêu cầu", "%"], interview_rate: ["Tham gia phỏng vấn", "%"], interview_pass_rate: ["Đạt phỏng vấn", "%"], offer_acceptance_rate: ["Chấp nhận offer", "%"],
+  hire_rate: ["Tuyển thành công", "%"], joining_rate: ["Đi làm thực tế", "%"], job_fulfillment_rate: ["Đáp ứng nhu cầu tuyển", "%"], applications_per_job: ["Hồ sơ mỗi tin", ""], average_time_to_hire: ["Thời gian tuyển", "ngày", true], average_time_to_fill: ["Thời gian lấp đầy vị trí", "ngày", true],
+  activation_rate: ["Sinh viên kích hoạt tài khoản", "%"], placement_rate: ["Có nơi thực tập", "%"], completion_rate: ["Hoàn thành thực tập", "%"], student_hire_rate: ["Sinh viên ứng tuyển được tuyển", "%"],
+  contact_rate: ["Câu hỏi tuyển sinh được liên hệ", "%"], application_rate: ["Người hỏi nộp hồ sơ", "%"], enrollment_rate: ["Người hỏi nhập học", "%"], average_days_to_place: ["Thời gian tìm nơi thực tập", "ngày", true], average_reply_hours: ["Thời gian trả lời thí sinh", "giờ", true],
+};
+/** One partner next to the pooled figures of the others, and which figures are ahead or behind. */
+export function BenchmarkCard({ data, partner }: { data: Benchmark; partner: "doanh nghiệp" | "trường" }) {
+  const text = (v: number | null, unit: Unit) => (v == null ? "Chưa có dữ liệu" : unit === "%" ? pct(v) : `${num(v)}${unit && ` ${unit}`}`);
+  const items = data.items.flatMap((i) => (COMPARED[i.key] ? [{ ...i, label: COMPARED[i.key]![0], unit: COMPARED[i.key]![1], lower: !!COMPARED[i.key]![2] }] : []));
+  const both = items.filter((i) => i.own != null && i.peer != null);
+  if (!both.length) return <Card title="So với mặt bằng chung"><p className="text-sm text-slate-600">Chưa đủ số liệu để so sánh. Cần ít nhất {data.min_peers} {partner} khác có số liệu trong kỳ, để không lộ số của riêng một đơn vị. Hãy thử kỳ dài hơn.</p></Card>;
+  // A tenth apart or more, so noise is not presented as a strength or a weakness.
+  const gap = (i: (typeof both)[number]) => { const d = (i.own! - i.peer!) / Math.max(Math.abs(i.peer!), 0.01); return i.lower ? -d : d; };
+  const ahead = both.filter((i) => gap(i) >= 0.1).sort((a, b) => gap(b) - gap(a)), behind = both.filter((i) => gap(i) <= -0.1).sort((a, b) => gap(a) - gap(b));
+  const list = (title: string, rows: typeof both, none: string) => (
+    <div className="rounded-xl border border-slate-200 p-3.5"><h3 className="text-sm font-bold text-slate-900">{title}</h3>
+      {rows.length ? <ul className="mt-1 space-y-0.5 text-sm text-slate-700">{rows.slice(0, 4).map((i) => <li key={i.key}>{i.label}: <b>{text(i.own, i.unit)}</b>, mặt bằng {text(i.peer, i.unit)}</li>)}</ul> : <p className="mt-1 text-sm text-slate-500">{none}</p>}</div>
+  );
+  return (
+    <Card title="So với mặt bằng chung" hint={data.group === "industry" ? `Mặt bằng là số gộp của ${num(data.peers)} doanh nghiệp khác cùng ngành ${data.industry} có hồ sơ trong kỳ.`
+      : partner === "trường" ? `Mặt bằng là số gộp của các trường khác có số liệu trong kỳ, ít nhất ${data.min_peers} trường cho mỗi chỉ tiêu.` : `Mặt bằng là số gộp của ${num(data.peers)} doanh nghiệp khác trên C-Co có hồ sơ trong kỳ, vì chưa đủ ${data.min_peers} doanh nghiệp cùng ngành.`}>
+      <p className="-mt-2 mb-3 text-xs text-slate-500">Khi số lượng còn ít, một vài hồ sơ cũng làm tỷ lệ thay đổi nhiều. Hãy xem cùng số lượng ở phễu phía trên.</p>
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 print:grid-cols-2">{list("Tốt hơn mặt bằng", ahead, "Chưa có chỉ tiêu nào vượt rõ rệt.")}{list("Nên trao đổi để cải thiện", behind, "Không có chỉ tiêu nào thấp hơn rõ rệt.")}</div>
+      <ul className="mb-2 flex gap-4 text-xs text-slate-700"><li className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-[#bd1e46]" />{partner === "trường" ? "Trường này" : "Doanh nghiệp này"}</li><li className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-[#98a2b3]" />Mặt bằng chung</li></ul>
+      <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
+        {both.map((i) => { const max = Math.max(i.own!, i.peer!, 0.01); return (
+          <div key={i.key} className="text-sm" title={`${i.label}: ${text(i.own, i.unit)}, mặt bằng ${text(i.peer, i.unit)}`}><p className="font-medium text-slate-800">{i.label}{i.lower && <span className="text-xs font-normal text-slate-500"> (thấp hơn là tốt hơn)</span>}</p>
+            {([[i.own!, "#bd1e46", "font-bold text-slate-900"], [i.peer!, "#98a2b3", "text-slate-600"]] as const).map(([v, color, style], n) => (
+              <div key={n} className="mt-0.5 grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-2"><span aria-hidden className="h-3"><span className="block h-full rounded-r" style={{ width: `${(v / max) * 100}%`, minWidth: v ? 2 : 0, background: color }} /></span><span className={`text-right tabular-nums ${style}`}>{text(v, i.unit)}</span></div>))}
+          </div>); })}
+      </div>
+    </Card>
   );
 }
 

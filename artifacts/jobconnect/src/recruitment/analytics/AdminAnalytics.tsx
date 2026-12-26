@@ -1,14 +1,14 @@
 /** Thống kê toàn hệ thống, with drill-down to one company or school and one of its postings. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { Download } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { Button } from "@/components/ui/button";
 import { PageTitle, inputClass } from "../shared";
-import { exportWorkbook, jobSheet, num, pct, useReport, type AdminOverview, type CompanyKpis, type CompanyRow, type Conversion, type Efficiency, type Filters, type FunnelStep, type Head, type JobKpis, type JobRow, type SourceRow, type Withdrawal } from "./data";
+import { KIND_LABEL, exportWorkbook, jobSheet, num, pct, useReport, type AdminOverview, type BreakdownRow, type Growth, type GroupFilters, type CompanyKpis, type CompanyRow, type Conversion, type Efficiency, type Filters, type FunnelStep, type Head, type JobKpis, type JobRow, type SourceRow, type Withdrawal } from "./data";
 import CompanyReport, { EfficiencyStats, Loaded, PeriodStats } from "./CompanyReport";
 import SchoolReport, { type SchoolRow } from "./SchoolReport";
-import { BasisSwitch, Card, DataTable, FilterBar, FunnelChart, JobsTable, MonthsTable, RateGrid, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters } from "./parts";
+import { BasisSwitch, Card, RankedChart, RatesChart, RECRUITMENT_MEASURES, SourcesChart, DataTable, FilterBar, FunnelChart, JobsTable, MonthsTable, RateGrid, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters } from "./parts";
 
 const ROOT = { root: "/admin/analytics" };
 const BASE = "/super-admin/analytics";
@@ -42,20 +42,64 @@ export function AdminSchoolAnalytics() {
 
 function System() {
   const state = useFilters();
+  const { group, set } = state;
+  const choices = useReport<{ industries: { id: number; name: string }[]; provinces: { id: number; name: string }[] }>(ROOT, "filters", {});
   const tab = TABS.some(([key]) => key === state.tab) ? state.tab! : "tong-quan";
+  const recruiting = tab !== "truong" && tab !== "doanh-thu";
+  // The companies tab is about companies whatever was picked elsewhere.
+  const filters: AdminFilters = { ...state.filters, ...group, ...(tab === "doanh-nghiep" ? { owner: undefined } : {}) };
+  const select = `${inputClass} !w-auto max-w-[220px]`;
   return (
     <div className="mx-auto max-w-6xl">
-      <PageTitle title="Thống kê toàn hệ thống" subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." />
-      <FilterBar state={state} bySource={tab !== "truong" && tab !== "doanh-thu"} />
+      <PageTitle title="Thống kê toàn hệ thống" subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." actions={<PartnerSearch periodQuery={state.periodQuery} />} />
+      <FilterBar state={state} bySource={recruiting} byKind={recruiting}>
+        {recruiting && tab !== "doanh-nghiep" && <select aria-label="Đơn vị đăng tin" className={select} value={group.owner ?? ""} onChange={(e) => set({ donvi: e.target.value, ...(e.target.value === "school" ? { nganh: undefined } : {}) })}>
+          <option value="">Doanh nghiệp và trường</option><option value="company">Chỉ doanh nghiệp</option><option value="school">Chỉ trường</option></select>}
+        {recruiting && filters.owner !== "school" && <select aria-label="Ngành của doanh nghiệp" className={select} value={group.industry_id ?? ""} onChange={(e) => set({ nganh: e.target.value })}>
+          <option value="">Mọi ngành</option>{choices.data?.industries.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>}
+        {tab !== "doanh-thu" && <select aria-label="Tỉnh thành của đơn vị" className={select} value={group.province_id ?? ""} onChange={(e) => set({ tinh: e.target.value })}>
+          <option value="">Mọi tỉnh thành</option>{choices.data?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
+        {(Object.values(group).some(Boolean) || state.filters.kind || state.filters.source) && <Button size="sm" variant="ghost" onClick={() => set({ donvi: undefined, nganh: undefined, tinh: undefined, loai: undefined, nguon: undefined })}>Xóa bộ lọc</Button>}
+      </FilterBar>
       <Tabs tabs={TABS} value={tab} onChange={(key) => state.set({ muc: key === "tong-quan" ? undefined : key })} />
-      {tab === "tong-quan" && <OverviewTab filters={state.filters} />}
-      {tab === "doanh-nghiep" && <CompaniesTab filters={state.filters} periodQuery={state.periodQuery} />}
-      {tab === "truong" && <SchoolsTab filters={state.filters} periodQuery={state.periodQuery} />}
-      {tab === "tin" && <JobsTab filters={state.filters} periodQuery={state.periodQuery} />}
-      {tab === "ung-tuyen" && <div className="space-y-4"><BasisSwitch state={state} /><RecruitmentTab filters={state.filters} /></div>}
+      {tab === "tong-quan" && <OverviewTab filters={filters} />}
+      {tab === "doanh-nghiep" && <CompaniesTab filters={filters} periodQuery={state.periodQuery} />}
+      {tab === "truong" && <SchoolsTab filters={filters} periodQuery={state.periodQuery} />}
+      {tab === "tin" && <JobsTab filters={filters} periodQuery={state.periodQuery} />}
+      {tab === "ung-tuyen" && <div className="space-y-4"><BasisSwitch state={state} /><RecruitmentTab filters={filters} /></div>}
       {tab === "doanh-thu" && <RevenueTab filters={state.filters} />}
     </div>
   );
+}
+
+type AdminFilters = Filters & GroupFilters;
+type Partner = { type: "company" | "school"; id: number; name: string; province: string | null };
+/** Goes straight to the report of one company or school, for the period already chosen. */
+function PartnerSearch({ periodQuery }: { periodQuery: string }) {
+  const [text, setText] = useState("");
+  const [q, setQ] = useState("");
+  useEffect(() => { const wait = window.setTimeout(() => setQ(text.trim()), 300); return () => window.clearTimeout(wait); }, [text]);
+  const found = useReport<{ items: Partner[] }>(ROOT, "partners", { q }, q.length >= 2);
+  const open = text.trim().length >= 2 && q.length >= 2;
+  return (
+    <div className="relative w-[calc(100vw-2rem)] max-w-md sm:w-80" onKeyDown={(e) => e.key === "Escape" && setText("")}>
+      <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+      <input type="search" aria-label="Mở báo cáo của một doanh nghiệp hoặc trường" placeholder="Mở báo cáo doanh nghiệp, trường" className={`${inputClass} !pl-9`} value={text} onChange={(e) => setText(e.target.value)} />
+      {open && (
+        <div className="absolute right-0 top-full z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
+          {found.isError ? <p className="p-3 text-red-700" role="alert">{found.error.message}</p> : !found.data ? <p className="p-3 text-slate-500">Đang tìm…</p> : !found.data.items.length ? <p className="p-3 text-slate-500">Không tìm thấy đơn vị nào.</p> : <ul>
+            {found.data.items.map((p) => <li key={`${p.type}:${p.id}`}><Link href={`${BASE}/${p.type === "company" ? "companies" : "schools"}/${p.id}?muc=trao-doi&${periodQuery}`} className="block rounded-lg px-3 py-2 hover:bg-slate-50 focus:bg-slate-50">
+              <span className="block font-semibold text-slate-900">{p.name}</span><span className="block text-xs text-slate-500">{[p.type === "company" ? "Doanh nghiệp" : "Trường", p.province].filter(Boolean).join(" · ")}</span></Link></li>)}</ul>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BreakdownChart({ by, title, filters }: { by: "industry" | "province" | "kind"; title: string; filters: AdminFilters }) {
+  const query = useReport<{ items: BreakdownRow[] }>(ROOT, "breakdown", { ...filters, basis: undefined, by });
+  const unknown = by === "industry" ? (filters.owner === "company" ? "Chưa rõ ngành" : "Trường hoặc chưa rõ ngành") : "Chưa rõ";
+  return <Loaded query={query}>{(d) => <RankedChart title={title} rows={d.items} measures={RECRUITMENT_MEASURES} item={(r) => ({ key: r.key ?? "", label: r.name ?? KIND_LABEL[r.key ?? ""] ?? unknown })} />}</Loaded>;
 }
 
 function CompanyCards({ k, previous }: { k: CompanyKpis; previous?: Partial<CompanyKpis> }) {
@@ -81,26 +125,33 @@ function JobCards({ k }: { k: JobKpis }) {
   );
 }
 
-function OverviewTab({ filters }: { filters: Filters }) {
-  const query = useReport<AdminOverview>(ROOT, "overview", { ...filters, basis: undefined });
+function OverviewTab({ filters }: { filters: AdminFilters }) {
+  const grouped = !!(filters.owner || filters.industry_id || filters.province_id || filters.kind);
+  const query = useReport<AdminOverview & { growth: Growth }>(ROOT, "overview", { ...filters, basis: undefined });
   return (
     <Loaded query={query}>{(d) => <>
       <TrackingNote head={d} />
-      <Card title="Doanh nghiệp"><CompanyCards k={d.companies} /></Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <TrendChart title="Lượt xem tin" points={d.series.points} unit={d.series.unit} field="total_views" /><TrendChart title="Hồ sơ ứng tuyển" points={d.series.points} unit={d.series.unit} field="total_applications" />
+        <TrendChart title="Lượt phỏng vấn" points={d.series.points} unit={d.series.unit} field="interview_attended" /><TrendChart title="Người được tuyển" points={d.series.points} unit={d.series.unit} field="hired" />
+        <TrendChart title="Tin mới đăng" points={d.growth.points} unit={d.growth.unit} field="new_jobs" />{!grouped && <TrendChart title="Ứng viên mới" points={d.growth.points} unit={d.growth.unit} field="new_candidates" />}
+      </div>
+      {filters.owner !== "school" && <Card title="Doanh nghiệp"><CompanyCards k={d.companies} /></Card>}
       <JobCards k={d.jobs} />
-      <Card title="Ứng viên"><Stats columns="sm:grid-cols-3" items={[{ label: "Tổng ứng viên", value: d.candidates.total_candidates }, { label: "Mới trong kỳ", value: d.candidates.new_candidates }, { label: "Có hoạt động trong kỳ", value: d.candidates.active_candidates }]} /></Card>
+      {!grouped && <Card title="Ứng viên"><Stats columns="sm:grid-cols-3" items={[{ label: "Tổng ứng viên", value: d.candidates.total_candidates }, { label: "Mới trong kỳ", value: d.candidates.new_candidates }, { label: "Có hoạt động trong kỳ", value: d.candidates.active_candidates }]} /></Card>}
       <PeriodStats data={d} />
-      <div className="grid gap-4 lg:grid-cols-2"><TrendChart title="Lượt xem tin" points={d.series.points} unit={d.series.unit} field="total_views" /><TrendChart title="Hồ sơ ứng tuyển" points={d.series.points} unit={d.series.unit} field="total_applications" /></div>
     </>}</Loaded>
   );
 }
 
-function CompaniesTab({ filters, periodQuery }: { filters: Filters; periodQuery: string }) {
+function CompaniesTab({ filters, periodQuery }: { filters: AdminFilters; periodQuery: string }) {
   const [q, setQ] = useState("");
   const query = useReport<Head & { companies: CompanyKpis; previous: Partial<CompanyKpis>; items: CompanyRow[] }>(ROOT, "companies", { ...filters, basis: undefined, q });
   return (
     <Loaded query={query}>{(d) => <>
       <Card title="Doanh nghiệp"><CompanyCards k={d.companies} previous={d.previous} /></Card>
+      <RankedChart title="Doanh nghiệp dẫn đầu" hint="10 doanh nghiệp đứng đầu theo chỉ tiêu đang chọn." rows={d.items} measures={RECRUITMENT_MEASURES} item={(c) => ({ key: String(c.company_id), label: c.name, href: `${BASE}/companies/${c.company_id}?${periodQuery}` })} />
+      <div className="grid gap-4 lg:grid-cols-2"><BreakdownChart by="industry" title="Theo ngành của doanh nghiệp" filters={{ ...filters, owner: "company" }} /><BreakdownChart by="province" title="Theo tỉnh thành của doanh nghiệp" filters={{ ...filters, owner: "company" }} /></div>
       <Card title="Kết quả theo doanh nghiệp" hint="Tối đa 100 doanh nghiệp có nhiều hồ sơ nhất trong kỳ. Bấm vào tên để xem chi tiết."
         action={<SearchBox label="Tìm doanh nghiệp" onSearch={setQ} />}>
         <DataTable rows={d.items} rowKey={(c) => c.company_id} empty="Không tìm thấy doanh nghiệp" columns={[
@@ -118,40 +169,51 @@ function SearchBox({ label, onSearch }: { label: string; onSearch: (q: string) =
   return <form onSubmit={(e) => { e.preventDefault(); onSearch(text.trim()); }} className="flex gap-2"><input aria-label={label} placeholder="Tìm theo tên" className={`${inputClass} !w-48`} value={text} onChange={(e) => setText(e.target.value)} /><Button type="submit" size="sm" variant="outline">Tìm</Button></form>;
 }
 
-function SchoolsTab({ filters, periodQuery }: { filters: Filters; periodQuery: string }) {
+function SchoolsTab({ filters, periodQuery }: { filters: AdminFilters; periodQuery: string }) {
   const [q, setQ] = useState("");
-  const query = useReport<{ items: SchoolRow[] }>(ROOT, "schools", { from: filters.from, to: filters.to, q });
+  const query = useReport<{ items: SchoolRow[] }>(ROOT, "schools", { from: filters.from, to: filters.to, province_id: filters.province_id, q });
+  const item = (s: SchoolRow) => ({ key: String(s.school_id), label: s.name, href: `${BASE}/schools/${s.school_id}?${periodQuery}` });
   return (
-    <Loaded query={query}>{(d) => (
+    <Loaded query={query}>{(d) => <>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <RankedChart title="Thực tập" rows={d.items} item={item} measures={[{ key: "registered", label: "Đăng ký", unit: "đăng ký", value: (s) => s.internships.registered }, { key: "confirmed", label: "Có nơi, đã xác nhận", unit: "sinh viên có nơi", value: (s) => s.internships.confirmed }, { key: "completed", label: "Hoàn thành", unit: "sinh viên hoàn thành", value: (s) => s.internships.completed }]} />
+        <RankedChart title="Việc làm sinh viên" rows={d.items} item={item} measures={[{ key: "applied", label: "Sinh viên ứng tuyển", unit: "sinh viên ứng tuyển", value: (s) => s.careers.applied }, { key: "hired", label: "Được tuyển", unit: "sinh viên được tuyển", value: (s) => s.careers.hired }]} />
+        <RankedChart title="Tuyển sinh" rows={d.items} item={item} measures={[{ key: "inquiries", label: "Câu hỏi", unit: "câu hỏi", value: (s) => s.admissions.inquiries }, { key: "applied", label: "Nộp hồ sơ", unit: "người nộp hồ sơ", value: (s) => s.admissions.applied }, { key: "enrolled", label: "Nhập học", unit: "người nhập học", value: (s) => s.admissions.enrolled }]} />
+        <RankedChart title="Sinh viên trên C-Co" hint="Tính đến lúc này." rows={d.items} item={item} measures={[{ key: "profile", label: "Có hồ sơ", unit: "sinh viên có hồ sơ", value: (s) => s.students.students_with_profile }, { key: "activated", label: "Đã kích hoạt", unit: "sinh viên đã kích hoạt", value: (s) => s.students.activated_students }]} />
+      </div>
       <Card title="Kết quả theo trường" hint="Tối đa 60 trường có người quản trị hoặc có sinh viên trên hệ thống. Bấm vào tên để xem chi tiết." action={<SearchBox label="Tìm trường" onSearch={setQ} />}>
         <DataTable rows={d.items} rowKey={(s) => s.school_id} empty="Không tìm thấy trường" columns={[
           { label: "Trường", value: (s) => <><Link href={`${BASE}/schools/${s.school_id}?${periodQuery}`} className="font-semibold text-slate-900 hover:underline">{s.name}</Link><span className="block text-xs text-slate-500">{[!s.managed && "Chưa có người quản trị", s.province].filter(Boolean).join(" · ")}</span></> },
           { label: "Sinh viên có hồ sơ", value: (s) => num(s.students.students_with_profile) }, { label: "Đăng ký thực tập", value: (s) => num(s.internships.registered) }, { label: "Có nơi thực tập", value: (s) => num(s.internships.confirmed) }, { label: "Tỷ lệ có nơi", value: (s) => pct(s.internships.placement_rate) },
           { label: "Sinh viên ứng tuyển", value: (s) => num(s.careers.applied) }, { label: "Được tuyển", value: (s) => num(s.careers.hired) }, { label: "Câu hỏi tuyển sinh", value: (s) => num(s.admissions.inquiries) }, { label: "Nhập học", value: (s) => num(s.admissions.enrolled) },
         ]} />
-      </Card>)}</Loaded>
+      </Card></>}</Loaded>
   );
 }
 
-function JobsTab({ filters, periodQuery }: { filters: Filters; periodQuery: string }) {
+function JobsTab({ filters, periodQuery }: { filters: AdminFilters; periodQuery: string }) {
   const query = useReport<Head & { jobs: JobKpis; items: JobRow[] }>(ROOT, "jobs", { ...filters, basis: undefined });
   return (
     <Loaded query={query}>{(d) => <>
       <TrackingNote head={d} /><JobCards k={d.jobs} />
+      <RankedChart title="Tin dẫn đầu" hint="10 tin đứng đầu theo chỉ tiêu đang chọn." rows={d.items} measures={RECRUITMENT_MEASURES} item={(j) => ({ key: j.job_id, label: j.title, note: j.owner_name ?? undefined, href: j.company_id ? `${BASE}/companies/${j.company_id}/jobs/${j.job_id}?${periodQuery}` : undefined })} />
+      <div className="grid gap-4 lg:grid-cols-2"><BreakdownChart by="industry" title="Theo ngành của doanh nghiệp" filters={filters} /><BreakdownChart by="kind" title="Theo loại tin" filters={filters} /></div>
       <Card title="Hiệu quả từng tin" hint="Tối đa 200 tin có nhiều hồ sơ nhất trong kỳ." action={<Button size="sm" variant="outline" onClick={() => void exportWorkbook(`thong-ke-tin_${filters.from}_${filters.to}`, [jobSheet(d.items)])}><Download className="mr-1.5 h-4 w-4" />Xuất Excel</Button>}>
         <JobsTable jobs={d.items} link={(j, text) => <>{j.company_id ? <Link href={`${BASE}/companies/${j.company_id}/jobs/${j.job_id}?${periodQuery}`} className="hover:underline">{text}</Link> : text}<span className="block text-xs text-slate-600">{j.owner_name}</span></>} /></Card>
     </>}</Loaded>
   );
 }
 
-function RecruitmentTab({ filters }: { filters: Filters }) {
+function RecruitmentTab({ filters }: { filters: AdminFilters }) {
   const query = useReport<Conversion & { steps: FunnelStep[]; withdrawals: Withdrawal[]; by_source: SourceRow[]; efficiency: Efficiency }>(ROOT, "recruitment", filters);
   return (
     <Loaded query={query}>{(d) => <>
       <TrackingNote head={d} />
       <Card title="Phễu tuyển dụng"><FunnelChart steps={d.steps} /></Card>
       <Card title="Tỷ lệ chuyển đổi" hint="Chưa có mẫu số thì ghi “Chưa có dữ liệu”, không ghi 0%."><RateGrid rates={d.conversion} previous={d.previous} /></Card>
-      <Card title="Ứng viên đến từ đâu"><SourcesTable rows={d.by_source} /></Card>
+      <RatesChart months={d.by_month} />
+      <SourcesChart rows={d.by_source} />
+      <Card title="Chi tiết theo nguồn"><SourcesTable rows={d.by_source} /></Card>
       <Card title="So sánh 6 tháng gần nhất"><MonthsTable months={d.by_month} /></Card>
       <Card title="Ứng viên tự bỏ cuộc theo bước"><WithdrawalsTable rows={d.withdrawals} /></Card>
       <EfficiencyStats e={d.efficiency} />

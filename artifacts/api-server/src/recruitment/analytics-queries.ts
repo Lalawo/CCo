@@ -14,15 +14,24 @@ export type Scope = {
   /** Public id of one posting. */
   jobId?: string;
   departmentId?: number;
+  /** Who posts, and what that company or school is: its own industry and home province, so the same unit always lands in the same group. */
+  owner?: "company" | "school";
+  industryId?: number;
+  provinceId?: number;
+  kind?: "job" | "internship";
+  /** Leaves one company out, to compare it with the others. */
+  exceptCompanyId?: number;
   source?: string;
   /** "period": what happened in the period. "cohort": how far the applications sent in the period have got since. */
   basis: "period" | "cohort";
 };
-export type GroupBy = "none" | "job" | "company" | "source" | "day" | "month";
+export type GroupBy = "none" | "job" | "company" | "source" | "industry" | "province" | "kind" | "day" | "month";
 const TZ = sql.raw(`'Asia/Ho_Chi_Minh'`);
 const all = (parts: (SQL | undefined)[]) => sql.join(parts.filter((p): p is SQL => !!p), sql` and `);
 const between = (column: SQL, p: Period) => sql`${column} >= ${p.start.toISOString()}::timestamptz and ${column} < ${p.end.toISOString()}::timestamptz`;
 
+const ownerIndustry = sql`(select oc.industry_id from companies oc where oc.id = jp.company_id)`;
+const ownerProvince = sql`coalesce((select oc.province_id from companies oc where oc.id = jp.company_id), (select cc_province_id(os.province) from schools os where os.id = jp.school_id))`;
 /** Postings a scope covers, alias `jp`. Sample companies never count towards real figures. */
 const postings = (s: Omit<Scope, "period" | "basis">) => all([
   sql`not exists (select 1 from companies sc where sc.id = jp.company_id and sc.is_sample)`,
@@ -30,7 +39,16 @@ const postings = (s: Omit<Scope, "period" | "basis">) => all([
   s.schoolId ? sql`jp.school_id = ${s.schoolId}` : undefined,
   s.jobId ? sql`jp.public_id = ${s.jobId}::uuid` : undefined,
   s.departmentId ? sql`jp.department_id = ${s.departmentId}` : undefined,
+  s.owner ? (s.owner === "company" ? sql`jp.company_id is not null` : sql`jp.school_id is not null`) : undefined,
+  s.industryId ? sql`${ownerIndustry} = ${s.industryId}` : undefined,
+  s.provinceId ? sql`${ownerProvince} = ${s.provinceId}` : undefined,
+  s.kind ? sql`jp.kind = ${s.kind}` : undefined,
+  s.exceptCompanyId ? sql`jp.company_id is distinct from ${s.exceptCompanyId}` : undefined,
 ]);
+
+const realCompany = sql`not c.is_sample`;
+/** Companies a scope covers, alias `c`. */
+const companyIs = (s: Partial<Scope>) => all([realCompany, s.industryId ? sql`c.industry_id = ${s.industryId}` : undefined, s.provinceId ? sql`c.province_id = ${s.provinceId}` : undefined]);
 
 const MILESTONE_KEY: Record<string, CountKey> = {
   application_submitted: "total_applications", application_validated: "valid_applications", application_rejected: "rejected_applications",
@@ -43,7 +61,7 @@ const MILESTONE_KEY: Record<string, CountKey> = {
 
 export async function countMetrics(s: Scope, by: GroupBy = "none"): Promise<Map<string, Counts>> {
   const key = (time: SQL, source: SQL) => ({
-    none: sql`''`, job: sql`jp.public_id::text`, company: sql`jp.company_id::text`, source,
+    none: sql`''`, job: sql`jp.public_id::text`, company: sql`jp.company_id::text`, source, industry: sql`${ownerIndustry}::text`, province: sql`${ownerProvince}::text`, kind: sql`jp.kind`,
     day: sql`to_char(${time} at time zone ${TZ}, 'YYYY-MM-DD')`, month: sql`to_char(${time} at time zone ${TZ}, 'YYYY-MM')`,
   })[by];
   const dailyKey = by === "day" ? sql`d.day::text` : by === "month" ? sql`to_char(d.day, 'YYYY-MM')` : key(sql`now()`, sql`d.source`);
@@ -171,8 +189,9 @@ export async function efficiency(s: Scope, c: Counts) {
           where a.job_posting_id = jp.id and m.event_name = 'candidate_hired' and m.reached_at < ${s.period.end.toISOString()}::timestamptz)) filter (where jp.headcount > 0), 0)::int as hired
       from job_postings jp where ${all([shownIn(s.period), scope])}`),
     // Costs are not recorded per source or per department, so they cannot be split that way; schools do not record any.
-    s.source || s.departmentId || s.schoolId ? null : db.execute<Row>(sql`select sum(rc.amount_vnd)::float8 as total from recruitment_costs rc left join job_postings jp on jp.id = rc.job_posting_id
-      where ${all([sql`rc.spent_on between ${s.period.from}::date and ${s.period.to}::date`, s.companyId ? sql`rc.company_id = ${s.companyId}` : undefined, s.jobId ? sql`jp.public_id = ${s.jobId}::uuid` : undefined])}`),
+    s.source || s.departmentId || s.schoolId || s.kind || s.owner === "school" ? null : db.execute<Row>(sql`select sum(rc.amount_vnd)::float8 as total from recruitment_costs rc left join job_postings jp on jp.id = rc.job_posting_id
+      where ${all([sql`rc.spent_on between ${s.period.from}::date and ${s.period.to}::date`, s.companyId ? sql`rc.company_id = ${s.companyId}` : undefined, s.exceptCompanyId ? sql`rc.company_id <> ${s.exceptCompanyId}` : undefined,
+        sql`exists (select 1 from companies c where ${all([sql`c.id = rc.company_id`, companyIs(s)])})`, s.jobId ? sql`jp.public_id = ${s.jobId}::uuid` : undefined])}`),
   ]);
   const total = (cost?.rows[0]?.["total"] as number | null | undefined) ?? null;
   const j = jobs.rows[0]!;
@@ -208,11 +227,10 @@ export async function eventLog(s: Scope, q: { eventName?: string; page: number }
 }
 
 // ── Toàn hệ thống ───────────────────────────────────────────────────────────
-const realCompany = sql`not c.is_sample`;
 /** A company somebody signed up for, as opposed to one the crawler or an import added to the directory. */
 const registered = sql`exists (select 1 from company_memberships m where m.company_id = c.id and m.status = 'active')`;
 
-export async function companyKpis(p: Period) {
+export async function companyKpis(p: Period, s: Partial<Scope> = {}) {
   const did = sql`(exists (select 1 from job_postings jp join posting_status_history h on h.job_posting_id = jp.id where jp.company_id = c.id and ${between(sql`h.changed_at`, p)})
     or exists (select 1 from job_postings jp join job_applications a on a.job_posting_id = jp.id join application_events e on e.application_id = a.id
       join company_memberships m on m.company_id = c.id and m.user_id = e.actor_user_id where jp.company_id = c.id and ${between(sql`e.created_at`, p)})
@@ -221,13 +239,13 @@ export async function companyKpis(p: Period) {
     select count(*)::int as total_companies, count(*) filter (where reg)::int as registered_companies, count(*) filter (where ${between(sql`created_at`, p)})::int as new_companies,
       count(*) filter (where reg and did)::int as active_companies, count(*) filter (where reg and not did)::int as inactive_companies,
       count(*) filter (where status = 'active')::int as verified_companies, count(*) filter (where status <> 'active')::int as unverified_companies
-    from (select c.status, c.created_at, ${registered} as reg, ${did} as did from companies c where ${realCompany}) x`);
+    from (select c.status, c.created_at, ${registered} as reg, ${did} as did from companies c where ${companyIs(s)}) x`);
   // No plan, order or payment is recorded yet, so these are unknown rather than zero.
   return { ...row!, paid_companies: null, free_companies: null, renewed_companies: null, churned_companies: null };
 }
 
-export async function jobKpis(p: Period, companies: number) {
-  const scope = postings({});
+export async function jobKpis(p: Period, companies: number, s: Partial<Scope> = {}) {
+  const scope = postings(s);
   const [state, events] = await Promise.all([
     db.execute<Record<string, number>>(sql`select count(*) filter (where status <> 'draft')::int as total_jobs, count(*) filter (where status = 'published')::int as published_jobs,
         count(*) filter (where status = 'pending_review')::int as pending_jobs, count(*) filter (where status = 'published' and featured_until > now())::int as featured_jobs,
@@ -241,9 +259,9 @@ export async function jobKpis(p: Period, companies: number) {
         count(distinct h.job_posting_id) filter (where h.to_status = 'closed')::int as closed_jobs
       from posting_status_history h join job_postings jp on jp.id = h.job_posting_id where ${all([between(sql`h.changed_at`, p), scope])}`),
   ]);
-  const s = state.rows[0]!;
+  const now = state.rows[0]!;
   return {
-    current: { total_jobs: s["total_jobs"]!, published_jobs: s["published_jobs"]!, pending_jobs: s["pending_jobs"]!, featured_jobs: s["featured_jobs"]!, average_jobs_per_company: ratio(s["company_jobs"]!, companies) },
+    current: { total_jobs: now["total_jobs"]!, published_jobs: now["published_jobs"]!, pending_jobs: now["pending_jobs"]!, featured_jobs: now["featured_jobs"]!, average_jobs_per_company: ratio(now["company_jobs"]!, companies) },
     // The site has no "report this posting" button yet, so nothing can be counted.
     period: { ...events.rows[0]!, reported_jobs: null },
   };
@@ -259,13 +277,55 @@ export async function candidateKpis(p: Period) {
   return row!;
 }
 
+/** Figures of each industry, province or kind of posting, named and ranked by applications. */
+export async function breakdown(s: Scope, by: "industry" | "province" | "kind") {
+  const found = await countMetrics(s, by);
+  const names = by === "kind" ? new Map<string, string>() : new Map((await db.execute<{ id: number; name: string } & Row>(by === "industry" ? sql`select id, label as name from job_industries` : sql`select id, name from provinces`)).rows.map((r) => [String(r.id), r.name]));
+  return [...found].map(([key, c]) => ({ key: key || null, name: names.get(key) ?? null, metrics: c, conversion: conversionRates(c) }))
+    .sort((a, b) => b.metrics.total_applications - a.metrics.total_applications || b.metrics.unique_viewers - a.metrics.unique_viewers);
+}
+
+/** New companies, candidates and postings over time. Candidates have no industry or province of an employer, so those filters leave them out. */
+export async function growth(s: Scope) {
+  const unit = daysIn(s.period) > 92 ? "month" as const : "day" as const;
+  const bucket = (column: SQL) => sql`to_char(${column} at time zone ${TZ}, ${sql.raw(unit === "day" ? `'YYYY-MM-DD'` : `'YYYY-MM'`)})`;
+  const filtered = !!(s.owner || s.industryId || s.provinceId || s.kind);
+  const [companies, candidates, jobs] = await Promise.all([
+    db.execute<{ key: string; n: number } & Row>(sql`select ${bucket(sql`c.created_at`)} as key, count(*)::int as n from companies c where ${all([companyIs(s), between(sql`c.created_at`, s.period)])} group by 1`),
+    filtered ? null : db.execute<{ key: string; n: number } & Row>(sql`select ${bucket(sql`cp.created_at`)} as key, count(*)::int as n from candidate_profiles cp join users u on u.id = cp.user_id
+      where u.deleted_at is null and coalesce(u.account_type, 'candidate') in ('student', 'candidate') and ${between(sql`cp.created_at`, s.period)} group by 1`),
+    db.execute<{ key: string; n: number } & Row>(sql`select ${bucket(sql`jp.published_at`)} as key, count(*)::int as n from job_postings jp where ${all([postings(s), between(sql`jp.published_at`, s.period)])} group by 1`),
+  ]);
+  const at = (found: { rows: { key: string; n: number }[] }) => { const map = new Map(found.rows.map((r) => [r.key, r.n])); return (key: string) => map.get(key) ?? 0; };
+  const [company, candidate, job] = [at(companies), candidates && at(candidates), at(jobs)];
+  return { unit, points: bucketsOf(s.period, unit).map((key) => ({ bucket: key, new_companies: company(key), new_candidates: candidate ? candidate(key) : null, new_jobs: job(key) })) };
+}
+
+/** A group smaller than this could give away the figures of one competitor. */
+export const MIN_PEERS = 3;
+export type Compared = { key: string; own: number | null; peer: number | null; peers: number };
+/** One company against all others of its industry, or of the platform when too few of those had applications. */
+export async function companyBenchmark(s: Scope & { companyId: number }) {
+  const { rows: [company] } = await db.execute<{ industry_id: number | null; industry: string | null } & Row>(sql`select c.industry_id, i.label as industry from companies c left join job_industries i on i.id = c.industry_id where c.id = ${s.companyId}`);
+  const others: Scope = { ...s, companyId: undefined, jobId: undefined, departmentId: undefined, owner: "company", exceptCompanyId: s.companyId };
+  const size = async (scope: Scope) => [...(await countMetrics(scope, "company")).values()].filter((c) => c.total_applications > 0).length;
+  const sameIndustry: Scope | null = company?.industry_id ? { ...others, industryId: company.industry_id } : null;
+  let group = sameIndustry, peers = sameIndustry ? await size(sameIndustry) : 0;
+  if (peers < MIN_PEERS) { group = others; peers = await size(others); }
+  const figures = async (scope: Scope) => { const c = await totals(scope); return { ...conversionRates(c), ...(await efficiency(scope, c)) }; };
+  const [own, peer] = await Promise.all([figures(s), peers >= MIN_PEERS ? figures(group!) : null]);
+  const keys = ["view_to_apply_rate", "valid_cv_rate", "interview_rate", "interview_pass_rate", "offer_acceptance_rate", "hire_rate", "joining_rate", "job_fulfillment_rate", "applications_per_job", "average_time_to_hire", "average_time_to_fill"] as const;
+  return { group: group === sameIndustry && sameIndustry ? "industry" as const : "all" as const, industry: company?.industry ?? null, peers, min_peers: MIN_PEERS,
+    items: keys.map((key): Compared => ({ key, own: own[key], peer: peer?.[key] ?? null, peers })) };
+}
+
 /** Companies ranked by what they achieved in the period. */
 export async function companyTable(s: Scope, q: string | undefined, limit = 100) {
   const counts = await countMetrics(s, "company");
   const { rows } = await db.execute<Row & { company_id: number; active_jobs: number }>(sql`
     select c.id as company_id, c.name, c.status, c.province, c.created_at, ${registered} as registered,
-      (select count(*)::int from job_postings jp where jp.company_id = c.id and jp.deleted_at is null and ${jobStatus} = 'published') as active_jobs
-    from companies c where ${all([realCompany, q ? sql`cc_unaccent(lower(c.name)) like '%' || cc_unaccent(lower(${q.replace(/[%_\\]/g, "\\$&")})) || '%'`
+      (select count(*)::int from job_postings jp where jp.company_id = c.id and jp.deleted_at is null and ${jobStatus} = 'published' and ${s.kind ? sql`jp.kind = ${s.kind}` : sql`true`}) as active_jobs
+    from companies c where ${all([companyIs(s), q ? sql`cc_unaccent(lower(c.name)) like '%' || cc_unaccent(lower(${q.replace(/[%_\\]/g, "\\$&")})) || '%'`
       : sql`(c.id = any(${sql.param([...counts.keys()].filter(Boolean).map(Number))}::int[]) or ${registered})`])}
     order by c.id desc limit 5000`);
   return rows.map((row) => {

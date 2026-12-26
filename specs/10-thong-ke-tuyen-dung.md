@@ -30,9 +30,13 @@ Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp,
 | ANA-08 | Hiệu quả và chi phí | Thời gian tuyển, thời gian lấp đầy, đáp ứng nhu cầu; chi phí do doanh nghiệp tự nhập | Đạt | T1 |
 | ANA-09 | Đối soát | Từng con số mở ra được danh sách sự kiện tạo nên nó; người xem được ẩn danh | Đạt | T1 |
 | ANA-10 | Thống kê toàn hệ thống | Doanh nghiệp, trường, tin, ứng viên, hồ sơ; mở được từng đơn vị | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-20 | Bộ lọc toàn hệ thống | Theo loại đơn vị, ngành và tỉnh thành của đơn vị, loại tin, nguồn; các nhóm cộng lại bằng tổng | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-21 | Biểu đồ ở mọi tab | Theo ngày hoặc tháng, xếp hạng đơn vị và tin, theo ngành, tỉnh thành, nguồn, tỷ lệ qua 6 tháng; đổi được chỉ tiêu | Đạt | Trình duyệt với phiên giả lập |
+| ANA-22 | Báo cáo trao đổi với một doanh nghiệp hoặc trường | Tìm nhanh theo tên; một trang gồm kết quả chính, phễu, so sánh với mặt bằng; in hoặc lưu PDF bằng trình duyệt | Đạt | T1; tệp PDF tạo trên trình duyệt |
+| ANA-23 | Mặt bằng chung không lộ số của một đơn vị | Cần ít nhất 3 đơn vị khác có số liệu, nếu không thì không hiện; ưu tiên cùng ngành; chỉ quản trị nền tảng xem | Đạt | T1 |
 | ANA-11 | Xuất Excel | Tệp có cùng số với màn hình | Đạt | Tải và đọc lại tệp trên trình duyệt |
 | ANA-12 | Doanh thu, gói trả phí, hiệu quả tin VIP | Số lấy từ đơn hàng thật | Chưa có | Chưa có dữ liệu đơn hàng, API trả `null`. GAP-29 |
-| ANA-13 | Dự báo nhu cầu tuyển, xuất PDF | | Chưa có | GAP-29 |
+| ANA-13 | Dự báo nhu cầu tuyển | | Chưa có | GAP-29 |
 
 ## Phần C: đặc thù của trường
 

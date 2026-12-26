@@ -7,7 +7,8 @@ import { useToast } from "@/hooks/use-toast";
 import { PageTitle, inputClass } from "../shared";
 import { day, exportWorkbook, num, pct, useReport, vnd, type Counts, type Filters, type FunnelStep, type Head, type JobRow, type Overview, type Source, type Span } from "./data";
 import { Loaded, PeriodStats } from "./CompanyReport";
-import { BasisSwitch, Card, DataTable, FilterBar, FunnelChart, JobsTable, Stats, Tabs, TrackingNote, useFilters } from "./parts";
+import { Discussion, SchoolBenchmark } from "./PartnerReport";
+import { BasisSwitch, Card, DataTable, FilterBar, FunnelChart, JobsTable, RankedChart, Stats, Tabs, TrackingNote, useFilters } from "./parts";
 
 type Nullable = number | null;
 type Internships = Record<"registered" | "eligible" | "found_place" | "confirmed" | "evaluated" | "completed" | "withdrawn" | "ineligible" | "awaiting_check" | "unplaced" | "recommended", number>
@@ -47,8 +48,10 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
   const state = useFilters();
   const { filters, set, periodQuery } = state;
   const { toast } = useToast();
+  // Only platform admins compare a school with the others.
+  const partnerId = /^\/admin\/analytics\/school\/(\d+)$/.exec(source.root)?.[1];
   const tabs: [string, string][] = admissionsOnly ? [["tuyen-sinh", "Tuyển sinh"]]
-    : [["tong-quan", "Tổng quan"], ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"]];
+    : [["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const options = useReport<{ company: { name: string }; terms: { id: string; name: string }[] }>(source, "filters", {}, !admissionsOnly);
   const span = { from: filters.from, to: filters.to };
@@ -74,21 +77,31 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
   }
   const search = new URLSearchParams(window.location.search);
   const term = search.get("dot") || undefined;
-  const internships = useReport<InternshipReport>(source, "internships", { ...span, term_id: term }, tab === "thuc-tap");
-  const careers = useReport<CareerReport>(source, "careers", { ...span, basis: filters.basis }, tab === "viec-lam");
-  const admissions = useReport<AdmissionReport>(source, "admissions", span, tab === "tuyen-sinh");
+  const internships = useReport<InternshipReport>(source, "internships", { ...span, term_id: term }, tab === "thuc-tap" || tab === "trao-doi");
+  const careers = useReport<CareerReport>(source, "careers", { ...span, basis: filters.basis }, tab === "viec-lam" || tab === "trao-doi");
+  const admissions = useReport<AdmissionReport>(source, "admissions", span, tab === "tuyen-sinh" || tab === "trao-doi");
 
   return (
     <div className="mx-auto max-w-6xl">
-      {back && <Link href={`${back.href}&${periodQuery}`} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900"><ArrowLeft className="h-4 w-4" />{back.label}</Link>}
+      {back && <Link href={`${back.href}&${periodQuery}`} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-slate-600 print:hidden hover:text-slate-900"><ArrowLeft className="h-4 w-4" />{back.label}</Link>}
       <PageTitle title={back ? options.data?.company.name ?? "Thống kê trường" : "Thống kê của trường"} subtitle={back ? undefined : name}
-        actions={!admissionsOnly && <Button variant="outline" size="sm" onClick={() => void download()}><Download className="mr-1.5 h-4 w-4" />Xuất Excel</Button>} />
+        actions={!admissionsOnly && <Button variant="outline" size="sm" className="print:hidden" onClick={() => void download()}><Download className="mr-1.5 h-4 w-4" />Xuất Excel</Button>} />
       <FilterBar state={state} bySource={false}>
         {tab === "thuc-tap" && !!options.data?.terms.length && <select aria-label="Đợt thực tập" className={`${inputClass} !w-auto max-w-[260px]`} value={term ?? ""} onChange={(e) => set({ dot: e.target.value })}>
           <option value="">Mọi đợt, theo ngày đăng ký</option>{options.data.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>}
       </FilterBar>
       <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key })} />
       {tab === "tong-quan" && <OverviewTab source={source} filters={filters} open={(muc) => set({ muc })} />}
+      {tab === "trao-doi" && partnerId && (
+        <Discussion filters={filters}>
+          <Headlines source={source} filters={filters} />
+          <Loaded query={internships}>{(d) => <Card title="Phễu thực tập" hint="Các đăng ký gửi trong kỳ, tính đến hôm nay."><FunnelChart steps={d.steps} labels={INTERNSHIP_STEP} base="số đăng ký" title="Phễu thực tập" /></Card>}</Loaded>
+          <Loaded query={careers}>{(d) => <Card title="Phễu việc làm" hint="Mỗi sinh viên đếm một lần ở mỗi bước, chỉ gồm việc làm trên C-Co."><FunnelChart steps={d.steps} labels={CAREER_STEP} base="số có hồ sơ" title="Phễu việc làm" /></Card>}</Loaded>
+          <Loaded query={admissions}>{(d) => <Card title="Phễu tư vấn tuyển sinh"><FunnelChart steps={d.steps} labels={ADMISSION_STEP} base="số câu hỏi" title="Phễu tư vấn tuyển sinh" /></Card>}</Loaded>
+          <SchoolBenchmark schoolId={partnerId} filters={filters} />
+          <Loaded query={careers}>{(d) => <CareerChart d={d} />}</Loaded>
+          <Loaded query={internships}>{(d) => <HostsChart d={d} />}</Loaded>
+        </Discussion>)}
       {tab === "thuc-tap" && <Loaded query={internships}>{(d) => <InternshipsTab d={d} wholeTerm={!!term} />}</Loaded>}
       {tab === "viec-lam" && <div className="space-y-4"><BasisSwitch state={state} /><Loaded query={careers}>{(d) => <CareersTab d={d} />}</Loaded></div>}
       {tab === "tuyen-sinh" && <Loaded query={admissions}>{(d) => <AdmissionsTab d={d} />}</Loaded>}
@@ -97,6 +110,22 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
     </div>
   );
 }
+
+/** The few figures to open a conversation with. */
+function Headlines({ source, filters }: { source: Source; filters: Filters }) {
+  const query = useReport<SchoolOverview>(source, "overview", { from: filters.from, to: filters.to });
+  return <Loaded query={query}>{(d) => <Card title="Kết quả chính" hint={`So với kỳ trước, ${day(d.previous_period.from)} – ${day(d.previous_period.to)}.`}><Stats columns="sm:grid-cols-3 print:grid-cols-3" items={[
+    { label: "Sinh viên có hồ sơ trên C-Co", value: d.students.students_with_profile, note: "tính đến lúc này" }, { label: "Đăng ký thực tập", value: d.internships.registered, before: d.previous.internships.registered }, { label: "Có nơi thực tập, đã xác nhận", value: d.internships.confirmed, before: d.previous.internships.confirmed },
+    { label: "Sinh viên ứng tuyển việc làm", value: d.careers.applied, before: d.previous.careers.applied }, { label: "Sinh viên được tuyển", value: d.careers.hired, before: d.previous.careers.hired }, { label: "Câu hỏi tuyển sinh", value: d.admissions.inquiries, before: d.previous.admissions.inquiries },
+  ]} /></Card>}</Loaded>;
+}
+const CareerChart = ({ d }: { d: CareerReport }) => <RankedChart title="Việc làm theo ngành" rows={d.by_major} item={(r) => ({ key: r.major, label: r.major })} measures={[
+  { key: "applied", label: "Sinh viên ứng tuyển", unit: "sinh viên ứng tuyển", value: (r) => r.applied }, { key: "interviewed", label: "Được mời phỏng vấn", unit: "sinh viên", value: (r) => r.interviewed }, { key: "hired", label: "Được tuyển", unit: "sinh viên được tuyển", value: (r) => r.hired }]} />;
+const HostsChart = ({ d }: { d: InternshipReport }) => <RankedChart title="Doanh nghiệp tiếp nhận thực tập" rows={d.by_company} item={(r) => ({ key: String(r.company_id ?? r.name), label: r.name })} measures={[
+  { key: "confirmed", label: "Đã xác nhận", unit: "sinh viên đã xác nhận", value: (r) => r.confirmed }, { key: "found_place", label: "Sinh viên nhận", unit: "sinh viên", value: (r) => r.found_place }, { key: "completed", label: "Hoàn thành", unit: "sinh viên hoàn thành", value: (r) => r.completed }]} />;
+const MajorsChart = ({ d }: { d: InternshipReport }) => <RankedChart title="Thực tập theo ngành" rows={d.by_major} item={(r) => ({ key: r.major, label: r.major })} measures={[
+  { key: "registered", label: "Đăng ký", unit: "đăng ký", value: (r) => r.registered }, { key: "confirmed", label: "Đã xác nhận", unit: "sinh viên đã xác nhận", value: (r) => r.confirmed }, { key: "completed", label: "Hoàn thành", unit: "sinh viên hoàn thành", value: (r) => r.completed }]} />;
+const INQUIRY_MEASURES = [{ key: "inquiries", label: "Câu hỏi", unit: "câu hỏi", value: (r: Admissions) => r.inquiries }, { key: "applied", label: "Nộp hồ sơ", unit: "người nộp hồ sơ", value: (r: Admissions) => r.applied }, { key: "enrolled", label: "Nhập học", unit: "người nhập học", value: (r: Admissions) => r.enrolled }];
 
 function OverviewTab({ source, filters, open }: { source: Source; filters: Filters; open: (tab: string) => void }) {
   const query = useReport<SchoolOverview>(source, "overview", { from: filters.from, to: filters.to });
@@ -144,6 +173,7 @@ function InternshipsTab({ d, wholeTerm }: { d: InternshipReport; wholeTerm: bool
         { label: "Được nơi thực tập tuyển", value: t.hired_by_host, note: t.retention_rate == null ? undefined : `${pct(t.retention_rate)} số đã xác nhận` }, { label: "Phụ cấp trung bình", value: t.average_stipend, text: vnd(t.average_stipend), note: "mỗi tháng, nơi có phụ cấp" },
         { label: "Chờ kiểm tra điều kiện", value: t.awaiting_check }, { label: "Không đủ điều kiện", value: t.ineligible }, { label: "Đã rút đăng ký", value: t.withdrawn }, { label: "Chỉ tiêu doanh nghiệp nhận", value: t.offered_slots, note: `${num(t.offering_companies)} doanh nghiệp` },
       ]} /></Card>
+      <div className="grid gap-4 lg:grid-cols-2"><MajorsChart d={d} /><HostsChart d={d} /></div>
       <Card title="Theo ngành"><DataTable rows={d.by_major} rowKey={(r) => r.major} columns={[{ label: "Ngành", value: (r) => strong(r.major) }, ...columns]} /></Card>
       <Card title="Theo đợt"><DataTable rows={d.by_term} rowKey={(r) => r.term_id} columns={[{ label: "Đợt thực tập", value: (r) => strong(r.name) }, ...columns]} /></Card>
       <Card title="Theo cách tìm nơi thực tập"><DataTable rows={d.by_route} rowKey={(r) => r.route} columns={[{ label: "Cách tìm", value: (r) => strong(ROUTE[r.route] ?? r.route) }, ...columns]} /></Card>
@@ -168,6 +198,7 @@ function CareersTab({ d }: { d: CareerReport }) {
         { label: "Tỷ lệ được tuyển", value: t.hire_rate, text: pct(t.hire_rate), note: "sinh viên được tuyển ÷ sinh viên ứng tuyển" }, { label: "Tổng hồ sơ đã nộp", value: t.applications },
         { label: "Hồ sơ mỗi sinh viên", value: t.applications_per_applicant }, { label: "Thời gian được tuyển", value: t.average_time_to_hire, text: days(t.average_time_to_hire), note: "từ lúc nộp hồ sơ" },
       ]} /></Card>
+      <CareerChart d={d} />
       <Card title="Theo ngành"><DataTable rows={d.by_major} rowKey={(r) => r.major} columns={[{ label: "Ngành", value: (r) => strong(r.major) }, { label: "Có hồ sơ", value: (r) => num(r.students_with_profile) }, ...columns]} /></Card>
       <Card title="Theo năm tốt nghiệp"><DataTable rows={d.by_graduation_year} rowKey={(r) => r.graduation_year ?? 0} columns={[{ label: "Năm tốt nghiệp", value: (r) => strong(r.graduation_year ?? "Chưa khai") }, ...columns]} /></Card>
       <Card title="Doanh nghiệp tuyển sinh viên của trường"><DataTable rows={d.by_company} rowKey={(r) => r.company_id} columns={[{ label: "Doanh nghiệp", value: (r) => strong(r.name) }, { label: "Hồ sơ", value: (r) => num(r.applications) }, ...columns]} /></Card>
@@ -188,6 +219,10 @@ function AdmissionsTab({ d }: { d: AdmissionReport }) {
         { label: "Đang chờ liên hệ", value: t.waiting_now, note: "tính đến lúc này" }, { label: "Đã trả lời trên C-Co", value: t.replied }, { label: "Thời gian trả lời", value: t.average_reply_hours, text: t.average_reply_hours == null ? undefined : `${num(t.average_reply_hours)} giờ`, note: "trung bình" },
         { label: "Tỷ lệ đã liên hệ", value: t.contact_rate, text: pct(t.contact_rate) }, { label: "Đã hẹn tư vấn", value: t.appointment }, { label: "Tỷ lệ nộp hồ sơ", value: t.application_rate, text: pct(t.application_rate) }, { label: "Tỷ lệ nhập học", value: t.enrollment_rate, text: pct(t.enrollment_rate) }, { label: "Bỏ cuộc", value: t.dropped },
       ]} /></Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <RankedChart title="Nguồn câu hỏi" rows={d.by_source} measures={INQUIRY_MEASURES} item={(r) => ({ key: r.source, label: INQUIRY_SOURCE[r.source] ?? r.source })} />
+        <RankedChart title="Ngành được hỏi nhiều" rows={d.by_program} measures={INQUIRY_MEASURES} item={(r) => ({ key: r.program, label: r.program })} />
+      </div>
       <Card title="Câu hỏi đến từ đâu"><DataTable rows={d.by_source} rowKey={(r) => r.source} columns={[{ label: "Nguồn", value: (r) => strong(INQUIRY_SOURCE[r.source] ?? r.source) }, ...columns]} /></Card>
       <Card title="Ngành được quan tâm" hint="Một câu hỏi có thể chọn tới 3 ngành."><DataTable rows={d.by_program} rowKey={(r) => r.program} columns={[{ label: "Ngành", value: (r) => strong(r.program) }, ...columns]} /></Card>
       <Card title="Hồ sơ xét tuyển theo đợt" hint="Từ hồ sơ xét tuyển trường đã nhập vào hệ thống, nộp trong kỳ."><DataTable rows={d.by_cycle} rowKey={(r) => r.id} empty="Trường chưa tạo đợt tuyển sinh" columns={[

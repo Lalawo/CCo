@@ -253,4 +253,45 @@ test("three levels: tracking, statuses, figures, corrections and company isolati
   assert.equal((await call("GET", "/company/analytics/funnel?from=2026-03-01&to=2026-03-31&basis=cohort", "owna")).body.steps[8].count, 1);
 
   for (const bad of ["from=2026-05-01&to=2026-04-01", "from=2020-01-01&to=2026-04-01", "from=x", "source=abc", "job_id=1"]) assert.equal((await call("GET", `/company/analytics/overview?${bad}`, "owna")).status, 400, bad);
+
+  // ── Bộ lọc toàn hệ thống: các nhóm cộng lại bằng tổng, và lọc theo nhóm nào ra đúng nhóm đó ──
+  await query(`update companies set industry_id = (select id from job_industries order by id limit 1), province_id = 1 where id = $1`, [a]);
+  await query(`update companies set industry_id = (select id from job_industries order by id offset 1 limit 1), province_id = 2 where id = $1`, [b]);
+  const { rows: [{ first, other }] } = await query(`select (select industry_id from companies where id = $1) as first, (select industry_id from companies where id = $2) as other`, [a, b]);
+  const system = async (extra = "") => (await call("GET", `/admin/analytics/overview?${range}${extra}`)).body;
+  const everyone = (await system()).overview;
+  for (const by of ["industry", "province", "kind"]) {
+    const items = (await call("GET", `/admin/analytics/breakdown?${range}&by=${by}`)).body.items as any[];
+    for (const key of ["total_applications", "total_views", "hired", "offers_sent"]) assert.equal(items.reduce((n, item) => n + item.metrics[key], 0), everyone[key], `${by} → hệ thống: ${key}`);
+  }
+  const [ofA, ofB] = [await system(`&industry_id=${first}`), await system("&province_id=2")];
+  assert.equal(ofA.companies.total_companies, (await query(`select count(*)::int as n from companies where industry_id = $1 and not is_sample`, [first])).rows[0].n);
+  assert.equal(ofA.jobs.current.total_jobs, 2);
+  assert.deepEqual(ofA.overview, (await call("GET", `/company/analytics/overview?${range}`, "owna")).body.overview);
+  assert.deepEqual(ofB.overview, (await call("GET", `/company/analytics/overview?${range}`, "ownb")).body.overview);
+  assert.equal(ofA.growth.points[0].new_candidates, null, "ứng viên không thuộc ngành của doanh nghiệp nào");
+  assert.equal((await system("&owner=school")).overview.total_applications, 0);
+  assert.equal((await system("&kind=internship")).jobs.current.total_jobs, 0);
+  const listedIds = (await call("GET", `/admin/analytics/companies?${range}&industry_id=${other}`)).body.items.map((c: any) => c.company_id);
+  assert.deepEqual([listedIds.includes(b), listedIds.includes(a)], [true, false]);
+  assert.equal((await call("GET", `/admin/analytics/overview?${range}&owner=x`)).status, 400);
+  assert.deepEqual((await call("GET", `/company/analytics/overview?${range}&industry_id=${other}&owner=school`, "owna")).body.overview, ofA.overview, "bộ lọc của quản trị không mở rộng phạm vi của doanh nghiệp");
+  const partners = (await call("GET", `/admin/analytics/partners?q=${encodeURIComponent("cong ty owna")}`)).body.items;
+  assert.deepEqual(partners.map((x: any) => [x.type, x.id]), [["company", a]]);
+
+  // ── So với mặt bằng: không đủ ba doanh nghiệp khác thì không hiện, để không lộ số của một đối thủ ──
+  const compare = async () => (await call("GET", `/admin/analytics/benchmark/company/${a}?${range}`)).body;
+  const alone = await compare();
+  assert.deepEqual([alone.peers, alone.items.every((x: any) => x.peer === null)], [1, true]);
+  for (const [n, owner] of ["ownc", "ownd"].entries()) {
+    const id = await company(owner, `990000011${n}`);
+    const job = await posting(owner, id);
+    const sent = await apply("c2", job);
+    if (n === 0) await set(sent, { status: "hired" }, owner);
+  }
+  const crowd = await compare();
+  assert.deepEqual([crowd.peers, crowd.group], [3, "all"]);
+  assert.equal(crowd.items.find((x: any) => x.key === "hire_rate").peer, 33.33, "một trong ba hồ sơ của các doanh nghiệp khác được tuyển");
+  await query(`update companies set industry_id = $1 where id <> $2 and tax_code like '99%'`, [first, a]);
+  assert.equal((await compare()).group, "industry");
 });

@@ -151,6 +151,10 @@ test("school analytics: internships, student careers, admissions, own postings, 
   assert.deepEqual([row.internships.confirmed, row.careers.hired, row.admissions.inquiries], [2, 1, 4]);
   assert.deepEqual((await call("GET", `/admin/analytics/school/${mine}/overview?${range}`)).body.internships, overview.internships);
 
+  const compared = (await call("GET", `/admin/analytics/benchmark/school/${mine}?${range}`)).body.items;
+  const placed = compared.find((x: any) => x.key === "placement_rate");
+  assert.deepEqual([placed.own, placed.peer], [overview.internships.placement_rate, null], "chưa đủ ba trường khác thì không có mặt bằng");
+
   // ── Tách dữ liệu ──
   for (const path of ["overview", "internships", "careers", "admissions", "activities", "filters", "recruitment/overview", "recruitment/jobs", "recruitment/funnel", "recruitment/events"]) {
     assert.equal((await call("GET", `/school/analytics/${path}?${range}`)).status, 401, path);

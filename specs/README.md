@@ -63,4 +63,4 @@ Các màn hình sau đăng nhập chưa được chạy thử trên trình duy�
 | ADM | 17 | 8 | 5 | 4 | 0 |
 | ENG | 12 | 8 | 1 | 0 | 3 |
 | ADS | 10 | 0 | 8 | 1 | 1 |
-| ANA | 19 | 17 | 0 | 0 | 2 |
+| ANA | 23 | 21 | 0 | 0 | 2 |

@@ -13,20 +13,20 @@ import {
 } from "@workspace/db";
 import { conversionRates, funnelSteps, lastMonths, bucketsOf, emptyCounts, periodOf, previousPeriod, ratio, vietnamToday } from "./analytics-kpi";
 import {
-  candidateKpis, companyKpis, companyTable, countMetrics, currentState, efficiency, eventLog, jobKpis, jobTable, series, sourceTable, totals, trackingInfo, withdrawals, type Scope,
+  breakdown, candidateKpis, companyBenchmark, companyKpis, companyTable, countMetrics, currentState, efficiency, eventLog, growth, jobKpis, jobTable, series, sourceTable, totals, trackingInfo, withdrawals, type Scope,
 } from "./analytics-queries";
 import { HttpError, idParam, parse, plainText } from "./http";
 import { requireSchoolAccess } from "./access";
 import { ADMISSION_ROLES } from "./admissions-routes";
 import {
-  admissionReport, admissionTotals, careerReport, careerTotals, eventReport, internshipReport, internshipTotals, schoolTable, studentKpis, termChoices,
+  admissionReport, admissionTotals, careerReport, careerTotals, eventReport, internshipReport, internshipTotals, schoolBenchmark, schoolTable, studentKpis, termChoices,
 } from "./school-analytics-queries";
 import { requireCompanyRole, userOf, type createAuth } from "./identity";
 
 const MAX_DAYS = 3 * 366;
 const filters = z.object({
   from: z.iso.date().optional(), to: z.iso.date().optional(), job_id: z.uuid().optional(), department_id: z.coerce.number().int().positive().optional(),
-  source: z.enum(EVENT_SOURCES).optional(), basis: z.enum(["period", "cohort"]).default("period"),
+  source: z.enum(EVENT_SOURCES).optional(), kind: z.enum(["job", "internship"]).optional(), basis: z.enum(["period", "cohort"]).default("period"),
 });
 /** Defaults to the current month so far. */
 type Owner = { companyId: number } | { schoolId: number };
@@ -37,7 +37,13 @@ function scopeOf(query: unknown, owner?: Owner): Scope {
   if (from > to) throw new HttpError(400, "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
   const period = periodOf(from, to);
   if (period.end.getTime() - period.start.getTime() > MAX_DAYS * 86_400_000) throw new HttpError(400, "Khoảng thời gian tối đa là 3 năm.");
-  return { period, ...owner, jobId: f.job_id, departmentId: f.department_id, source: f.source, basis: f.basis };
+  return { period, ...owner, jobId: f.job_id, departmentId: f.department_id, source: f.source, kind: f.kind, basis: f.basis };
+}
+/** Platform reports can also be narrowed to a group of companies and schools. */
+const groupFilters = z.object({ owner: z.enum(["company", "school"]).optional(), industry_id: z.coerce.number().int().positive().optional(), province_id: z.coerce.number().int().positive().max(32_767).optional() });
+function platformScope(query: unknown): Scope {
+  const g = parse(groupFilters, query);
+  return { ...scopeOf(query), owner: g.owner, industryId: g.industry_id, provinceId: g.province_id };
 }
 const span = (s: Scope) => ({ from: s.period.from, to: s.period.to });
 const head = async (s: Scope) => ({ ...(s.companyId ? { company_id: s.companyId } : {}), ...(s.schoolId ? { school_id: s.schoolId } : {}), period: span(s), basis: s.basis, tracking: await trackingInfo(s.period) });
@@ -247,36 +253,71 @@ export function adminAnalyticsRoutes(): Router {
 
   router.use("/school/:schoolId", schoolReports(async (req) => ({ schoolId: parse(z.object({ schoolId: z.coerce.number().int().positive() }), req.params).schoolId })));
   router.get("/schools", async (req, res) => {
-    const s = scopeOf(req.query);
+    const s = platformScope(req.query);
     const { q } = parse(z.object({ q: z.string().trim().max(100).optional() }), req.query);
-    res.json({ period: span(s), items: await schoolTable(s.period, q || undefined) });
+    res.json({ period: span(s), items: await schoolTable(s.period, q || undefined, s.provinceId) });
+  });
+  const companyId = (req: Request) => parse(z.object({ companyId: z.coerce.number().int().positive() }), req.params).companyId;
+  // How one partner compares with the others. Only for platform admins: the partner sees it when an admin shares the report.
+  router.get("/benchmark/company/:companyId", async (req, res) => {
+    const s = scopeOf(req.query);
+    res.json({ period: span(s), ...(await companyBenchmark({ ...s, companyId: companyId(req) })) });
+  });
+  router.get("/benchmark/school/:schoolId", async (req, res) => {
+    const s = scopeOf(req.query);
+    res.json({ period: span(s), ...(await schoolBenchmark(parse(z.object({ schoolId: z.coerce.number().int().positive() }), req.params).schoolId, s.period)) });
+  });
+
+  /** Choices for the filter row. */
+  router.get("/filters", async (_req, res) => {
+    const [industries, provinces] = await Promise.all([
+      db.execute(sql`select id, label as name from job_industries where active order by sort_order, label`), db.execute(sql`select id, name from provinces order by name`),
+    ]);
+    res.json({ industries: industries.rows, provinces: provinces.rows });
+  });
+  /** Quick search for one company or school to open its report. */
+  router.get("/partners", async (req, res) => {
+    const { q } = parse(z.object({ q: z.string().trim().min(2).max(100) }), req.query);
+    const like = sql`'%' || cc_unaccent(lower(${q.replace(/[%_\\]/g, "\\$&")})) || '%'`;
+    const [companies, schools] = await Promise.all([
+      db.execute(sql`select 'company' as type, c.id, c.name, c.province from companies c where not c.is_sample and cc_unaccent(lower(c.name)) like ${like}
+        order by exists (select 1 from company_memberships m where m.company_id = c.id and m.status = 'active') desc, length(c.name), c.id limit 8`),
+      db.execute(sql`select 'school' as type, s.id, s.name, s.province from schools s where cc_unaccent(lower(s.name)) like ${like}
+        order by exists (select 1 from school_memberships m where m.school_id = s.id) desc, length(s.name), s.id limit 8`),
+    ]);
+    res.json({ items: [...companies.rows, ...schools.rows] });
+  });
+  router.get("/breakdown", async (req, res) => {
+    const s = platformScope(req.query);
+    const { by } = parse(z.object({ by: z.enum(["industry", "province", "kind"]) }), req.query);
+    res.json({ ...(await head(s)), by, items: await breakdown(s, by) });
   });
 
   router.get("/overview", async (req, res) => {
-    const s = scopeOf(req.query);
-    const [base, companies, candidates] = await Promise.all([overviewOf(s), companyKpis(s.period), candidateKpis(s.period)]);
-    res.json({ ...base, companies, candidates, jobs: await jobKpis(s.period, companies.total_companies) });
+    const s = platformScope(req.query);
+    const [base, companies, candidates, growing] = await Promise.all([overviewOf(s), companyKpis(s.period, s), candidateKpis(s.period), growth(s)]);
+    res.json({ ...base, growth: growing, companies, candidates, jobs: await jobKpis(s.period, companies.total_companies, s) });
   });
   router.get("/companies", async (req, res) => {
-    const s = scopeOf(req.query);
+    const s = platformScope(req.query);
     const { q } = parse(z.object({ q: z.string().trim().max(100).optional() }), req.query);
-    const [info, kpis, previous, items] = await Promise.all([head(s), companyKpis(s.period), companyKpis(previousPeriod(s.period)), companyTable(s, q || undefined)]);
+    const [info, kpis, previous, items] = await Promise.all([head(s), companyKpis(s.period, s), companyKpis(previousPeriod(s.period), s), companyTable(s, q || undefined)]);
     res.json({ ...info, companies: kpis, previous: { new_companies: previous.new_companies, active_companies: previous.active_companies }, items });
   });
   router.get("/jobs", async (req, res) => {
-    const s = scopeOf(req.query);
-    const companies = await companyKpis(s.period);
-    const [info, kpis, items] = await Promise.all([head(s), jobKpis(s.period, companies.total_companies), jobTable(s, 200)]);
+    const s = platformScope(req.query);
+    const companies = await companyKpis(s.period, s);
+    const [info, kpis, items] = await Promise.all([head(s), jobKpis(s.period, companies.total_companies, s), jobTable(s, 200)]);
     res.json({ ...info, jobs: kpis, items });
   });
   router.get("/recruitment", async (req, res) => {
-    const s = scopeOf(req.query);
+    const s = platformScope(req.query);
     const [funnel, conversion, counts, sources] = await Promise.all([funnelOf(s), conversionOf(s), totals(s), sourceTable(s)]);
     res.json({ ...conversion, metrics: counts, steps: funnel.steps, withdrawals: funnel.withdrawals, by_source: sources, efficiency: await efficiency(s, counts) });
   });
   /** There is no order or payment data in the system. Everything is null, with the reason, until there is. */
   router.get("/revenue", async (req, res) => {
-    const s = scopeOf(req.query);
+    const s = platformScope(req.query);
     res.json({
       period: span(s), available: false, reason: "Hệ thống chưa có dữ liệu gói dịch vụ, đơn hàng và thanh toán.",
       revenue: {
