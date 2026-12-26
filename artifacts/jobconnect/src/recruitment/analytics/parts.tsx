@@ -10,12 +10,12 @@ import {
   type Benchmark, type Conversion, type Counts, type Filters, type FunnelStep, type GroupFilters, type Head, type JobRow, type LogItem, type RateKey, type Rates, type Source, type SourceRow, type Withdrawal,
 } from "./data";
 
-const BRAND = "#bd1e46";
+export const BRAND = "#bd1e46";
 
 export function Card({ title, hint, action, children, className = "" }: { title?: string; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={`min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 print:break-inside-avoid ${className}`}>
-      {title && <div className="mb-3 flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-bold text-slate-900">{title}</h2>{hint && <p className="text-xs text-slate-500">{hint}</p>}</div>{action}</div>}
+      {title && <div className="mb-3 flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 flex-1 basis-40"><h2 className="font-bold text-slate-900">{title}</h2>{hint && <p className="text-xs text-slate-500">{hint}</p>}</div>{action}</div>}
       {children}
     </section>
   );
@@ -24,15 +24,15 @@ export function Card({ title, hint, action, children, className = "" }: { title?
 export const NoData = ({ children = "Chưa có dữ liệu" }: { children?: ReactNode }) => <span className="text-sm font-medium text-slate-500">{children}</span>;
 
 /** Change against the previous period. Without a base there is no percentage to show. */
-function Delta({ now, before }: { now: number; before: number | undefined }) {
-  if (before === undefined) return null;
+function Delta({ now, before }: { now: number; before: number | null | undefined }) {
+  if (before == null) return null;
   if (before === 0) return <span className="text-xs text-slate-500">{now === 0 ? "Kỳ trước: 0" : "Kỳ trước chưa có"}</span>;
   const change = Math.round(((now - before) / before) * 1000) / 10;
   const Icon = change < 0 ? ArrowDownRight : ArrowUpRight;
   return <span className="inline-flex items-center gap-0.5 text-xs text-slate-600">{change !== 0 && <Icon className="h-3.5 w-3.5" aria-hidden />}{change > 0 ? "+" : ""}{pct(change)} so với kỳ trước</span>;
 }
 
-export type StatItem = { label: string; value: number | null; before?: number; note?: ReactNode; text?: string };
+export type StatItem = { label: string; value: number | null; before?: number | null; note?: ReactNode; text?: string };
 export function Stats({ items, columns = "sm:grid-cols-3 lg:grid-cols-4" }: { items: StatItem[]; columns?: string }) {
   return (
     <dl className={`grid grid-cols-2 gap-3 ${columns}`}>
@@ -66,7 +66,7 @@ export function useFilters() {
     navigate(`${path}${next.size ? `?${next}` : ""}`, { replace: true });
   };
   const periodQuery = new URLSearchParams(preset === "custom" ? { ky: preset, ...span } : { ky: preset }).toString();
-  return { filters, group, preset, tab: get("muc"), set, periodQuery };
+  return { filters, group, preset, tab: get("muc"), lens: get("vai"), set, periodQuery };
 }
 type FilterState = ReturnType<typeof useFilters>;
 
@@ -123,6 +123,19 @@ export function TrackingNote({ head }: { head: Head }) {
   );
 }
 
+export type Lens = { key: string; label: string; question: string };
+/** Who is reading. The choice stays in the address; it changes what is shown, never what the person may see. */
+export function LensPicker({ lenses, value, state }: { lenses: Lens[]; value: Lens; state: FilterState }) {
+  return (
+    <div>
+      {lenses.length > 1 && <div className="flex flex-wrap gap-1.5 print:hidden" role="group" aria-label="Xem theo vai trò">{lenses.map((l) => (
+        <button key={l.key} type="button" aria-pressed={l.key === value.key} onClick={() => state.set({ vai: l.key })}
+          className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${l.key === value.key ? "border-[#141d2f] bg-[#141d2f] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"}`}>{l.label}</button>))}</div>}
+      <p className="mt-2 text-sm text-slate-600">{value.question}</p>
+    </div>
+  );
+}
+
 export function BasisSwitch({ state }: { state: FilterState }) {
   const cohort = state.filters.basis === "cohort";
   return (
@@ -160,7 +173,7 @@ export function FunnelChart({ steps: raw, labels = STEP_LABEL, base = "người 
   );
 }
 
-const bucketLabel = (b: string) => (b.length === 7 ? `${b.slice(5)}/${b.slice(0, 4)}` : `${b.slice(8)}/${b.slice(5, 7)}`);
+export const bucketLabel = (b: string) => (b.length === 7 ? `${b.slice(5)}/${b.slice(0, 4)}` : `${b.slice(8)}/${b.slice(5, 7)}`);
 /** One measure over time. Views and applications differ by orders of magnitude, so each gets its own chart and axis. */
 export function TrendChart<K extends string>({ title, points: raw, field, unit }: { title: string; points: ({ bucket: string } & Record<K, number | null>)[]; field: K; unit: "day" | "month" }) {
   const points = raw.map((p) => ({ bucket: p.bucket, value: p[field] ?? 0 }));

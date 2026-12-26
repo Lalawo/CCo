@@ -8,40 +8,45 @@ import { PageTitle, inputClass } from "../shared";
 import { day, exportWorkbook, num, pct, useReport, vnd, type Counts, type Filters, type FunnelStep, type Head, type JobRow, type Overview, type Source, type Span } from "./data";
 import { Loaded, PeriodStats } from "./CompanyReport";
 import { Discussion, SchoolBenchmark } from "./PartnerReport";
+import SchoolDashboard from "./SchoolDashboard";
+import type { Ages } from "./charts";
 import { BasisSwitch, Card, DataTable, FilterBar, FunnelChart, JobsTable, RankedChart, Stats, Tabs, TrackingNote, useFilters } from "./parts";
 
 type Nullable = number | null;
 type Internships = Record<"registered" | "eligible" | "found_place" | "confirmed" | "evaluated" | "completed" | "withdrawn" | "ineligible" | "awaiting_check" | "unplaced" | "recommended", number>
   & Record<"average_final_score" | "average_company_score" | "average_days_to_place" | "average_stipend" | "placement_rate" | "completion_rate" | "recommendation_rate", Nullable>;
-type InternshipReport = {
+export type InternshipReport = {
   totals: Internships & { hired_by_host: number; retention_rate: Nullable; offered_slots: number; offering_companies: number }; steps: FunnelStep[];
   by_route: (Internships & { route: string })[]; by_major: (Internships & { major: string })[]; by_term: (Internships & { term_id: string; name: string })[];
   by_company: { company_id: number | null; name: string; found_place: number; confirmed: number; completed: number; average_company_score: Nullable; recommended: number }[];
+  by_month: { month: string; registered: number; confirmed: number }[]; waiting_now: Ages;
 };
 type Careers = Record<"applications" | "applied" | "interviewed" | "offered" | "hired" | "started", number> & { average_time_to_hire: Nullable; hire_rate: Nullable };
-type CareerReport = {
+export type CareerReport = {
   basis: string; totals: Careers & { students_with_profile: number; applications_per_applicant: Nullable }; steps: FunnelStep[];
   by_major: (Careers & { major: string; students_with_profile: number })[]; by_graduation_year: (Careers & { graduation_year: number | null })[]; by_company: (Careers & { company_id: number; name: string })[];
+  by_month: { month: string; applied: number; interviewed: number; hired: number }[];
 };
 type Admissions = Record<"inquiries" | "replied" | "contacted" | "appointment" | "applied" | "admitted" | "enrolled" | "dropped", number> & Record<"average_reply_hours" | "contact_rate" | "application_rate" | "enrollment_rate", Nullable>;
-type AdmissionReport = {
+export type AdmissionReport = {
   totals: Admissions & { waiting_now: number }; steps: FunnelStep[]; by_source: (Admissions & { source: string })[]; by_program: (Admissions & { program: string })[];
   by_cycle: { id: string; name: string; year: number; quota: Nullable; applications: number; admitted: number; enrolled: number; admission_rate: Nullable; enrollment_rate: Nullable; quota_fill_rate: Nullable }[];
+  waiting_ages: Ages; by_month: { month: string; inquiries: number; contacted: number; applied: number; enrolled: number }[];
 };
 type EventTotals = { events: number; registrations: number; registrants: number; attended: Nullable; fill_rate: Nullable };
-type EventReport = { totals: EventTotals; items: { event_id: string; title: string; event_type: string; starts_at: string; capacity: Nullable; registrations: number; fill_rate: Nullable }[] };
+export type EventReport = { totals: EventTotals; items: { event_id: string; title: string; event_type: string; starts_at: string; capacity: Nullable; registrations: number; fill_rate: Nullable }[] };
 type Headline = { internships: Internships; careers: Careers; admissions: Admissions; events: EventTotals; postings: Counts };
 export type SchoolStudents = Record<"total_students" | "activated_students" | "students_with_profile" | "verified_educations" | "pending_verifications" | "verified_in_period", number> & { activation_rate: Nullable };
-type SchoolOverview = Headline & { period: Span; previous_period: Span; students: SchoolStudents; previous: Headline };
+export type SchoolOverview = Headline & { period: Span; previous_period: Span; students: SchoolStudents; previous: Headline };
 export type SchoolRow = { school_id: number; name: string; province: string | null; managed: boolean; students: SchoolStudents; internships: Internships; careers: Careers; admissions: Admissions };
 
-const INTERNSHIP_STEP = { registered: "Đăng ký thực tập", eligible: "Đủ điều kiện", found_place: "Có nơi thực tập", confirmed: "Ba bên xác nhận", evaluated: "Doanh nghiệp đánh giá", completed: "Hoàn thành, có điểm" };
-const CAREER_STEP = { students_with_profile: "Có hồ sơ trên C-Co", applied: "Đã ứng tuyển", interviewed: "Được mời phỏng vấn", offered: "Nhận offer", hired: "Được tuyển", started: "Đã đi làm" };
-const ADMISSION_STEP = { inquiries: "Gửi câu hỏi tư vấn", contacted: "Đã liên hệ", applied: "Nộp hồ sơ", admitted: "Trúng tuyển", enrolled: "Nhập học" };
-const ROUTE: Record<string, string> = { apply: "Ứng tuyển tin trên C-Co", self_arranged: "Sinh viên tự liên hệ", school_assigned: "Trường phân bổ" };
-const INQUIRY_SOURCE: Record<string, string> = { school_page: "Trang trường", program_page: "Trang ngành", compare: "So sánh điểm", scores: "Tra cứu điểm chuẩn", other: "Khác hoặc chưa rõ" };
+export const INTERNSHIP_STEP = { registered: "Đăng ký thực tập", eligible: "Đủ điều kiện", found_place: "Có nơi thực tập", confirmed: "Ba bên xác nhận", evaluated: "Doanh nghiệp đánh giá", completed: "Hoàn thành, có điểm" };
+export const CAREER_STEP = { students_with_profile: "Có hồ sơ trên C-Co", applied: "Đã ứng tuyển", interviewed: "Được mời phỏng vấn", offered: "Nhận offer", hired: "Được tuyển", started: "Đã đi làm" };
+export const ADMISSION_STEP = { inquiries: "Gửi câu hỏi tư vấn", contacted: "Đã liên hệ", applied: "Nộp hồ sơ", admitted: "Trúng tuyển", enrolled: "Nhập học" };
+export const ROUTE: Record<string, string> = { apply: "Ứng tuyển tin trên C-Co", self_arranged: "Sinh viên tự liên hệ", school_assigned: "Trường phân bổ" };
+export const INQUIRY_SOURCE: Record<string, string> = { school_page: "Trang trường", program_page: "Trang ngành", compare: "So sánh điểm", scores: "Tra cứu điểm chuẩn", other: "Khác hoặc chưa rõ" };
 const EVENT_TYPE: Record<string, string> = { job_fair: "Ngày hội việc làm", career_talk: "Hướng nghiệp", workshop: "Hội thảo", admission: "Tư vấn tuyển sinh", internship: "Thực tập", open_day: "Ngày mở", other: "Khác" };
-const days = (n: Nullable) => (n == null ? undefined : `${num(n)} ngày`);
+export const days = (n: Nullable) => (n == null ? undefined : `${num(n)} ngày`);
 const strong = (text: ReactNode) => <span className="font-semibold text-slate-900">{text}</span>;
 
 export default function SchoolReport({ source, name, base, admissionsOnly = false, back }: { source: Source; name?: string; base: string; admissionsOnly?: boolean; back?: { href: string; label: string } }) {
@@ -50,8 +55,8 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
   const { toast } = useToast();
   // Only platform admins compare a school with the others.
   const partnerId = /^\/admin\/analytics\/school\/(\d+)$/.exec(source.root)?.[1];
-  const tabs: [string, string][] = admissionsOnly ? [["tuyen-sinh", "Tuyển sinh"]]
-    : [["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"]];
+  const tabs: [string, string][] = admissionsOnly ? [["vai-tro", "Bảng điều khiển"], ["tuyen-sinh", "Chi tiết tuyển sinh"]]
+    : [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const options = useReport<{ company: { name: string }; terms: { id: string; name: string }[] }>(source, "filters", {}, !admissionsOnly);
   const span = { from: filters.from, to: filters.to };
@@ -91,6 +96,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
           <option value="">Mọi đợt, theo ngày đăng ký</option>{options.data.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>}
       </FilterBar>
       <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key })} />
+      {tab === "vai-tro" && <SchoolDashboard source={source} filters={filters} state={state} admissionsOnly={admissionsOnly} />}
       {tab === "tong-quan" && <OverviewTab source={source} filters={filters} open={(muc) => set({ muc })} />}
       {tab === "trao-doi" && partnerId && (
         <Discussion filters={filters}>

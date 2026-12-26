@@ -31,6 +31,26 @@ export type JobRow = {
 };
 export type Efficiency = Record<"average_time_to_hire" | "average_time_to_fill" | "total_cost" | "cost_per_application" | "cost_per_valid_application" | "cost_per_interview" | "cost_per_hire"
   | "applications_per_job" | "hired_per_job" | "job_fulfillment_rate", number | null> & { jobs_filled: number; jobs_in_period: number };
+export type AgeCounts = Record<"0_3" | "4_7" | "8_14" | "15_plus", number>;
+type DemandGroup = { name: string | null; jobs: number; needed: number; hired: number; fulfillment_rate: number | null };
+export type AttentionJob = { job_id: string; title: string; company_id: number | null; owner_name: string | null; days_left: number | null; needed: number | null; hired: number; unread_late: number; reasons: ("unread" | "expiring" | "no_applications")[] };
+/** Everything the dashboards by role draw, for one company, one school's postings or the platform. */
+export type Dashboard = Head & {
+  previous_period: Span; metrics: Counts; previous: Counts; conversion: Rates; previous_conversion: Rates; efficiency: Efficiency; previous_efficiency: Efficiency; steps: FunnelStep[]; by_source: SourceRow[];
+  by_month: { month: string; applications: number; valid_applications: number; interview_attended: number; offers_sent: number; offers_accepted: number; hired: number; offer_acceptance_rate: number | null; average_time_to_hire: number | null }[];
+  demand: { by_department: DemandGroup[]; by_level: DemandGroup[]; by_job: { job_id: string; title: string; department: string | null; level: string | null; needed: number; hired: number }[] };
+  step_times: { step: string; median_days: number | null; applications: number }[];
+  workload: {
+    now: Record<"unread" | "unread_late" | "interviews_next_7_days" | "offers_waiting" | "late_after_days", number>; backlog: ({ stage: "new" | "screening" | "interview" | "offer" } & AgeCounts)[];
+    jobs: { total: number; items: AttentionJob[] };
+  };
+};
+export type AccountState = "hiring" | "steady" | "falling" | "no_applications" | "no_jobs";
+export type Accounts = { total: number; by_state: { state: AccountState; companies: number }[]; items: { company_id: number; name: string; province: string | null; state: AccountState; active_jobs: number; expiring_jobs: number; applications: number; previous_applications: number; hired: number }[] };
+export type Operations = {
+  late_after_days: number; pending_jobs: AgeCounts; review: { median_hours: number | null; decided: number; rejected: number; rejection_rate: number | null };
+  slow_companies: { company_id: number; name: string; unread: number; unread_late: number; oldest_days: number }[];
+};
 export type LogItem = { event_id: string; event_name: string; created_at: string; source: string; device: string; inferred: boolean; job_id: string; job_title: string; application_id: string | null; candidate_name: string | null; signed_in: boolean };
 export type Cost = { id: number; category: string; amount: number; spent_on: string; note: string | null; job_id: string | null; job_title: string | null };
 export type CompanyRow = { company_id: number; name: string; status: string; province: string | null; registered: boolean; active_jobs: number; metrics: Counts; conversion: Rates };

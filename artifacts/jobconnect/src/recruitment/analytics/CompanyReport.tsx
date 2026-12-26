@@ -9,6 +9,7 @@ import {
   COST_LABEL, RATE_INFO, day, exportWorkbook, jobSheet, num, pct, today, useCostActions, useReport, vnd,
   type Conversion, type Cost, type Efficiency, type Filters, type Funnel, type Head, type JobRow, type Overview, type RateKey, type Source, type SourceRow, type Withdrawal,
 } from "./data";
+import CompanyDashboard from "./CompanyDashboard";
 import { CompanyDiscussion } from "./PartnerReport";
 import { BasisSwitch, Card, DataTable, EventLog, FilterBar, FunnelChart, JobsTable, MonthsTable, NoData, RateGrid, RatesChart, SourcesChart, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters } from "./parts";
 
@@ -21,7 +22,7 @@ export function Loaded<T>({ query, children }: { query: { data: T | undefined; i
   return <div aria-busy={query.isPlaceholderData} className={`space-y-4 transition-opacity ${query.isPlaceholderData ? "opacity-60" : ""}`}>{children(query.data)}</div>;
 }
 
-export default function CompanyReport({ source, optionsRoot = source.root, base, back }: { source: Source; /** Where the filter choices come from. */ optionsRoot?: string; base: string; back?: { href: string; label: string } }) {
+export default function CompanyReport({ source, optionsRoot = source.root, base, back, role }: { source: Source; /** Of the reader in their company; picks the dashboard that opens first. */ role?: string; /** Where the filter choices come from. */ optionsRoot?: string; base: string; back?: { href: string; label: string } }) {
   const state = useFilters();
   const { filters, set, periodQuery } = state;
   const options = useReport<Options>({ ...source, root: optionsRoot, jobId: undefined }, "filters", {});
@@ -29,8 +30,8 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
   // Only platform admins compare a company with the others.
   const partnerId = /^\/admin\/analytics\/company\/(\d+)$/.exec(source.root)?.[1];
   const school = source.root.includes("/school/");
-  const tabs: [string, string][] = [["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", school ? "Hiệu quả" : "Hiệu quả và chi phí"], ["nhat-ky", "Đối soát"]];
-  const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : "tong-quan";
+  const tabs: [string, string][] = [...(single ? [] : [["vai-tro", "Theo vai trò"]] as [string, string][]), ["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", school ? "Hiệu quả" : "Hiệu quả và chi phí"], ["nhat-ky", "Đối soát"]];
+  const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const title = single ? options.data?.jobs.find((j) => j.job_id === source.jobId)?.title ?? "Thống kê tin tuyển dụng" : source.root.startsWith("/admin") ? options.data?.company.name ?? "Thống kê doanh nghiệp" : "Thống kê tuyển dụng";
   const { toast } = useToast();
   const jobs = useReport<Head & { items: JobRow[] }>(source, "jobs", filters, tab === "tin");
@@ -60,7 +61,8 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
         {!single && !!options.data?.departments.length && <select aria-label="Phòng ban" className={`${inputClass} !w-auto max-w-[220px]`} value={filters.department_id ?? ""} onChange={(e) => set({ phong: e.target.value })}>
           <option value="">Mọi phòng ban</option>{options.data.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
       </FilterBar>
-      <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === "tong-quan" ? undefined : key })} />
+      <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key })} />
+      {tab === "vai-tro" && <CompanyDashboard source={source} filters={filters} state={state} role={role} base={base} costs={!school} />}
       {tab === "tong-quan" && <OverviewTab query={overview} source={source} filters={filters} single={single} onOpenFunnel={() => set({ muc: "pheu" })} />}
       {tab === "trao-doi" && partnerId && <CompanyDiscussion source={source} filters={filters} partnerId={partnerId} />}
       {tab === "pheu" && <FunnelTab source={source} filters={filters} basis={<BasisSwitch state={state} />} />}
