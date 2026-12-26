@@ -1016,8 +1016,8 @@ export default function DiscoveryManagementPage({ group }: { group: GroupKey }) 
         ["So sánh điểm", "/so-sanh/diem-chuan", "Công cụ so sánh dữ liệu điểm chính thức"],
       ] : group === "career" ? [
         ["Danh mục tuyển dụng", "/super-admin/recruitment-categories", "Nhóm ngành nghề hiện có"],
-        ["Nội dung đang vận hành", "/super-admin/content", "Kiểm duyệt nội dung tuyển dụng hiện có"],
-        ["Quản lý nội dung", "/super-admin/content", "Kiểm duyệt nội dung đang vận hành"],
+        ["Nội dung đang vận hành", "/super-admin/content", "Quản lý tin đăng của doanh nghiệp và trường"],
+        ["Quản lý tin đăng", "/super-admin/content", "Quản lý tin đăng của doanh nghiệp và trường"],
       ] : [
         ["Quản lý trường", "/super-admin/schools", "Danh mục trường hiện có"],
         ["Tỉnh thành", "/super-admin/provinces", "Danh mục địa phương"],

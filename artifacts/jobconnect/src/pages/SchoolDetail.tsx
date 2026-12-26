@@ -2,6 +2,7 @@ import { useGetSchool, getGetSchoolQueryKey, useListInternships, getListInternsh
 import BrandAvatar from "@/components/public/BrandAvatar";
 import SchoolCover from "@/components/public/SchoolCover";
 import { useParams, Link } from "wouter";
+import { UpcomingEvents } from "@/recruitment/EventsPage";
 import PublicLayout from "@/components/layout/PublicLayout";
 import { Building2, CalendarDays, ChevronRight, Clock, Compass, Globe, GraduationCap, Landmark, MapPin, Scale, Target, Users, Wallet, BookOpen } from "lucide-react";
 import HutechOverview from "@/components/schools/HutechOverview";
@@ -87,6 +88,8 @@ export default function SchoolDetail() {
         <DetailSection title="Giới thiệu" icon={Building2}>{school.coverImage && <SchoolCover name={school.name} src={school.coverImage} className="mb-4 aspect-[21/9]" />}<DetailText text={school.description} empty="Trường chưa cập nhật phần giới thiệu." /></DetailSection>
 
         <AdmissionSummary schoolId={school.id} />
+
+        <UpcomingEvents schoolId={school.id} />
 
         {isHutech && <HutechOverview />}
 

@@ -12,7 +12,7 @@ import { OwnerProvider, type PostingOwner } from "../employer/company";
  * School portal screens for postings the school owns. They reuse the employer list, form and
  * application inbox; the API checks the SCHOOL_ADMIN membership on every call.
  */
-function SchoolOwner({ children }: { children: ReactNode }) {
+export function SchoolOwner({ children }: { children: ReactNode }) {
   const { schoolId, school, isLoading } = useSchoolAdminSchool();
   // The list response carries the verification state; it is cached and shared with the list screen.
   const probe = useOwnerPostings({ type: "school", id: schoolId }, {});

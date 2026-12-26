@@ -29,3 +29,4 @@ export * from "./internship-placements";
 export * from "./social";
 export * from "./uploaded-images";
 export * from "./matching";
+export * from "./org-events";

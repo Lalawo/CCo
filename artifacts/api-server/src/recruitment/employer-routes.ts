@@ -312,14 +312,15 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
       if (missing.length) throw new HttpError(400, `Tin thực tập còn thiếu: ${missing.join(", ")}.`);
       if (posting.expiresAt && posting.expiresAt.getTime() < Date.now()) throw new HttpError(409, "Hãy cập nhật hạn nộp hồ sơ trước khi đăng lại.");
       if (access.ownerStatus === "inactive") throw new HttpError(403, "Hồ sơ doanh nghiệp chưa được chấp nhận nên chưa thể đăng tin.");
-      // Unverified owners and previously rejected postings are checked by a person before going public.
-      if (!access.verified || posting.status === "rejected") next = "pending_review";
+      // Unverified owners and previously rejected postings are checked by a person before going public. The note stays
+      // until an admin approves, so moving a rejected posting through "draft" does not skip the check.
+      if (!access.verified || posting.status === "rejected" || posting.moderationNote) next = "pending_review";
     }
     const goesLive = next === "published";
     const expiresAt = status === "published" && !posting.expiresAt ? new Date(Date.now() + DEFAULT_POSTING_DAYS * 86_400_000) : posting.expiresAt;
     await db.update(p).set({
       status: next, expiresAt, publishedAt: goesLive ? posting.publishedAt ?? new Date() : posting.publishedAt,
-      ...(status === "published" && posting.status !== "rejected" ? { moderationNote: null } : {}),
+      ...(goesLive ? { moderationNote: null } : {}),
     }).where(eq(p.id, posting.id));
     // Followers hear about a posting once, the first time it goes live.
     if (goesLive && !posting.publishedAt && posting.companyId) await notifyFollowers(posting.id);

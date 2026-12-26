@@ -69,6 +69,7 @@ export function schoolNav(opts: { pendingVerifications: number; internshipQueue?
       { href: R.educationVerification, label: "Xác thực học vấn", icon: BadgeCheck, exact: true, badge: opts.pendingVerifications || undefined, keywords: "xác nhận sinh viên verify" },
       { href: R.students, label: "Sinh viên của trường", icon: Users, exact: true },
       { href: R.jobs, label: "Tin tuyển dụng của trường", icon: BriefcaseBusiness, exact: true },
+      { href: R.events, label: "Sự kiện của trường", icon: CalendarDays, keywords: "ngày hội việc làm hội thảo tư vấn tuyển sinh workshop" },
       { href: R.jobApplications, label: "Hồ sơ ứng tuyển", icon: Inbox, exact: true },
       { href: R.companies, label: "Doanh nghiệp đối tác", icon: Handshake, exact: true },
       { href: SCHOOL_ADMIN_FEATURE_ROUTES.incomingTours.path, label: "Đón doanh nghiệp tham quan", icon: CalendarDays, exact: true, hidden: gated("companyTourVisible") },
