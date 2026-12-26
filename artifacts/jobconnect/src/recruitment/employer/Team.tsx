@@ -4,7 +4,7 @@ import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useEmployerActions, useMembers } from "../api";
+import { useDepartments, useEmployerActions, useMembers, type Member } from "../api";
 import { ErrorNote, Field, PageTitle, Spinner, formatDate, initials, inputClass } from "../shared";
 import { ROLE_LABEL, canAdmin, useCompany } from "./company";
 import { NotificationList } from "../candidate/Notifications";
@@ -56,9 +56,36 @@ function Content() {
               {!m.joined && <Badge variant="outline">Chưa đăng nhập lần đầu</Badge>}
               <Badge variant="secondary">{ROLE_LABEL[m.role] ?? m.role}</Badge>
               {admin && m.role !== "OWNER" && <Button variant="ghost" size="sm" className="text-red-600" onClick={() => window.confirm(`Gỡ ${m.fullName} khỏi nhóm tuyển dụng?`) && actions.removeMember.mutate(m.id, { onError: (e) => toast({ title: "Không gỡ được thành viên", description: e.message, variant: "destructive" }) })}>Gỡ</Button>}
+              {m.role === "HIRING_MANAGER" && <DepartmentLimit member={m} companyId={company.companyId} editable={admin} />}
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+/** Which departments' figures a hiring manager sees in the reports. Nothing ticked means the whole company. */
+function DepartmentLimit({ member, companyId, editable }: { member: Member; companyId: number; editable: boolean }) {
+  const departments = useDepartments(companyId);
+  const actions = useEmployerActions(companyId);
+  const { toast } = useToast();
+  const [draft, setDraft] = useState<number[] | null>(null);
+  const names = departments.data?.filter((d) => member.departmentIds.includes(d.id)).map((d) => d.name).join(", ");
+  const save = () => actions.setMemberDepartments.mutate({ id: member.id, departmentIds: draft! }, {
+    onSuccess: () => { setDraft(null); toast({ title: "Đã lưu phạm vi xem thống kê" }); }, onError: (e) => toast({ title: "Không lưu được", description: e.message, variant: "destructive" }),
+  });
+  return (
+    <div className="w-full text-sm text-slate-600 sm:pl-[52px]">
+      <span>Xem thống kê của: <b className="font-semibold text-slate-800">{member.departmentIds.length ? names || "phòng ban được chọn" : "cả doanh nghiệp"}</b></span>
+      {editable && !draft && !!departments.data?.length && <button type="button" className="ml-2 font-semibold text-[#bd1e46] hover:underline" onClick={() => setDraft(member.departmentIds)}>Đổi phạm vi</button>}
+      {editable && !departments.data?.length && <span className="block text-xs text-slate-500">Nhập phòng ban khi đăng tin để giới hạn theo phòng ban.</span>}
+      {draft && (
+        <fieldset className="mt-2 rounded-xl bg-slate-50 p-3"><legend className="sr-only">Phòng ban {member.fullName} được xem thống kê</legend>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">{departments.data?.map((d) => <label key={d.id} className="inline-flex items-center gap-2 text-slate-800"><input type="checkbox" checked={draft.includes(d.id)} onChange={(e) => setDraft(e.target.checked ? [...draft, d.id] : draft.filter((id) => id !== d.id))} />{d.name}</label>)}</div>
+          <p className="mt-2 text-xs text-slate-500">Không chọn phòng ban nào thì xem được cả doanh nghiệp. Chỉ áp dụng cho trang thống kê.</p>
+          <div className="mt-2 flex gap-2"><Button type="button" size="sm" disabled={actions.setMemberDepartments.isPending} onClick={save}>Lưu</Button><Button type="button" size="sm" variant="ghost" onClick={() => setDraft(null)}>Hủy</Button></div>
+        </fieldset>
       )}
     </div>
   );

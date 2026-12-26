@@ -23,12 +23,16 @@ export function conversionRates(c: Counts) {
     apply_completion_rate: percent(c.total_applications, c.apply_clicks),
     valid_cv_rate: percent(c.valid_applications, c.total_applications),
     shortlist_rate: percent(c.shortlisted, c.total_applications),
+    valid_to_shortlist_rate: percent(c.shortlisted, c.valid_applications),
+    shortlist_to_interview_rate: percent(c.interview_attended, c.shortlisted),
     interview_rate: percent(c.interview_attended, c.total_applications),
     interview_pass_rate: percent(c.interview_passed, c.interview_attended),
     offer_rate: percent(c.offers_sent, c.interview_attended),
     offer_acceptance_rate: percent(c.offers_accepted, c.offers_sent),
+    offer_to_hire_rate: percent(c.hired, c.offers_sent),
     hire_rate: percent(c.hired, c.total_applications),
     joining_rate: percent(c.started, c.offers_accepted),
+    hired_to_started_rate: percent(c.started, c.hired),
     probation_success_rate: percent(c.probation_passed, c.probation_passed + c.probation_failed),
   };
 }
@@ -39,6 +43,9 @@ const FUNNEL: [key: string, count: CountKey][] = [
   ["interview_invited", "interview_invited"], ["interview_attended", "interview_attended"], ["offers_sent", "offers_sent"],
   ["offers_accepted", "offers_accepted"], ["hired", "hired"], ["started", "started"],
 ];
+/** Change against an earlier figure. Growth from nothing has no percentage. */
+export const growthRate = (now: number, before: number): number | null => (before > 0 ? round(((now - before) / before) * 100, 1) : null);
+
 /** `drop_off_rate` is what was lost since the previous step; null when a later step is larger, e.g. an offer without an interview. */
 export function funnelSteps(c: Counts) {
   return FUNNEL.map(([step, key], i) => {

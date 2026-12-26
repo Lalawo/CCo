@@ -8,7 +8,7 @@ export type Counts = Record<
   | "valid_applications" | "rejected_applications" | "viewed_applications" | "contacted_candidates" | "shortlisted" | "interview_invited" | "interview_confirmed"
   | "interview_attended" | "interview_passed" | "interview_failed" | "offers_sent" | "offers_accepted" | "offers_declined" | "hired" | "started"
   | "probation_passed" | "probation_failed" | "withdrawn", number>;
-export type RateKey = "view_to_apply_rate" | "impression_ctr" | "apply_completion_rate" | "valid_cv_rate" | "shortlist_rate" | "interview_rate" | "interview_pass_rate"
+export type RateKey = "view_to_apply_rate" | "impression_ctr" | "apply_completion_rate" | "valid_cv_rate" | "shortlist_rate" | "valid_to_shortlist_rate" | "shortlist_to_interview_rate" | "offer_to_hire_rate" | "hired_to_started_rate" | "interview_rate" | "interview_pass_rate"
   | "offer_rate" | "offer_acceptance_rate" | "hire_rate" | "joining_rate" | "probation_success_rate";
 export type Rates = Record<RateKey, number | null>;
 export type Span = { from: string; to: string };
@@ -51,6 +51,30 @@ export type Operations = {
   late_after_days: number; pending_jobs: AgeCounts; review: { median_hours: number | null; decided: number; rejected: number; rejection_rate: number | null };
   slow_companies: { company_id: number; name: string; unread: number; unread_late: number; oldest_days: number }[];
 };
+// ── Theo chiều ──
+export type Dimension = "job_industry" | "function_group" | "function" | "level" | "job_province" | "region" | "company";
+export type Signal = "low_apply" | "low_hire" | "slow_hiring" | "shortage" | "demand_ahead";
+export type Figure = Record<"companies" | "jobs" | "new_jobs" | "active_jobs" | "openings" | "new_openings" | "active_openings" | "positions" | "salary_jobs", number>
+  & Record<"salary_min" | "salary_max" | "salary_median" | "salary_average" | "applications_per_job" | "hired_per_job" | "applicants_per_opening" | "average_time_to_hire" | "average_time_to_fill", number | null>
+  & { metrics: Counts; conversion: Rates; growth: Record<"jobs" | "openings" | "applicants", number | null>; previous: Record<"new_jobs" | "new_openings" | "unique_applicants" | "hired", number>; signals: Signal[] };
+export type Group = Figure & { key: string | null; name: string | null; parent: string | null };
+export type TrendPoint = Record<"new_jobs" | "new_openings" | "applications" | "hired", number>;
+export type DimensionData = Head & {
+  previous_period: Span; by: Dimension; total: Figure; groups: number; items: Group[]; trend: { keys: string[]; months: { month: string; groups: Record<string, TrendPoint> }[] };
+  coverage: Record<"jobs" | "industry" | "industry_inferred" | "function" | "province" | "level" | "openings" | "salary", number>;
+  rules: Record<"min_viewers" | "apply_rate_below" | "min_applications" | "hire_rate_below" | "min_hires" | "slower_than_average" | "min_openings" | "applicants_per_opening_below" | "growth_gap", number>;
+};
+export type CrossCell = { row: string; column: string } & Record<"companies" | "jobs" | "openings" | "unique_viewers" | "total_applications" | "interview_attended" | "hired", number> & Record<"salary_median" | "average_time_to_hire" | "view_to_apply_rate", number | null>;
+export type Cross = Head & { row: Dimension; column: Dimension; total: Omit<Figure, "signals">; rows: { key: string; name: string | null }[]; columns: { key: string; name: string | null }[]; truncated: boolean; cells: CrossCell[] };
+export type Performance = Head & {
+  low_apply: { unique_viewers: number; unique_applicants: number; rate: number } | null; times: { step: "to_apply" | "to_screen" | "to_interview" | "to_offer" | "to_hire"; median_days: number | null; applications: number }[];
+  now: Record<"offers_pending" | "waiting_to_start" | "in_probation", number>; no_show: { missed: number; planned: number; rate: number | null };
+};
+export type IdleState = "hiring" | "under_30" | "30_59" | "60_89" | "90_plus" | "never";
+export type ActivityCompany = { company_id: number; name: string; province: string | null; created_at: string; last_active_on: string | null; state: IdleState; idle_days: number | null; new_openings: number; previous_openings: number; change: number };
+export type CompanyActivity = { period: Span; previous_period: Span; total: number; by_state: { state: IdleState; companies: number }[]; idle: ActivityCompany[]; rising: ActivityCompany[]; falling: ActivityCompany[] };
+/** The catalogue behind the filters; comes from the database. */
+export type DimensionChoices = { industries: { id: number; name: string }[]; functions: { id: number; name: string; parent_id: number | null }[]; provinces: { id: number; name: string; region: string }[] };
 export type LogItem = { event_id: string; event_name: string; created_at: string; source: string; device: string; inferred: boolean; job_id: string; job_title: string; application_id: string | null; candidate_name: string | null; signed_in: boolean };
 export type Cost = { id: number; category: string; amount: number; spent_on: string; note: string | null; job_id: string | null; job_title: string | null };
 export type CompanyRow = { company_id: number; name: string; status: string; province: string | null; registered: boolean; active_jobs: number; metrics: Counts; conversion: Rates };
@@ -68,12 +92,16 @@ export const RATE_INFO: Record<RateKey, [label: string, formula: string]> = {
   apply_completion_rate: ["Hoàn tất ứng tuyển", "hồ sơ gửi thành công ÷ lượt bấm ứng tuyển"],
   valid_cv_rate: ["CV đạt yêu cầu", "CV đạt ÷ hồ sơ ứng tuyển"],
   shortlist_rate: ["Qua vòng lọc", "qua lọc ÷ hồ sơ ứng tuyển"],
+  valid_to_shortlist_rate: ["CV đạt → qua vòng lọc", "qua lọc ÷ CV đạt"],
+  shortlist_to_interview_rate: ["Qua vòng lọc → phỏng vấn", "đã phỏng vấn ÷ qua lọc"],
   interview_rate: ["Tham gia phỏng vấn", "đã phỏng vấn ÷ hồ sơ ứng tuyển"],
   interview_pass_rate: ["Đạt phỏng vấn", "đạt ÷ đã phỏng vấn"],
   offer_rate: ["Gửi offer", "offer đã gửi ÷ đã phỏng vấn"],
   offer_acceptance_rate: ["Chấp nhận offer", "offer được nhận ÷ offer đã gửi"],
+  offer_to_hire_rate: ["Offer → được tuyển", "được tuyển ÷ offer đã gửi"],
   hire_rate: ["Tuyển thành công", "được tuyển ÷ hồ sơ ứng tuyển"],
   joining_rate: ["Đi làm thực tế", "đã đi làm ÷ offer được nhận"],
+  hired_to_started_rate: ["Được tuyển → đi làm", "đã đi làm ÷ được tuyển"],
   probation_success_rate: ["Hoàn thành thử việc", "đạt thử việc ÷ đã kết thúc thử việc"],
 };
 export const STEP_LABEL: Record<string, string> = {
@@ -119,6 +147,8 @@ export function presetSpan(key: string, now = today()): Span {
 /** `root` is /company/analytics, /admin/analytics or /admin/analytics/company/:id; the server checks the right to each. */
 export type Source = { root: string; companyId?: number; schoolId?: number; jobId?: string };
 export type Filters = Span & { job_id?: string; department_id?: string; source?: string; kind?: string; basis?: string };
+/** What the postings are about. */
+export type DimensionFilters = { job_industry_id?: string; function_id?: string; level?: string; job_province_id?: string; region?: string; company?: string };
 /** Platform filters on who posts: companies or schools, their industry and home province. */
 export type GroupFilters = { owner?: string; industry_id?: string; province_id?: string };
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api`;
@@ -145,8 +175,21 @@ export function useCostActions(source: Source) {
   };
 }
 
+function save(name: string, content: BlobPart, type: string) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([content], { type }));
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+export type Sheet = { name: string; columns: string[]; rows: (string | number | null)[][] };
+/** One table as CSV. The byte order mark makes Excel read Vietnamese; text that looks like a formula is kept as text. */
+export function exportCsv(name: string, sheet: Sheet) {
+  const cell = (v: string | number | null) => (v == null ? "" : typeof v === "number" ? String(v) : `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`);
+  save(`${name}.csv`, `\ufeff${[sheet.columns, ...sheet.rows].map((row) => row.map(cell).join(",")).join("\r\n")}`, "text/csv;charset=utf-8");
+}
 /** Excel workbook of what the report shows; one sheet per table. A missing figure is an empty cell. */
-export async function exportWorkbook(name: string, sheets: { name: string; columns: string[]; rows: (string | number | null)[][] }[]) {
+export async function exportWorkbook(name: string, sheets: Sheet[]) {
   const { default: ExcelJS } = await import("exceljs");
   const book = new ExcelJS.Workbook();
   for (const sheet of sheets) {
@@ -156,11 +199,7 @@ export async function exportWorkbook(name: string, sheets: { name: string; colum
     sheet.rows.forEach((row) => page.addRow(row));
     page.columns.forEach((column, i) => { column.width = i === 0 ? 42 : 18; });
   }
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-  link.download = `${name}.xlsx`;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  save(`${name}.xlsx`, await book.xlsx.writeBuffer(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 }
 const JOB_COLUMNS: [string, (j: JobRow) => string | number | null][] = [
   ["Tin tuyển dụng", (j) => j.title], ["Đơn vị", (j) => j.owner_name], ["Phòng ban", (j) => j.department], ["Số lượng tuyển", (j) => j.headcount],

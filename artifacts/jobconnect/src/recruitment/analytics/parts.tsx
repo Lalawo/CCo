@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { inputClass } from "../shared";
 import {
   EVENT_NAME, KIND_LABEL, PRESETS, RATE_INFO, SOURCE_LABEL, STEP_LABEL, day, num, pct, presetSpan, useReport,
-  type Benchmark, type Conversion, type Counts, type Filters, type FunnelStep, type GroupFilters, type Head, type JobRow, type LogItem, type RateKey, type Rates, type Source, type SourceRow, type Withdrawal,
+  type Benchmark, type Conversion, type Counts, type DimensionFilters, type Filters, type FunnelStep, type GroupFilters, type Head, type JobRow, type LogItem, type RateKey, type Rates, type Source, type SourceRow, type Withdrawal,
 } from "./data";
 
 export const BRAND = "#bd1e46";
@@ -60,15 +60,17 @@ export function useFilters() {
   const get = (key: string) => q.get(key) || undefined;
   const filters: Filters = { ...span, job_id: get("tin"), department_id: get("phong"), source: get("nguon"), kind: get("loai"), basis: get("cach") };
   const group: GroupFilters = { owner: get("donvi"), industry_id: get("nganh"), province_id: get("tinh") };
+  /** The same address fields as `group`, read as what the postings are about rather than who posts them. */
+  const about: DimensionFilters = { job_industry_id: get("nganh"), function_id: get("vt"), level: get("cap"), job_province_id: get("tinh"), region: get("vung"), company: get("dn") };
   const set = (changes: Record<string, string | undefined>) => {
     const next = new URLSearchParams(search);
     for (const [key, value] of Object.entries(changes)) if (value) next.set(key, value); else next.delete(key);
     navigate(`${path}${next.size ? `?${next}` : ""}`, { replace: true });
   };
   const periodQuery = new URLSearchParams(preset === "custom" ? { ky: preset, ...span } : { ky: preset }).toString();
-  return { filters, group, preset, tab: get("muc"), lens: get("vai"), set, periodQuery };
+  return { filters, group, about, get, preset, tab: get("muc"), lens: get("vai"), set, periodQuery };
 }
-type FilterState = ReturnType<typeof useFilters>;
+export type FilterState = ReturnType<typeof useFilters>;
 
 export function FilterBar({ state, bySource = true, byKind = false, children }: { state: FilterState; bySource?: boolean; byKind?: boolean; children?: ReactNode }) {
   const { filters, preset, set } = state;
@@ -225,17 +227,17 @@ export function RateGrid({ rates, previous }: { rates: Rates; previous?: Rates }
 
 export type BarItem = { key: string; label: string; value: number; note?: string; href?: string };
 /** Ranked horizontal bars of one measure. The value is written next to every bar, so it reads without colour or hover. */
-export function BarList({ items, unit, empty = "Chưa có dữ liệu trong kỳ này", limit = 10 }: { items: BarItem[]; unit: string; empty?: string; limit?: number }) {
+export function BarList({ items, unit, empty = "Chưa có dữ liệu trong kỳ này", limit = 10, format }: { items: BarItem[]; unit: string; empty?: string; limit?: number; /** For figures that do not add up to a whole: rates, salaries, people counted once per group. */ format?: (n: number) => string }) {
   const shown = items.filter((i) => i.value > 0).sort((a, b) => b.value - a.value);
   const max = Math.max(1, ...shown.map((i) => i.value)), total = shown.reduce((n, i) => n + i.value, 0);
   if (!shown.length) return <p className="grid min-h-24 place-items-center"><NoData>{empty}</NoData></p>;
   return (
     <ol className="space-y-1 text-sm">
       {shown.slice(0, limit).map((i) => (
-        <li key={i.key} title={`${i.label}: ${num(i.value)} ${unit}, ${pct(Math.round((i.value / total) * 1000) / 10)} tổng số${i.note ? ` · ${i.note}` : ""}`} className="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-3 rounded-lg px-1 py-1 hover:bg-slate-50 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_3.5rem]">
+        <li key={i.key} title={`${i.label}: ${format ? format(i.value) : num(i.value)} ${unit}${format ? "" : `, ${pct(Math.round((i.value / total) * 1000) / 10)} tổng số`}${i.note ? ` · ${i.note}` : ""}`} className="grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-x-3 rounded-lg px-1 py-1 hover:bg-slate-50 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.5rem]">
           <span className="min-w-0 break-words font-medium leading-5 text-slate-800">{i.href ? <Link href={i.href} className="hover:underline">{i.label}</Link> : i.label}{i.note && <span className="block text-xs font-normal text-slate-500">{i.note}</span>}</span>
           <span aria-hidden className="order-last col-span-2 h-3 sm:order-none sm:col-span-1 sm:h-4"><span className="block h-full rounded-r bg-[#bd1e46]" style={{ width: `${(i.value / max) * 100}%`, minWidth: 2 }} /></span>
-          <span className="text-right font-bold tabular-nums text-slate-900">{num(i.value)}</span>
+          <span className="text-right font-bold tabular-nums text-slate-900">{format ? format(i.value) : num(i.value)}</span>
         </li>
       ))}
       {shown.length > limit && <li className="px-1 pt-1 text-xs text-slate-500">Và {num(shown.length - limit)} mục khác.</li>}
@@ -243,14 +245,14 @@ export function BarList({ items, unit, empty = "Chưa có dữ liệu trong kỳ
   );
 }
 
-export type Measure<T> = { key: string; label: string; unit: string; value: (row: T) => number };
+export type Measure<T> = { key: string; label: string; unit: string; value: (row: T) => number; format?: (n: number) => string; note?: (row: T) => string | undefined };
 /** Bars with a choice of what to measure. Each measure keeps its own scale instead of sharing one chart. */
 export function RankedChart<T>({ title, hint, rows, measures, item, empty }: { title: string; hint?: ReactNode; rows: T[]; measures: Measure<NoInfer<T>>[]; item: (row: NoInfer<T>) => Omit<BarItem, "value">; empty?: string }) {
   const [key, setKey] = useState(measures[0]!.key);
   const measure = measures.find((m) => m.key === key) ?? measures[0]!;
   return (
     <Card title={title} hint={hint} action={measures.length > 1 && <select aria-label={`Chỉ tiêu của biểu đồ ${title}`} className={`${inputClass} !w-auto !py-1.5 text-xs print:hidden`} value={key} onChange={(e) => setKey(e.target.value)}>{measures.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}</select>}>
-      <BarList items={rows.map((row) => ({ ...item(row), value: measure.value(row) }))} unit={measure.unit} empty={empty} />
+      <BarList items={rows.map((row) => ({ ...item(row), ...(measure.note ? { note: measure.note(row) } : {}), value: measure.value(row) }))} unit={measure.unit} format={measure.format} empty={empty} />
     </Card>
   );
 }

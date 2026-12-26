@@ -64,13 +64,13 @@ const STEPS = [
  * Median days between two steps, by when the later one was reached. Steps that were only filled in from a later one
  * have no time of their own and are left out.
  */
-async function stepTimes(s: Scope) {
+export async function stepTimes<K extends string>(s: Scope, steps: readonly (readonly [step: K, from: string, to: string])[]) {
   const { rows } = await db.execute<{ step: string; days: number; n: number } & Row>(sql`select x.step, round(percentile_cont(0.5) within group (order by extract(epoch from t.reached_at - f.reached_at) / 86400)::numeric, 1)::float8 as days, count(*)::int as n
-    from (values ${sql.join(STEPS.map(([step, from, to]) => sql`(${step}, ${from}, ${to})`), sql`, `)}) as x(step, from_name, to_name)
+    from (values ${sql.join(steps.map(([step, from, to]) => sql`(${step}, ${from}, ${to})`), sql`, `)}) as x(step, from_name, to_name)
     join application_milestones t on t.event_name = x.to_name and not t.inferred join application_milestones f on f.application_id = t.application_id and f.event_name = x.from_name and not f.inferred and f.reached_at <= t.reached_at
     join job_applications a on a.id = t.application_id join job_postings jp on jp.id = a.job_posting_id
     where ${all([between(s.basis === "cohort" ? sql`a.applied_at` : sql`t.reached_at`, s.period), applicationsOf(s)])} group by x.step`);
-  return STEPS.map(([step]) => { const r = rows.find((x) => x.step === step); return { step, median_days: r?.days ?? null, applications: r?.n ?? 0 }; });
+  return steps.map(([step]) => { const r = rows.find((x) => x.step === step); return { step, median_days: r?.days ?? null, applications: r?.n ?? 0 }; });
 }
 
 /** What is waiting right now. Independent of the period. */
@@ -101,7 +101,7 @@ async function workload(s: Scope) {
 /** One request holds everything the role dashboards of a company, a school's postings or the platform draw. */
 export async function dashboard(s: Scope) {
   const before = { ...s, period: previousPeriod(s.period) };
-  const [metrics, previous, sources, months, needs, times, work] = await Promise.all([totals(s), totals(before), sourceTable(s), monthly(s), demand(s), stepTimes(s), workload(s)]);
+  const [metrics, previous, sources, months, needs, times, work] = await Promise.all([totals(s), totals(before), sourceTable(s), monthly(s), demand(s), stepTimes(s, STEPS), workload(s)]);
   const [now, then] = await Promise.all([efficiency(s, metrics), efficiency(before, previous)]);
   return {
     previous_period: { from: before.period.from, to: before.period.to }, metrics, previous, conversion: conversionRates(metrics), previous_conversion: conversionRates(previous), efficiency: now, previous_efficiency: then,
