@@ -1,6 +1,6 @@
 /** Chart forms of the role dashboards. Every one has its numbers in a table too, and no chart has two scales. */
 import { useState, type ReactNode } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { num, pct } from "./data";
 import { BRAND, Card, DataTable, NoData, bucketLabel } from "./parts";
 
@@ -16,10 +16,10 @@ const axisX = { tick: AXIS, tickLine: false, axisLine: { stroke: "#d0d5dd" } } a
 const Legend = ({ items, line }: { items: { label: string; color: string }[]; line?: boolean }) => (
   <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">{items.map((i) => <li key={i.label} className="inline-flex items-center gap-1.5"><span aria-hidden className={line ? "h-0.5 w-4 rounded" : "h-2.5 w-2.5 rounded-sm"} style={{ background: i.color }} />{i.label}</li>)}</ul>
 );
-function ChartCard({ title, hint, table, empty, children }: { title: string; hint?: ReactNode; table: ReactNode; empty: string | false; children: ReactNode }) {
+export function ChartCard({ title, hint, table, empty, control, children }: { title: string; hint?: ReactNode; table: ReactNode; empty: string | false; /** What the chart measures. */ control?: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <Card title={title} hint={hint} action={!empty && <button type="button" className="text-xs font-semibold text-slate-600 underline print:hidden" onClick={() => setOpen(!open)}>{open ? "Xem biểu đồ" : "Xem bảng số"}</button>}>
+    <Card title={title} hint={hint} action={<div className="flex items-center gap-3 print:hidden">{control}{!empty && <button type="button" className="text-xs font-semibold text-slate-600 underline" onClick={() => setOpen(!open)}>{open ? "Xem biểu đồ" : "Xem bảng số"}</button>}</div>}>
       {empty ? <p className="grid min-h-40 place-items-center text-center"><NoData>{empty}</NoData></p> : open ? table : children}
     </Card>
   );
@@ -84,6 +84,42 @@ export function ColumnsAndRate<T extends { month: string }>({ title, hint = "6 t
       <Columns rows={rows} series={series} height="h-32" label={title} sync={title} axis={false} />
       <p className="mb-1 mt-3 text-xs text-slate-700">{rate.label}</p>
       <Curve rows={rows} series={rate} unit="%" height="h-28" sync={title} />
+    </ChartCard>
+  );
+}
+
+/** Up to five groups over the same months, one unit, one scale. */
+export function MonthLines({ title, hint, points, series, control, empty = "Chưa có dữ liệu trong 12 tháng này" }: { title: string; hint?: ReactNode; points: ({ month: string } & Record<string, string | number | null>)[]; series: Series[]; control?: ReactNode; empty?: string }) {
+  const rows: Row[] = points.map((p) => ({ ...p, label: bucketLabel(p.month) }));
+  return (
+    <ChartCard title={title} hint={hint} control={control} empty={!rows.some((r) => series.some((s) => r[s.key])) && empty} table={rowTable(rows, "Tháng", series)}>
+      <Legend line items={series.map((s, i) => ({ label: s.label, color: COLORS[i]! }))} />
+      <div className="h-60" role="img" aria-label={title}><ResponsiveContainer width="100%" height="100%">
+        <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} stroke="#e8eaef" />
+          <XAxis dataKey="label" {...axisX} padding={{ left: 12, right: 12 }} minTickGap={16} /><YAxis {...axisY} allowDecimals={false} tickFormatter={(v: number) => num(v)} />
+          <Tooltip content={({ active, payload, label }) => active && payload?.length ? <Tip title={String(label)} rows={series.map((s) => [s.label, num((payload[0]!.payload as Row)[s.key] as number)])} /> : null} />
+          {series.map((s, i) => <Line key={s.key} dataKey={s.key} stroke={COLORS[i]} strokeWidth={2} dot={{ r: 4, fill: COLORS[i], stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />)}
+        </LineChart>
+      </ResponsiveContainer></div>
+    </ChartCard>
+  );
+}
+
+export type Range = { key: string; label: string; min: number; median: number; max: number; note?: string };
+/** From lowest to highest with the middle marked: a light bar, and a dark mark at the median. */
+export function RangeBars({ title, hint, rows, first, text, limit = 10, empty = "Chưa có dữ liệu trong kỳ này" }: { title: string; hint?: ReactNode; rows: Range[]; first: string; text: (n: number) => string; limit?: number; empty?: string }) {
+  const shown = rows.slice(0, limit), max = Math.max(1, ...shown.map((r) => r.max)), at = (n: number) => `${(n / max) * 100}%`;
+  return (
+    <ChartCard title={title} hint={hint} empty={!rows.length && empty} table={<DataTable rows={rows} rowKey={(r) => r.key} columns={[{ label: first, value: (r) => r.label }, { label: "Thấp nhất", value: (r) => text(r.min) }, { label: "Trung vị", value: (r) => text(r.median) }, { label: "Cao nhất", value: (r) => text(r.max) }]} />}>
+      <ul className="mb-2 flex gap-4 text-xs text-slate-700"><li className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-5 rounded" style={{ background: AGE_COLORS[0] }} />Từ thấp nhất đến cao nhất</li><li className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3.5 w-1.5 rounded" style={{ background: AGE_COLORS[3] }} />Trung vị</li></ul>
+      <ul className="space-y-1.5 text-sm">{shown.map((r) => (
+        <li key={r.key} title={`${r.label}: ${text(r.min)} đến ${text(r.max)}, trung vị ${text(r.median)}`} className="grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-x-3 rounded-lg px-1 py-1 hover:bg-slate-50 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.5rem]">
+          <span className="min-w-0 break-words font-medium leading-5 text-slate-800">{r.label}{r.note && <span className="block text-xs font-normal text-slate-500">{r.note}</span>}</span>
+          <span aria-hidden className="relative order-last col-span-2 h-4 sm:order-none sm:col-span-1"><span className="absolute top-1 h-2 rounded" style={{ left: at(r.min), width: at(Math.max(r.max - r.min, max * 0.005)), background: AGE_COLORS[0] }} /><span className="absolute top-0 h-4 w-1.5 -translate-x-1/2 rounded ring-2 ring-white" style={{ left: at(r.median), background: AGE_COLORS[3] }} /></span>
+          <span className="text-right font-bold tabular-nums text-slate-900">{text(r.median)}</span>
+        </li>))}</ul>
+      {rows.length > limit && <p className="mt-2 text-xs text-slate-500">Và {num(rows.length - limit)} mục khác trong bảng số.</p>}
     </ChartCard>
   );
 }

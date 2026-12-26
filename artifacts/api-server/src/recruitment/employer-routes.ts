@@ -5,7 +5,7 @@ import {
   db, usersTable, companiesTable, companyMembershipsTable, jobPostingsTable, jobPostingSkillsTable, skillsTable,
   jobApplicationsTable, applicationEventsTable, interviewsTable, candidateProfilesTable, candidateSkillsTable,
   candidateExperiencesTable, candidateEducationsTable, profileViewsTable, provincesTable, jobIndustriesTable,
-  companyDepartmentsTable, APPLICATION_STAGES, APPLICATION_STATUSES, BENEFIT_CODES, COMPANY_ROLES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS, JOB_KINDS, JOB_LEVELS, WORK_MODES,
+  companyDepartmentsTable, companyMembershipDepartmentsTable, APPLICATION_STAGES, APPLICATION_STATUSES, BENEFIT_CODES, COMPANY_ROLES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS, JOB_KINDS, JOB_LEVELS, WORK_MODES,
 } from "@workspace/db";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { imageAddress } from "./image-routes";
@@ -598,6 +598,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const { companyId } = parse(companyParam, req.params);
     await requireCompanyRole(userOf(res), companyId);
     res.json(await db.select({
+      departmentIds: sql<number[]>`array(select d.department_id from company_membership_departments d where d.membership_id = ${companyMembershipsTable.id} order by 1)`,
       id: companyMembershipsTable.id, role: companyMembershipsTable.role, status: companyMembershipsTable.status, createdAt: companyMembershipsTable.createdAt,
       fullName: usersTable.fullName, email: usersTable.email, avatarUrl: usersTable.avatarUrl, joined: sql<boolean>`${usersTable.authProviderId} is not null`,
     }).from(companyMembershipsTable).innerJoin(usersTable, eq(usersTable.id, companyMembershipsTable.userId))
@@ -620,6 +621,32 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     res.status(201).json({ id: member.id, role: member.role });
   });
 
+  router.get("/companies/:companyId/departments", async (req, res) => {
+    const { companyId } = parse(companyParam, req.params);
+    await requireCompanyRole(userOf(res), companyId);
+    res.json(await db.select({ id: companyDepartmentsTable.id, name: companyDepartmentsTable.name }).from(companyDepartmentsTable).where(eq(companyDepartmentsTable.companyId, companyId)).orderBy(companyDepartmentsTable.name));
+  });
+
+  /** Limits the reports of a hiring manager to some departments. An empty list lifts the limit. */
+  router.put("/companies/:companyId/members/:id/departments", async (req, res) => {
+    const { companyId } = parse(companyParam, req.params);
+    const { id } = parse(idParam, req.params);
+    await requireCompanyRole(userOf(res), companyId, "ADMIN");
+    const { departmentIds } = parse(z.object({ departmentIds: z.array(z.number().int().positive()).max(100) }), req.body);
+    const wanted = [...new Set(departmentIds)];
+    await db.transaction(async (tx) => {
+      const [member] = await tx.select({ role: companyMembershipsTable.role }).from(companyMembershipsTable)
+        .where(and(eq(companyMembershipsTable.id, id), eq(companyMembershipsTable.companyId, companyId), ne(companyMembershipsTable.status, "revoked"))).for("update");
+      if (!member) throw new HttpError(404, "Không tìm thấy thành viên.");
+      if (member.role !== "HIRING_MANAGER") throw new HttpError(409, "Chỉ giới hạn phòng ban cho vai trò phụ trách chuyên môn.");
+      const own = wanted.length ? await tx.select({ id: companyDepartmentsTable.id }).from(companyDepartmentsTable).where(and(eq(companyDepartmentsTable.companyId, companyId), inArray(companyDepartmentsTable.id, wanted))) : [];
+      if (own.length !== wanted.length) throw new HttpError(404, "Không tìm thấy phòng ban của doanh nghiệp.");
+      await tx.delete(companyMembershipDepartmentsTable).where(eq(companyMembershipDepartmentsTable.membershipId, id));
+      if (wanted.length) await tx.insert(companyMembershipDepartmentsTable).values(wanted.map((departmentId) => ({ membershipId: id, departmentId })));
+    });
+    res.json({ id, departmentIds: wanted });
+  });
+
   router.delete("/companies/:companyId/members/:id", async (req, res) => {
     const { companyId } = parse(companyParam, req.params);
     const { id } = parse(idParam, req.params);
@@ -627,6 +654,8 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const [row] = await db.update(companyMembershipsTable).set({ status: "revoked" })
       .where(and(eq(companyMembershipsTable.id, id), eq(companyMembershipsTable.companyId, companyId), ne(companyMembershipsTable.role, "OWNER"))).returning({ id: companyMembershipsTable.id });
     if (!row) throw new HttpError(404, "Không tìm thấy thành viên hoặc không thể xóa chủ sở hữu.");
+    // Someone invited again later starts without the old limits.
+    await db.delete(companyMembershipDepartmentsTable).where(eq(companyMembershipDepartmentsTable.membershipId, id));
     res.sendStatus(204);
   });
 

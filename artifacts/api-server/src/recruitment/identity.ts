@@ -127,7 +127,7 @@ const ROLE_RANK: Record<string, number> = { VIEWER: 1, HIRING_MANAGER: 2, RECRUI
 
 /** Tenant check: the user must be an active member of this company with at least `minRole`. */
 export async function requireCompanyRole(user: User, companyId: number, minRole: keyof typeof ROLE_RANK = "VIEWER") {
-  const [row] = await db.select({ role: companyMembershipsTable.role, companyStatus: companiesTable.status, companyName: companiesTable.name })
+  const [row] = await db.select({ membershipId: companyMembershipsTable.id, role: companyMembershipsTable.role, companyStatus: companiesTable.status, companyName: companiesTable.name })
     .from(companyMembershipsTable)
     .innerJoin(companiesTable, eq(companiesTable.id, companyMembershipsTable.companyId))
     .where(and(

@@ -9,13 +9,14 @@ import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { Router, type Request, type Response } from "express";
 import { z } from "zod/v4";
 import {
-  COST_CATEGORIES, EVENT_SOURCES, companiesTable, companyDepartmentsTable, companyMembershipsTable, db, jobPostingsTable, recruitmentCostsTable, schoolMembershipsTable, schoolsTable,
+  COST_CATEGORIES, EVENT_SOURCES, JOB_LEVELS, companiesTable, companyDepartmentsTable, companyMembershipDepartmentsTable, companyMembershipsTable, db, jobPostingsTable, recruitmentCostsTable, schoolMembershipsTable, schoolsTable,
 } from "@workspace/db";
 import { conversionRates, funnelSteps, lastMonths, bucketsOf, emptyCounts, periodOf, previousPeriod, ratio, vietnamToday } from "./analytics-kpi";
 import {
-  breakdown, candidateKpis, companyBenchmark, companyKpis, companyTable, countMetrics, currentState, efficiency, eventLog, growth, jobKpis, jobTable, series, sourceTable, totals, trackingInfo, withdrawals, type Scope,
+  DIMENSIONS, breakdown, candidateKpis, companyBenchmark, companyKpis, companyTable, countMetrics, currentState, efficiency, eventLog, growth, jobKpis, jobTable, series, sourceTable, totals, trackingInfo, withdrawals, type Dimension, type Scope,
 } from "./analytics-queries";
 import { accounts, dashboard, operations } from "./analytics-dashboard";
+import { companyActivity, crossReport, dimensionReport, dimensionTrend, performance } from "./analytics-dimensions";
 import { HttpError, idParam, parse, plainText } from "./http";
 import { requireSchoolAccess } from "./access";
 import { ADMISSION_ROLES } from "./admissions-routes";
@@ -29,22 +30,31 @@ const filters = z.object({
   from: z.iso.date().optional(), to: z.iso.date().optional(), job_id: z.uuid().optional(), department_id: z.coerce.number().int().positive().optional(),
   source: z.enum(EVENT_SOURCES).optional(), kind: z.enum(["job", "internship"]).optional(), basis: z.enum(["period", "cohort"]).default("period"),
 });
+/** What the postings are about. Anyone may narrow their own postings with these. */
+const dimensionFilters = z.object({
+  job_industry_id: z.coerce.number().int().positive().optional(), function_id: z.coerce.number().int().positive().optional(), level: z.enum(JOB_LEVELS).optional(),
+  job_province_id: z.coerce.number().int().positive().max(32_767).optional(), region: z.string().regex(/^[a-z-]{1,40}$/).optional(),
+});
+const only = (query: unknown, shape: z.ZodObject) => Object.fromEntries(Object.entries(query as Record<string, unknown>).filter(([key]) => key in shape.shape));
 /** Defaults to the current month so far. */
-type Owner = { companyId: number } | { schoolId: number };
+type Owner = { companyId: number; departmentIds?: number[] } | { schoolId: number };
 function scopeOf(query: unknown, owner?: Owner): Scope {
-  const f = parse(filters, query);
+  const f = parse(filters, query), d = parse(dimensionFilters, only(query, dimensionFilters));
   const to = f.to ?? vietnamToday();
   const from = f.from ?? `${to.slice(0, 7)}-01`;
   if (from > to) throw new HttpError(400, "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
   const period = periodOf(from, to);
   if (period.end.getTime() - period.start.getTime() > MAX_DAYS * 86_400_000) throw new HttpError(400, "Khoảng thời gian tối đa là 3 năm.");
-  return { period, ...owner, jobId: f.job_id, departmentId: f.department_id, source: f.source, kind: f.kind, basis: f.basis };
+  return {
+    period, ...owner, jobId: f.job_id, departmentId: f.department_id, source: f.source, kind: f.kind, basis: f.basis,
+    jobIndustryId: d.job_industry_id, functionId: d.function_id, level: d.level, jobProvinceId: d.job_province_id, region: d.region,
+  };
 }
 /** Platform reports can also be narrowed to a group of companies and schools. */
-const groupFilters = z.object({ owner: z.enum(["company", "school"]).optional(), industry_id: z.coerce.number().int().positive().optional(), province_id: z.coerce.number().int().positive().max(32_767).optional() });
+const groupFilters = z.object({ company: z.coerce.number().int().positive().optional(), owner: z.enum(["company", "school"]).optional(), industry_id: z.coerce.number().int().positive().optional(), province_id: z.coerce.number().int().positive().max(32_767).optional() });
 function platformScope(query: unknown): Scope {
   const g = parse(groupFilters, query);
-  return { ...scopeOf(query), owner: g.owner, industryId: g.industry_id, provinceId: g.province_id };
+  return { ...scopeOf(query), companyId: g.company, owner: g.owner, industryId: g.industry_id, provinceId: g.province_id };
 }
 const span = (s: Scope) => ({ from: s.period.from, to: s.period.to });
 const head = async (s: Scope) => ({ ...(s.companyId ? { company_id: s.companyId } : {}), ...(s.schoolId ? { school_id: s.schoolId } : {}), period: span(s), basis: s.basis, tracking: await trackingInfo(s.period) });
@@ -70,7 +80,23 @@ async function conversionOf(s: Scope) {
 }
 
 type Resolve<T> = (req: Request, res: Response) => Promise<T>;
-type CompanyAccess = { companyId: number; canEdit: boolean };
+/** `departmentIds`: set when the reader is limited to some departments. */
+type CompanyAccess = { companyId: number; canEdit: boolean; departmentIds?: number[] };
+const pairOf = (dimensions: readonly Dimension[]) => { const one = z.enum(dimensions as [Dimension, ...Dimension[]]); return z.object({ row: one, column: one }).refine((x) => x.row !== x.column, "Hãy chọn hai chiều khác nhau."); };
+/** One dimension, its last twelve months for the largest groups, or two dimensions at once. */
+function dimensionRoutes(report: (path: string, build: (s: Scope, req: Request) => Promise<unknown>) => void, dimensions: readonly Dimension[]) {
+  report("/cross", async (s, req) => {
+    const { row, column } = parse(pairOf(dimensions), { row: req.query["row"], column: req.query["column"] });
+    return { ...(await head(s)), ...(await crossReport(s, row, column)) };
+  });
+  report("/dimensions/:by", async (s, req) => {
+    const { by } = parse(z.object({ by: z.enum(dimensions as [Dimension, ...Dimension[]]) }), { by: req.params["by"] });
+    const before = previousPeriod(s.period);
+    const [info, found] = await Promise.all([head(s), dimensionReport(s, by)]);
+    const top = [...found.items].filter((i) => i.key).sort((a, b) => b.new_openings - a.new_openings || b.new_jobs - a.new_jobs || b.openings - a.openings).slice(0, 5).map((i) => i.key!);
+    return { ...info, previous_period: { from: before.from, to: before.to }, ...found, trend: { keys: top, months: await dimensionTrend(s, by, top) } };
+  });
+}
 const costBody = z.object({
   job_id: z.uuid().nullable().optional(), category: z.enum(COST_CATEGORIES), amount: z.number().int().min(1).max(100_000_000_000),
   spent_on: z.iso.date(), note: z.string().trim().max(300).transform(plainText).nullable().optional(),
@@ -84,8 +110,8 @@ function postingReports(resolve: Resolve<Owner>): Router {
     const scope = scopeOf(req.query, owner);
     if (scope.jobId) {
       const own = "companyId" in owner ? eq(jobPostingsTable.companyId, owner.companyId) : eq(jobPostingsTable.schoolId, owner.schoolId);
-      const [posting] = await db.select({ id: jobPostingsTable.id }).from(jobPostingsTable).where(and(eq(jobPostingsTable.publicId, scope.jobId), own));
-      if (!posting) throw new HttpError(404, "Không tìm thấy tin tuyển dụng của đơn vị.");
+      const [posting] = await db.select({ departmentId: jobPostingsTable.departmentId }).from(jobPostingsTable).where(and(eq(jobPostingsTable.publicId, scope.jobId), own));
+      if (!posting || (scope.departmentIds && !scope.departmentIds.includes(posting.departmentId ?? 0))) throw new HttpError(404, "Không tìm thấy tin tuyển dụng của đơn vị.");
     }
     res.setHeader("Cache-Control", "private, no-store");
     res.json(await build(scope, req));
@@ -104,6 +130,9 @@ function postingReports(resolve: Resolve<Owner>): Router {
     const [info, counts, left] = await Promise.all([head(s), totals(s), withdrawals(s)]);
     return { ...info, efficiency: await efficiency(s, counts), withdrawals: left };
   });
+  report("/performance", async (s) => ({ ...(await head(s)), ...(await performance(s)) }));
+  // Nothing to compare between companies here: every figure is of this owner's own postings.
+  dimensionRoutes(report, DIMENSIONS.filter((d) => d !== "company"));
   report("/events", async (s, req) => {
     const q = parse(z.object({ event_name: z.string().max(40).optional(), page: z.coerce.number().int().min(1).max(1000).default(1) }), req.query);
     return { ...(await head(s)), ...(await eventLog(s, { eventName: q.event_name, page: q.page })) };
@@ -115,27 +144,38 @@ function postingReports(resolve: Resolve<Owner>): Router {
 const postingChoices = (own: SQL) => db.select({ job_id: jobPostingsTable.publicId, title: jobPostingsTable.title }).from(jobPostingsTable)
   .where(and(own, sql`${jobPostingsTable.publishedAt} is not null`)).orderBy(desc(jobPostingsTable.publishedAt)).limit(300);
 
+/** The catalogue behind the filters on industry, position and location. Kept in the database, so a changed province needs no release. */
+async function dimensionChoices() {
+  const [industries, functions, provinces] = await Promise.all([
+    db.execute(sql`select id, label as name from job_industries where active order by sort_order, label`),
+    db.execute(sql`select f.id, f.label as name, f.parent_id from job_functions f left join job_functions g on g.id = f.parent_id where f.active order by coalesce(g.sort_order, f.sort_order), coalesce(f.parent_id, f.id), f.parent_id nulls first, f.sort_order, f.label`),
+    db.execute(sql`select id, name, region from provinces order by name`),
+  ]);
+  return { industries: industries.rows, functions: functions.rows, provinces: provinces.rows };
+}
+
 /** Everything a company sees: reports on its postings, choices for the filters, and the costs it records. */
 function companyReports(resolve: Resolve<CompanyAccess>): Router {
   const router = Router({ mergeParams: true });
-  router.use(postingReports(async (req, res) => ({ companyId: (await resolve(req, res)).companyId })));
+  router.use(postingReports(async (req, res) => { const { companyId, departmentIds } = await resolve(req, res); return { companyId, departmentIds }; }));
 
   /** Choices for the filter row. */
   router.get("/filters", async (req, res) => {
-    const { companyId, canEdit } = await resolve(req, res);
+    const { companyId, canEdit, departmentIds } = await resolve(req, res);
     const [[company], departments, jobs] = await Promise.all([
       db.select({ id: companiesTable.id, name: companiesTable.name }).from(companiesTable).where(eq(companiesTable.id, companyId)),
-      db.select({ id: companyDepartmentsTable.id, name: companyDepartmentsTable.name }).from(companyDepartmentsTable).where(eq(companyDepartmentsTable.companyId, companyId)).orderBy(companyDepartmentsTable.name),
-      postingChoices(eq(jobPostingsTable.companyId, companyId)),
+      db.select({ id: companyDepartmentsTable.id, name: companyDepartmentsTable.name }).from(companyDepartmentsTable).where(and(eq(companyDepartmentsTable.companyId, companyId), departmentIds ? inArray(companyDepartmentsTable.id, departmentIds) : undefined)).orderBy(companyDepartmentsTable.name),
+      postingChoices(and(eq(jobPostingsTable.companyId, companyId), departmentIds ? inArray(jobPostingsTable.departmentId, departmentIds) : undefined)!),
     ]);
     if (!company) throw new HttpError(404, "Không tìm thấy doanh nghiệp.");
-    res.json({ company, departments, jobs, sources: EVENT_SOURCES, can_edit: canEdit });
+    res.json({ company, departments, jobs, sources: EVENT_SOURCES, can_edit: canEdit, limited: !!departmentIds, ...(await dimensionChoices()) });
   });
 
   // ── Chi phí tuyển dụng do doanh nghiệp tự nhập ──
   const cost = recruitmentCostsTable;
   router.get("/costs", async (req, res) => {
-    const { companyId } = await resolve(req, res);
+    const { companyId, departmentIds } = await resolve(req, res);
+    if (departmentIds) throw new HttpError(403, "Chi phí tuyển dụng là số của cả doanh nghiệp, bạn đang được phân quyền theo phòng ban.");
     const { period } = scopeOf(req.query, { companyId });
     res.json({ items: await db.select({
       id: cost.id, category: cost.category, amount: cost.amount, spent_on: cost.spentOn, note: cost.note, job_id: jobPostingsTable.publicId, job_title: jobPostingsTable.title,
@@ -182,7 +222,9 @@ export function companyAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Rou
       companyId = first.id;
     }
     const membership = await requireCompanyRole(user, companyId);
-    return { companyId, canEdit: ["OWNER", "ADMIN", "RECRUITER"].includes(membership.role) };
+    // Read from the membership on every request; nothing the browser sends can widen it.
+    const limits = membership.role === "HIRING_MANAGER" ? await db.select({ id: companyMembershipDepartmentsTable.departmentId }).from(companyMembershipDepartmentsTable).where(eq(companyMembershipDepartmentsTable.membershipId, membership.membershipId)) : [];
+    return { companyId, departmentIds: limits.length ? limits.map((d) => d.id) : undefined, canEdit: ["OWNER", "ADMIN", "RECRUITER"].includes(membership.role) };
   }));
   return router;
 }
@@ -272,10 +314,7 @@ export function adminAnalyticsRoutes(): Router {
 
   /** Choices for the filter row. */
   router.get("/filters", async (_req, res) => {
-    const [industries, provinces] = await Promise.all([
-      db.execute(sql`select id, label as name from job_industries where active order by sort_order, label`), db.execute(sql`select id, name from provinces order by name`),
-    ]);
-    res.json({ industries: industries.rows, provinces: provinces.rows });
+    res.json(await dimensionChoices());
   });
   /** Quick search for one company or school to open its report. */
   router.get("/partners", async (req, res) => {
@@ -293,6 +332,17 @@ export function adminAnalyticsRoutes(): Router {
     const s = platformScope(req.query);
     const { by } = parse(z.object({ by: z.enum(["industry", "province", "kind"]) }), req.query);
     res.json({ ...(await head(s)), by, items: await breakdown(s, by) });
+  });
+
+  // ── Theo chiều: ngành, vị trí, địa điểm, doanh nghiệp ──
+  dimensionRoutes((path, build) => router.get(path, async (req, res) => { res.json(await build(platformScope(req.query), req)); }), DIMENSIONS);
+  router.get("/performance", async (req, res) => {
+    const s = platformScope(req.query);
+    res.json({ ...(await head(s)), ...(await performance(s)) });
+  });
+  router.get("/company-activity", async (req, res) => {
+    const s = platformScope(req.query);
+    res.json({ period: span(s), previous_period: span({ ...s, period: previousPeriod(s.period) }), ...(await companyActivity(s)) });
   });
 
   // ── Bảng điều khiển theo vai trò ──

@@ -1,11 +1,12 @@
 /**
  * Thống kê tuyển dụng: sự kiện hành vi, mốc tuyển dụng, tổng theo ngày, phòng ban và chi phí.
- * The physical DDL, triggers and the `recruitment_event_log` view live in `lib/db/drizzle/0032_recruitment_analytics.sql`.
+ * The physical DDL, triggers and the `recruitment_event_log` view live in `lib/db/drizzle/0032_recruitment_analytics.sql`,
+ * the view `recruitment_job_dimensions` in `0034_analytics_dimensions.sql`.
  */
 import { sql } from "drizzle-orm";
 import { bigint, bigserial, boolean, check, date, index, integer, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { companiesTable } from "./companies";
-import { jobApplicationsTable, jobPostingsTable, usersTable } from "./recruitment";
+import { companyMembershipsTable, jobApplicationsTable, jobPostingsTable, usersTable } from "./recruitment";
 import { schoolsTable } from "./schools";
 
 export const BEHAVIOUR_EVENTS = ["job_impression", "job_view", "job_click", "job_save", "job_share", "apply_click"] as const;
@@ -82,6 +83,12 @@ export const companyDepartmentsTable = pgTable("company_departments", {
   name: text("name").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("company_departments_name").on(t.companyId, sql`lower(${t.name})`)]);
+
+/** Departments a hiring manager is limited to in the reports (0034). No rows: the whole company. */
+export const companyMembershipDepartmentsTable = pgTable("company_membership_departments", {
+  membershipId: bigint("membership_id", { mode: "number" }).notNull().references(() => companyMembershipsTable.id, { onDelete: "cascade" }),
+  departmentId: integer("department_id").notNull().references(() => companyDepartmentsTable.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.membershipId, t.departmentId] })]);
 
 export const recruitmentCostsTable = pgTable("recruitment_costs", {
   id: bigserial("id", { mode: "number" }).primaryKey(),

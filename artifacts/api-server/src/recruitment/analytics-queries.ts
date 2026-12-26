@@ -19,19 +19,45 @@ export type Scope = {
   industryId?: number;
   provinceId?: number;
   kind?: "job" | "internship";
+  /** What the posting itself is about, from recruitment_job_dimensions. A function also covers its child functions. */
+  jobIndustryId?: number;
+  functionId?: number;
+  level?: string;
+  jobProvinceId?: number;
+  region?: string;
+  /** The departments the reader is limited to. */
+  departmentIds?: number[];
   /** Leaves one company out, to compare it with the others. */
   exceptCompanyId?: number;
   source?: string;
   /** "period": what happened in the period. "cohort": how far the applications sent in the period have got since. */
   basis: "period" | "cohort";
 };
-export type GroupBy = "none" | "job" | "company" | "source" | "industry" | "province" | "kind" | "day" | "month";
+export const DIMENSIONS = ["job_industry", "function_group", "function", "level", "job_province", "region", "company"] as const;
+export type Dimension = (typeof DIMENSIONS)[number];
+type Group = "none" | "job" | "company" | "source" | "industry" | "province" | "kind" | "day" | "month" | Dimension;
+/** Two groups give one figure per pair, under the key `pairKey(first, second)`. */
+export type GroupBy = Group | readonly [Group, Group];
+export const pairKey = (first: unknown, second: unknown) => `${first ?? ""}|${second ?? ""}`;
 export const TZ = sql.raw(`'Asia/Ho_Chi_Minh'`);
 export const all = (parts: (SQL | undefined)[]) => sql.join(parts.filter((p): p is SQL => !!p), sql` and `);
 export const between = (column: SQL, p: Period) => sql`${column} >= ${p.start.toISOString()}::timestamptz and ${column} < ${p.end.toISOString()}::timestamptz`;
 
 const ownerIndustry = sql`(select oc.industry_id from companies oc where oc.id = jp.company_id)`;
 const ownerProvince = sql`coalesce((select oc.province_id from companies oc where oc.id = jp.company_id), (select cc_province_id(os.province) from schools os where os.id = jp.school_id))`;
+/** Columns of recruitment_job_dimensions, alias `jd`. */
+export const DIMENSION_COLUMN: Record<Exclude<Dimension, "company">, SQL> = {
+  job_industry: sql`jd.industry_id::text`, function_group: sql`jd.function_group_id::text`, function: sql`jd.function_id::text`, level: sql`jd.level`, job_province: sql`jd.province_id::text`, region: sql`jd.region`,
+};
+/** `jp`, with the dimensions of each posting beside it when the grouping needs them. */
+export const jobsBy = (by: GroupBy) => ([by].flat().some((g) => g in DIMENSION_COLUMN) ? sql`(job_postings jp join recruitment_job_dimensions jd on jd.job_id = jp.id)` : sql`job_postings jp`);
+const byDimension = (s: Partial<Scope>) => {
+  const picked = [
+    s.jobIndustryId ? sql`x.industry_id = ${s.jobIndustryId}` : undefined, s.functionId ? sql`${s.functionId} in (x.function_id, x.function_group_id)` : undefined, s.level ? sql`x.level = ${s.level}` : undefined,
+    s.jobProvinceId ? sql`x.province_id = ${s.jobProvinceId}` : undefined, s.region ? sql`x.region = ${s.region}` : undefined,
+  ];
+  return picked.some(Boolean) ? sql`jp.id in (select x.job_id from recruitment_job_dimensions x where ${all(picked)})` : undefined;
+};
 /** Postings a scope covers, alias `jp`. Sample companies never count towards real figures. */
 export const postings = (s: Omit<Scope, "period" | "basis">) => all([
   sql`not exists (select 1 from companies sc where sc.id = jp.company_id and sc.is_sample)`,
@@ -44,11 +70,13 @@ export const postings = (s: Omit<Scope, "period" | "basis">) => all([
   s.provinceId ? sql`${ownerProvince} = ${s.provinceId}` : undefined,
   s.kind ? sql`jp.kind = ${s.kind}` : undefined,
   s.exceptCompanyId ? sql`jp.company_id is distinct from ${s.exceptCompanyId}` : undefined,
+  s.departmentIds ? sql`jp.department_id = any(${sql.param(s.departmentIds)}::int[])` : undefined,
+  byDimension(s),
 ]);
 
 const realCompany = sql`not c.is_sample`;
 /** Companies a scope covers, alias `c`. */
-export const companyIs = (s: Partial<Scope>) => all([realCompany, s.industryId ? sql`c.industry_id = ${s.industryId}` : undefined, s.provinceId ? sql`c.province_id = ${s.provinceId}` : undefined]);
+export const companyIs = (s: Partial<Scope>) => all([realCompany, s.companyId ? sql`c.id = ${s.companyId}` : undefined, s.industryId ? sql`c.industry_id = ${s.industryId}` : undefined, s.provinceId ? sql`c.province_id = ${s.provinceId}` : undefined]);
 
 const MILESTONE_KEY: Record<string, CountKey> = {
   application_submitted: "total_applications", application_validated: "valid_applications", application_rejected: "rejected_applications",
@@ -60,28 +88,32 @@ const MILESTONE_KEY: Record<string, CountKey> = {
 };
 
 export async function countMetrics(s: Scope, by: GroupBy = "none"): Promise<Map<string, Counts>> {
-  const key = (time: SQL, source: SQL) => ({
-    none: sql`''`, job: sql`jp.public_id::text`, company: sql`jp.company_id::text`, source, industry: sql`${ownerIndustry}::text`, province: sql`${ownerProvince}::text`, kind: sql`jp.kind`,
+  const part = (group: Group, time: SQL, source: SQL) => ({
+    ...DIMENSION_COLUMN, none: sql`''`, job: sql`jp.public_id::text`, company: sql`jp.company_id::text`, source, industry: sql`${ownerIndustry}::text`, province: sql`${ownerProvince}::text`, kind: sql`jp.kind`,
     day: sql`to_char(${time} at time zone ${TZ}, 'YYYY-MM-DD')`, month: sql`to_char(${time} at time zone ${TZ}, 'YYYY-MM')`,
-  })[by];
-  const dailyKey = by === "day" ? sql`d.day::text` : by === "month" ? sql`to_char(d.day, 'YYYY-MM')` : key(sql`now()`, sql`d.source`);
+  })[group];
+  const key = (time: SQL, source: SQL, dayColumn?: SQL) => {
+    const one = (g: Group) => (dayColumn && g === "day" ? sql`${dayColumn}::text` : dayColumn && g === "month" ? sql`to_char(${dayColumn}, 'YYYY-MM')` : part(g, time, source));
+    return typeof by === "string" ? one(by) : sql`coalesce(${one(by[0])}, '') || '|' || coalesce(${one(by[1])}, '')`;
+  };
+  const jobs = jobsBy(by);
   const scope = postings(s);
   const appliedIn = between(sql`a.applied_at`, s.period);
   const channel = s.source ? sql`a.channel = ${s.source}` : undefined;
   const reached = s.basis === "cohort" ? sql`a.applied_at` : sql`m.reached_at`;
   const [behaviour, viewers, milestones, applicants] = await Promise.all([
-    db.execute<Row>(sql`select ${dailyKey} as key, sum(impressions)::int as impressions, sum(views)::int as total_views, sum(clicks)::int as clicks,
+    db.execute<Row>(sql`select ${key(sql`now()`, sql`d.source`, sql`d.day`)} as key, sum(impressions)::int as impressions, sum(views)::int as total_views, sum(clicks)::int as clicks,
         sum(saves)::int as saved_count, sum(shares)::int as shared_count, sum(apply_clicks)::int as apply_clicks
-      from analytics_daily d join job_postings jp on jp.id = d.job_id
+      from analytics_daily d join ${jobs} on jp.id = d.job_id
       where ${all([sql`d.day between ${s.period.from}::date and ${s.period.to}::date`, scope, s.source ? sql`d.source = ${s.source}` : undefined])} group by 1`),
     db.execute<Row>(sql`select ${key(sql`e.created_at`, sql`e.source`)} as key, count(distinct e.viewer_key)::int as unique_viewers
-      from recruitment_events e join job_postings jp on jp.id = e.job_id
+      from recruitment_events e join ${jobs} on jp.id = e.job_id
       where ${all([sql`e.event_name = 'job_view'`, between(sql`e.created_at`, s.period), s.companyId ? sql`e.company_id = ${s.companyId}` : undefined, scope, s.source ? sql`e.source = ${s.source}` : undefined])} group by 1`),
     db.execute<Row>(sql`select ${key(reached, sql`a.channel`)} as key, m.event_name, count(*)::int as n
-      from application_milestones m join job_applications a on a.id = m.application_id join job_postings jp on jp.id = a.job_posting_id
+      from application_milestones m join job_applications a on a.id = m.application_id join ${jobs} on jp.id = a.job_posting_id
       where ${all([between(reached, s.period), scope, channel])} group by 1, 2`),
     db.execute<Row>(sql`select ${key(sql`a.applied_at`, sql`a.channel`)} as key, count(distinct a.profile_id)::int as unique_applicants
-      from job_applications a join job_postings jp on jp.id = a.job_posting_id where ${all([appliedIn, scope, channel])} group by 1`),
+      from job_applications a join ${jobs} on jp.id = a.job_posting_id where ${all([appliedIn, scope, channel])} group by 1`),
   ]);
   const out = new Map<string, Counts>();
   const at = (k: unknown) => {
@@ -188,8 +220,8 @@ export async function efficiency(s: Scope, c: Counts) {
         coalesce(sum((select count(*) from application_milestones m join job_applications a on a.id = m.application_id
           where a.job_posting_id = jp.id and m.event_name = 'candidate_hired' and m.reached_at < ${s.period.end.toISOString()}::timestamptz)) filter (where jp.headcount > 0), 0)::int as hired
       from job_postings jp where ${all([shownIn(s.period), scope])}`),
-    // Costs are not recorded per source or per department, so they cannot be split that way; schools do not record any.
-    s.source || s.departmentId || s.schoolId || s.kind || s.owner === "school" ? null : db.execute<Row>(sql`select sum(rc.amount_vnd)::float8 as total from recruitment_costs rc left join job_postings jp on jp.id = rc.job_posting_id
+    // Costs are not recorded per source, department or dimension, so they cannot be split that way; schools do not record any.
+    s.source || s.departmentId || s.departmentIds || byDimension(s) || s.schoolId || s.kind || s.owner === "school" ? null : db.execute<Row>(sql`select sum(rc.amount_vnd)::float8 as total from recruitment_costs rc left join job_postings jp on jp.id = rc.job_posting_id
       where ${all([sql`rc.spent_on between ${s.period.from}::date and ${s.period.to}::date`, s.companyId ? sql`rc.company_id = ${s.companyId}` : undefined, s.exceptCompanyId ? sql`rc.company_id <> ${s.exceptCompanyId}` : undefined,
         sql`exists (select 1 from companies c where ${all([sql`c.id = rc.company_id`, companyIs(s)])})`, s.jobId ? sql`jp.public_id = ${s.jobId}::uuid` : undefined])}`),
   ]);
@@ -228,7 +260,7 @@ export async function eventLog(s: Scope, q: { eventName?: string; page: number }
 
 // ── Toàn hệ thống ───────────────────────────────────────────────────────────
 /** A company somebody signed up for, as opposed to one the crawler or an import added to the directory. */
-const registered = sql`exists (select 1 from company_memberships m where m.company_id = c.id and m.status = 'active')`;
+export const registered = sql`exists (select 1 from company_memberships m where m.company_id = c.id and m.status = 'active')`;
 
 export async function companyKpis(p: Period, s: Partial<Scope> = {}) {
   const did = sql`(exists (select 1 from job_postings jp join posting_status_history h on h.job_posting_id = jp.id where jp.company_id = c.id and ${between(sql`h.changed_at`, p)})
@@ -289,7 +321,7 @@ export async function breakdown(s: Scope, by: "industry" | "province" | "kind") 
 export async function growth(s: Scope) {
   const unit = daysIn(s.period) > 92 ? "month" as const : "day" as const;
   const bucket = (column: SQL) => sql`to_char(${column} at time zone ${TZ}, ${sql.raw(unit === "day" ? `'YYYY-MM-DD'` : `'YYYY-MM'`)})`;
-  const filtered = !!(s.owner || s.industryId || s.provinceId || s.kind);
+  const filtered = !!(s.owner || s.industryId || s.provinceId || s.kind || s.companyId || byDimension(s));
   const [companies, candidates, jobs] = await Promise.all([
     db.execute<{ key: string; n: number } & Row>(sql`select ${bucket(sql`c.created_at`)} as key, count(*)::int as n from companies c where ${all([companyIs(s), between(sql`c.created_at`, s.period)])} group by 1`),
     filtered ? null : db.execute<{ key: string; n: number } & Row>(sql`select ${bucket(sql`cp.created_at`)} as key, count(*)::int as n from candidate_profiles cp join users u on u.id = cp.user_id

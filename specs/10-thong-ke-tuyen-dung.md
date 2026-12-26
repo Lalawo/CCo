@@ -54,3 +54,26 @@ Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp,
 | ANA-18 | Sự kiện của trường | Số đăng ký và mức lấp đầy; người đến dự là `null` vì chưa có điểm danh | Đạt | T1 |
 | ANA-19 | Cán bộ tuyển sinh | Chỉ xem được phần Tuyển sinh | Đạt | T1 |
 | ANA-29 | Bảng điều khiển theo vai trò của trường | Ban giám hiệu, Thực tập và quan hệ doanh nghiệp, Tuyển sinh; cán bộ tuyển sinh chỉ có góc nhìn Tuyển sinh | Đạt | T1; trình duyệt với phiên giả lập |
+
+## Phần E: năm chiều và hiệu quả tuyển dụng
+
+Năm chiều là hệ thống, doanh nghiệp, ngành, vị trí, địa điểm. Hiệu quả tuyển dụng là lớp chỉ số chạy xuyên qua các chiều, không phải chiều thứ sáu.
+
+- Kho phân tích: view `recruitment_job_dimensions` (migration 0034) quyết định ngành, vị trí, địa điểm của từng tin, một dòng mỗi tin. Các bảng sự kiện, mốc hồ sơ và `analytics_daily` ở mức từng tin mỗi ngày, mịn hơn bảng tổng hợp theo ngành, vị trí, địa điểm, nên không lưu thêm bảng tổng hợp thứ hai phải giữ cho khớp. Mọi chiều đều đếm bằng `countMetrics`.
+- Tin thiếu ngành lấy ngành của doanh nghiệp; thiếu vị trí lấy vị trí mặc định của ngành; còn thiếu nữa thì vào nhóm "Chưa phân loại". Mỗi báo cáo ghi rõ bao nhiêu tin có đủ thông tin.
+- Nhu cầu là số lượng cần tuyển ghi trên tin. Tăng trưởng nhu cầu so số cần tuyển của tin mới đăng trong kỳ với kỳ trước; kỳ trước bằng 0 thì không có phần trăm.
+- Lương của một tin là điểm giữa khoảng lương ghi trên tin, đồng mỗi tháng. Tin thỏa thuận không tính. Xếp hạng lương cần ít nhất 3 tin.
+- Cảnh báo chỉ xét nhóm đủ lớn, ngưỡng nằm ở `SIGNAL_RULES`.
+
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- | --- |
+| ANA-30 | Báo cáo theo ngành, nhóm vị trí, vị trí, cấp bậc, tỉnh thành, vùng, doanh nghiệp | Tổng số tin, chỗ cần tuyển, hồ sơ, người được tuyển của các nhóm bằng tổng; người được đếm một lần trong mỗi nhóm; có lương, thời gian tuyển, tăng trưởng, xu hướng 12 tháng | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-31 | Lọc kết hợp và phân tích hai chiều | Lọc ngành, vị trí, cấp bậc, địa điểm, doanh nghiệp, thời gian cùng lúc; ô của bảng chéo bằng số khi lọc | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-32 | So sánh hai nhóm | Cùng kỳ, cùng bộ lọc | Đạt | Trình duyệt với phiên giả lập |
+| ANA-33 | Điểm cần chú ý | Nhiều người xem ít ứng tuyển, nhiều hồ sơ ít tuyển, tuyển lâu, thiếu ứng viên, nhu cầu tăng nhanh hơn ứng viên | Đạt | T1 cho thiếu ứng viên và nhu cầu tăng nhanh |
+| ANA-34 | Hiệu quả tuyển dụng | Tỷ lệ giữa hai bước liền nhau, thời gian từ lúc nộp hồ sơ, offer chờ trả lời, đang thử việc, vắng phỏng vấn | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-35 | Doanh nghiệp ngừng tuyển 30, 60, 90 ngày; nhu cầu tăng giảm | Mỗi doanh nghiệp ở đúng một nhóm | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-36 | Doanh nghiệp xem tin của mình theo chiều | Không thấy số của doanh nghiệp khác cùng ngành, vị trí hoặc địa điểm | Đạt | T1 |
+| ANA-37 | Quản lý tuyển dụng xem thống kê theo phòng ban được phân quyền | Chủ sở hữu hoặc quản trị viên chọn phòng ban ở trang Nhóm; máy chủ giới hạn mọi báo cáo và ẩn chi phí chung. Chưa áp dụng cho trang Hồ sơ ứng tuyển, xem GAP-30 | Một phần | T1; trình duyệt với phiên giả lập |
+| ANA-38 | Báo cáo và xuất tệp | Excel, CSV theo từng bảng; báo cáo tổng hợp in hoặc lưu PDF | Đạt | Tải tệp và tạo PDF trên trình duyệt |
+| ANA-39 | Bản đồ địa lý, phường xã và lịch sử đổi địa giới; tin tuyển nhiều vị trí | | Chưa có | GAP-30. Hiện có ô mật độ theo vùng và tỉnh, danh mục tỉnh lưu trong cơ sở dữ liệu |

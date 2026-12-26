@@ -232,7 +232,7 @@ export type ApplicantInternshipContext = {
   studentMajor: string | null; academicYearNo: number | null; gpa: string | null; provinces: string[];
 };
 export type TalentCandidate = { profileId: number; fullName: string; avatarUrl: string | null; headline: string | null; yearsExperience: number; currentLevel: Level | null; provinceName: string | null; jobSeekingStatus: string; updatedAt: string; appliedToCompany: boolean; skills: string[] };
-export type Member = { id: number; role: string; status: string; createdAt: string; fullName: string; email: string; avatarUrl: string | null; joined: boolean };
+export type Member = { id: number; role: string; status: string; createdAt: string; fullName: string; email: string; avatarUrl: string | null; joined: boolean; /** Reports are limited to these departments; empty means the whole company. */ departmentIds: number[] };
 export type ReviewList = { summary: { count: number; average: number | null; recommendPercent: number | null }; items: { id: number; employmentStatus: string; jobTitle: string | null; ratingOverall: number; pros: string; cons: string; recommend: boolean | null; createdAt: string }[] };
 
 // ── Session ──────────────────────────────────────────────────────────────────
@@ -340,6 +340,8 @@ export const useRecommendedCandidates = (publicId: string | null) =>
   useAuthed<{ posting: { publicId: string; title: string }; items: RecommendedCandidate[] }>(["employer", "recommended-candidates", publicId], `/employer/job-postings/${publicId}/recommended-candidates`, !!publicId);
 export const useMembers = (companyId: number) => useAuthed<Member[]>(["employer", "members", companyId], `/employer/companies/${companyId}/members`, companyId > 0);
 
+export const useDepartments = (companyId: number) => useAuthed<{ id: number; name: string }[]>(["employer", "departments", companyId], `/employer/companies/${companyId}/departments`, companyId > 0);
+
 export function useEmployerActions(companyId: number, owner: OwnerRef = { type: "company", id: companyId }) {
   const invalidate = useInvalidate();
   const m = <V, R = unknown>(fn: (v: V) => Promise<R>, ...keys: string[]) => useMutation({ mutationFn: fn, onSuccess: () => invalidate(...keys) });
@@ -354,6 +356,7 @@ export function useEmployerActions(companyId: number, owner: OwnerRef = { type: 
     addNote: m((v: { publicId: string; note: string }) => api(`/employer/applications/${v.publicId}/notes`, { method: "POST", body: { note: v.note } }), "employer"),
     scheduleInterview: m((v: { publicId: string; body: Record<string, unknown> }) => api(`/employer/applications/${v.publicId}/interviews`, { method: "POST", body: v.body }), "employer"),
     invite: m((body: { email: string; fullName: string; role: string }) => api(`/employer/companies/${companyId}/members`, { method: "POST", body }), "employer"),
+    setMemberDepartments: m((v: { id: number; departmentIds: number[] }) => api(`/employer/companies/${companyId}/members/${v.id}/departments`, { method: "PUT", body: { departmentIds: v.departmentIds } }), "employer"),
     removeMember: m((id: number) => api(`/employer/companies/${companyId}/members/${id}`, { method: "DELETE" }), "employer"),
     inviteToApply: m((v: { publicId: string; profileId: number; message?: string | null }) => api(`/employer/job-postings/${v.publicId}/invitations`, { method: "POST", body: { profileId: v.profileId, message: v.message ?? null } }), "employer"),
   };
