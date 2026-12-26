@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { AlertTriangle, ArrowRight, BadgeCheck, Briefcase, Building2, Clock, FileText, School, ShieldCheck, Star, Trophy, Users, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, BadgeCheck, Briefcase, Building2, CalendarDays, Clock, FileText, School, ShieldCheck, Star, Trophy, Users, Wallet } from "lucide-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { useGetDashboardStats } from "@workspace/api-client-react";
 import { useAdminOverview } from "@/recruitment/api";
@@ -25,6 +25,7 @@ function Content() {
   const t = overview.data.totals;
   const queues: { label: string; n: number; href: string; icon: typeof ShieldCheck; hint: string }[] = [
     { label: "Tin chờ duyệt", n: t.pending_postings, href: "/super-admin/recruitment-moderation", icon: Briefcase, hint: "Tin của doanh nghiệp, trường chưa xác minh" },
+    { label: "Sự kiện chờ duyệt", n: t.pending_events, href: "/super-admin/events?status=pending_review", icon: CalendarDays, hint: "Sự kiện của đơn vị chưa xác minh" },
     { label: "Doanh nghiệp chờ xác minh", n: t.pending_companies, href: "/super-admin/companies", icon: Building2, hint: "Đối chiếu mã số thuế, giấy phép" },
     { label: "Đánh giá công ty", n: t.pending_reviews, href: "/super-admin/recruitment-moderation", icon: Star, hint: "Kiểm tra lời lẽ, thông tin cá nhân" },
     { label: "Báo cáo lương", n: t.pending_salaries, href: "/super-admin/recruitment-moderation", icon: Wallet, hint: "Loại số liệu bất thường" },
@@ -52,7 +53,7 @@ function Content() {
 
       <section aria-labelledby="queues">
         <h2 id="queues" className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#667085]"><ShieldCheck className="h-4 w-4" />Hàng chờ ({queueTotal})</h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {queues.map((q) => (
             <Link key={q.label} href={q.href} className={`group rounded-2xl border bg-white p-4 transition-shadow hover:shadow-md ${q.n > 0 ? "border-[#f3c4d1]" : "border-[#e6e8ed]"}`}>
               <div className="flex items-center justify-between"><q.icon className={`h-5 w-5 ${q.n > 0 ? "text-[#bd1e46]" : "text-slate-400"}`} /><ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-[#bd1e46]" /></div>

@@ -409,7 +409,7 @@ export function useModerationActions() {
 // ── Portal workflows (0007): platform overview, school education verification and career outcomes ──
 export type AdminOverview = {
   totals: Record<
-    | "pending_postings" | "pending_companies" | "pending_reviews" | "pending_salaries" | "pending_school_access" | "pending_scores" | "live_postings" | "new_postings_7d"
+    | "pending_postings" | "pending_events" | "pending_companies" | "pending_reviews" | "pending_salaries" | "pending_school_access" | "pending_scores" | "live_postings" | "new_postings_7d"
     | "applications_total" | "applications_7d" | "hires_total" | "unanswered_7d" | "users_total" | "users_7d"
     | "candidates_total" | "companies_active" | "verified_educations" | "expiring_7d", number>;
   daily: { day: string; applications: number; postings: number }[];

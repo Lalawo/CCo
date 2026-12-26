@@ -62,6 +62,7 @@ const META: Record<string, Omit<Slot, "id">> = {
   "admissions-news": { desc: "Thông báo tuyển sinh mới từ các trường", icon: "newspaper", managed: true },
   "companies-directory": { desc: "Hồ sơ, văn hoá và việc làm của từng công ty", icon: "building", managed: true },
   "companies-tour": { desc: "Tham quan doanh nghiệp cùng nhà trường", icon: "bus", managed: true },
+  "events-all": { label: "Sự kiện", href: "/su-kien", desc: "Ngày hội việc làm, hội thảo, tư vấn tuyển sinh", icon: "calendar" },
   "events-jobfair": { desc: "Ngày hội việc làm trực tiếp và trực tuyến", icon: "calendar", managed: true },
   "employer-post": { label: "Đăng tin tuyển dụng", href: "/dang-tin", desc: "Tiếp cận ứng viên và sinh viên phù hợp", icon: "megaphone" },
   "employer-portal": { label: "Không gian nhà tuyển dụng", href: "/employer", desc: "Quản lý tin đăng và hồ sơ ứng tuyển", icon: "layout" },
@@ -159,7 +160,7 @@ export function buildHeaderMenus(
     {
       id: "companies", label: groupById.get("companies")?.label ?? "Doanh nghiệp", icon: "building",
       columns: [
-        column("companies-explore", "Khám phá doanh nghiệp", managed("companies-directory", "companies-tour", "events-jobfair"), { rich: true }),
+        column("companies-explore", "Khám phá doanh nghiệp", [...managed("companies-directory"), "events-all", ...managed("companies-tour", "events-jobfair")], { rich: true }),
         column("companies-employers", "Dành cho nhà tuyển dụng", ["employer-post", "employer-portal"], { rich: true }),
       ],
       promo: { eyebrow: "Nhà tuyển dụng", title: "Tuyển đúng người, nhanh hơn", text: "Tiếp cận sinh viên và ứng viên từ các trường đối tác của CareerConnect.", href: "/dang-tin", cta: "Đăng tin ngay" },

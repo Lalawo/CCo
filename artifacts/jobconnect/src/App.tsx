@@ -71,7 +71,6 @@ import SuperAdminDashboard from "./pages/super-admin/Dashboard";
 import SuperAdminUsers from "./pages/super-admin/Users";
 import SuperAdminSchools from "./pages/super-admin/Schools";
 import SuperAdminCompanies from "./pages/super-admin/Companies";
-import SuperAdminContent from "./pages/super-admin/Content";
 import SuperAdminPayments from "./pages/super-admin/Payments";
 import SuperAdminPermissions from "./pages/super-admin/Permissions";
 import SuperAdminLogs from "./pages/super-admin/Logs";
@@ -158,6 +157,11 @@ import SchoolCareerOutcomes from "./pages/school-admin/CareerOutcomes";
 
 import EmployerOverview from "./recruitment/employer/Overview";
 import EmployerJobs from "./recruitment/employer/Jobs";
+import EmployerEvents, { EmployerEventForm } from "./recruitment/employer/Events";
+import SchoolEvents, { SchoolEventForm } from "./recruitment/school/SchoolEvents";
+import EventsPage from "./recruitment/EventsPage";
+import EventPage from "./recruitment/EventPage";
+import { AdminEvents, AdminOrganizationActivity, AdminPostings } from "./recruitment/admin/Activity";
 import EmployerApplications from "./recruitment/employer/Applications";
 import EmployerCandidates from "./recruitment/employer/Candidates";
 import EmployerTeam, { EmployerNotifications } from "./recruitment/employer/Team";
@@ -282,6 +286,7 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
   admissionInquiries: SchoolAdmissionInquiries,
   studentAccounts: SchoolStudentAccounts,
   jobs: SchoolJobs,
+  events: SchoolEvents,
   incomingTours: GatedSchoolAdminIncomingTours,
   settings: SchoolAdminSettings,
   socialConnections: GatedSchoolAdminSocialConnections,
@@ -418,6 +423,8 @@ function Router() {
         <Route path="/luong" component={SalaryPage} />
         <Route path="/truong-hoc" component={Schools} />
         <Route path="/truong-hoc/:id" component={SchoolDetail} />
+        <Route path="/su-kien" component={EventsPage} />
+        <Route path="/su-kien/:slug" component={EventPage} />
         <Route path="/career-fair" component={GatedPublicCareerFairs} />
         <Route path="/career-fair/:id" component={GatedPublicCareerFairDetail} />
         <Route path="/tuyen-sinh" component={Admissions} />
@@ -432,6 +439,9 @@ function Router() {
         <Route path="/employer/jobs/create" component={EmployerJobForm} />
         <Route path="/employer/jobs/:publicId/edit" component={EmployerJobForm} />
         <Route path="/employer/jobs">{() => <EmployerJobs kind="job" />}</Route>
+        <Route path="/employer/events" component={EmployerEvents} />
+        <Route path="/employer/events/create" component={EmployerEventForm} />
+        <Route path="/employer/events/:publicId/edit" component={EmployerEventForm} />
         <Route path="/employer/applications" component={EmployerApplications} />
         <Route path="/employer/candidates" component={EmployerCandidates} />
         <Route path="/employer/internships">{() => <EmployerJobs kind="internship" />}</Route>
@@ -453,6 +463,8 @@ function Router() {
         <Route path="/super-admin/matching" component={MatchingMetrics} />
         <Route path="/school-admin/jobs/create" component={SchoolJobForm} />
         <Route path="/school-admin/jobs/:publicId/edit" component={SchoolJobForm} />
+        <Route path="/school-admin/events/create" component={SchoolEventForm} />
+        <Route path="/school-admin/events/:publicId/edit" component={SchoolEventForm} />
         <Route path="/school-admin/job-applications" component={SchoolJobApplications} />
         <Route path="/super-admin/admissions-discovery" component={AdminAdmissionsDiscovery} />
         <Route path="/super-admin/career-discovery" component={AdminCareerDiscovery} />
@@ -479,7 +491,9 @@ function Router() {
         <Route path="/super-admin/email-templates" component={SuperAdminEmailTemplates} />
         <Route path="/super-admin/media" component={SuperAdminMedia} />
         <Route path="/super-admin/job-crawler" component={SuperAdminJobCrawler} />
-        <Route path="/super-admin/content" component={SuperAdminContent} />
+        <Route path="/super-admin/content" component={AdminPostings} />
+        <Route path="/super-admin/events" component={AdminEvents} />
+        <Route path="/super-admin/activity" component={AdminOrganizationActivity} />
         <Route path="/super-admin/payments" component={SuperAdminPayments} />
         <Route path="/super-admin/permissions" component={SuperAdminPermissions} />
         <Route path="/super-admin/logs" component={SuperAdminLogs} />

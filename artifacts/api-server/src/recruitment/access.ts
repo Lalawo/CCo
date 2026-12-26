@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { db, jobPostingsTable, notificationsTable, schoolMembershipsTable, schoolsTable, type User } from "@workspace/db";
+import { db, jobPostingsTable, notificationsTable, orgEventsTable, schoolMembershipsTable, schoolsTable, type User } from "@workspace/db";
 import { HttpError } from "./http";
 import { requireCompanyRole } from "./identity";
 import { enqueueMatch } from "./match-push";
@@ -79,12 +79,15 @@ export async function onCompanyReviewed(companyId: number, decision: string, not
   const title = decision === "approved" ? "Doanh nghiệp đã được xác minh" : decision === "rejected" ? "Hồ sơ doanh nghiệp chưa được chấp nhận" : "Hồ sơ doanh nghiệp cần bổ sung thông tin";
   await db.execute(sql`
     insert into ${notificationsTable} (user_id, type, title, body, link)
-    select m.user_id, 'company_reviewed', ${title}, ${decision === "approved" ? "Tin đang chờ duyệt của bạn đã được hiển thị công khai." : note}, ${decision === "approved" ? "/employer/jobs" : "/employer/settings"}
+    select m.user_id, 'company_reviewed', ${title}, ${decision === "approved" ? "Tin và sự kiện đang chờ duyệt của bạn đã được hiển thị công khai." : note}, ${decision === "approved" ? "/employer/jobs" : "/employer/settings"}
     from company_memberships m where m.company_id = ${companyId} and m.status = 'active' and m.role in ('OWNER','ADMIN')`);
   if (decision !== "approved") return;
   const released = await db.update(jobPostingsTable)
     .set({ status: "published", publishedAt: sql`coalesce(${jobPostingsTable.publishedAt}, now())`, moderatedAt: new Date() })
     .where(and(eq(jobPostingsTable.companyId, companyId), eq(jobPostingsTable.status, "pending_review"), sql`${jobPostingsTable.moderationNote} is null`, sql`${jobPostingsTable.deletedAt} is null`))
     .returning({ id: jobPostingsTable.id });
+  // Events that waited only for the company to be verified are released too, unless they are already over.
+  await db.update(orgEventsTable).set({ status: "published", publishedAt: sql`coalesce(${orgEventsTable.publishedAt}, now())`, moderatedAt: new Date() })
+    .where(and(eq(orgEventsTable.companyId, companyId), eq(orgEventsTable.status, "pending_review"), sql`${orgEventsTable.moderationNote} is null and ${orgEventsTable.deletedAt} is null and ${orgEventsTable.endsAt} > now()`));
   for (const row of released) { await notifyFollowers(row.id); await enqueueMatch("posting", row.id); }
 }

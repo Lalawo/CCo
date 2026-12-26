@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { useClerk } from "@clerk/react";
 import {
   LayoutDashboard, Briefcase, Users, FileText, GraduationCap, Settings, Bell, CreditCard, UserCheck, Camera, Share2,
-  PlusCircle, Building2, KanbanSquare, UserSearch,
+  PlusCircle, Building2, KanbanSquare, UserSearch, CalendarDays,
 } from "lucide-react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { useOwnerApplications, useSession } from "@/recruitment/api";
@@ -20,9 +20,10 @@ export function employerNav(opts: { newApplications: number; newInternshipReques
     { label: "Tổng quan", items: [
       { href: "/employer", label: "Hiệu quả tuyển dụng", icon: LayoutDashboard, exact: true, keywords: "dashboard thống kê phễu" },
     ]},
-    { label: "Tin đăng", items: [
+    { label: "Tin đăng & sự kiện", items: [
       { href: "/employer/jobs", label: "Tin tuyển dụng", icon: Briefcase, keywords: "việc làm đăng tin" },
       { href: "/employer/internships", label: "Tin thực tập", icon: GraduationCap },
+      { href: "/employer/events", label: "Sự kiện", icon: CalendarDays, keywords: "ngày hội việc làm hội thảo workshop tọa đàm" },
       { href: "/employer/interns", label: "Thực tập sinh", icon: UserCheck, badge: opts.newInternshipRequests || undefined, keywords: "đề nghị xin thực tập xác nhận tiếp nhận sinh viên thực tập nhà trường" },
     ]},
     { label: "Ứng viên", items: [

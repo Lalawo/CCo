@@ -1,5 +1,7 @@
 import { Router } from "express";
+import { adminActivityRoutes } from "./admin-activity-routes";
 import { adminRecruitmentRoutes } from "./admin-routes";
+import { eventManagementRoutes, eventPublicRoutes } from "./event-routes";
 import { employerRoutes } from "./employer-routes";
 import { jobInvitationEmployerRoutes, jobInvitationMeRoutes } from "./job-invitation-routes";
 import { recruitmentErrorHandler } from "./http";
@@ -41,6 +43,8 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2/school", internshipListingSchoolRoutes(auth));
   router.use("/v2/school", admissionsSchoolRoutes(auth));
   router.use("/v2/school", admissionsEditorRoutes(auth));
+  router.use("/v2/event-management", eventManagementRoutes(auth));
+  router.use("/v2", eventPublicRoutes(auth));
   router.use("/v2", imageRoutes(auth));
   router.use("/v2", admissionsPublicRoutes(auth));
   router.use("/v2", internshipConfirmationRoutes());
@@ -62,6 +66,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/admin/recruitment/admission-scores", admissionsReviewRoutes(auth));
   router.use("/admin/recruitment/school-access", schoolAccessAdminRoutes(auth));
   router.use("/admin/recruitment/internship-exchange", internshipListingAdminRoutes());
+  router.use("/admin/recruitment/activity", adminActivityRoutes());
   router.use("/admin/recruitment", adminRecruitmentRoutes());
   router.use(recruitmentErrorHandler);
   return router;

@@ -11,6 +11,7 @@ import { DETAIL_CONTAINER, DetailHero, heroPrimary, heroSecondary } from "@/comp
 import { useToast } from "@/hooks/use-toast";
 import { CompanyCover, CompanyLogo } from "@/pages/Companies";
 import { useCandidateActions, useCompanyReviews, useJobSearch, usePublicCompany, useSession } from "./api";
+import { UpcomingEvents } from "./EventsPage";
 import { useHostCompanies } from "./internship-requests";
 import { Empty, ErrorNote, Field, PostingCard, SampleNotice, Spinner, formatDate, inputClass } from "./shared";
 
@@ -144,6 +145,8 @@ export default function CompanyPage() {
                     {c.openPostings > jobs.length && <p className="mt-3 text-center text-sm"><Link href={`/viec-lam?cong-ty=${c.id}`} className="font-semibold text-[#c51e4b] hover:underline">Xem toàn bộ {c.openPostings} việc làm</Link></p>}
                   </>}
               </section>
+
+              <UpcomingEvents companyId={companyId} />
 
               <section id="gioi-thieu" className="scroll-mt-32 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
                 <h2 className="mb-3 text-lg font-extrabold text-slate-900 md:text-xl">Giới thiệu về {c.name}</h2>

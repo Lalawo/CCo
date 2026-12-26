@@ -47,6 +47,7 @@ const PUBLIC_PAGES: Record<string, Omit<PageMetadata, "indexable">> = {
     description:
       "Khám phá thông tin trường học trên CareerConnect để tìm hiểu môi trường học tập và các nội dung tuyển sinh được đăng tải cho người học tại Việt Nam.",
   },
+  "/su-kien": { title: "Sự kiện nghề nghiệp và tuyển sinh", description: "Ngày hội việc làm, hội thảo, tư vấn tuyển sinh do doanh nghiệp và nhà trường tổ chức. Xem lịch và đăng ký tham dự trên CareerConnect." },
   "/career-fair": {
     title: "Ngày hội nghề nghiệp",
     description:
@@ -152,6 +153,8 @@ const PORTAL_LABELS: Record<string, string> = {
   "/employer": "Bảng điều khiển doanh nghiệp",
   "/employer/jobs/create": "Đăng tin tuyển dụng",
   "/employer/jobs": "Tin tuyển dụng",
+  "/employer/events": "Sự kiện",
+  "/school-admin/events": "Sự kiện của trường",
   "/employer/applications": "Hồ sơ ứng tuyển",
   "/employer/candidates": "Ứng viên",
   "/employer/internships": "Quản lý thực tập",
@@ -195,7 +198,9 @@ const PORTAL_LABELS: Record<string, string> = {
   "/super-admin/email-templates": "Mẫu email",
   "/super-admin/media": "Thư viện media",
   "/super-admin/job-crawler": "Thu thập tin tuyển dụng",
-  "/super-admin/content": "Quản lý nội dung",
+  "/super-admin/content": "Quản lý tin đăng",
+  "/super-admin/events": "Quản lý sự kiện",
+  "/super-admin/activity": "Hoạt động theo đơn vị",
   "/super-admin/website-content": "Nội dung website",
   "/super-admin/payments": "Thanh toán",
   "/super-admin/permissions": "Quyền truy cập",
@@ -241,6 +246,11 @@ function detailMetadata(pathname: string): Omit<PageMetadata, "indexable"> | und
       title: "Hồ sơ trường học",
       description:
         "Xem thông tin trường học trên CareerConnect và tìm hiểu nội dung về trường được đăng tải cho người học.",
+    },
+    {
+      pattern: /^\/su-kien\/([^/]+)$/,
+      title: "Sự kiện",
+      description: "Thời gian, địa điểm, nội dung và đăng ký tham dự sự kiện do doanh nghiệp hoặc nhà trường tổ chức trên CareerConnect.",
     },
     {
       pattern: /^\/career-fair\/([^/]+)$/,
