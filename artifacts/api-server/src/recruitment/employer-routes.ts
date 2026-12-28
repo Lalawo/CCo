@@ -7,6 +7,7 @@ import {
   candidateExperiencesTable, candidateEducationsTable, profileViewsTable, provincesTable, jobIndustriesTable,
   companyDepartmentsTable, companyMembershipDepartmentsTable, APPLICATION_STAGES, APPLICATION_STATUSES, BENEFIT_CODES, COMPANY_ROLES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS, JOB_KINDS, JOB_LEVELS, WORK_MODES,
 } from "@workspace/db";
+import { satisfactionOf, saveSatisfaction } from "./analytics-customers";
 import { recordSearch } from "./analytics-recording";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { imageAddress } from "./image-routes";
@@ -426,7 +427,15 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
       publicId: app.publicId, stage: app.stage, status: app.status, contactedAt: app.contactedAt, channel: app.channel, rating: app.rating, rejectionReason: app.rejectionReason, coverLetter: app.coverLetter,
       resumeSnapshot: app.resumeSnapshot, appliedAt: app.appliedAt, postingTitle: row.postingTitle, postingPublicId: row.postingPublicId,
       candidate, skills, experiences, educations: visibleEducations, events, interviews, internship,
+      satisfaction: app.stage === "hired" ? await satisfactionOf("employer", app.id) : null,
     });
+  });
+
+  /** How the company feels about this hire, asked once. Only the platform reads it. */
+  router.post("/applications/:publicId/satisfaction", async (req, res) => {
+    const { application } = await ownedApplication(res, parse(uuidParam, req.params).publicId, "RECRUITER");
+    await saveSatisfaction("employer", application, userOf(res).id, req.body);
+    res.sendStatus(204);
   });
 
   router.patch("/applications/:publicId", async (req, res) => {

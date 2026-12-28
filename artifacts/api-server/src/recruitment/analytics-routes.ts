@@ -11,13 +11,15 @@ import { z } from "zod/v4";
 import {
   COST_CATEGORIES, EVENT_SOURCES, JOB_LEVELS, companiesTable, companyDepartmentsTable, companyMembershipDepartmentsTable, companyMembershipsTable, db, jobPostingsTable, recruitmentCostsTable, schoolMembershipsTable, schoolsTable,
 } from "@workspace/db";
-import { conversionRates, funnelSteps, lastMonths, bucketsOf, emptyCounts, periodOf, previousPeriod, ratio, vietnamToday } from "./analytics-kpi";
+import { conversionRates, funnelSteps, lastMonths, bucketsOf, emptyCounts, periodOf, previousPeriod, vietnamToday } from "./analytics-kpi";
 import {
   DIMENSIONS, breakdown, candidateKpis, companyBenchmark, companyKpis, companyTable, countMetrics, currentState, efficiency, eventLog, growth, jobKpis, jobTable, series, sourceTable, totals, trackingInfo, withdrawals, type Dimension, type Scope,
 } from "./analytics-queries";
 import { accounts, dashboard, operations } from "./analytics-dashboard";
 import { companyActivity, crossReport, dimensionReport, dimensionTrend, performance } from "./analytics-dimensions";
 import { MARKET_BY, acquisition, brandConversion, brandingPeers, marketBalance, marketSkills, recruiters, strategicIndexes, talent } from "./analytics-market";
+import { adminCustomerRoutes, companyCustomerRoutes, paidCompanies, revenueReport, satisfaction, supportFigures } from "./analytics-customers";
+import { outcomeReport } from "./analytics-outcomes";
 import { marketingCostRoutes, savedReportRoutes, type ReportOwner } from "./analytics-saved";
 import { apiHealth, branding, brandingTable, connections, customers, jobAges, jobGrades, pageViews, serviceLevels, uptime, userActivity, userRetention } from "./analytics-growth";
 import { listTargets, saveTarget, type TargetOwner } from "./analytics-targets";
@@ -201,6 +203,13 @@ function companyReports(resolve: Resolve<CompanyAccess>): Router {
     res.json({ company_id: companyId, period: span(s), page, ...brand, apply: conversion, compared });
   });
   savedReportRoutes(router, resolve);
+  companyCustomerRoutes(router, resolve);
+  /** What candidates of this company answered. Only the average, and only from enough of them. */
+  router.get("/satisfaction", async (req, res) => {
+    const { companyId } = await resolve(req, res), s = scopeOf(req.query, { companyId });
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ period: span(s), candidate: await satisfaction("candidate", s, "company") });
+  });
   /** The whole market, never one competitor: groups with fewer than three employers are left out. */
   router.get("/market/balance", async (req, res) => {
     await resolve(req, res);
@@ -291,6 +300,7 @@ export function companyAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Rou
 }
 
 // ── Trường ──────────────────────────────────────────────────────────────────
+const outcomeYear = z.object({ year: z.coerce.number().int().min(1990).max(2100).optional() });
 type SchoolArea = "all" | "admissions";
 function schoolReports(resolve: (req: Request, res: Response, area: SchoolArea) => Promise<{ schoolId: number; canSetTargets: boolean; userId?: number }>): Router {
   const router = Router({ mergeParams: true });
@@ -317,6 +327,8 @@ function schoolReports(resolve: (req: Request, res: Response, area: SchoolArea) 
     return internshipReport({ schoolId: s.schoolId, period: s.period, termId });
   });
   report("/careers", "all", careerReport);
+  // By graduation year, not by the chosen period: a class is surveyed months after it leaves.
+  report("/outcomes", "all", (s, req) => outcomeReport(s.schoolId, parse(outcomeYear, only(req.query, outcomeYear)).year));
   report("/admissions", "admissions", (s) => admissionReport(s.schoolId, s.period));
   report("/page-views", "all", (s) => pageViews({ type: "school", id: s.schoolId }, s.period));
   targetRoutes(router, "school", async (req, res) => { const { schoolId, canSetTargets } = await resolve(req, res, "all"); return { owner: { schoolId }, canSet: canSetTargets, userId: userOf(res)?.id ?? null }; });
@@ -440,6 +452,12 @@ export function adminAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Route
   const signedIn = async (req: Request, res: Response) => { const user = await auth.currentUser(req, res); if (!user) throw new HttpError(401, "Vui lòng đăng nhập để tiếp tục."); return user; };
   savedReportRoutes(router, async (req, res): Promise<ReportOwner> => ({ canSetTargets: true, userId: (await signedIn(req, res)).id }));
   marketingCostRoutes(router, async (req, res) => (await signedIn(req, res)).id);
+  adminCustomerRoutes(router, async (req, res) => (await signedIn(req, res)).id);
+  router.get("/outcomes", async (req, res) => { res.json(await outcomeReport(undefined, parse(outcomeYear, only(req.query, outcomeYear)).year)); });
+  about("/care", async (s) => {
+    const [candidate, employer, support] = await Promise.all([satisfaction("candidate", s, "platform"), satisfaction("employer", s, "platform"), supportFigures(s.period)]);
+    return { candidate, employer, support };
+  });
   about("/branding", async (s) => {
     const [page, brand, companies, conversion] = await Promise.all([pageViews({ type: "company", within: s }, s.period), branding(s), brandingTable(s), brandConversion(s)]);
     return { page, ...brand, companies, apply: conversion };
@@ -454,7 +472,7 @@ export function adminAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Route
     const s = platformScope(req.query);
     const { q } = parse(z.object({ q: z.string().trim().max(100).optional() }), req.query);
     const [info, kpis, previous, items] = await Promise.all([head(s), companyKpis(s.period, s), companyKpis(previousPeriod(s.period), s), companyTable(s, q || undefined)]);
-    res.json({ ...info, companies: kpis, previous: { new_companies: previous.new_companies, active_companies: previous.active_companies }, items });
+    res.json({ ...info, companies: { ...kpis, ...(await paidCompanies(s.period, s, kpis.registered_companies)) }, previous: { new_companies: previous.new_companies, active_companies: previous.active_companies }, items });
   });
   router.get("/jobs", async (req, res) => {
     const s = platformScope(req.query);
@@ -467,16 +485,6 @@ export function adminAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Route
     const [funnel, conversion, counts, sources] = await Promise.all([funnelOf(s), conversionOf(s), totals(s), sourceTable(s)]);
     res.json({ ...conversion, metrics: counts, steps: funnel.steps, withdrawals: funnel.withdrawals, by_source: sources, efficiency: await efficiency(s, counts) });
   });
-  /** There is no order or payment data in the system. Everything is null, with the reason, until there is. */
-  router.get("/revenue", async (req, res) => {
-    const s = platformScope(req.query);
-    res.json({
-      period: span(s), available: false, reason: "Hệ thống chưa có dữ liệu gói dịch vụ, đơn hàng và thanh toán.",
-      revenue: {
-        total_revenue: null, job_posting_revenue: null, vip_revenue: null, subscription_revenue: null, advertising_revenue: null,
-        total_orders: null, paid_orders: null, pending_payments: null, refunded_amount: null, average_revenue_per_company: ratio(null, 0),
-      },
-    });
-  });
+  about("/revenue", revenueReport);
   return router;
 }

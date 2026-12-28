@@ -180,16 +180,18 @@ export async function admissionReport(schoolId: number, p: Period) {
 // ── Sự kiện ──
 export async function eventReport(schoolId: number, p: Period) {
   const [items, totals] = await Promise.all([
-    db.execute<Row & { registrations: number; capacity: number | null }>(sql`select e.public_id as event_id, e.title, e.event_type, e.starts_at, e.capacity, (select count(*)::int from org_event_registrations r where r.event_id = e.id) as registrations
+    db.execute<Row & { registrations: number; attended: number; capacity: number | null }>(sql`select e.public_id as event_id, e.title, e.event_type, e.starts_at, e.capacity, (select count(*)::int from org_event_registrations r where r.event_id = e.id) as registrations,
+        (select count(r.attended_at)::int from org_event_registrations r where r.event_id = e.id) as attended
       from org_events e where e.school_id = ${schoolId} and e.status = 'published' and e.deleted_at is null and ${between(sql`e.starts_at`, p)} order by e.starts_at desc limit 200`),
     db.execute<Record<"registrations" | "registrants", number>>(sql`select count(*)::int as registrations, count(distinct r.user_id)::int as registrants from org_event_registrations r join org_events e on e.id = r.event_id
       where e.school_id = ${schoolId} and ${between(sql`r.created_at`, p)}`),
   ]);
   const limited = items.rows.filter((e) => e.capacity);
+  // An event nobody was marked at was not checked, so it says nothing about who came.
+  const checked = items.rows.filter((e) => e.attended), came = checked.reduce((n, e) => n + e.attended, 0);
   return {
-    // Nobody records who actually came, so attendance is unknown.
-    totals: { events: items.rows.length, registrations: totals.rows[0]!["registrations"]!, registrants: totals.rows[0]!["registrants"]!, attended: null, fill_rate: percent(limited.reduce((n, e) => n + e.registrations, 0), limited.reduce((n, e) => n + e.capacity!, 0)) },
-    items: items.rows.map((e) => ({ ...e, fill_rate: percent(e.registrations, e.capacity ?? 0) })),
+    totals: { events: items.rows.length, registrations: totals.rows[0]!["registrations"]!, registrants: totals.rows[0]!["registrants"]!, attended: checked.length ? came : null, attendance_rate: percent(came, checked.reduce((n, e) => n + e.registrations, 0)), checked_events: checked.length, fill_rate: percent(limited.reduce((n, e) => n + e.registrations, 0), limited.reduce((n, e) => n + e.capacity!, 0)) },
+    items: items.rows.map((e) => ({ ...e, attended: e.attended || null, attendance_rate: e.attended ? percent(e.attended, e.registrations) : null, fill_rate: percent(e.registrations, e.capacity ?? 0) })),
   };
 }
 

@@ -10,6 +10,7 @@ import { PAGE_VIEW_RETENTION_DAYS } from "./analytics-tracking";
 import { branding, newUsers, rate, serviceLevels } from "./analytics-growth";
 import { MIN_REVIEWS } from "./kpi-definitions";
 import { MIN_COMPLETENESS } from "./match-data";
+import { recentOutcomes } from "./analytics-outcomes";
 import { educationFigures } from "./school-analytics-queries";
 
 const shift = (day: string, by: number) => new Date(Date.parse(`${day}T00:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
@@ -233,10 +234,10 @@ export const FILL_TARGET_DAYS = 45;
 export async function strategicIndexes(to: string) {
   const end = to < vietnamToday() ? to : vietnamToday(), period = lastMonths(end, 12), s: Scope = { period, basis: "period" };
   const published = periodOf(period.from, shift(end, -FIRST_DAYS));
-  const [early, market, service, counts, school] = await Promise.all([
+  const [early, market, service, counts, school, graduates] = await Promise.all([
     db.execute<{ jobs: number; served: number }>(sql`select count(*)::int as jobs, count(*) filter (where exists (select 1 from job_applications a join application_milestones m on m.application_id = a.id and m.event_name = 'application_validated'
         where a.job_posting_id = jp.id and a.applied_at < jp.published_at + make_interval(days => ${FIRST_DAYS})))::int as served from job_postings jp where ${all([between(sql`jp.published_at`, published), postings({})])}`),
-    marketBalance(s, "region", false), serviceLevels(s), totals(s), educationFigures(period),
+    marketBalance(s, "region", false), serviceLevels(s), totals(s), educationFigures(period), recentOutcomes(),
   ]);
   const speed = await efficiency(s, counts), a = early.rows[0]!, m = market.total!, probation = counts.probation_passed + counts.probation_failed;
   const index = (key: string, parts: Parameters<typeof weightedIndex>[0]) => ({ key, ...weightedIndex(parts) });
@@ -258,7 +259,8 @@ export async function strategicIndexes(to: string) {
         { key: "placement", weight: 0.25, value: percent(school.confirmed, school.eligible), subjects: school.eligible },
         { key: "completion", weight: 0.25, value: percent(school.completed, school.confirmed), subjects: school.confirmed },
         { key: "recommendation", weight: 0.2, value: percent(school.recommended, school.evaluated), subjects: school.evaluated },
-        { key: "outcome", weight: 0.3, value: percent(school.hired, school.applied), subjects: school.applied },
+        // What schools know about their graduates; hires on C-Co stand in until enough of them are known.
+        graduates.subjects >= INDEX_MIN_SUBJECTS ? { key: "outcome", weight: 0.3, value: graduates.rate, subjects: graduates.subjects } : { key: "outcome_hired", weight: 0.3, value: percent(school.hired, school.applied), subjects: school.applied },
       ]),
     ],
   };

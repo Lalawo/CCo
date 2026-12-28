@@ -277,8 +277,7 @@ export async function companyKpis(p: Period, s: Partial<Scope> = {}) {
       count(*) filter (where reg and did)::int as active_companies, count(*) filter (where reg and not did)::int as inactive_companies,
       count(*) filter (where status = 'active')::int as verified_companies, count(*) filter (where status <> 'active')::int as unverified_companies
     from (select c.status, c.created_at, ${registered} as reg, ${activeIn(p)} as did from companies c where ${companyIs(s)}) x`);
-  // No plan, order or payment is recorded yet, so these are unknown rather than zero.
-  return { ...row!, paid_companies: null, free_companies: null, renewed_companies: null, churned_companies: null };
+  return row!;
 }
 
 export async function jobKpis(p: Period, companies: number, s: Partial<Scope> = {}) {

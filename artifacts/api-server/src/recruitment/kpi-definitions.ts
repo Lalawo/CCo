@@ -12,7 +12,7 @@ export type KpiDefinition = {
 };
 const define = (code: string, name: string, formula: string, unit: KpiDefinition["unit"], levels: KpiLevel[], target?: KpiDefinition["target"]): KpiDefinition => ({ code, name, formula, unit, version: 1, levels, ...(target ? { target } : {}) });
 const higher = (...levels: KpiLevel[]) => ({ levels, better: "higher" as const });
-const P: KpiLevel[] = ["platform"], PC: KpiLevel[] = ["platform", "company"], ALL: KpiLevel[] = ["platform", "company", "school"], S: KpiLevel[] = ["school"];
+const P: KpiLevel[] = ["platform"], PC: KpiLevel[] = ["platform", "company"], ALL: KpiLevel[] = ["platform", "company", "school"], S: KpiLevel[] = ["school"], PS: KpiLevel[] = ["platform", "school"];
 
 export const RESPONSE_DAYS = 3;
 export const CANDIDATE_REPLY_DAYS = 7;
@@ -80,9 +80,26 @@ export const KPI_DEFINITIONS: KpiDefinition[] = [
   define("SYS-04", "Thu thập tin thành công", "Lần chạy hoàn tất chia lần chạy hoàn tất và lần chạy lỗi, không tính lần được dừng bằng tay", "percent", P),
   define("SYS-07", "Độ trễ API", "95% câu trả lời của máy chủ nhanh hơn hoặc bằng mức này", "ms", P),
   define("SYS-08", "Tỷ lệ lỗi", "Câu trả lời lỗi máy chủ (5xx) chia tổng câu trả lời", "percent", P),
+  define("JOB-14", "Hiệu quả chi phí của tin", "(Số người được tuyển × giá trị một lượt tuyển do doanh nghiệp tự nhập − chi phí ghi cho tin) chia chi phí đó", "percent", ["company"]),
+  define("CAN-07", "Hài lòng của ứng viên", "Điểm trung bình 1 đến 5 của câu hỏi sau khi đơn có kết quả; doanh nghiệp chỉ xem được khi có ít nhất 5 câu trả lời", "score", PC),
+  define("EDU-09", "Tỷ lệ đến dự sự kiện", "Người được điểm danh chia người đã đăng ký, chỉ tính sự kiện có điểm danh", "percent", S),
+  define("INT-09", "Biết kết quả sau tốt nghiệp", "Sinh viên đã rõ kết quả chia tổng sinh viên tốt nghiệp của năm đó trong danh sách trường khai", "percent", PS),
+  define("INT-10", "Có việc hoặc học tiếp", "Có việc, tình nguyện, nghĩa vụ quân sự hoặc học tiếp, chia tổng của nhóm này và người còn tìm việc; luôn xem cùng tỷ lệ biết kết quả", "percent", PS),
+  define("REV-01", "Khách hàng tiềm năng", "Doanh nghiệp vào quy trình bán hàng trong kỳ", "count", P),
+  define("REV-02", "Tỷ lệ chuyển đổi khách hàng", "Khách hàng tiềm năng tiếp nhận trong kỳ đã trả tiền một đơn từ ngày đó trở đi chia khách hàng tiềm năng tiếp nhận trong kỳ", "percent", P),
+  define("REV-03", "Doanh thu", "Tiền thu trong kỳ trừ tiền hoàn trong kỳ, theo ngày thu và ngày hoàn", "money", P, higher("platform")),
+  define("REV-04", "Doanh thu định kỳ mỗi tháng (MRR)", "Giá trị gói VIP và gói thuê bao còn hiệu lực ngày cuối kỳ, chia số ngày của gói rồi nhân 30", "money", P),
+  define("REV-05", "Doanh nghiệp trả phí", "Doanh nghiệp có đơn đã thanh toán còn hiệu lực trong kỳ", "count", P, higher("platform")),
+  define("REV-06", "Doanh thu mỗi doanh nghiệp trả phí (ARPA)", "Doanh thu chia doanh nghiệp trả phí trong kỳ", "money", P),
+  define("REV-07", "Tỷ lệ gia hạn", "Gói hết hạn trong kỳ được mua tiếp trong 30 ngày chia gói hết hạn trong kỳ đã qua đủ 30 ngày", "percent", P),
+  define("REV-08", "Tỷ lệ rời bỏ", "Khách trả phí ngày đầu kỳ không còn trả phí ngày cuối kỳ chia khách trả phí ngày đầu kỳ", "percent", P, { levels: [], better: "lower" }),
+  define("REV-09", "Chi phí có một khách hàng (CAC)", "Chi phí bán hàng và marketing đã nhập chia doanh nghiệp trả tiền lần đầu trong kỳ", "money", P, { levels: [], better: "lower" }),
+  define("REV-10", "Giá trị vòng đời khách hàng (LTV)", "Doanh thu gói mỗi doanh nghiệp mỗi tháng × biên lợi nhuận gộp chia tỷ lệ rời bỏ mỗi tháng, tính trên 12 tháng", "money", P),
+  define("CSM-05", "Hài lòng của doanh nghiệp", "Điểm trung bình 1 đến 5 của câu hỏi sau mỗi lượt tuyển", "score", P),
+  define("CSM-06", "Hỗ trợ đúng hạn", "Yêu cầu trả lời trong 2 ngày làm việc chia yêu cầu đã đóng trong kỳ", "percent", P),
   define("PLI", "Chỉ số kết nối thị trường", `Tin mới có hồ sơ đạt trong 14 ngày đầu 40%, đủ nguồn cung 25%, ứng viên được phản hồi 35%; ${INDEX_NOTE}`, "score", P),
   define("RSI", "Chỉ số tuyển dụng thành công", `Đáp ứng nhu cầu 40%, tốc độ lấp đầy 20%, nhận việc 20%, qua thử việc 20%; ${INDEX_NOTE}`, "score", P),
-  define("E2E", "Chỉ số từ trường đến việc làm", `Có chỗ thực tập 25%, hoàn thành 25%, doanh nghiệp đề xuất tuyển 20%, có việc 30%; ${INDEX_NOTE}`, "score", P),
+  define("E2E", "Chỉ số từ trường đến việc làm", `Có chỗ thực tập 25%, hoàn thành 25%, doanh nghiệp đề xuất tuyển 20%, có việc hoặc học tiếp 30% (dùng số được tuyển trên C-Co khi còn ít kết quả sau tốt nghiệp); ${INDEX_NOTE}`, "score", P),
 ];
 export const definitionsFor = (level: KpiLevel) => KPI_DEFINITIONS.filter((d) => d.levels.includes(level)).map(({ levels: _levels, target, ...d }) => ({ ...d, better: target?.better ?? null, can_target: !!target?.levels.includes(level) }));
 export const targetable = (code: string, level: KpiLevel) => KPI_DEFINITIONS.find((d) => d.code === code && d.target?.levels.includes(level));

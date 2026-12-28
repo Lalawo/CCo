@@ -61,6 +61,8 @@ export const orgEventRegistrationsTable = pgTable("org_event_registrations", {
   email: text("email").notNull(),
   phone: text("phone"),
   note: text("note"),
+  /** Marked by the organiser at the door. Empty: not marked, which is not the same as absent until somebody of the event is marked. */
+  attendedAt: timestamp("attended_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   unique("org_event_registrations_once").on(t.eventId, t.userId),

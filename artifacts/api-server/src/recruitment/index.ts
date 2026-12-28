@@ -22,6 +22,7 @@ import { internshipRequestEmployerRoutes, internshipRequestMeRoutes, internshipR
 import { internshipListingAdminRoutes, internshipListingEmployerRoutes, internshipListingMeRoutes, internshipListingPublicRoutes, internshipListingSchoolRoutes } from "./internship-listing-routes";
 import { socialPublicRoutes } from "./social-routes";
 import { admissionsEditorRoutes } from "./admissions-editor-routes";
+import { graduateOutcomeRoutes } from "./analytics-outcomes";
 import { admissionsReviewRoutes } from "./admissions-review-routes";
 import { admissionsPublicRoutes, admissionsSchoolRoutes } from "./admissions-routes";
 
@@ -46,6 +47,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2/employer", internshipRequestEmployerRoutes(auth));
   router.use("/v2/employer", internshipListingEmployerRoutes(auth));
   router.use("/v2/school", schoolRoutes(auth));
+  router.use("/v2/school", graduateOutcomeRoutes(auth));
   router.use("/v2/school", internshipSchoolRoutes(auth));
   router.use("/v2/school", internshipOpsSchoolRoutes(auth));
   router.use("/v2/school", internshipListingSchoolRoutes(auth));

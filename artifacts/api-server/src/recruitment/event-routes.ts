@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod/v4";
 import {
@@ -14,6 +14,7 @@ const e = orgEventsTable;
 const r = orgEventRegistrationsTable;
 const PAGE_SIZE = 20;
 const MAX_NEW_EVENTS_PER_DAY = 20;
+const ATTENDANCE_OPENS_MS = 3 * 3_600_000;
 const text = (max: number) => z.string().trim().max(max).transform(plainText);
 const pageParam = z.coerce.number().int().min(1).max(500).default(1);
 const slugParam = z.object({ slug: z.string().min(1).max(120) });
@@ -122,8 +123,18 @@ export function eventManagementRoutes(auth: ReturnType<typeof createAuth>): Rout
 
   router.get("/events/:publicId/registrations", async (req, res) => {
     const { event } = await owned(res, parse(uuidParam, req.params).publicId);
-    res.json(await db.select({ id: r.id, fullName: r.fullName, email: r.email, phone: r.phone, note: r.note, createdAt: r.createdAt })
+    res.json(await db.select({ id: r.id, fullName: r.fullName, email: r.email, phone: r.phone, note: r.note, createdAt: r.createdAt, attendedAt: r.attendedAt })
       .from(r).where(eq(r.eventId, event.id)).orderBy(asc(r.createdAt)).limit(5000));
+  });
+
+  /** Who came. Open from the day of the event, so nobody is marked for something that has not happened. */
+  router.post("/events/:publicId/attendance", async (req, res) => {
+    const { event } = await owned(res, parse(uuidParam, req.params).publicId);
+    const body = parse(z.object({ ids: z.array(z.number().int().positive()).min(1).max(5000), attended: z.boolean() }), req.body);
+    if (event.status !== "published") throw new HttpError(409, "Chỉ điểm danh được sự kiện đã đăng.");
+    if (+event.startsAt - ATTENDANCE_OPENS_MS > Date.now()) throw new HttpError(409, "Điểm danh mở trước giờ bắt đầu 3 tiếng.");
+    const rows = await db.update(r).set({ attendedAt: body.attended ? sql`coalesce(${r.attendedAt}, now())` : null }).where(and(eq(r.eventId, event.id), inArray(r.id, body.ids))).returning({ id: r.id });
+    res.json({ updated: rows.length });
   });
 
   router.get("/:ownerType/:ownerId", async (req, res) => {
