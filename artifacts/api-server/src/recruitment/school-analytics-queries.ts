@@ -29,11 +29,11 @@ function fillMonths<K extends string>(p: Period, rows: ({ month: string } & Reco
 
 // ── Sinh viên ──
 /** People of this school on the platform: students the school itself recorded, and candidates who declared it and were not turned down. */
-const schoolPeople = (schoolId: number) => sql`(
+const schoolPeople = (schoolId?: number) => sql`(
   select distinct on (profile_id) profile_id, major, graduation_year from (
-    select cp.id as profile_id, nullif(trim(s.major), '') as major, s.graduation_year, 0 as pref from students s join candidate_profiles cp on cp.user_id = s.activated_user_id where s.school_id = ${schoolId}
+    select cp.id as profile_id, nullif(trim(s.major), '') as major, s.graduation_year, 0 as pref from students s join candidate_profiles cp on cp.user_id = s.activated_user_id where ${schoolId ? sql`s.school_id = ${schoolId}` : sql`true`}
     union all
-    select e.profile_id, nullif(trim(e.major), ''), e.end_year, 1 from candidate_educations e where e.school_id = ${schoolId} and e.verification_status <> 'rejected'
+    select e.profile_id, nullif(trim(e.major), ''), e.end_year, 1 from candidate_educations e where ${schoolId ? sql`e.school_id = ${schoolId}` : sql`e.school_id is not null`} and e.verification_status <> 'rejected'
   ) x order by profile_id, pref, graduation_year desc nulls last)`;
 
 export async function studentKpis(schoolId: number, p: Period) {
@@ -48,7 +48,7 @@ export async function studentKpis(schoolId: number, p: Period) {
 }
 
 // ── Thực tập ──
-export type InternshipScope = { schoolId: number; period: Period; /** Public id of one term; its registrations count whenever they were sent. */ termId?: string };
+export type InternshipScope = { /** Left out: every school. */ schoolId?: number; period: Period; /** Public id of one term; its registrations count whenever they were sent. */ termId?: string };
 const LIVE = sql`('pending', 'confirmed', 'grading', 'completed')`, RUNNING = sql`('confirmed', 'grading', 'completed')`;
 const registrations = (s: InternshipScope) => sql`(
   select r.id, r.profile_id, r.route, r.status, r.submitted_at, t.public_id as term_id, t.name as term_name, t.start_date as term_start, coalesce(nullif(trim(st.major), ''), 'Chưa rõ ngành') as major,
@@ -58,7 +58,7 @@ const registrations = (s: InternshipScope) => sql`(
   from internship_registrations r join internship_terms t on t.id = r.term_id left join students st on st.id = r.student_id
   left join lateral (select * from internship_placements p where p.registration_id = r.id and p.status in ${LIVE} order by p.created_at desc limit 1) p on true
   left join internship_evaluations e on e.placement_id = p.id left join internship_grades g on g.placement_id = p.id
-  where t.school_id = ${s.schoolId} and ${s.termId ? sql`t.public_id = ${s.termId}::uuid` : between(sql`r.submitted_at`, s.period)})`;
+  where ${s.schoolId ? sql`t.school_id = ${s.schoolId}` : sql`true`} and ${s.termId ? sql`t.public_id = ${s.termId}::uuid` : between(sql`r.submitted_at`, s.period)})`;
 const internshipCounts = sql`count(*)::int as registered,
   count(*) filter (where status in ('eligible', 'placed', 'completed') or placement_id is not null)::int as eligible, count(placement_id)::int as found_place,
   count(confirmed_at)::int as confirmed, count(company_score)::int as evaluated, count(*) filter (where placement_status = 'completed')::int as completed,
@@ -70,11 +70,11 @@ type InternshipCounts = Record<"registered" | "eligible" | "found_place" | "conf
   & Record<"average_final_score" | "average_company_score" | "average_days_to_place" | "average_stipend", number | null>;
 const withRates = <T extends InternshipCounts>(r: T) => ({ ...r, placement_rate: percent(r.confirmed, r.eligible), completion_rate: percent(r.completed, r.confirmed), recommendation_rate: percent(r.recommended, r.evaluated) });
 
-export async function internshipTotals(s: InternshipScope) {
+export async function internshipTotals(s: InternshipScope & { schoolId: number }) {
   const { rows: [row] } = await db.execute<InternshipCounts & Row>(sql`select ${internshipCounts} from ${registrations(s)} x`);
   return withRates(row!);
 }
-export async function internshipReport(s: InternshipScope) {
+export async function internshipReport(s: InternshipScope & { schoolId: number }) {
   const group = <K extends string>(columns: SQL, by: SQL, order: SQL) => db.execute<InternshipCounts & Record<K, string>>(sql`select ${columns}, ${internshipCounts} from ${registrations(s)} x group by ${by} order by ${order} limit 100`);
   const months = lastMonths(s.period.to, 6);
   const [totals, routes, majors, terms, companies, retained, offers, byMonth, waiting] = await Promise.all([
@@ -103,7 +103,7 @@ export async function internshipReport(s: InternshipScope) {
 export const termChoices = async (schoolId: number) => (await db.execute<{ id: string; name: string } & Row>(sql`select public_id as id, name from internship_terms where school_id = ${schoolId} and status <> 'draft' order by start_date desc limit 100`)).rows;
 
 // ── Việc làm của sinh viên ──
-export type CareerScope = { schoolId: number; period: Period; basis: "period" | "cohort" };
+export type CareerScope = { /** Left out: every school. */ schoolId?: number; period: Period; basis: "period" | "cohort" };
 /** Counts people: a student who applied five times is one applicant, and one hire per position they were hired for is one hired student. */
 const careerRows = (s: CareerScope) => sql`(
   select x.profile_id, coalesce(x.major, 'Chưa rõ ngành') as major, x.graduation_year, m.event_name, m.application_id, m.reached_at, a.applied_at, jp.company_id
@@ -116,11 +116,11 @@ const careerCounts = sql`count(*) filter (where event_name = 'application_submit
 type CareerCounts = Record<"applications" | "applied" | "interviewed" | "offered" | "hired" | "started", number> & { average_time_to_hire: number | null };
 const hireRate = <T extends CareerCounts>(r: T) => ({ ...r, hire_rate: percent(r.hired, r.applied) });
 
-export async function careerTotals(s: CareerScope) {
+export async function careerTotals(s: CareerScope & { schoolId: number }) {
   const { rows: [row] } = await db.execute<CareerCounts & Row>(sql`select ${careerCounts} from ${careerRows(s)} r`);
   return hireRate(row!);
 }
-export async function careerReport(s: CareerScope) {
+export async function careerReport(s: CareerScope & { schoolId: number }) {
   const by = (column: SQL, order: SQL) => db.execute<CareerCounts & Row>(sql`select ${column}, ${careerCounts} from ${careerRows(s)} r group by 1 order by ${order} limit 100`);
   const months = lastMonths(s.period.to, 6);
   const [totals, sizes, majors, years, employers, base, byMonth] = await Promise.all([
@@ -180,16 +180,18 @@ export async function admissionReport(schoolId: number, p: Period) {
 // ── Sự kiện ──
 export async function eventReport(schoolId: number, p: Period) {
   const [items, totals] = await Promise.all([
-    db.execute<Row & { registrations: number; capacity: number | null }>(sql`select e.public_id as event_id, e.title, e.event_type, e.starts_at, e.capacity, (select count(*)::int from org_event_registrations r where r.event_id = e.id) as registrations
+    db.execute<Row & { registrations: number; attended: number; capacity: number | null }>(sql`select e.public_id as event_id, e.title, e.event_type, e.starts_at, e.capacity, (select count(*)::int from org_event_registrations r where r.event_id = e.id) as registrations,
+        (select count(r.attended_at)::int from org_event_registrations r where r.event_id = e.id) as attended
       from org_events e where e.school_id = ${schoolId} and e.status = 'published' and e.deleted_at is null and ${between(sql`e.starts_at`, p)} order by e.starts_at desc limit 200`),
     db.execute<Record<"registrations" | "registrants", number>>(sql`select count(*)::int as registrations, count(distinct r.user_id)::int as registrants from org_event_registrations r join org_events e on e.id = r.event_id
       where e.school_id = ${schoolId} and ${between(sql`r.created_at`, p)}`),
   ]);
   const limited = items.rows.filter((e) => e.capacity);
+  // An event nobody was marked at was not checked, so it says nothing about who came.
+  const checked = items.rows.filter((e) => e.attended), came = checked.reduce((n, e) => n + e.attended, 0);
   return {
-    // Nobody records who actually came, so attendance is unknown.
-    totals: { events: items.rows.length, registrations: totals.rows[0]!["registrations"]!, registrants: totals.rows[0]!["registrants"]!, attended: null, fill_rate: percent(limited.reduce((n, e) => n + e.registrations, 0), limited.reduce((n, e) => n + e.capacity!, 0)) },
-    items: items.rows.map((e) => ({ ...e, fill_rate: percent(e.registrations, e.capacity ?? 0) })),
+    totals: { events: items.rows.length, registrations: totals.rows[0]!["registrations"]!, registrants: totals.rows[0]!["registrants"]!, attended: checked.length ? came : null, attendance_rate: percent(came, checked.reduce((n, e) => n + e.registrations, 0)), checked_events: checked.length, fill_rate: percent(limited.reduce((n, e) => n + e.registrations, 0), limited.reduce((n, e) => n + e.capacity!, 0)) },
+    items: items.rows.map((e) => ({ ...e, attended: e.attended || null, attendance_rate: e.attended ? percent(e.attended, e.registrations) : null, fill_rate: percent(e.registrations, e.capacity ?? 0) })),
   };
 }
 
@@ -244,4 +246,14 @@ export async function schoolBenchmark(schoolId: number, p: Period) {
     average("average_days_to_place", (f) => f.internships.average_days_to_place, (f) => f.internships.confirmed),
     average("average_reply_hours", (f) => f.admissions.average_reply_hours, (f) => f.admissions.replied),
   ] };
+}
+
+/** All schools together, for the Education-to-Employment index. Built from the same rows as each school's own report. */
+export async function educationFigures(p: Period) {
+  const [internships, careers] = await Promise.all([
+    db.execute<InternshipCounts & Row>(sql`select ${internshipCounts} from ${registrations({ period: p })} x`),
+    db.execute<CareerCounts & Row>(sql`select ${careerCounts} from ${careerRows({ period: p, basis: "period" })} r`),
+  ]);
+  const i = internships.rows[0]!, c = careers.rows[0]!;
+  return { eligible: i.eligible, confirmed: i.confirmed, completed: i.completed, evaluated: i.evaluated, recommended: i.recommended, applied: c.applied, hired: c.hired };
 }

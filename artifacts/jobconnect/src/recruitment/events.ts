@@ -23,9 +23,11 @@ export type EventInput = {
   registrationDeadline: string | null; capacity: number | null; description: string; coverImage: string | null;
 };
 export type EditableEvent = EventInput & { publicId: string; slug: string; status: EventStatus; moderationNote: string | null };
-export type EventRegistration = { id: number; fullName: string; email: string; phone: string | null; note: string | null; createdAt: string };
+export type EventRegistration = { id: number; fullName: string; email: string; phone: string | null; note: string | null; createdAt: string; attendedAt: string | null };
 type Paged<T> = { items: T[]; total: number; page: number; pageSize: number };
 
+/** The door opens three hours before the start, as on the server. */
+export const canCheckIn = (event: { startsAt: string; status: EventStatus }) => event.status === "published" && new Date(event.startsAt).getTime() - 3 * 3_600_000 <= Date.now();
 export const isPast = (event: { endsAt: string }) => new Date(event.endsAt).getTime() < Date.now();
 const dayText = (d: Date) => d.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
 const hourText = (d: Date) => d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
@@ -69,6 +71,7 @@ export function useEventActions(owner: OwnerRef) {
         : api<{ publicId: string; status: EventStatus }>(`/event-management/${owner.type}/${owner.id}`, { method: "POST", body: v.body }), onSuccess,
     }),
     setStatus: useMutation({ mutationFn: (v: { publicId: string; status: "published" | "draft" | "cancelled" }) => api<{ status: EventStatus }>(`/event-management/events/${v.publicId}/status`, { method: "POST", body: { status: v.status } }), onSuccess }),
+    attendance: useMutation({ mutationFn: (v: { publicId: string; ids: number[]; attended: boolean }) => api(`/event-management/events/${v.publicId}/attendance`, { method: "POST", body: { ids: v.ids, attended: v.attended } }), onSuccess }),
     remove: useMutation({ mutationFn: (publicId: string) => api(`/event-management/events/${publicId}`, { method: "DELETE" }), onSuccess }),
   };
 }

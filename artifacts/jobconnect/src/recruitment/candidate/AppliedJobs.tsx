@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import MyApplicationStats from "../analytics/MyApplicationStats";
+import SatisfactionPrompt from "../SatisfactionPrompt";
 import { useCandidateActions, useMyApplication, useMyApplications, type Stage } from "../api";
 import { Empty, ErrorNote, Logo, PageTitle, STAGE_LABEL, Spinner, StageBadge, formatDate, formatDateTime, postingHref, usePortalHref } from "../shared";
 
@@ -92,6 +93,8 @@ function Content({ initialTab }: { initialTab: string }) {
                   <div className="flex gap-2"><Button size="sm" disabled={actions.answerOffer.isPending} onClick={() => answer(detail.data!.publicId, true)}>Chấp nhận</Button><Button size="sm" variant="outline" disabled={actions.answerOffer.isPending} onClick={() => answer(detail.data!.publicId, false)}>Từ chối</Button></div>
                 </section>
               )}
+              {["hired", "rejected"].includes(detail.data.stage) && <SatisfactionPrompt key={detail.data.publicId} question="Bạn hài lòng thế nào với quá trình ứng tuyển này?" privacy="Nhà tuyển dụng chỉ xem được điểm chung của nhiều người."
+                given={detail.data.satisfaction} busy={actions.rateApplication.isPending} send={(v, done) => actions.rateApplication.mutate({ publicId: detail.data!.publicId, ...v }, done)} />}
               {detail.data.interviews.length > 0 && (
                 <section>
                   <h3 className="mb-2 font-bold text-slate-900">Lịch phỏng vấn</h3>

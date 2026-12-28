@@ -5,6 +5,7 @@ import { db } from "@workspace/db";
 import { HttpError, parse } from "./http";
 import { daysIn, percent, periodOf, targetState, vietnamToday, type Period } from "./analytics-kpi";
 import { companyKpis, efficiency, totals, type Scope } from "./analytics-queries";
+import { revenueReport } from "./analytics-customers";
 import { connectionTotals, newUsers, serviceLevels } from "./analytics-growth";
 import { targetable, type KpiLevel } from "./kpi-definitions";
 import { careerTotals, internshipTotals } from "./school-analytics-queries";
@@ -29,6 +30,8 @@ async function actualOf(code: string, owner: TargetOwner, period: Period): Promi
     case "INT-02": return owner && "schoolId" in owner ? (await internshipTotals({ schoolId: owner.schoolId, period })).placement_rate : null;
     case "INT-03": return owner && "schoolId" in owner ? (await internshipTotals({ schoolId: owner.schoolId, period })).completion_rate : null;
     case "INT-08": return owner && "schoolId" in owner ? (await careerTotals({ schoolId: owner.schoolId, period, basis: "period" })).hire_rate : null;
+    case "REV-03": return (await revenueReport(s)).revenue.total_revenue;
+    case "REV-05": return (await revenueReport(s)).revenue.paid_companies;
     default: return null;
   }
 }
@@ -56,7 +59,7 @@ export async function listTargets(owner: TargetOwner) {
   return items;
 }
 
-const body = z.object({ kpi_code: z.string().max(20), period_start: z.iso.date(), period_end: z.iso.date(), /** null takes the target away. */ target: z.number().positive().max(1_000_000_000).nullable() });
+const body = z.object({ kpi_code: z.string().max(20), period_start: z.iso.date(), period_end: z.iso.date(), /** null takes the target away. */ target: z.number().positive().max(999_999_999_999).nullable() });
 export async function saveTarget(owner: TargetOwner, input: unknown, userId: number | null) {
   const t = parse(body, input), kpi = targetable(t.kpi_code, levelOf(owner));
   if (!kpi) throw new HttpError(400, "Chỉ tiêu này không đặt mục tiêu được.");

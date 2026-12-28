@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { BASE, BreakdownChart, type AdminFilters } from "./AdminAnalytics";
 import { Loaded } from "./CompanyReport";
 import { AttentionJobs, Backlog, Demand, HireSources, HiresAndOffers, Pair, Readings, SourceQuality, StepTimes, TimeToHire } from "./CompanyDashboard";
+import { IndexCards } from "./market";
 import { ConnectionsCard, CustomersCard, HealthCard, ServiceSection, TargetsNow } from "./growth";
 import { AgeBars, Donut, MonthColumns } from "./charts";
 import { day, num, pct, useReport, type AccountState, type Accounts, type AdminOverview, type Dashboard, type Growth, type Operations } from "./data";
@@ -28,7 +29,7 @@ function Board({ filters, openTargets }: Props) {
   const overview = useReport<AdminOverview & { growth: Growth }>(ROOT, "overview", filters), dashboard = useReport<Dashboard>(ROOT, "dashboard", filters);
   return (
     <>
-      {!grouped && <><ConnectionsCard root={ROOT} filters={filters} /><TargetsNow source={ROOT} onOpen={openTargets} /></>}
+      {!grouped && <><ConnectionsCard root={ROOT} filters={filters} /><TargetsNow source={ROOT} onOpen={openTargets} /><IndexCards root={ROOT} filters={filters} /></>}
       <Loaded query={overview}>{(d) => <><p className="text-xs text-slate-500">Kỳ trước để so sánh: {day(d.previous_period.from)} – {day(d.previous_period.to)}.</p>
         <Stats items={[
           { label: "Người được tuyển", value: d.overview.hired, before: d.previous.hired }, { label: "Hồ sơ ứng tuyển", value: d.overview.total_applications, before: d.previous.total_applications },

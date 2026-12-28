@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { useToast } from "@/hooks/use-toast";
 import { useEmployerActions, useEmployerApplication, useOwnerApplications, useOwnerPostings, type ApplicationStatus, type EmployerApplication, type EmployerApplicationDetail, type Stage } from "../api";
 import { Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, STAGE_LABEL, STATUS_LABEL, Spinner, StageBadge, formatDate, formatDateTime, initials, inputClass, timeAgo } from "../shared";
+import SatisfactionPrompt from "../SatisfactionPrompt";
 import { usePostingOwner } from "./company";
 
 const STAGES: Stage[] = ["new", "screening", "interview", "offer", "hired", "rejected", "withdrawn"];
@@ -239,6 +240,8 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
               )}
             </section>
 
+            {editable && d.stage === "hired" && <SatisfactionPrompt key={d.publicId} question="Bạn hài lòng thế nào với lượt tuyển này trên C-Co?" privacy="Chỉ C-Co xem câu trả lời, ứng viên không thấy."
+              given={d.satisfaction} busy={actions.rateHire.isPending} send={(v, done) => actions.rateHire.mutate({ publicId: d.publicId, ...v }, done)} />}
             {editable && !closed && (
               <section className="rounded-xl border border-blue-200 bg-blue-50/50 p-3">
                 <h3 className="mb-2 font-bold text-slate-900">Chuyển bước</h3>

@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Download } from "lucide-react";
+import { SCHOOL_ADMIN_ROUTES } from "@/components/layout/school-admin-navigation";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { PageTitle, inputClass } from "../shared";
@@ -9,6 +10,8 @@ import { day, exportWorkbook, num, pct, useReport, vnd, type Counts, type Filter
 import { Loaded, PeriodStats } from "./CompanyReport";
 import { Discussion, SchoolBenchmark } from "./PartnerReport";
 import { SchoolPageViews, TargetsTab } from "./growth";
+import { SavedReports } from "./market";
+import { OutcomesTab } from "./outcomes";
 import SchoolDashboard from "./SchoolDashboard";
 import type { Ages } from "./charts";
 import { BasisSwitch, Card, DataTable, FilterBar, FunnelChart, JobsTable, RankedChart, Stats, Tabs, TrackingNote, useFilters } from "./parts";
@@ -34,8 +37,8 @@ export type AdmissionReport = {
   by_cycle: { id: string; name: string; year: number; quota: Nullable; applications: number; admitted: number; enrolled: number; admission_rate: Nullable; enrollment_rate: Nullable; quota_fill_rate: Nullable }[];
   waiting_ages: Ages; by_month: { month: string; inquiries: number; contacted: number; applied: number; enrolled: number }[];
 };
-type EventTotals = { events: number; registrations: number; registrants: number; attended: Nullable; fill_rate: Nullable };
-export type EventReport = { totals: EventTotals; items: { event_id: string; title: string; event_type: string; starts_at: string; capacity: Nullable; registrations: number; fill_rate: Nullable }[] };
+type EventTotals = { events: number; registrations: number; registrants: number; attended: Nullable; attendance_rate: Nullable; checked_events: number; fill_rate: Nullable };
+export type EventReport = { totals: EventTotals; items: { event_id: string; title: string; event_type: string; starts_at: string; capacity: Nullable; registrations: number; attended: Nullable; attendance_rate: Nullable; fill_rate: Nullable }[] };
 type Headline = { internships: Internships; careers: Careers; admissions: Admissions; events: EventTotals; postings: Counts };
 export type SchoolStudents = Record<"total_students" | "activated_students" | "students_with_profile" | "verified_educations" | "pending_verifications" | "verified_in_period", number> & { activation_rate: Nullable };
 export type SchoolOverview = Headline & { period: Span; previous_period: Span; students: SchoolStudents; previous: Headline };
@@ -57,7 +60,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
   // Only platform admins compare a school with the others.
   const partnerId = /^\/admin\/analytics\/school\/(\d+)$/.exec(source.root)?.[1];
   const tabs: [string, string][] = admissionsOnly ? [["vai-tro", "Bảng điều khiển"], ["tuyen-sinh", "Chi tiết tuyển sinh"]]
-    : [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"], ["trang", "Trang của trường"], ["muc-tieu", "Mục tiêu"]];
+    : [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tot-nghiep", "Sau tốt nghiệp"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"], ["trang", "Trang của trường"], ["muc-tieu", "Mục tiêu"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const options = useReport<{ company: { name: string }; terms: { id: string; name: string }[] }>(source, "filters", {}, !admissionsOnly);
   const span = { from: filters.from, to: filters.to };
@@ -95,6 +98,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
       <FilterBar state={state} bySource={false}>
         {tab === "thuc-tap" && !!options.data?.terms.length && <select aria-label="Đợt thực tập" className={`${inputClass} !w-auto max-w-[260px]`} value={term ?? ""} onChange={(e) => set({ dot: e.target.value })}>
           <option value="">Mọi đợt, theo ngày đăng ký</option>{options.data.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>}
+        {!admissionsOnly && <SavedReports source={source} />}
       </FilterBar>
       <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key })} />
       {tab === "vai-tro" && <SchoolDashboard source={source} filters={filters} state={state} admissionsOnly={admissionsOnly} />}
@@ -111,6 +115,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
         </Discussion>)}
       {tab === "thuc-tap" && <Loaded query={internships}>{(d) => <InternshipsTab d={d} wholeTerm={!!term} />}</Loaded>}
       {tab === "viec-lam" && <div className="space-y-4"><BasisSwitch state={state} /><Loaded query={careers}>{(d) => <CareersTab d={d} />}</Loaded></div>}
+      {tab === "tot-nghiep" && <div className="space-y-4"><OutcomesTab source={source} state={state} record={!back && <Button asChild size="sm" variant="outline"><Link href={`${SCHOOL_ADMIN_ROUTES.careerOutcomes}?muc=tot-nghiep`}>Ghi kết quả</Link></Button>} /></div>}
       {tab === "tuyen-sinh" && <Loaded query={admissions}>{(d) => <AdmissionsTab d={d} />}</Loaded>}
       {tab === "tin" && <PostingsTab source={source} filters={filters} base={base} periodQuery={periodQuery} />}
       {tab === "trang" && <SchoolPageViews source={source} filters={filters} />}
@@ -260,13 +265,13 @@ function EventsTab({ source, filters }: { source: Source; filters: Filters }) {
   const query = useReport<EventReport>(source, "activities", { from: filters.from, to: filters.to });
   return (
     <Loaded query={query}>{(d) => <>
-      <Card title="Sự kiện của trường"><Stats columns="sm:grid-cols-5" items={[
+      <Card title="Sự kiện của trường"><Stats columns="sm:grid-cols-3" items={[
         { label: "Sự kiện diễn ra", value: d.totals.events }, { label: "Lượt đăng ký mới", value: d.totals.registrations }, { label: "Người đăng ký", value: d.totals.registrants },
-        { label: "Lấp đầy chỗ", value: d.totals.fill_rate, text: pct(d.totals.fill_rate), note: "sự kiện có giới hạn chỗ" }, { label: "Người đến dự", value: d.totals.attended },
+        { label: "Lấp đầy chỗ", value: d.totals.fill_rate, text: pct(d.totals.fill_rate), note: "sự kiện có giới hạn chỗ" }, { label: "Người đến dự", value: d.totals.attended, note: d.totals.attended == null ? "điểm danh ở mục Sự kiện, danh sách đăng ký" : `ở ${num(d.totals.checked_events)} sự kiện có điểm danh` }, { label: "Tỷ lệ đến dự", value: d.totals.attendance_rate, text: pct(d.totals.attendance_rate), note: "đến dự ÷ đăng ký, chỉ sự kiện có điểm danh" },
       ]} /></Card>
       <Card title="Từng sự kiện"><DataTable rows={d.items} rowKey={(e) => e.event_id} empty="Không có sự kiện nào diễn ra trong kỳ này" columns={[
         { label: "Sự kiện", value: (e) => <>{strong(e.title)}<span className="block text-xs text-slate-500">{EVENT_TYPE[e.event_type] ?? e.event_type}</span></> },
-        { label: "Ngày", left: true, value: (e) => new Date(e.starts_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) }, { label: "Đăng ký", value: (e) => num(e.registrations) }, { label: "Số chỗ", value: (e) => num(e.capacity) }, { label: "Lấp đầy", value: (e) => pct(e.fill_rate) },
+        { label: "Ngày", left: true, value: (e) => new Date(e.starts_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) }, { label: "Đăng ký", value: (e) => num(e.registrations) }, { label: "Số chỗ", value: (e) => num(e.capacity) }, { label: "Lấp đầy", value: (e) => pct(e.fill_rate) }, { label: "Đến dự", value: (e) => num(e.attended) }, { label: "Tỷ lệ đến dự", value: (e) => pct(e.attendance_rate) },
       ]} /></Card>
     </>}</Loaded>
   );

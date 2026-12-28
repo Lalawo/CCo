@@ -1,6 +1,6 @@
 # ANA: Thống kê tuyển dụng và thống kê trường
 
-Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032 đến 0035. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
+Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032 đến 0037. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
 
 ## Nguyên tắc tính
 
@@ -40,7 +40,7 @@ Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp,
 | ANA-27 | Kết quả ứng tuyển của ứng viên | Từ 3 đơn trở lên, trang Việc đã ứng tuyển có biểu đồ trạng thái và mức phản hồi, chỉ từ đơn của chính người đó | Đạt | Trình duyệt với phiên giả lập |
 | ANA-28 | Giữ chân 12 tháng, thăng tiến, mức hài lòng của quản lý | | Chưa có | C-Co chưa ghi nhận các dữ liệu này; chỉ số gần nhất là hoàn thành thử việc |
 | ANA-11 | Xuất Excel | Tệp có cùng số với màn hình | Đạt | Tải và đọc lại tệp trên trình duyệt |
-| ANA-12 | Doanh thu, gói trả phí, hiệu quả tin VIP | Số lấy từ đơn hàng thật | Chưa có | Chưa có dữ liệu đơn hàng, API trả `null`. GAP-29 |
+| ANA-12 | Doanh thu, gói trả phí, hiệu quả tin VIP | Số lấy từ đơn hàng thật | Một phần | Doanh thu và gói trả phí ở ANA-60; hiệu quả tin VIP chưa có. GAP-29 |
 | ANA-13 | Dự báo nhu cầu tuyển | | Chưa có | GAP-29 |
 
 ## Phần C: đặc thù của trường
@@ -51,7 +51,7 @@ Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp,
 | ANA-15 | Việc làm sinh viên | Đếm mỗi sinh viên một lần; chia theo ngành, năm tốt nghiệp, doanh nghiệp; ghi rõ chỉ gồm việc làm trên C-Co | Đạt | T1; trình duyệt với phiên giả lập |
 | ANA-16 | Phễu tuyển sinh | Câu hỏi, liên hệ, nộp hồ sơ, trúng tuyển, nhập học; thời gian trả lời; đạt chỉ tiêu theo đợt | Đạt | T1; trình duyệt với phiên giả lập |
 | ANA-17 | Tin của trường | Cùng cách tính với tin của doanh nghiệp | Đạt | T1; trình duyệt với phiên giả lập |
-| ANA-18 | Sự kiện của trường | Số đăng ký và mức lấp đầy; người đến dự là `null` vì chưa có điểm danh | Đạt | T1 |
+| ANA-18 | Sự kiện của trường | Số đăng ký, mức lấp đầy; người đến dự xem ANA-59 | Đạt | T1 |
 | ANA-19 | Cán bộ tuyển sinh | Chỉ xem được phần Tuyển sinh | Đạt | T1 |
 | ANA-29 | Bảng điều khiển theo vai trò của trường | Ban giám hiệu, Thực tập và quan hệ doanh nghiệp, Tuyển sinh; cán bộ tuyển sinh chỉ có góc nhìn Tuyển sinh | Đạt | T1; trình duyệt với phiên giả lập |
 
@@ -100,3 +100,27 @@ Danh mục KPI, công thức và ngưỡng nằm ở `artifacts/api-server/src/r
 | ANA-47 | Mục tiêu theo tháng, quý, năm | Chủ sở hữu và quản trị viên của doanh nghiệp, quản trị trường, quản trị nền tảng đặt mục tiêu cho đơn vị mình; quản trị nền tảng chỉ đọc mục tiêu của đơn vị | Đạt | T1; trình duyệt với phiên giả lập |
 | ANA-48 | Giữ chân doanh nghiệp và số ngày đến tin đầu tiên | Hoạt động nghĩa là đăng tin, xử lý hồ sơ hoặc mở sự kiện trong kỳ | Đạt | T1; trình duyệt với phiên giả lập |
 | ANA-49 | Thời gian hoạt động của website | Máy chủ tự gọi chính nó mỗi phút, khoảng 5 phút không ghi được là gián đoạn; không thấy lỗi đường truyền, xem GAP-31 | Một phần | T1; trình duyệt với phiên giả lập |
+
+## Phần G: thị trường, marketing, kết quả sau tốt nghiệp, doanh thu và chăm sóc khách hàng
+
+- Lượt ghé website, nguồn đăng ký, lượt tìm ứng viên, điểm phù hợp và độ trễ API chỉ có từ ngày triển khai migration 0036. Trước ngày đó hiện "Chưa có dữ liệu", không ghi 0.
+- Khi chưa nhập đơn hàng nào, mọi số về tiền để trống. Từ đơn hàng đầu tiên, kỳ không có đơn mới ghi 0.
+- Doanh nghiệp được xem số chung của thị trường, không xem được số của riêng một đơn vị khác.
+
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- | --- |
+| ANA-50 | Thị trường nhân lực: chỗ tuyển, ứng viên tiếp cận được, chỉ số cạnh tranh, lương, chênh lệch kỳ vọng lương, kỹ năng | Tính theo tình hình lúc này; doanh nghiệp không thấy nhóm có dưới 3 đơn vị đăng tin; chỉ số cạnh tranh cần ít nhất 5 chỗ và 20 ứng viên | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-51 | Tìm ứng viên và mức phù hợp | Tìm lại y hệt trong 5 phút tính một lần; điểm phù hợp chốt lúc nộp hồ sơ, đổi hồ sơ sau đó không làm đổi điểm | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-52 | Hoạt động của từng người tuyển dụng | Chủ sở hữu và quản trị viên thấy cả nhóm, người khác chỉ thấy số của mình | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-53 | So sánh thương hiệu với doanh nghiệp cùng ngành | Chỉ hiện mức giữa của ít nhất 3 doanh nghiệp khác, không hiện tên | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-54 | Nguồn người dùng, chiến dịch, chi phí mỗi đăng ký | Nguồn lấy từ lần ghé đầu tiên trong 30 ngày trước khi đăng ký; không tính bot và quản trị nền tảng; chưa nhập chi phí thì để trống. Chưa có số từ Google Search Console, xem GAP-32 | Một phần | T1; trình duyệt với phiên giả lập |
+| ANA-55 | Độ trễ và tỷ lệ lỗi của API, tỷ lệ thu thập tin thành công | Máy chủ ghi theo khung thời gian, không ghi địa chỉ hay người gọi | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-56 | Ba chỉ số tổng hợp PLI, RSI, E2E | Phần có dưới 20 đối tượng không được tính; thiếu một phần thì chia lại trọng số và nói rõ, thiếu hai phần thì không có điểm. Trọng số là giả định ban đầu, chỉ dùng nội bộ | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-57 | Lưu bộ lọc thành báo cáo và chia sẻ trong đơn vị | Chỉ lưu tham số lọc của trang thống kê; người ngoài đơn vị không thấy | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-58 | Kết quả sau tốt nghiệp | Trường ghi từng sinh viên, dán bảng khảo sát hoặc xác nhận người đã được tuyển trên C-Co; hệ thống không tự điền. Tỷ lệ biết kết quả và tỷ lệ có việc hoặc học tiếp luôn hiện cùng nhau. Trường chỉ thấy sinh viên của mình | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-59 | Điểm danh và tỷ lệ đến dự sự kiện | Mở trước giờ bắt đầu 3 tiếng; sự kiện chưa điểm danh ai thì không vào mẫu số và không ghi 0 | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-60 | Doanh thu, MRR, doanh nghiệp trả phí, ARPA, gia hạn, rời bỏ, CAC, LTV | Từ đơn hàng do quản trị nền tảng nhập. Thu ngày nào, hoàn ngày nào tính ngày đó; gói vừa hết hạn dưới 30 ngày ghi riêng, chưa tính là không gia hạn; đơn đã thanh toán không xóa được; LTV cần biên lợi nhuận gộp do người dùng nhập. Chưa nối với cổng thanh toán, xem GAP-29 | Một phần | T1; trình duyệt với phiên giả lập |
+| ANA-61 | Khách hàng tiềm năng và tỷ lệ chuyển đổi | Chỉ tính chuyển đổi khi doanh nghiệp đã trả tiền một đơn từ ngày tiếp nhận trở đi | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-62 | Khảo sát một câu của ứng viên và doanh nghiệp | Ứng viên trả lời sau khi đơn có kết quả, doanh nghiệp sau khi tuyển được người, mỗi bên một lần cho mỗi đơn. Doanh nghiệp chỉ thấy điểm chung từ 5 câu trả lời trở lên và không thấy ý kiến | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-63 | Yêu cầu hỗ trợ của doanh nghiệp | Hạn 2 ngày làm việc, không tính thứ Bảy, Chủ nhật; chưa trừ ngày lễ. Doanh nghiệp được báo khi có trả lời và chỉ thấy yêu cầu của mình | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-64 | Hiệu quả chi phí của tin | Cần giá trị một lượt tuyển do doanh nghiệp nhập; chi phí chung không gắn với tin thì không tính | Đạt | T1; trình duyệt với phiên giả lập |

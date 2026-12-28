@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { useClerk } from "@clerk/react";
 import {
   LayoutDashboard, Briefcase, Users, FileText, GraduationCap, Settings, Bell, CreditCard, UserCheck, Camera, Share2,
-  PlusCircle, Building2, KanbanSquare, UserSearch, CalendarDays, BarChart3,
+  PlusCircle, Building2, KanbanSquare, UserSearch, CalendarDays, BarChart3, LifeBuoy,
 } from "lucide-react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { useOwnerApplications, useSession } from "@/recruitment/api";
@@ -41,6 +41,7 @@ export function employerNav(opts: { newApplications: number; newInternshipReques
     { label: "Quản trị", items: [
       { href: "/employer/team", label: "Nhóm tuyển dụng", icon: UserCheck, keywords: "thành viên phân quyền" },
       { href: "/employer/billing", label: "Gói dịch vụ", icon: CreditCard },
+      { href: "/employer/support", label: "Hỗ trợ", icon: LifeBuoy, keywords: "yêu cầu trợ giúp liên hệ C-Co báo lỗi" },
     ]},
   ];
 }

@@ -11,6 +11,8 @@ import {
 import { setFollowing } from "./analytics-tracking";
 import { SOURCE_RE } from "./social";
 import { recordEvents, visitOf } from "./analytics-events";
+import { ownApplication, satisfactionOf, saveSatisfaction } from "./analytics-customers";
+import { recordMatchScore } from "./analytics-recording";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { getOrCreateProfile, userOf, type createAuth } from "./identity";
 import { attachSkills, postingListQuery, publicPostingCondition } from "./job-search";
@@ -284,7 +286,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       return row;
     });
     if (!created) throw new HttpError(409, "Bạn đã ứng tuyển vị trí này rồi.");
-    await markInvitationApplied(posting.id, profile.id);
+    await Promise.all([markInvitationApplied(posting.id, profile.id), recordMatchScore(created.id, posting.id, profile.id)]);
 
     if (posting.companyId) {
       const recruiters = await db.select({ userId: companyMembershipsTable.userId }).from(companyMembershipsTable)
@@ -329,8 +331,15 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
         .where(and(eq(applicationEventsTable.applicationId, app.id), eq(applicationEventsTable.isPrivate, false))).orderBy(applicationEventsTable.createdAt),
       db.select().from(interviewsTable).where(eq(interviewsTable.applicationId, app.id)).orderBy(interviewsTable.scheduledStart),
     ]);
-    const { id: _id, ...rest } = app;
-    res.json({ ...rest, events, interviews });
+    const { id, ...rest } = app;
+    res.json({ ...rest, events, interviews, satisfaction: await satisfactionOf("candidate", id) });
+  });
+
+  /** One question, once, after the application has a result. The company only ever sees an average. */
+  router.post("/me/applications/:publicId/satisfaction", async (req, res) => {
+    const user = userOf(res), profile = await getOrCreateProfile(user);
+    await saveSatisfaction("candidate", await ownApplication(parse(uuidParam, req.params).publicId, profile.id), user.id, req.body);
+    res.sendStatus(204);
   });
 
   router.post("/me/applications/:publicId/withdraw", async (req, res) => {

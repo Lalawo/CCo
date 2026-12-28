@@ -240,12 +240,12 @@ export function CrossView({ source, filters, state, options, platform = false }:
 }
 
 // ── Bộ lọc ──
-export function DimensionSelects({ state, choices }: { state: FilterState; choices: DimensionChoices | undefined }) {
+export function DimensionSelects({ state, choices, functions = true }: { state: FilterState; choices: DimensionChoices | undefined; /** Candidates are not sorted by position, so the market leaves it out. */ functions?: boolean }) {
   const { about, set } = state, select = `${inputClass} !w-auto max-w-[220px]`;
   const groups = choices?.functions.filter((f) => !f.parent_id) ?? [];
   return <>
     <select aria-label="Ngành nghề của tin" className={select} value={about.job_industry_id ?? ""} onChange={(e) => set({ nganh: e.target.value })}><option value="">Mọi ngành nghề</option>{choices?.industries.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>
-    <select aria-label="Vị trí tuyển" className={select} value={about.function_id ?? ""} onChange={(e) => set({ vt: e.target.value })}><option value="">Mọi vị trí</option>{groups.map((g) => <optgroup key={g.id} label={g.name}><option value={g.id}>Cả nhóm {g.name}</option>{choices!.functions.filter((f) => f.parent_id === g.id).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>)}</select>
+    {functions && <select aria-label="Vị trí tuyển" className={select} value={about.function_id ?? ""} onChange={(e) => set({ vt: e.target.value })}><option value="">Mọi vị trí</option>{groups.map((g) => <optgroup key={g.id} label={g.name}><option value={g.id}>Cả nhóm {g.name}</option>{choices!.functions.filter((f) => f.parent_id === g.id).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>)}</select>}
     <select aria-label="Cấp bậc" className={select} value={about.level ?? ""} onChange={(e) => set({ cap: e.target.value })}><option value="">Mọi cấp bậc</option>{Object.entries(LEVEL_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
     <select aria-label="Địa điểm làm việc" className={select} value={about.region ? `r:${about.region}` : about.job_province_id ?? ""} onChange={(e) => set(e.target.value.startsWith("r:") ? { vung: e.target.value.slice(2), tinh: undefined } : { tinh: e.target.value, vung: undefined })}><option value="">Mọi địa điểm</option>
       <optgroup label="Theo vùng">{Object.entries(REGION_LABEL).map(([key, label]) => <option key={key} value={`r:${key}`}>{label}</option>)}</optgroup><optgroup label="Theo tỉnh thành">{choices?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup></select>

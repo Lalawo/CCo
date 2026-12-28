@@ -221,11 +221,12 @@ export async function efficiency(s: Scope, c: Counts) {
           where a.job_posting_id = jp.id and m.event_name = 'candidate_hired' and m.reached_at < ${s.period.end.toISOString()}::timestamptz)) filter (where jp.headcount > 0), 0)::int as hired
       from job_postings jp where ${all([shownIn(s.period), scope])}`),
     // Costs are not recorded per source, department or dimension, so they cannot be split that way; schools do not record any.
-    s.source || s.departmentId || s.departmentIds || byDimension(s) || s.schoolId || s.kind || s.owner === "school" ? null : db.execute<Row>(sql`select sum(rc.amount_vnd)::float8 as total from recruitment_costs rc left join job_postings jp on jp.id = rc.job_posting_id
+    s.source || s.departmentId || s.departmentIds || byDimension(s) || s.schoolId || s.kind || s.owner === "school" ? null : db.execute<Row>(sql`select sum(rc.amount_vnd)::float8 as total, (sum(rc.amount_vnd) filter (where rc.category = 'advertising'))::float8 as advertising from recruitment_costs rc left join job_postings jp on jp.id = rc.job_posting_id
       where ${all([sql`rc.spent_on between ${s.period.from}::date and ${s.period.to}::date`, s.companyId ? sql`rc.company_id = ${s.companyId}` : undefined, s.exceptCompanyId ? sql`rc.company_id <> ${s.exceptCompanyId}` : undefined,
         sql`exists (select 1 from companies c where ${all([sql`c.id = rc.company_id`, companyIs(s)])})`, s.jobId ? sql`jp.public_id = ${s.jobId}::uuid` : undefined])}`),
   ]);
   const total = (cost?.rows[0]?.["total"] as number | null | undefined) ?? null;
+  const advertising = (cost?.rows[0]?.["advertising"] as number | null | undefined) ?? null;
   const j = jobs.rows[0]!;
   const nJobs = Number(j["jobs"]);
   return {
@@ -233,6 +234,8 @@ export async function efficiency(s: Scope, c: Counts) {
     average_time_to_fill: (fill.rows[0]?.["days"] as number | null) ?? null,
     jobs_filled: Number(fill.rows[0]?.["n"] ?? 0),
     total_cost: total,
+    advertising_cost: advertising,
+    cost_per_click: ratio(advertising, c.clicks, 0),
     cost_per_application: ratio(total, c.total_applications, 0),
     cost_per_valid_application: ratio(total, c.valid_applications, 0),
     cost_per_interview: ratio(total, c.interview_attended, 0),
@@ -274,8 +277,7 @@ export async function companyKpis(p: Period, s: Partial<Scope> = {}) {
       count(*) filter (where reg and did)::int as active_companies, count(*) filter (where reg and not did)::int as inactive_companies,
       count(*) filter (where status = 'active')::int as verified_companies, count(*) filter (where status <> 'active')::int as unverified_companies
     from (select c.status, c.created_at, ${registered} as reg, ${activeIn(p)} as did from companies c where ${companyIs(s)}) x`);
-  // No plan, order or payment is recorded yet, so these are unknown rather than zero.
-  return { ...row!, paid_companies: null, free_companies: null, renewed_companies: null, churned_companies: null };
+  return row!;
 }
 
 export async function jobKpis(p: Period, companies: number, s: Partial<Scope> = {}) {

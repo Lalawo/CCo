@@ -6,6 +6,8 @@ import {
   type User, type CandidateProfile,
 } from "@workspace/db";
 import { HttpError } from "./http";
+import { visitOf } from "./analytics-events";
+import { recordAcquisition } from "./analytics-recording";
 import { markActive } from "./analytics-tracking";
 
 export type ExternalProfile = { email: string; emailVerified: boolean; fullName: string; avatarUrl: string | null };
@@ -61,7 +63,7 @@ async function relinkUser(identity: ExternalIdentity, email: string): Promise<Us
  * Maps the provider identity to exactly one `users` row.
  * First sign-in: claim a legacy row with the same *verified* e-mail, otherwise create one.
  */
-async function provisionUser(identity: ExternalIdentity): Promise<User> {
+async function provisionUser(identity: ExternalIdentity, req: Request): Promise<User> {
   const [existing] = await db.select().from(usersTable).where(eq(usersTable.authProviderId, identity.authId));
   if (existing) return existing;
 
@@ -81,7 +83,7 @@ async function provisionUser(identity: ExternalIdentity): Promise<User> {
     .values({ authProviderId: identity.authId, email, fullName: profile.fullName, avatarUrl: profile.avatarUrl, lastLoginAt: new Date() })
     .onConflictDoNothing()
     .returning();
-  if (created) return created;
+  if (created) { await recordAcquisition(created.id, visitOf(req)); return created; }
 
   // Lost a race with a parallel first request, or the e-mail belongs to another account.
   const [raced] = await db.select().from(usersTable).where(eq(usersTable.authProviderId, identity.authId));
@@ -95,7 +97,7 @@ export function createAuth(resolveIdentity: IdentityResolver) {
   async function currentUser(req: Request, res: Response): Promise<User | null> {
     if (res.locals.ccUserLoaded) return res.locals.ccUser as User | null;
     const identity = await resolveIdentity(req);
-    const user = identity ? await provisionUser(identity) : null;
+    const user = identity ? await provisionUser(identity, req) : null;
     if (user && user.status !== "active") throw new HttpError(403, "Tài khoản đã bị khóa.");
     if (user) await markActive(user.id);
     res.locals.ccUserLoaded = true;

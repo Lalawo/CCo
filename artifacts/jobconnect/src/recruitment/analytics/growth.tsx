@@ -11,12 +11,13 @@ import { SOURCE_LABEL, day, num, pct, presetSpan, useReport, type Filters, type 
 import {
   GRADE, JOB_AGE, USER_TYPE, basisOf, inUnit, useTargetAction, type Branding, type Connections, type Customers, type Definition, type GradedJob, type Health, type PageViews, type Rate, type Recorded, type Retention, type Service, type Target, type TargetState, type UserActivity, type UserType,
 } from "./growth-data";
+import { IndustryPeers } from "./peers";
 import { BarList, Card, DataTable, NoData, RankedChart, Stats, TrendChart, bucketLabel, type StatItem } from "./parts";
 
-const Two = ({ children }: { children: ReactNode }) => <div className="grid gap-4 lg:grid-cols-2 [&>section]:h-full">{children}</div>;
+export const Two = ({ children }: { children: ReactNode }) => <div className="grid gap-4 lg:grid-cols-2 [&>section]:h-full">{children}</div>;
 const span = (f: Filters) => ({ from: f.from, to: f.to });
-const rateItem = (label: string, r: Rate, unit: string): StatItem => ({ label, value: r.value, text: pct(r.value), note: basisOf(r, unit) });
-const SinceNote = ({ recorded, what }: { recorded: Recorded; what: string }) => recorded.complete ? null
+export const rateItem = (label: string, r: Rate, unit: string): StatItem => ({ label, value: r.value, text: pct(r.value), note: basisOf(r, unit) });
+export const SinceNote = ({ recorded, what }: { recorded: Recorded; what: string }) => recorded.complete ? null
   : <p role="note" className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">{what} được ghi từ ngày {day(recorded.since)}. Phần trước ngày đó của kỳ đang chọn không có số liệu.</p>;
 
 // ── Kết nối thành công ──
@@ -87,6 +88,8 @@ export function BrandingTab({ source, filters, link }: { source: Source; filters
         { label: "Theo dõi tăng thêm trong kỳ", value: d.followers.gained, text: `${d.followers.gained > 0 ? "+" : ""}${num(d.followers.gained)}`, note: `${num(d.followers.followed)} theo dõi, ${num(d.followers.unfollowed)} bỏ theo dõi` },
       ]} /></Card>
       <Two><TrendChart title="Lượt xem trang doanh nghiệp" points={d.page.points} unit={d.page.unit} field="page_views" /><PageSources p={d.page} /></Two>
+      <Card title="Từ xem trang đến ứng tuyển" hint={`Người xem trang doanh nghiệp rồi ứng tuyển vào chính doanh nghiệp đó trong ${d.apply.within_days} ngày.`}>{d.apply.conversion ? <Stats columns="sm:grid-cols-2" items={[rateItem("Xem trang rồi ứng tuyển", d.apply.conversion, "người xem"), { label: "Người đã ứng tuyển", value: d.apply.conversion.part, note: d.apply.running ? "kỳ này chưa qua đủ 30 ngày nên còn có thể tăng" : undefined }]} /> : <p className="text-sm text-slate-600">Chỉ tính được cho 90 ngày gần đây. Hãy chọn kỳ ngắn hơn.</p>}</Card>
+      {d.compared && <IndustryPeers d={d.compared} />}
       <Card title="Đánh giá của người lao động" hint="Chỉ tính đánh giá đã duyệt."><Stats columns="sm:grid-cols-4" items={[
         { label: "Điểm trung bình", value: d.reviews.average, text: star(d.reviews.average), note: d.reviews.average == null ? `cần ít nhất ${d.reviews.min_reviews} đánh giá` : undefined }, { label: "Số đánh giá", value: d.reviews.total, note: `${num(d.reviews.in_period)} trong kỳ` },
         rateItem("Sẵn sàng giới thiệu", d.reviews.recommend, "câu trả lời"), { label: "Đánh giá chờ duyệt", value: d.reviews.waiting, note: "tính đến lúc này" },
@@ -159,14 +162,21 @@ export function CustomersCard({ root, filters }: { root: Source; filters: Partia
     { label: "Số ngày đến tin đầu tiên", value: d.first_posting.median_days, text: inUnit(d.first_posting.median_days, "days"), note: d.first_posting.companies ? `mức giữa của ${num(d.first_posting.companies)} doanh nghiệp có tin đầu tiên trong kỳ` : undefined },
   ]} /></Card>}</Loaded>;
 }
+const ms = (n: number | null) => (n == null ? "–" : n >= 1000 ? `${num(n / 1000)} giây` : `${num(n)} ms`);
 const minutes = (n: number) => (n < 60 ? `${num(n)} phút` : `${num(Math.round(n / 6) / 10)} giờ`);
 export function HealthCard({ root, filters }: { root: Source; filters: Filters }) {
   const query = useReport<Health>(root, "health", span(filters));
   return <Loaded query={query}>{(d) => { const bad = d.by_day.filter((x) => x.down_minutes > 0).sort((a, b) => b.down_minutes - a.down_minutes).slice(0, 5); return (
-    <Card title="Website hoạt động" hint={`Máy chủ tự kiểm tra mỗi phút, ghi theo từng khoảng ${d.slot_minutes} phút từ ngày ${day(d.recorded.since)}. Chưa thấy được lỗi đường truyền từ phía người dùng.`}>
-      <Stats columns="sm:grid-cols-3" items={[{ label: "Thời gian hoạt động", value: d.uptime, text: pct(d.uptime) }, { label: "Thời gian gián đoạn", value: d.uptime == null ? null : d.down_minutes, text: minutes(d.down_minutes) }, { label: "Thời gian trả lời trung bình", value: d.average_latency_ms, text: `${num(d.average_latency_ms)} ms`, note: "đo từ chính máy chủ" }]} />
+    <><Card title="Website hoạt động" hint={`Máy chủ tự kiểm tra mỗi phút, ghi theo từng khoảng ${d.slot_minutes} phút từ ngày ${day(d.recorded.since)}. Chưa thấy được lỗi đường truyền từ phía người dùng.`}>
+      <Stats columns="sm:grid-cols-3" items={[{ label: "Thời gian hoạt động", value: d.uptime, text: pct(d.uptime) }, { label: "Thời gian gián đoạn", value: d.uptime == null ? null : d.down_minutes, text: minutes(d.down_minutes) }, { label: "Trang kiểm tra trả lời trung bình", value: d.average_latency_ms, text: `${num(d.average_latency_ms)} ms`, note: "đo từ chính máy chủ" }]} />
       {!!bad.length && <p className="mt-3 text-sm text-slate-700">Gián đoạn nhiều nhất: {bad.map((x) => `${day(x.day)} (${minutes(x.down_minutes)})`).join(", ")}.</p>}
-    </Card>); }}</Loaded>;
+    </Card>
+    <Card title="Tốc độ và lỗi của máy chủ" hint="Đo mọi yêu cầu tới máy chủ, theo giờ. Chưa gồm thời gian truyền tới người dùng."><Stats columns="sm:grid-cols-4" items={[
+      { label: "95% câu trả lời nhanh hơn", value: d.api.p95_ms, text: ms(d.api.p95_ms) }, { label: "Một nửa câu trả lời nhanh hơn", value: d.api.p50_ms, text: ms(d.api.p50_ms) },
+      { label: "Tỷ lệ lỗi", value: d.api.error_rate, text: pct(d.api.error_rate), note: d.api.requests ? `${num(d.api.errors)} lỗi trong ${num(d.api.requests)} yêu cầu` : undefined }, { ...rateItem("Thu thập tin thành công", d.crawler.success, "lần chạy"), note: d.crawler.success.whole ? `${num(d.crawler.success.part)}/${num(d.crawler.success.whole)} lần chạy, ${num(d.crawler.imported)} tin mới` : "chưa có lần chạy nào trong kỳ" },
+    ]} />
+      {d.api.by_day.some((x) => x.errors > 0) && <p className="mt-3 text-sm text-slate-700">Nhiều lỗi nhất: {[...d.api.by_day].filter((x) => x.errors > 0).sort((a, b) => (b.error_rate ?? 0) - (a.error_rate ?? 0)).slice(0, 3).map((x) => `${day(x.day)} (${pct(x.error_rate)})`).join(", ")}.</p>}
+    </Card></>); }}</Loaded>;
 }
 
 // ── Mục tiêu ──

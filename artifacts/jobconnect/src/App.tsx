@@ -78,7 +78,7 @@ import SuperAdminSystem from "./pages/super-admin/System";
 import AdminAnalytics, { AdminCompanyAnalytics, AdminSchoolAnalytics } from "./recruitment/analytics/AdminAnalytics";
 import EmployerAnalytics from "./recruitment/analytics/EmployerAnalytics";
 import SchoolAnalytics, { SchoolPostingAnalytics } from "./recruitment/analytics/SchoolAnalytics";
-import { useJobTracking } from "./recruitment/tracking";
+import { useJobTracking, useVisit } from "./recruitment/tracking";
 import SuperAdminCampusEngagement from "./pages/super-admin/CampusEngagement";
 import SuperAdminInternshipExchange from "./pages/super-admin/InternshipExchange";
 import SuperAdminRecruitmentSettings from "./pages/super-admin/RecruitmentSettings";
@@ -168,6 +168,7 @@ import { AdminEvents, AdminOrganizationActivity, AdminPostings } from "./recruit
 import EmployerApplications from "./recruitment/employer/Applications";
 import EmployerCandidates from "./recruitment/employer/Candidates";
 import EmployerTeam, { EmployerNotifications } from "./recruitment/employer/Team";
+import EmployerSupport from "./recruitment/employer/Support";
 import EmployerBilling from "./pages/employer/Billing";
 import EmployerCampusTours from "./pages/employer/CampusTours";
 import EmployerSocialConnections from "./pages/employer/SocialConnections";
@@ -301,6 +302,7 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
 
 function Router() {
   const [location] = useLocation();
+  useVisit();
   useJobTracking();
   const admissionsDemo = useAdmissionsDemoMode(location);
   if (admissionsDemo && isAdmissionsDemoPath(location)) {
@@ -458,6 +460,7 @@ function Router() {
         <Route path="/employer/campus-tours" component={GatedEmployerCampusTours} />
         <Route path="/employer/team" component={EmployerTeam} />
         <Route path="/employer/settings" component={EmployerCompanySettings} />
+        <Route path="/employer/support" component={EmployerSupport} />
         <Route path="/employer/billing" component={EmployerBilling} />
         <Route path="/employer/social-connections" component={GatedEmployerSocialConnections} />
 

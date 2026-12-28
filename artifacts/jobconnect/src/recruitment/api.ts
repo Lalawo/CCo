@@ -132,7 +132,7 @@ export type MyApplication = {
 export type ApplicationEvent = { id?: number; eventType: string; fromStage: Stage | null; toStage: Stage | null; note: string | null; isPrivate?: boolean; createdAt: string; actorName?: string | null };
 export type Interview = { id: number; mode: "onsite" | "video" | "phone"; scheduledStart: string; scheduledEnd: string; locationOrLink: string | null; note: string | null; status: string; candidateConfirmedAt: string | null };
 export type MyInterview = Interview & { applicationPublicId: string; postingTitle: string; companyName: string | null };
-export type MyApplicationDetail = { publicId: string; stage: Stage; status: ApplicationStatus; appliedAt: string; coverLetter: string | null; employerViewedAt: string | null; postingTitle: string; postingSlug: string; events: ApplicationEvent[]; interviews: Interview[] };
+export type MyApplicationDetail = { publicId: string; stage: Stage; status: ApplicationStatus; appliedAt: string; coverLetter: string | null; employerViewedAt: string | null; postingTitle: string; postingSlug: string; events: ApplicationEvent[]; interviews: Interview[]; /** Points the candidate gave after the result. */ satisfaction: number | null };
 export type Notification = { id: number; type: string; title: string; body: string | null; link: string | null; readAt: string | null; createdAt: string };
 export type JobAlert = { id: number; name: string; frequency: "instant" | "daily" | "weekly"; active: boolean; criteria: { q?: string; kind?: Kind; provinceId?: number; industryId?: number; level?: Level; workMode?: WorkMode; salaryMin?: number }; createdAt: string };
 /** How well a posting and a profile fit each other, both ways. "strong" is the only tier that is pushed to people. */
@@ -223,7 +223,7 @@ export type EmployerApplicationDetail = {
   candidate: { fullName: string; email: string; phone: string | null; avatarUrl: string | null; headline: string | null; summary: string | null; yearsExperience: number; currentLevel: Level | null; provinceName: string | null };
   skills: Skill[]; experiences: Experience[]; educations: Education[]; events: ApplicationEvent[]; interviews: Interview[];
   /** Present when the applicant registered a school internship term (internship postings only). */
-  internship: ApplicantInternshipContext | null;
+  internship: ApplicantInternshipContext | null; /** Points the company gave after this hire. */ satisfaction: number | null;
 };
 export type ApplicantInternshipContext = {
   termName: string; termKind: "course" | "graduation"; startDate: string; endDate: string; minWeeks: number; schoolName: string;
@@ -305,6 +305,7 @@ export function useCandidateActions() {
     apply: m((v: { publicId: string; resumeId?: number | null; coverLetter?: string | null; source?: string }) => api(`/job-postings/${v.publicId}/apply`, { method: "POST", body: { resumeId: v.resumeId ?? null, coverLetter: v.coverLetter || null, source: v.source } }), "applications", "posting", "recommended", "postings", "job-invitations"),
     withdraw: m((publicId: string) => api(`/me/applications/${publicId}/withdraw`, { method: "POST" }), "applications", "posting"),
     answerOffer: m((v: { publicId: string; accept: boolean }) => api(`/me/applications/${v.publicId}/offer`, { method: "POST", body: { accept: v.accept } }), "applications"),
+    rateApplication: m((v: { publicId: string; score: number; comment: string | null }) => api(`/me/applications/${v.publicId}/satisfaction`, { method: "POST", body: { score: v.score, comment: v.comment } }), "applications"),
     toggleSaved: m((v: { publicId: string; saved: boolean }) => api(`/me/saved-jobs/${v.publicId}`, { method: v.saved ? "PUT" : "DELETE" }), "saved", "posting"),
     createAlert: m((body: Omit<JobAlert, "id" | "createdAt">) => api("/me/job-alerts", { method: "POST", body }), "alerts"),
     updateAlert: m((v: { id: number; active: boolean }) => api(`/me/job-alerts/${v.id}`, { method: "PATCH", body: { active: v.active } }), "alerts"),
@@ -353,6 +354,7 @@ export function useEmployerActions(companyId: number, owner: OwnerRef = { type: 
     setPostingStatus: m((v: { publicId: string; status: "published" | "paused" | "closed" | "draft" }) => api<{ status: PostingStatus }>(`/employer/job-postings/${v.publicId}/status`, { method: "POST", body: { status: v.status } }), "employer", "postings"),
     deletePosting: m((publicId: string) => api(`/employer/job-postings/${publicId}`, { method: "DELETE" }), "employer", "postings"),
     updateApplication: m((v: { publicId: string; stage?: Stage; status?: ApplicationStatus; occurredOn?: string; contacted?: true; rating?: number | null; rejectionReason?: string | null; messageToCandidate?: string | null }) => { const { publicId, ...body } = v; return api(`/employer/applications/${publicId}`, { method: "PATCH", body }); }, "employer"),
+    rateHire: m((v: { publicId: string; score: number; comment: string | null }) => api(`/employer/applications/${v.publicId}/satisfaction`, { method: "POST", body: { score: v.score, comment: v.comment } }), "employer"),
     addNote: m((v: { publicId: string; note: string }) => api(`/employer/applications/${v.publicId}/notes`, { method: "POST", body: { note: v.note } }), "employer"),
     scheduleInterview: m((v: { publicId: string; body: Record<string, unknown> }) => api(`/employer/applications/${v.publicId}/interviews`, { method: "POST", body: v.body }), "employer"),
     invite: m((body: { email: string; fullName: string; role: string }) => api(`/employer/companies/${companyId}/members`, { method: "POST", body }), "employer"),

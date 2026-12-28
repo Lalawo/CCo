@@ -39,7 +39,8 @@ Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệ
 | GAP-13 | P2 | Chưa cài được như ứng dụng, chưa có thông báo đẩy | ENG-11 | Manifest, service worker, khóa VAPID |
 | GAP-14 | P2 | Chưa có nhắn tin hai chiều trong đơn ứng tuyển | ENG-12 | Mở rộng `application_events` |
 | GAP-27 | P2 | Các trang đọc bảng cũ (trang chủ, tìm kiếm chung, trang trường) vẫn phụ thuộc đồng bộ trigger | CAT-08 | Chuyển dần sang đọc `job_postings`, sau đó bỏ trigger |
-| GAP-29 | P2 | Thống kê chưa có doanh thu, gói trả phí, hiệu quả tin VIP, dự báo nhu cầu, báo cáo tin, điểm danh sự kiện | ANA-12, ANA-13, ANA-18 | Làm sau khi có đơn hàng và thanh toán thật |
+| GAP-29 | P2 | Doanh thu lấy từ đơn hàng nhập tay, chưa nối với cổng thanh toán; trang Gói dịch vụ của doanh nghiệp chưa đọc các đơn hàng này; thống kê chưa có hiệu quả tin VIP, dự báo nhu cầu, số tin bị báo cáo | ANA-12, ANA-13, ANA-60 | Làm sau khi có đơn hàng và thanh toán thật |
 | GAP-30 | P2 | Thống kê theo chiều: chưa có cấp phường xã, lịch sử đổi địa giới và ranh giới bản đồ; mỗi tin chỉ có một vị trí; giới hạn phòng ban chưa áp dụng cho trang Hồ sơ ứng tuyển | ANA-37, ANA-39 | Thêm danh mục đơn vị hành chính có thời hạn hiệu lực; bảng liên kết tin và vị trí nếu cần tin tuyển nhiều vị trí |
 | GAP-31 | P2 | Thống kê tăng trưởng: uptime do máy chủ tự đo nên không thấy lỗi đường truyền hay tên miền; chưa có lượt xem theo từng ngành của trường vì chưa có trang công khai cho từng ngành; số người xem trang chỉ đếm được trong 90 ngày gần nhất | ANA-46, ANA-49 | Thêm dịch vụ theo dõi từ bên ngoài; làm trang ngành rồi ghi lượt xem |
+| GAP-32 | P2 | Chưa có lượt hiển thị, lượt bấm và vị trí trên Google | ANA-54 | Cấp quyền đọc Google Search Console cho C-Co rồi nối dữ liệu |
 | GAP-28 | P2 | Phân hệ tuyển sinh, hướng nghiệp, nội dung chưa được đối chiếu từng yêu cầu | toàn bộ ADS | Người phụ trách xác nhận từng dòng trong `07-...md` |

@@ -227,8 +227,8 @@ export function RateGrid({ rates, previous }: { rates: Rates; previous?: Rates }
 
 export type BarItem = { key: string; label: string; value: number; note?: string; href?: string };
 /** Ranked horizontal bars of one measure. The value is written next to every bar, so it reads without colour or hover. */
-export function BarList({ items, unit, empty = "Chưa có dữ liệu trong kỳ này", limit = 10, format }: { items: BarItem[]; unit: string; empty?: string; limit?: number; /** For figures that do not add up to a whole: rates, salaries, people counted once per group. */ format?: (n: number) => string }) {
-  const shown = items.filter((i) => i.value > 0).sort((a, b) => b.value - a.value);
+export function BarList({ items, unit, empty = "Chưa có dữ liệu trong kỳ này", limit = 10, format, keepOrder }: { items: BarItem[]; unit: string; empty?: string; limit?: number; /** For scales and steps: every row stays, in the order given. */ keepOrder?: boolean; /** For figures that do not add up to a whole: rates, salaries, people counted once per group. */ format?: (n: number) => string }) {
+  const some = items.some((i) => i.value > 0), shown = !some ? [] : keepOrder ? items : items.filter((i) => i.value > 0).sort((a, b) => b.value - a.value);
   const max = Math.max(1, ...shown.map((i) => i.value)), total = shown.reduce((n, i) => n + i.value, 0);
   if (!shown.length) return <p className="grid min-h-24 place-items-center"><NoData>{empty}</NoData></p>;
   return (
@@ -236,7 +236,7 @@ export function BarList({ items, unit, empty = "Chưa có dữ liệu trong kỳ
       {shown.slice(0, limit).map((i) => (
         <li key={i.key} title={`${i.label}: ${format ? format(i.value) : num(i.value)} ${unit}${format ? "" : `, ${pct(Math.round((i.value / total) * 1000) / 10)} tổng số`}${i.note ? ` · ${i.note}` : ""}`} className="grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-x-3 rounded-lg px-1 py-1 hover:bg-slate-50 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.5rem]">
           <span className="min-w-0 break-words font-medium leading-5 text-slate-800">{i.href ? <Link href={i.href} className="hover:underline">{i.label}</Link> : i.label}{i.note && <span className="block text-xs font-normal text-slate-500">{i.note}</span>}</span>
-          <span aria-hidden className="order-last col-span-2 h-3 sm:order-none sm:col-span-1 sm:h-4"><span className="block h-full rounded-r bg-[#bd1e46]" style={{ width: `${(i.value / max) * 100}%`, minWidth: 2 }} /></span>
+          <span aria-hidden className="order-last col-span-2 h-3 sm:order-none sm:col-span-1 sm:h-4"><span className="block h-full rounded-r bg-[#bd1e46]" style={{ width: `${(i.value / max) * 100}%`, minWidth: i.value ? 2 : 0 }} /></span>
           <span className="text-right font-bold tabular-nums text-slate-900">{format ? format(i.value) : num(i.value)}</span>
         </li>
       ))}
