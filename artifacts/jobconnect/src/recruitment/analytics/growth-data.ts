@@ -13,7 +13,7 @@ export type UserActivity = {
   profiles: { total: number; complete: Rate; actively_looking: Rate };
 };
 type Returned = { users: number; d7: Rate; d30: Rate; d90: Rate };
-export type Retention = { since: string; total: Returned; cohorts: (Returned & { month: string })[] };
+export type Retention = { since: string; monthly: { month: string; users: number; back: { users: number; rate: number | null; running: boolean }[] }[]; total: Returned; cohorts: (Returned & { month: string })[] };
 type Connected = Record<"total" | "hired" | "interns", number>;
 export type Connections = Connected & { previous: Connected; by_month: (Connected & { month: string })[] };
 export type Grade = "high" | "normal" | "low" | "unrated";

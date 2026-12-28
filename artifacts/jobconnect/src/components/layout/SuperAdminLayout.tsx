@@ -9,7 +9,7 @@ import {
   Camera, Zap, Image, Mail, ListTree, Sliders, PanelLeft, Database, DownloadCloud, Share2, Compass, GraduationCap, Map,
   ShieldCheck, Globe, Megaphone, Briefcase, CalendarDays, Activity,
 } from "lucide-react";
-import PortalShell, { type PortalNavGroup } from "./PortalShell";
+import PortalShell, { type PortalNavGroup, type PortalShellProps } from "./PortalShell";
 
 /**
  * Platform admin menu, grouped by the operator's daily loop:
@@ -67,7 +67,8 @@ export function adminNav(opts: { queue: number; scores?: number; events?: number
   ];
 }
 
-export default function SuperAdminLayout({ children, designPreview = false }: { children: ReactNode; designPreview?: boolean }) {
+/** `menu` replaces the platform menu for an area with many screens of its own, such as the reports. */
+export default function SuperAdminLayout({ children, designPreview = false, menu }: { children: ReactNode; designPreview?: boolean; menu?: Pick<PortalShellProps, "groups" | "isActive"> }) {
   const { data: siteFeatures } = useSiteFeatures();
   const { user, logout } = useAuth();
   const [, navigate] = useLocation();
@@ -79,13 +80,14 @@ export default function SuperAdminLayout({ children, designPreview = false }: { 
   return (
     <PortalShell
       portal="admin"
-      groups={adminNav({ queue, events: t?.pending_events, scores: t?.pending_scores, companyTour: siteFeatures?.companyTourVisible === true, social: siteFeatures?.socialMarketingVisible === true })}
+      isActive={menu?.isActive}
+      groups={menu?.groups ?? adminNav({ queue, events: t?.pending_events, scores: t?.pending_scores, companyTour: siteFeatures?.companyTourVisible === true, social: siteFeatures?.socialMarketingVisible === true })}
       identity={{
         title: name,
         subtitle: designPreview ? "Xem và thử tự do" : user?.role?.replace(/_/g, " ") ?? "Quản trị nền tảng",
         initials: designPreview ? "TK" : name.trim().split(/\s+/).slice(-1)[0]?.[0]?.toUpperCase() ?? "A",
       }}
-      primaryAction={{ label: "Xử lý hàng chờ kiểm duyệt", href: "/super-admin/recruitment-moderation", icon: ShieldCheck }}
+      primaryAction={menu ? undefined : { label: "Xử lý hàng chờ kiểm duyệt", href: "/super-admin/recruitment-moderation", icon: ShieldCheck }}
       footerLinks={[{ href: "/", label: "Xem website", icon: Globe, external: true }]}
       user={designPreview ? undefined : { name, detail: "Quản trị nền tảng" }}
       onSignOut={designPreview ? undefined : () => { logout(); navigate("/login"); }}

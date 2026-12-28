@@ -44,7 +44,7 @@ export function StepTimes({ d }: { d: Dashboard }) {
       {!rows.length ? <p className="grid min-h-24 place-items-center"><NoData>Chưa có dữ liệu trong kỳ này</NoData></p> : <ul className="space-y-2.5 text-sm">{rows.map((s) => (
         <li key={s.step} title={`${STEP_TIME[s.step]}: ${num(s.median_days)} ngày, tính trên ${num(s.applications)} hồ sơ`} className="grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.5rem]">
           <span className="font-medium leading-5 text-slate-800">{STEP_TIME[s.step]}<span className="block text-xs font-normal text-slate-500">{num(s.applications)} hồ sơ</span></span>
-          <span aria-hidden className="order-last col-span-2 h-3 sm:order-none sm:col-span-1 sm:h-4"><span className="block h-full rounded-r bg-[#bd1e46]" style={{ width: `${(s.median_days! / max) * 100}%`, minWidth: s.median_days ? 2 : 0 }} /></span>
+          <span aria-hidden className="order-last col-span-2 h-3 sm:order-none sm:col-span-1 sm:h-4"><span className="block h-full rounded-r bg-[#2a78d6]" style={{ width: `${(s.median_days! / max) * 100}%`, minWidth: s.median_days ? 2 : 0 }} /></span>
           <b className="text-right tabular-nums text-slate-900">{num(s.median_days)} ngày</b>
         </li>))}</ul>}
     </Card>
@@ -114,7 +114,7 @@ function Leader({ d, costs }: { d: Dashboard; costs: boolean }) {
       <Stats items={[
         { label: "Người được tuyển", value: m.hired, before: p.hired }, rate("Đáp ứng nhu cầu tuyển", e.job_fulfillment_rate, pe.job_fulfillment_rate), span("Thời gian tuyển trung bình", e.average_time_to_hire, pe.average_time_to_hire), rate("Chấp nhận offer", c.offer_acceptance_rate, pc.offer_acceptance_rate),
         { label: "Hồ sơ ứng tuyển", value: m.total_applications, before: p.total_applications }, { label: "Người mới đã đi làm", value: m.started, before: p.started }, rate("Hoàn thành thử việc", c.probation_success_rate, pc.probation_success_rate, "trên số người đã kết thúc thử việc"),
-        ...(costs ? [{ label: "Chi phí mỗi người được tuyển", value: e.cost_per_hire, text: vnd(e.cost_per_hire), before: pe.cost_per_hire }] : [{ label: "Tin hiển thị trong kỳ", value: e.jobs_in_period }]),
+        ...(costs ? [{ label: "Chi phí mỗi người được tuyển", value: e.cost_per_hire, text: vnd(e.cost_per_hire), before: pe.cost_per_hire, lower: true }] : [{ label: "Tin hiển thị trong kỳ", value: e.jobs_in_period }]),
       ]} />
       <Readings d={d} />
       <Pair><HiresAndOffers d={d} /><TimeToHire d={d} /></Pair>

@@ -153,6 +153,17 @@ test("market, talent, recruiters, acquisition, health, saved reports", { skip: !
   const talent = await get(`/company/analytics/talent?${range}`, "mka");
   assert.deepEqual(talent.searches, { total: 2, without_result: 1, searchers: 2, companies: 1, average_results: 15.5 }, "sang trang và tìm lại y hệt không phải lượt mới");
   assert.deepEqual([talent.suggested_hires.part, talent.suggested_hires.whole, talent.match_scores.bands], [1, 2, [{ key: "80_100", applications: 1 }, { key: "60_79", applications: 0 }, { key: "40_59", applications: 0 }, { key: "0_39", applications: 1 }]]);
+  // ── Từ học vấn đến ngành và kết quả: bằng cao nhất, mỗi hồ sơ một đường ──
+  const paths = async (extra = "") => admin("/pathways", `${wide}${extra}`), before = await paths();
+  const sent = (await query(`select count(*)::int as n from job_applications a join job_postings jp on jp.id = a.job_posting_id where a.applied_at >= now() - interval '58 days'`)).rows[0].n as number;
+  assert.ok(sent > 0); assert.equal(before.total, sent); assert.equal(before.items.reduce((n: number, x: any) => n + x.applications, 0), sent);
+  await query(`insert into candidate_educations(profile_id, school_name, degree) select p.id, 'Trường Thị Trường', d from (select min(profile_id) as id from job_applications) p, unnest(array['Cao đẳng', 'Thạc sĩ', 'Bằng lạ']) d`);
+  const own = (await query(`select count(*)::int as n from job_applications where profile_id = (select min(profile_id) from job_applications)`)).rows[0].n as number;
+  assert.equal((await paths()).items.filter((x: any) => x.degree === "Thạc sĩ").reduce((n: number, x: any) => n + x.applications, 0), own, "chỉ tính bằng cao nhất");
+  assert.equal((await paths()).total, sent, "nhiều bằng không làm một hồ sơ bị đếm hai lần");
+  assert.equal((await paths("&job_province_id=34")).total, 0);
+  await query(`delete from candidate_educations where school_name = 'Trường Thị Trường'`);
+
   const every = await admin("/talent", wide);
   assert.deepEqual([every.returning_applicants.part, every.returning_applicants.whole], [1, 2]);
 

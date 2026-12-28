@@ -1,26 +1,28 @@
 /** Thống kê toàn hệ thống, with drill-down to one company or school and one of its postings. */
 import { useState } from "react";
-import { Link, useLocation, useParams } from "wouter";
+import { Link, useLocation, useParams, useSearch } from "wouter";
 import { Download, X } from "lucide-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { Button } from "@/components/ui/button";
 import { LEVEL_LABEL, PageTitle, inputClass } from "../shared";
-import { KIND_LABEL, SOURCE_LABEL, exportWorkbook, jobSheet, num, pct, useReport, type AdminOverview, type BreakdownRow, type Growth, type GroupFilters, type Dimension, type DimensionChoices, type DimensionFilters, type CompanyKpis, type CompanyRow, type Conversion, type Efficiency, type Filters, type FunnelStep, type Head, type JobKpis, type JobRow, type SourceRow, type Withdrawal } from "./data";
+import { KIND_LABEL, SOURCE_LABEL, exportWorkbook, jobSheet, num, pct, useReport, type AdminOverview, type BreakdownRow, type Growth, type GroupFilters, type Dimension, type DimensionChoices, type DimensionData, type DimensionFilters, type CompanyKpis, type CompanyRow, type Conversion, type Efficiency, type Filters, type FunnelStep, type Head, type JobKpis, type JobRow, type SourceRow, type Withdrawal } from "./data";
 import CompanyReport, { EfficiencyStats, Loaded, PeriodStats } from "./CompanyReport";
 import { CompanyMoves, AdminReport } from "./AdminReport";
 import { CrossView, DimensionSelects, REGION_LABEL, DimensionView, PerformanceCards } from "./DimensionReport";
 import AdminDashboard from "./AdminDashboard";
+import Executive, { PLACE_MEASURES, placesOf } from "./Executive";
+import { ALL_SECTIONS, SECTIONS, analyticsMenu, sectionOf } from "./sections";
+import { ProvinceMap } from "./visuals";
 import { BrandingTab, TargetsTab, UsersTab } from "./growth";
 import { MarketTab, MarketingTab, SavedReports, TalentSection } from "./market";
 import { CareTab, RevenueTab } from "./customers";
 import { OutcomesTab } from "./outcomes";
 import { UnitSearch } from "./UnitSearch";
 import SchoolReport, { type SchoolRow } from "./SchoolReport";
-import { BasisSwitch, Card, RankedChart, RatesChart, RECRUITMENT_MEASURES, SourcesChart, DataTable, FilterBar, FunnelChart, JobsTable, MonthsTable, RateGrid, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters, type FilterState } from "./parts";
+import { BasisSwitch, Card, RankedChart, RatesChart, RECRUITMENT_MEASURES, SourcesChart, DataTable, FilterBar, FunnelChart, JobsTable, MonthsTable, RateGrid, SourcesTable, Stats, TrackingNote, TrendChart, WithdrawalsTable, useFilters, type FilterState } from "./parts";
 
 const ROOT = { root: "/admin/analytics" };
 export const BASE = "/super-admin/analytics";
-const TABS: [string, string][] = [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ["muc-tieu", "Mục tiêu"], ["nguoi-dung", "Người dùng"], ["doanh-nghiep", "Doanh nghiệp"], ["thuong-hieu", "Thương hiệu"], ["thi-truong", "Thị trường"], ["nganh", "Ngành nghề"], ["vi-tri", "Vị trí"], ["dia-diem", "Địa điểm"], ["ung-tuyen", "Hiệu quả tuyển dụng"], ["phan-tich", "Phân tích kết hợp"], ["tin", "Tin tuyển dụng"], ["truong", "Trường học"], ["tot-nghiep", "Sau tốt nghiệp"], ["marketing", "Marketing"], ["doanh-thu", "Doanh thu"], ["cham-soc", "Chăm sóc khách hàng"], ["bao-cao", "Báo cáo"]];
 /** Tabs whose filters are about the postings themselves: their industry, position and place of work. */
 const ABOUT_POSTINGS = ["nganh", "vi-tri", "dia-diem", "ung-tuyen", "phan-tich", "bao-cao"];
 /** Tabs that are not about postings, so the filters on who posts and where from say nothing there. */
@@ -30,7 +32,8 @@ const ABOUT_COMPANIES = ["doanh-nghiep", "thuong-hieu"];
 const CROSSED: Dimension[] = ["job_industry", "function_group", "function", "level", "job_province", "region", "company"];
 
 export default function AdminAnalytics() {
-  return <SuperAdminLayout><System /></SuperAdminLayout>;
+  const search = useSearch(), q = new URLSearchParams(search);
+  return <SuperAdminLayout menu={analyticsMenu(BASE, search, sectionOf(q.get("muc") ?? undefined, q.get("vai") ?? undefined))}><System /></SuperAdminLayout>;
 }
 export function AdminCompanyAnalytics() {
   const { companyId = "", jobId } = useParams<{ companyId: string; jobId?: string }>();
@@ -59,15 +62,15 @@ function System() {
   const state = useFilters();
   const { group, about, set } = state;
   const choices = useReport<DimensionChoices>(ROOT, "filters", {});
-  const tab = TABS.some(([key]) => key === state.tab) ? state.tab! : TABS[0]![0];
+  const tab = sectionOf(state.tab, state.lens), section = ALL_SECTIONS.find((x) => x.key === tab)!;
   const postings = ABOUT_POSTINGS.includes(tab);
   const recruiting = !NOT_POSTINGS.includes(tab), companiesOnly = ABOUT_COMPANIES.includes(tab), narrowed = tab === "truong" || recruiting;
   // The companies tab is about companies whatever was picked elsewhere.
   const filters: AdminFilters = postings ? { ...state.filters, ...about } : { ...state.filters, ...group, ...(companiesOnly ? { owner: undefined } : {}) };
   const select = `${inputClass} !w-auto max-w-[220px]`;
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageTitle title="Thống kê toàn hệ thống" subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." actions={<PartnerSearch periodQuery={state.periodQuery} />} />
+    <div className="mx-auto max-w-[1600px]">
+      <PageTitle title={section.label} subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." actions={<PartnerSearch periodQuery={state.periodQuery} />} />
       {tab === "thi-truong" && <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Bộ lọc"><DimensionSelects state={state} choices={choices.data} functions={false} /><SavedReports source={ROOT} /></div>}
       {tab !== "muc-tieu" && tab !== "thi-truong" && tab !== "tot-nghiep" && <FilterBar state={state} bySource={recruiting && tab !== "thuong-hieu"} byKind={recruiting && tab !== "thuong-hieu"}>
         {postings ? <><DimensionSelects state={state} choices={choices.data} /><CompanyFilter state={state} /></> : <>
@@ -80,7 +83,10 @@ function System() {
         {narrowed && (Object.values(postings ? about : group).some(Boolean) || state.filters.kind || state.filters.source) && <Button size="sm" variant="ghost" onClick={() => set({ donvi: undefined, nganh: undefined, tinh: undefined, vt: undefined, cap: undefined, vung: undefined, dn: undefined, loai: undefined, nguon: undefined })}>Xóa bộ lọc</Button>}
         <SavedReports source={ROOT} />
       </FilterBar>}
-      <Tabs tabs={TABS} value={tab} onChange={(key) => state.set({ muc: key === TABS[0]![0] ? undefined : key })} />
+      {/* On a phone the menu is behind a button, so the sections are one tap away here too. */}
+      <select aria-label="Mục thống kê" className={`${inputClass} mb-4 font-semibold md:!hidden print:hidden`} value={tab} onChange={(e) => state.set({ muc: e.target.value, vai: undefined })}>
+        {SECTIONS.map((g) => <optgroup key={g.label} label={g.label}>{g.items.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>)}</select>
+      {tab === "toan-canh" && <Executive filters={filters} state={state} />}
       {tab === "vai-tro" && <AdminDashboard filters={filters} state={state} />}
       {tab === "tong-quan" && <OverviewTab filters={filters} />}
       {tab === "doanh-nghiep" && <CompaniesTab filters={filters} state={state} />}
@@ -91,6 +97,7 @@ function System() {
       {tab === "marketing" && <MarketingTab root={ROOT} filters={state.filters} />}
       {tab === "nganh" && <DimensionView key={tab} platform source={ROOT} filters={filters} state={state} options={["job_industry"]} />}
       {tab === "vi-tri" && <DimensionView key={tab} platform source={ROOT} filters={filters} state={state} options={["function_group", "function", "level"]} />}
+      {tab === "dia-diem" && <PlacesMap filters={filters} onPick={(key) => state.set({ tinh: key })} />}
       {tab === "dia-diem" && <DimensionView key={tab} platform source={ROOT} filters={filters} state={state} options={["job_province", "region"]} />}
       {tab === "phan-tich" && <CrossView platform source={ROOT} filters={filters} state={state} options={CROSSED} />}
       {tab === "bao-cao" && <AdminReport filters={filters} state={state} scope={[
@@ -106,6 +113,10 @@ function System() {
   );
 }
 
+function PlacesMap({ filters, onPick }: { filters: AdminFilters; onPick: (key: string) => void }) {
+  const query = useReport<DimensionData>(ROOT, "dimensions/job_province", { ...filters, basis: undefined });
+  return <div className="mb-4"><Loaded query={query}>{(d) => <ProvinceMap title="Bản đồ tuyển dụng" hint="Theo nơi làm việc ghi trong tin. Bấm vào một tỉnh để chỉ xem tỉnh đó." places={placesOf(d)} measures={PLACE_MEASURES} onPick={onPick} wide />}</Loaded></div>;
+}
 export type AdminFilters = Filters & GroupFilters & DimensionFilters;
 /** Goes straight to the report of one company or school, for the period already chosen. */
 function PartnerSearch({ periodQuery }: { periodQuery: string }) {

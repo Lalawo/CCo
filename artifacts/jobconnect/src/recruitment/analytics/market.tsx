@@ -149,7 +149,7 @@ export function IndexCards({ root, filters }: { root: Source; filters: Partial<F
         <p className="mt-2">{x.score == null ? <NoData>Chưa đủ dữ liệu để tính điểm</NoData> : <><b className="text-3xl text-slate-900">{num(x.score)}</b><span className="text-sm text-slate-500"> trên 100</span></>}</p>
         <ul className="mt-3 space-y-2.5 text-sm">{x.parts.map((p) => { const [label, unit] = INDEX_PART[p.key] ?? [p.key, ""]; return (
           <li key={p.key}><div className="flex justify-between gap-2"><span className="text-slate-800">{label}</span><b className="shrink-0 tabular-nums text-slate-900">{num(p.value)}</b></div>
-            <span aria-hidden className="mt-1 block h-2 rounded bg-slate-100"><span className="block h-full rounded bg-[#bd1e46]" style={{ width: `${p.value ?? 0}%` }} /></span>
+            <span aria-hidden className="mt-1 block h-2 rounded bg-slate-100"><span className="block h-full rounded bg-[#2a78d6]" style={{ width: `${p.value ?? 0}%` }} /></span>
             <span className="text-xs text-slate-500">{p.value == null ? `Mới có ${num(p.subjects)} ${unit}, cần ít nhất ${d.min_subjects}` : `Trọng số ${num(p.used_weight || p.weight * 100)}%, tính trên ${num(p.subjects)} ${unit}`}</span></li>); })}</ul>
         {x.reweighted && <p className="mt-2 text-xs text-slate-600">Thiếu “{INDEX_PART[missing[0]!.key]?.[0]}”, nên trọng số được chia lại cho các phần còn lại.</p>}
       </div>); })}</div>
