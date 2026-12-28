@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useMeta } from "../api";
 import {
-  EVENT_MODE_LABEL, EVENT_STATUS_LABEL, EVENT_STATUS_STYLE, EVENT_TYPE_LABEL, eventPlace, eventTime, isPast, useEventActions, useEventRegistrations, useOwnerEvent, useOwnerEvents,
+  canCheckIn, EVENT_MODE_LABEL, EVENT_STATUS_LABEL, EVENT_STATUS_STYLE, EVENT_TYPE_LABEL, eventPlace, eventTime, isPast, useEventActions, useEventRegistrations, useOwnerEvent, useOwnerEvents,
   type EditableEvent, type EventMode, type EventRegistration, type EventStatus, type EventType, type ManagedEvent,
 } from "../events";
 import { Empty, ErrorNote, Field, PageTitle, Spinner, formatDateTime, inputClass, scrollToFirstError } from "../shared";
@@ -78,7 +78,7 @@ export function EventList() {
                   {ev.status === "published" && !isPast(ev) ? <Button size="sm" variant="ghost" className="text-red-600" onClick={() => change(ev, "cancelled")}>Hủy sự kiện</Button> : <Button size="sm" variant="ghost" className="text-red-600" onClick={() => remove(ev)}>Xóa</Button>}
                 </>}
               </div>
-              {guests === ev.publicId && <Guests event={ev} />}
+              {guests === ev.publicId && <Guests event={ev} marking={editable} attendance={actions.attendance} />}
             </li>
           ))}
         </ul>
@@ -91,7 +91,7 @@ export function EventList() {
 /** Opens in Excel with Vietnamese accents. A leading quote stops a typed value from running as a formula. */
 function downloadGuests(event: ManagedEvent, rows: EventRegistration[]) {
   const cell = (value: string) => `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replace(/"/g, '""')}"`;
-  const csv = [["Họ tên", "Email", "Điện thoại", "Ghi chú", "Đăng ký lúc"], ...rows.map((r) => [r.fullName, r.email, r.phone ?? "", r.note ?? "", formatDateTime(r.createdAt)])].map((line) => line.map(cell).join(",")).join("\r\n");
+  const csv = [["Họ tên", "Email", "Điện thoại", "Ghi chú", "Đăng ký lúc", "Đã đến lúc"], ...rows.map((r) => [r.fullName, r.email, r.phone ?? "", r.note ?? "", formatDateTime(r.createdAt), r.attendedAt ? formatDateTime(r.attendedAt) : ""])].map((line) => line.map(cell).join(",")).join("\r\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
   link.download = `dang-ky-${event.slug}.csv`;
@@ -99,17 +99,20 @@ function downloadGuests(event: ManagedEvent, rows: EventRegistration[]) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function Guests({ event }: { event: ManagedEvent }) {
-  const guests = useEventRegistrations(event.publicId);
+function Guests({ event, marking, attendance }: { event: ManagedEvent; marking: boolean; attendance: ReturnType<typeof useEventActions>["attendance"] }) {
+  const guests = useEventRegistrations(event.publicId), { toast } = useToast();
   if (guests.isLoading) return <Spinner />;
   if (guests.isError) return <div className="mt-3"><ErrorNote error={guests.error} onRetry={() => guests.refetch()} /></div>;
   if (!guests.data?.length) return <p className="mt-3 text-sm text-slate-500">Chưa có ai đăng ký.</p>;
+  const open = marking && canCheckIn(event), came = guests.data.filter((g) => g.attendedAt).length;
+  const mark = (g: EventRegistration) => attendance.mutate({ publicId: event.publicId, ids: [g.id], attended: !g.attendedAt }, { onError: (e) => toast({ title: "Chưa điểm danh được", description: e.message, variant: "destructive" }) });
   return (
     <div className="mt-3">
+      <p className="mb-2 text-sm text-slate-600">{came > 0 ? `Đã đến ${came} trên ${guests.data.length} người đăng ký.` : open ? "Bấm vào ô trước tên khi người đăng ký đến dự. Tỷ lệ đến dự hiện trong Thống kê." : event.status === "published" ? "Điểm danh mở trước giờ bắt đầu 3 tiếng." : `${guests.data.length} người đăng ký.`}</p>
       <div className="max-h-96 overflow-auto rounded-xl border border-slate-200">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-slate-50 text-left text-xs text-slate-600"><tr>{["Họ tên", "Email", "Điện thoại", "Ghi chú", "Đăng ký lúc"].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-slate-100">{guests.data.map((g) => <tr key={g.id}><td className="px-3 py-2 font-medium text-slate-900">{g.fullName}</td><td className="px-3 py-2">{g.email}</td><td className="px-3 py-2">{g.phone ?? "—"}</td><td className="px-3 py-2">{g.note ?? "—"}</td><td className="px-3 py-2">{formatDateTime(g.createdAt)}</td></tr>)}</tbody>
+          <thead className="bg-slate-50 text-left text-xs text-slate-600"><tr>{[...(open ? ["Đã đến"] : []), "Họ tên", "Email", "Điện thoại", "Ghi chú", "Đăng ký lúc"].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+          <tbody className="divide-y divide-slate-100">{guests.data.map((g) => <tr key={g.id}>{open && <td className="px-3 py-2"><input type="checkbox" className="h-5 w-5 accent-[#bd1e46]" aria-label={`${g.fullName} đã đến`} checked={!!g.attendedAt} disabled={attendance.isPending} onChange={() => mark(g)} /></td>}<td className="px-3 py-2 font-medium text-slate-900">{g.fullName}</td><td className="px-3 py-2">{g.email}</td><td className="px-3 py-2">{g.phone ?? "—"}</td><td className="px-3 py-2">{g.note ?? "—"}</td><td className="px-3 py-2">{formatDateTime(g.createdAt)}</td></tr>)}</tbody>
         </table>
       </div>
       <Button size="sm" variant="outline" className="mt-2" onClick={() => downloadGuests(event, guests.data)}><Download className="mr-1 h-4 w-4" />Tải danh sách (CSV)</Button>

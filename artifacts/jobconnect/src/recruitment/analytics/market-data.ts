@@ -38,7 +38,7 @@ export const INDEX: Record<Indexes["items"][number]["key"], [name: string, quest
 };
 export const INDEX_PART: Record<string, [name: string, unit: string]> = {
   served_jobs: ["Tin có hồ sơ đạt trong 14 ngày đầu", "tin"], supply: ["Đủ nguồn cung", "chỗ tuyển hoặc ứng viên"], reply: ["Ứng viên được phản hồi", "hồ sơ"], fulfillment: ["Đáp ứng nhu cầu", "tin"], speed: ["Tốc độ lấp đầy", "tin đã tuyển đủ"], acceptance: ["Nhận việc", "offer"],
-  probation: ["Qua thử việc", "người"], placement: ["Có chỗ thực tập", "sinh viên"], completion: ["Hoàn thành thực tập", "sinh viên"], recommendation: ["Doanh nghiệp đề xuất tuyển", "đánh giá"], outcome: ["Có việc hoặc học tiếp", "người"],
+  outcome_hired: ["Được tuyển trên C-Co, tạm dùng khi trường chưa ghi đủ kết quả sau tốt nghiệp", "người ứng tuyển"], probation: ["Qua thử việc", "người"], placement: ["Có chỗ thực tập", "sinh viên"], completion: ["Hoàn thành thực tập", "sinh viên"], recommendation: ["Doanh nghiệp đề xuất tuyển", "đánh giá"], outcome: ["Có việc hoặc học tiếp", "người"],
 };
 
 const ownerQuery = (source: Source) => toQuery({ company_id: source.companyId, school_id: source.schoolId });

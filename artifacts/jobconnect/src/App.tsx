@@ -168,6 +168,7 @@ import { AdminEvents, AdminOrganizationActivity, AdminPostings } from "./recruit
 import EmployerApplications from "./recruitment/employer/Applications";
 import EmployerCandidates from "./recruitment/employer/Candidates";
 import EmployerTeam, { EmployerNotifications } from "./recruitment/employer/Team";
+import EmployerSupport from "./recruitment/employer/Support";
 import EmployerBilling from "./pages/employer/Billing";
 import EmployerCampusTours from "./pages/employer/CampusTours";
 import EmployerSocialConnections from "./pages/employer/SocialConnections";
@@ -459,6 +460,7 @@ function Router() {
         <Route path="/employer/campus-tours" component={GatedEmployerCampusTours} />
         <Route path="/employer/team" component={EmployerTeam} />
         <Route path="/employer/settings" component={EmployerCompanySettings} />
+        <Route path="/employer/support" component={EmployerSupport} />
         <Route path="/employer/billing" component={EmployerBilling} />
         <Route path="/employer/social-connections" component={GatedEmployerSocialConnections} />
 

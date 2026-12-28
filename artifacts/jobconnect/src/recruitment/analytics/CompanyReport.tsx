@@ -12,6 +12,7 @@ import {
 import { CrossView, DimensionSelects, DimensionView, PerformanceCards } from "./DimensionReport";
 import { BrandingTab, ServiceSection, TargetsTab } from "./growth";
 import CompanyDashboard from "./CompanyDashboard";
+import { CandidateSurvey, PostingReturns } from "./customers";
 import { MarketTab, RecruitersTab, SavedReports, TalentSection } from "./market";
 import { CompanyDiscussion } from "./PartnerReport";
 import { BasisSwitch, Card, DataTable, EventLog, FilterBar, FunnelChart, JobsTable, MonthsTable, NoData, RateGrid, RatesChart, SourcesChart, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters } from "./parts";
@@ -83,7 +84,7 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
       {tab === "tin" && <Loaded query={jobs}>{(d) => <><TrackingNote head={d} /><Card title="Hiệu quả từng tin" hint="Bấm vào tên tin để xem phễu, nguồn và nhật ký của riêng tin đó.">
         <JobsTable jobs={d.items} link={(j, text) => <Link href={`${base}/jobs/${j.job_id}?${periodQuery}`} className="hover:underline">{text}</Link>} /></Card></>}</Loaded>}
       {tab === "nguon" && <div className="space-y-4"><SourcesTab source={source} filters={filters} /><TalentSection source={source} filters={filters} /></div>}
-      {tab === "hieu-qua" && <div className="space-y-4"><ServiceSection source={source} filters={filters} link={(j) => (single ? null : `${base}/jobs/${j.job_id}?${periodQuery}`)} /><EfficiencyTab source={source} filters={filters} options={options.data} costs={costs} /></div>}
+      {tab === "hieu-qua" && <div className="space-y-4"><ServiceSection source={source} filters={filters} link={(j) => (single ? null : `${base}/jobs/${j.job_id}?${periodQuery}`)} /><EfficiencyTab source={source} filters={filters} options={options.data} costs={costs} />{costs && !single && <PostingReturns source={source} filters={filters} canEdit={!!options.data?.can_edit} />}{!single && !school && <CandidateSurvey source={source} filters={filters} />}</div>}
       {tab === "thuong-hieu" && <BrandingTab source={source} filters={filters} />}
       {tab === "nguoi-tuyen-dung" && <RecruitersTab source={source} filters={filters} />}
       {market && <MarketTab source={source} about={state.about} state={state} />}

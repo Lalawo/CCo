@@ -13,6 +13,7 @@
     "test:career-360": "node --test src/lib/career-360.test.ts src/lib/career-360-advice.test.ts",
     "test:facebook-groups": "node --test src/recruitment/group-detect.test.ts",
     "test:visit-source": "node --test src/recruitment/visit.test.ts",
+    "test:graduate-survey": "node --test src/recruitment/analytics/survey.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

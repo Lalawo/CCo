@@ -1,7 +1,7 @@
 /** Thống kê toàn hệ thống, with drill-down to one company or school and one of its postings. */
-import { useEffect, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { Download, Search, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { Button } from "@/components/ui/button";
 import { LEVEL_LABEL, PageTitle, inputClass } from "../shared";
@@ -12,16 +12,19 @@ import { CrossView, DimensionSelects, REGION_LABEL, DimensionView, PerformanceCa
 import AdminDashboard from "./AdminDashboard";
 import { BrandingTab, TargetsTab, UsersTab } from "./growth";
 import { MarketTab, MarketingTab, SavedReports, TalentSection } from "./market";
+import { CareTab, RevenueTab } from "./customers";
+import { OutcomesTab } from "./outcomes";
+import { UnitSearch } from "./UnitSearch";
 import SchoolReport, { type SchoolRow } from "./SchoolReport";
 import { BasisSwitch, Card, RankedChart, RatesChart, RECRUITMENT_MEASURES, SourcesChart, DataTable, FilterBar, FunnelChart, JobsTable, MonthsTable, RateGrid, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters, type FilterState } from "./parts";
 
 const ROOT = { root: "/admin/analytics" };
 export const BASE = "/super-admin/analytics";
-const TABS: [string, string][] = [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ["muc-tieu", "Mục tiêu"], ["nguoi-dung", "Người dùng"], ["doanh-nghiep", "Doanh nghiệp"], ["thuong-hieu", "Thương hiệu"], ["thi-truong", "Thị trường"], ["nganh", "Ngành nghề"], ["vi-tri", "Vị trí"], ["dia-diem", "Địa điểm"], ["ung-tuyen", "Hiệu quả tuyển dụng"], ["phan-tich", "Phân tích kết hợp"], ["tin", "Tin tuyển dụng"], ["truong", "Trường học"], ["marketing", "Marketing"], ["doanh-thu", "Doanh thu"], ["bao-cao", "Báo cáo"]];
+const TABS: [string, string][] = [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ["muc-tieu", "Mục tiêu"], ["nguoi-dung", "Người dùng"], ["doanh-nghiep", "Doanh nghiệp"], ["thuong-hieu", "Thương hiệu"], ["thi-truong", "Thị trường"], ["nganh", "Ngành nghề"], ["vi-tri", "Vị trí"], ["dia-diem", "Địa điểm"], ["ung-tuyen", "Hiệu quả tuyển dụng"], ["phan-tich", "Phân tích kết hợp"], ["tin", "Tin tuyển dụng"], ["truong", "Trường học"], ["tot-nghiep", "Sau tốt nghiệp"], ["marketing", "Marketing"], ["doanh-thu", "Doanh thu"], ["cham-soc", "Chăm sóc khách hàng"], ["bao-cao", "Báo cáo"]];
 /** Tabs whose filters are about the postings themselves: their industry, position and place of work. */
 const ABOUT_POSTINGS = ["nganh", "vi-tri", "dia-diem", "ung-tuyen", "phan-tich", "bao-cao"];
 /** Tabs that are not about postings, so the filters on who posts and where from say nothing there. */
-const NOT_POSTINGS = ["truong", "doanh-thu", "marketing", "nguoi-dung", "muc-tieu"];
+const NOT_POSTINGS = ["truong", "doanh-thu", "cham-soc", "tot-nghiep", "marketing", "nguoi-dung", "muc-tieu"];
 /** Tabs about companies, whatever kind of owner was picked elsewhere. */
 const ABOUT_COMPANIES = ["doanh-nghiep", "thuong-hieu"];
 const CROSSED: Dimension[] = ["job_industry", "function_group", "function", "level", "job_province", "region", "company"];
@@ -66,7 +69,7 @@ function System() {
     <div className="mx-auto max-w-6xl">
       <PageTitle title="Thống kê toàn hệ thống" subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." actions={<PartnerSearch periodQuery={state.periodQuery} />} />
       {tab === "thi-truong" && <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Bộ lọc"><DimensionSelects state={state} choices={choices.data} functions={false} /><SavedReports source={ROOT} /></div>}
-      {tab !== "muc-tieu" && tab !== "thi-truong" && <FilterBar state={state} bySource={recruiting && tab !== "thuong-hieu"} byKind={recruiting && tab !== "thuong-hieu"}>
+      {tab !== "muc-tieu" && tab !== "thi-truong" && tab !== "tot-nghiep" && <FilterBar state={state} bySource={recruiting && tab !== "thuong-hieu"} byKind={recruiting && tab !== "thuong-hieu"}>
         {postings ? <><DimensionSelects state={state} choices={choices.data} /><CompanyFilter state={state} /></> : <>
         {recruiting && !companiesOnly && <select aria-label="Đơn vị đăng tin" className={select} value={group.owner ?? ""} onChange={(e) => set({ donvi: e.target.value, ...(e.target.value === "school" ? { nganh: undefined } : {}) })}>
           <option value="">Doanh nghiệp và trường</option><option value="company">Chỉ doanh nghiệp</option><option value="school">Chỉ trường</option></select>}
@@ -96,13 +99,14 @@ function System() {
       {tab === "truong" && <SchoolsTab filters={filters} periodQuery={state.periodQuery} />}
       {tab === "tin" && <JobsTab filters={filters} periodQuery={state.periodQuery} />}
       {tab === "ung-tuyen" && <div className="space-y-4"><BasisSwitch state={state} /><PerformanceCards source={ROOT} filters={filters} /><RecruitmentTab filters={filters} /><TalentSection source={ROOT} filters={filters} /></div>}
-      {tab === "doanh-thu" && <RevenueTab filters={state.filters} />}
+      {tab === "doanh-thu" && <RevenueTab root={ROOT} filters={state.filters} />}
+      {tab === "cham-soc" && <CareTab root={ROOT} filters={state.filters} />}
+      {tab === "tot-nghiep" && <OutcomesTab source={ROOT} state={state} />}
     </div>
   );
 }
 
 export type AdminFilters = Filters & GroupFilters & DimensionFilters;
-type Partner = { type: "company" | "school"; id: number; name: string; province: string | null };
 /** Goes straight to the report of one company or school, for the period already chosen. */
 function PartnerSearch({ periodQuery }: { periodQuery: string }) {
   return <UnitSearch label="Mở báo cáo của một doanh nghiệp hoặc trường" placeholder="Mở báo cáo doanh nghiệp, trường" className="w-[calc(100vw-2rem)] max-w-md print:hidden sm:w-80"
@@ -115,28 +119,6 @@ function CompanyFilter({ state }: { state: FilterState }) {
   if (id) return <button type="button" onClick={() => state.set({ dn: undefined })} className="inline-flex max-w-[260px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800"><span className="truncate">{company.data?.company.name ?? "Một doanh nghiệp"}</span><X className="h-4 w-4 shrink-0" aria-label="Bỏ lọc doanh nghiệp" /></button>;
   return <UnitSearch only="company" label="Lọc theo doanh nghiệp" placeholder="Mọi doanh nghiệp" className="w-[220px]" entry={(p, body, className, done) => <button type="button" className={`${className} w-full text-left`} onClick={() => { done(); state.set({ dn: String(p.id) }); }}>{body}</button>} />;
 }
-function UnitSearch({ label, placeholder, className, only, entry }: { label: string; placeholder: string; className: string; only?: Partner["type"]; entry: (p: Partner, body: ReactNode, className: string, done: () => void) => ReactNode }) {
-  const [text, setText] = useState("");
-  const [q, setQ] = useState("");
-  useEffect(() => { const wait = window.setTimeout(() => setQ(text.trim()), 300); return () => window.clearTimeout(wait); }, [text]);
-  const found = useReport<{ items: Partner[] }>(ROOT, "partners", { q }, q.length >= 2);
-  const items = found.data?.items.filter((p) => !only || p.type === only);
-  const open = text.trim().length >= 2 && q.length >= 2;
-  return (
-    <div className={`relative ${className}`} onKeyDown={(e) => e.key === "Escape" && setText("")}>
-      <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-      <input type="search" aria-label={label} placeholder={placeholder} className={`${inputClass} !pl-9`} value={text} onChange={(e) => setText(e.target.value)} />
-      {open && (
-        <div className="absolute right-0 top-full z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-lg">
-          {found.isError ? <p className="p-3 text-red-700" role="alert">{found.error.message}</p> : !items ? <p className="p-3 text-slate-500">Đang tìm…</p> : !items.length ? <p className="p-3 text-slate-500">Không tìm thấy đơn vị nào.</p> : <ul>
-            {items.map((p) => <li key={`${p.type}:${p.id}`}>{entry(p, <>
-              <span className="block font-semibold text-slate-900">{p.name}</span><span className="block text-xs text-slate-500">{[p.type === "company" ? "Doanh nghiệp" : "Trường", p.province].filter(Boolean).join(" · ")}</span></>, "block rounded-lg px-3 py-2 hover:bg-slate-50 focus:bg-slate-50", () => setText(""))}</li>)}</ul>}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function BreakdownChart({ by, title, filters }: { by: "industry" | "province" | "kind"; title: string; filters: AdminFilters }) {
   const query = useReport<{ items: BreakdownRow[] }>(ROOT, "breakdown", { ...filters, basis: undefined, by });
   const unknown = by === "industry" ? (filters.owner === "company" ? "Chưa rõ ngành" : "Trường hoặc chưa rõ ngành") : "Chưa rõ";
@@ -262,11 +244,4 @@ function RecruitmentTab({ filters }: { filters: AdminFilters }) {
       <EfficiencyStats e={d.efficiency} />
     </>}</Loaded>
   );
-}
-
-function RevenueTab({ filters }: { filters: Filters }) {
-  const query = useReport<{ available: boolean; reason: string; revenue: Record<string, number | null> }>(ROOT, "revenue", { from: filters.from, to: filters.to });
-  const labels: [string, string][] = [["total_revenue", "Tổng doanh thu"], ["job_posting_revenue", "Đăng tin"], ["vip_revenue", "Tin VIP"], ["subscription_revenue", "Gói dịch vụ"], ["advertising_revenue", "Quảng cáo"], ["total_orders", "Tổng đơn hàng"],
-    ["paid_orders", "Đơn đã thanh toán"], ["pending_payments", "Chờ thanh toán"], ["refunded_amount", "Đã hoàn tiền"], ["average_revenue_per_company", "Doanh thu mỗi doanh nghiệp"]];
-  return <Loaded query={query}>{(d) => <Card title="Doanh thu" hint={d.available ? undefined : `${d.reason} Các ô sẽ có số khi phần bán gói dịch vụ đi vào hoạt động.`}><Stats columns="sm:grid-cols-5" items={labels.map(([key, label]) => ({ label, value: d.revenue[key] ?? null }))} /></Card>}</Loaded>;
 }

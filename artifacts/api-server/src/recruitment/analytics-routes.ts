@@ -463,16 +463,17 @@ export function adminAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Route
     return { page, ...brand, companies, apply: conversion };
   });
 
+  const companiesOf = async (s: Scope) => { const kpis = await companyKpis(s.period, s); return { ...kpis, ...(await paidCompanies(s.period, s, kpis.registered_companies)) }; };
   router.get("/overview", async (req, res) => {
     const s = platformScope(req.query);
-    const [base, companies, candidates, growing] = await Promise.all([overviewOf(s), companyKpis(s.period, s), candidateKpis(s.period), growth(s)]);
+    const [base, companies, candidates, growing] = await Promise.all([overviewOf(s), companiesOf(s), candidateKpis(s.period), growth(s)]);
     res.json({ ...base, growth: growing, companies, candidates, jobs: await jobKpis(s.period, companies.total_companies, s) });
   });
   router.get("/companies", async (req, res) => {
     const s = platformScope(req.query);
     const { q } = parse(z.object({ q: z.string().trim().max(100).optional() }), req.query);
-    const [info, kpis, previous, items] = await Promise.all([head(s), companyKpis(s.period, s), companyKpis(previousPeriod(s.period), s), companyTable(s, q || undefined)]);
-    res.json({ ...info, companies: { ...kpis, ...(await paidCompanies(s.period, s, kpis.registered_companies)) }, previous: { new_companies: previous.new_companies, active_companies: previous.active_companies }, items });
+    const [info, kpis, previous, items] = await Promise.all([head(s), companiesOf(s), companyKpis(previousPeriod(s.period), s), companyTable(s, q || undefined)]);
+    res.json({ ...info, companies: kpis, previous: { new_companies: previous.new_companies, active_companies: previous.active_companies }, items });
   });
   router.get("/jobs", async (req, res) => {
     const s = platformScope(req.query);

@@ -1,8 +1,9 @@
-import { Link } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { BadgeCheck, Briefcase, Handshake, Search, Trophy, Users } from "lucide-react";
 import SchoolAdminLayout from "@/components/layout/SchoolAdminLayout";
 import { Button } from "@/components/ui/button";
 import { useSchoolAdminSchool } from "@/hooks/use-school-admin-school";
+import GraduateOutcomes from "@/recruitment/GraduateOutcomes";
 import { useCareerOutcomes } from "@/recruitment/api";
 import { Empty, ErrorNote, PageTitle, Spinner, STAGE_LABEL } from "@/recruitment/shared";
 import { SCHOOL_ADMIN_ROUTES } from "@/components/layout/school-admin-navigation";
@@ -12,7 +13,20 @@ import { SCHOOL_ADMIN_ROUTES } from "@/components/layout/school-admin-navigation
  * from real applications only. Counts people, not applications, so one student counts once per step.
  */
 export default function CareerOutcomesPage() {
-  return <SchoolAdminLayout><Content /></SchoolAdminLayout>;
+  return <SchoolAdminLayout><Page /></SchoolAdminLayout>;
+}
+
+/** What happened on C-Co by itself, and what the school finds out about its graduates. */
+function Page() {
+  const { schoolId } = useSchoolAdminSchool(), [path, navigate] = useLocation(), graduates = new URLSearchParams(useSearch()).get("muc") === "tot-nghiep";
+  const tab = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm font-medium ${on ? "border-[#141d2f] bg-[#141d2f] text-white" : "border-slate-300 bg-white text-slate-700"}`;
+  return (
+    <>
+      {!!schoolId && <div className="mx-auto mb-4 flex max-w-6xl flex-wrap gap-2" role="group" aria-label="Loại kết quả">
+        <button type="button" aria-pressed={!graduates} className={tab(!graduates)} onClick={() => navigate(path)}>Ứng tuyển trên C-Co</button><button type="button" aria-pressed={graduates} className={tab(graduates)} onClick={() => navigate(`${path}?muc=tot-nghiep`)}>Sau tốt nghiệp</button></div>}
+      {graduates && schoolId ? <div className="mx-auto max-w-6xl"><PageTitle title="Kết quả sau tốt nghiệp" /><GraduateOutcomes schoolId={schoolId} /></div> : <Content />}
+    </>
+  );
 }
 
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);

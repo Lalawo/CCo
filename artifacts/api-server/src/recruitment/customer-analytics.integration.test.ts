@@ -46,7 +46,7 @@ before(async () => {
   await query(`delete from school_memberships where user_id = 'test_curoot'`);
   await query(`truncate service_orders, sales_leads, analytics_settings, support_tickets, marketing_costs restart identity`);
 });
-after(() => close());
+after(async () => { if (url) await query(`truncate service_orders, sales_leads, analytics_settings, support_tickets, marketing_costs restart identity`); await close(); });
 
 test("KPI definitions of phases three and four are all described", () => {
   assert.equal(new Set(KPI_DEFINITIONS.map((d) => d.code)).size, KPI_DEFINITIONS.length);

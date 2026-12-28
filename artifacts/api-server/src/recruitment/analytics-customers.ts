@@ -295,13 +295,6 @@ export function adminCustomerRoutes(router: Router, userId: (req: Request, res: 
     await saveSetting("gross_margin", null, parse(z.object({ value: z.number().positive().max(100).nullable() }), req.body).value, by);
     res.sendStatus(204);
   });
-  /** Companies to choose from when entering an order or a lead. */
-  router.get("/company-choices", async (req, res) => {
-    const { q } = parse(z.object({ q: z.string().trim().min(2).max(100) }), { q: req.query["q"] });
-    const { rows } = await db.execute(sql`select c.id, c.name from companies c where cc_unaccent(lower(c.name)) like '%' || cc_unaccent(lower(${q.replace(/[%_\\]/g, "\\$&")})) || '%' order by exists (select 1 from company_memberships m where m.company_id = c.id) desc, length(c.name), c.name limit 10`);
-    res.json({ items: rows });
-  });
-
   router.get("/support-tickets", async (req, res) => {
     const { status } = parse(z.object({ status: z.enum(["open", "closed"]).default("open") }), { status: req.query["status"] });
     res.json({ items: await db.select({ ...ticketFields, company_id: tickets.companyId, company_name: companiesTable.name }).from(tickets).innerJoin(companiesTable, eq(companiesTable.id, tickets.companyId))
