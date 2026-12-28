@@ -64,3 +64,13 @@ export function useJobTracking() {
     };
   }, []);
 }
+
+/** One view of the public page of a company or a school. The server leaves out reloads, bots and the people who run it. */
+export function usePageView(pageType: "company" | "school", id: number | null | undefined) {
+  useEffect(() => {
+    if (!id) return;
+    void fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/v2/page-views`, {
+      method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json", ...visitHeader() }, body: JSON.stringify({ eventId: newEventId(), pageType, id }),
+    }).catch(() => undefined);
+  }, [pageType, id]);
+}

@@ -11,6 +11,7 @@ import { DETAIL_CONTAINER, DetailHero, heroPrimary, heroSecondary } from "@/comp
 import { useToast } from "@/hooks/use-toast";
 import { CompanyCover, CompanyLogo } from "@/pages/Companies";
 import { useCandidateActions, useCompanyReviews, useJobSearch, usePublicCompany, useSession } from "./api";
+import { usePageView } from "./tracking";
 import { UpcomingEvents } from "./EventsPage";
 import { useHostCompanies } from "./internship-requests";
 import { Empty, ErrorNote, Field, PostingCard, SampleNotice, Spinner, formatDate, inputClass } from "./shared";
@@ -56,6 +57,7 @@ export default function CompanyPage() {
   const { id } = useParams<{ id: string }>();
   const companyId = /^\d+$/.test(id ?? "") ? Number(id) : 0;
   const company = usePublicCompany(companyId);
+  usePageView("company", company.data?.id);
   const reviews = useCompanyReviews(companyId);
   const postings = useJobSearch({ companyId: companyId || undefined, pageSize: 20, sort: "newest" });
   const { isSignedIn } = useSession();

@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { BASE, BreakdownChart, type AdminFilters } from "./AdminAnalytics";
 import { Loaded } from "./CompanyReport";
 import { AttentionJobs, Backlog, Demand, HireSources, HiresAndOffers, Pair, Readings, SourceQuality, StepTimes, TimeToHire } from "./CompanyDashboard";
+import { ConnectionsCard, CustomersCard, HealthCard, ServiceSection, TargetsNow } from "./growth";
 import { AgeBars, Donut, MonthColumns } from "./charts";
 import { day, num, pct, useReport, type AccountState, type Accounts, type AdminOverview, type Dashboard, type Growth, type Operations } from "./data";
 import { Card, DataTable, FunnelChart, LensPicker, Stats, TrackingNote, TrendChart, useFilters, type Lens } from "./parts";
@@ -13,20 +14,21 @@ const LENSES: Lens[] = [
   { key: "kinh-doanh", label: "Kinh doanh", question: "Nên gọi cho doanh nghiệp nào trước, và nói với họ điều gì?" },
   { key: "van-hanh", label: "Vận hành", question: "Tin nào chờ duyệt lâu, và doanh nghiệp nào đang để ứng viên chờ?" },
 ];
-type Props = { filters: AdminFilters; periodQuery: string };
+type Props = { filters: AdminFilters; periodQuery: string; openTargets: () => void };
 
 export default function AdminDashboard({ filters, state }: { filters: AdminFilters; state: ReturnType<typeof useFilters> }) {
   const lens = LENSES.find((l) => l.key === state.lens) ?? LENSES[0]!;
   const View = lens.key === "kinh-doanh" ? Sales : lens.key === "van-hanh" ? Operating : Board;
-  return <div className="space-y-4"><LensPicker lenses={LENSES} value={lens} state={state} /><View filters={{ ...filters, basis: undefined }} periodQuery={state.periodQuery} /></div>;
+  return <div className="space-y-4"><LensPicker lenses={LENSES} value={lens} state={state} /><View filters={{ ...filters, basis: undefined }} periodQuery={state.periodQuery} openTargets={() => state.set({ muc: "muc-tieu" })} /></div>;
 }
 const companyLink = (id: number, periodQuery: string, tab = "") => `${BASE}/companies/${id}?${tab}${periodQuery}`;
 
-function Board({ filters }: Props) {
+function Board({ filters, openTargets }: Props) {
   const grouped = !!(filters.owner || filters.industry_id || filters.province_id || filters.kind);
   const overview = useReport<AdminOverview & { growth: Growth }>(ROOT, "overview", filters), dashboard = useReport<Dashboard>(ROOT, "dashboard", filters);
   return (
     <>
+      {!grouped && <><ConnectionsCard root={ROOT} filters={filters} /><TargetsNow source={ROOT} onOpen={openTargets} /></>}
       <Loaded query={overview}>{(d) => <><p className="text-xs text-slate-500">Kỳ trước để so sánh: {day(d.previous_period.from)} – {day(d.previous_period.to)}.</p>
         <Stats items={[
           { label: "Người được tuyển", value: d.overview.hired, before: d.previous.hired }, { label: "Hồ sơ ứng tuyển", value: d.overview.total_applications, before: d.previous.total_applications },
@@ -56,6 +58,7 @@ function Sales({ filters, periodQuery }: Props) {
           { label: "Tình trạng và gợi ý", left: true, value: (c) => <><span className="font-medium text-slate-900">{STATE[c.state][0]}</span><span className="block text-xs text-slate-500">{STATE[c.state][1]}</span></> },
           { label: "Tin đang mở", value: (c) => num(c.active_jobs) }, { label: "Hết hạn trong 7 ngày", value: (c) => num(c.expiring_jobs) }, { label: "Hồ sơ", value: (c) => num(c.applications) }, { label: "Kỳ trước", value: (c) => num(c.previous_applications) }, { label: "Được tuyển", value: (c) => num(c.hired) },
         ]} /></Card></>; }}</Loaded>
+      <CustomersCard root={ROOT} filters={{ ...filters, owner: undefined } as AdminFilters} />
       <Pair><BreakdownChart by="industry" title="Theo ngành của doanh nghiệp" filters={companies} /><BreakdownChart by="province" title="Theo tỉnh thành của doanh nghiệp" filters={companies} /></Pair>
     </>
   );
@@ -77,6 +80,8 @@ function Operating({ filters, periodQuery }: Props) {
           ]} /></Card>
         </Pair></>; }}</Loaded>
       <Loaded query={dashboard}>{(d) => <><Pair><Backlog d={d} /><StepTimes d={d} /></Pair>
+        <ServiceSection source={ROOT} filters={filters} owner link={(j) => (j.company_id ? `${BASE}/companies/${j.company_id}/jobs/${j.job_id}?${periodQuery}` : null)} />
+        <HealthCard root={ROOT} filters={filters} />
         <AttentionJobs d={d} owner link={(j) => (j.company_id ? `${BASE}/companies/${j.company_id}/jobs/${j.job_id}?${periodQuery}` : null)} />
         <Pair><SourceQuality d={d} /><MonthColumns title="Hồ sơ, phỏng vấn và tuyển được" points={d.by_month} series={[{ key: "applications", label: "Hồ sơ" }, { key: "interview_attended", label: "Đã phỏng vấn" }, { key: "hired", label: "Được tuyển" }]} /></Pair></>}</Loaded>
     </>

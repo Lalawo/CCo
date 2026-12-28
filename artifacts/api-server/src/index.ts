@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { startUptimeMonitor } from "./recruitment/analytics-tracking";
 import { startJobAlertWorker } from "./recruitment/alert-worker";
 import { clerkConfigProblems } from "./lib/clerk-config";
 import { runSuperAdminBootstrap } from "./lib/super-admin-bootstrap";
@@ -23,6 +24,7 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
   startJobAlertWorker(logger);
+  startUptimeMonitor(logger, port);
   startCrawlerScheduler(logger);
   for (const problem of clerkConfigProblems()) logger.error(`sign-in will not work: ${problem}`);
   void runSuperAdminBootstrap(logger);

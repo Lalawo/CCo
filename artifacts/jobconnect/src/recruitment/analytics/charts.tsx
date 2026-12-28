@@ -31,6 +31,7 @@ const rowTable = (rows: Row[], first: string, series: Series[], text: (v: number
   <DataTable rows={rows} rowKey={(r) => r.label} columns={[{ label: first, value: (r) => r.label }, ...series.map((s) => ({ label: s.label, value: (r: Row) => text(r[s.key] as number | null) }))]} />
 );
 const months = <T extends { month: string }>(points: T[]): Row[] => points.map((p) => ({ ...p, label: bucketLabel(p.month) }));
+type Unit = "%" | "ngày" | "điểm";
 const NONE = "Chưa có dữ liệu trong 6 tháng này";
 
 /** Clustered columns: up to three counts of the same unit, month by month. */
@@ -55,13 +56,13 @@ function Columns({ rows, series, height, label, sync, axis = true }: { rows: Row
     </ResponsiveContainer></div>
   );
 }
-function Curve({ rows, series, unit, height, sync }: { rows: Row[]; series: Series; unit: "%" | "ngày"; height: string; sync?: string }) {
-  const text = (v: number | null) => (v == null ? "Chưa có dữ liệu" : unit === "%" ? pct(v) : `${num(v)} ngày`);
+function Curve({ rows, series, unit, height, sync }: { rows: Row[]; series: Series; unit: Unit; height: string; sync?: string }) {
+  const text = (v: number | null) => (v == null ? "Chưa có dữ liệu" : unit === "%" ? pct(v) : `${num(v)} ${unit}`);
   return (
     <div className={height} role="img" aria-label={series.label}><ResponsiveContainer width="100%" height="100%">
       <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} syncId={sync}>
         <CartesianGrid vertical={false} stroke="#e8eaef" />
-        <XAxis dataKey="label" {...axisX} /><YAxis {...axisY} domain={[0, unit === "%" ? 100 : "auto"]} ticks={unit === "%" ? [0, 50, 100] : undefined} tickFormatter={(v: number) => (unit === "%" ? `${v}%` : num(v))} />
+        <XAxis dataKey="label" {...axisX} /><YAxis {...axisY} domain={[0, unit === "%" ? 100 : unit === "điểm" ? 5 : "auto"]} ticks={unit === "%" ? [0, 50, 100] : unit === "điểm" ? [0, 1, 2, 3, 4, 5] : undefined} tickFormatter={(v: number) => (unit === "%" ? `${v}%` : num(v))} />
         <Tooltip content={({ active, payload, label }) => active && payload?.length ? <Tip title={String(label)} rows={[[series.label, text((payload.at(-1)!.payload as Row)[series.key] as number | null)]]} /> : null} />
         {/* An empty bar puts the points at the middle of each month, in line with the columns above. */}
         <Bar dataKey="none" legendType="none" isAnimationActive={false} />
@@ -71,7 +72,7 @@ function Curve({ rows, series, unit, height, sync }: { rows: Row[]; series: Seri
   );
 }
 /** One measure over six months. A month without a figure leaves a gap instead of dropping to zero. */
-export function MonthLine<T extends { month: string }>({ title, hint = "6 tháng gần nhất.", points, series, unit }: { title: string; hint?: ReactNode; points: T[]; series: Series; unit: "%" | "ngày" }) {
+export function MonthLine<T extends { month: string }>({ title, hint = "6 tháng gần nhất.", points, series, unit }: { title: string; hint?: ReactNode; points: T[]; series: Series; unit: Unit }) {
   const rows = months(points);
   return <ChartCard title={title} hint={hint} empty={!rows.some((r) => r[series.key] != null) && NONE} table={rowTable(rows, "Tháng", [series], (v) => (v == null ? "–" : unit === "%" ? pct(v) : num(v)))}><Curve rows={rows} series={series} unit={unit} height="h-56" /></ChartCard>;
 }

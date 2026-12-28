@@ -1,6 +1,6 @@
 # ANA: Thống kê tuyển dụng và thống kê trường
 
-Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032, 0033. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
+Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032 đến 0035. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
 
 ## Nguyên tắc tính
 
@@ -77,3 +77,26 @@ Năm chiều là hệ thống, doanh nghiệp, ngành, vị trí, địa điểm
 | ANA-37 | Quản lý tuyển dụng xem thống kê theo phòng ban được phân quyền | Chủ sở hữu hoặc quản trị viên chọn phòng ban ở trang Nhóm; máy chủ giới hạn mọi báo cáo và ẩn chi phí chung. Chưa áp dụng cho trang Hồ sơ ứng tuyển, xem GAP-30 | Một phần | T1; trình duyệt với phiên giả lập |
 | ANA-38 | Báo cáo và xuất tệp | Excel, CSV theo từng bảng; báo cáo tổng hợp in hoặc lưu PDF | Đạt | Tải tệp và tạo PDF trên trình duyệt |
 | ANA-39 | Bản đồ địa lý, phường xã và lịch sử đổi địa giới; tin tuyển nhiều vị trí | | Chưa có | GAP-30. Hiện có ô mật độ theo vùng và tỉnh, danh mục tỉnh lưu trong cơ sở dữ liệu |
+
+## Phần F: tăng trưởng, thương hiệu, mục tiêu và vận hành
+
+Danh mục KPI, công thức và ngưỡng nằm ở `artifacts/api-server/src/recruitment/kpi-definitions.ts`; người dùng đọc được công thức ngay trong tab Mục tiêu.
+
+- Kết nối thành công là chỉ số chính: người được tuyển vào tin việc làm cộng sinh viên có nơi thực tập được ba bên xác nhận, mỗi người đếm một lần.
+- Hoạt động của người dùng, lượt xem trang doanh nghiệp, trang trường và uptime chỉ có từ ngày triển khai migration 0035. Trước ngày đó hiện "Chưa có dữ liệu", không ghi 0.
+- Tỷ lệ theo hạn (phản hồi 3 ngày, 7 ngày, kết quả 30 ngày) chỉ tính hồ sơ đã qua đủ số ngày. Tỷ lệ quay lại chỉ tính người đã qua đủ khoảng ngày đó.
+- Mẫu dưới 20 ghi "mẫu còn nhỏ". Điểm đánh giá cần ít nhất 3 đánh giá đã duyệt.
+- Mục tiêu dạng số lượng so với phần thời gian đã qua của kỳ; dạng tỷ lệ và thời gian so thẳng với mục tiêu.
+
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
+| --- | --- | --- | --- | --- |
+| ANA-40 | Kết nối thành công theo kỳ và 12 tháng | Người vừa được tuyển vừa có nơi thực tập chỉ đếm một lần trong tổng | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-41 | Người dùng: tổng, mới, hoạt động ngày, 7 ngày, 30 ngày, độ gắn bó, hồ sơ hoàn thiện, đang tích cực tìm việc | Không tính quản trị nền tảng và tài khoản đã xóa; độ gắn bó cần đủ 30 ngày ghi nhận | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-42 | Tỷ lệ quay lại theo tháng đăng ký | Chỉ tính người đăng ký từ ngày bắt đầu ghi nhận và đã qua đủ khoảng ngày | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-43 | Trả lời ứng viên: phản hồi đúng hạn, có kết quả, hồ sơ mỗi người, hồ sơ chưa rõ nguồn | Hồ sơ chưa đủ số ngày không vào mẫu số | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-44 | Tuổi tin và xếp loại tin so với tin tương tự | So với tin cùng nhóm vị trí và vùng, cần ít nhất 5 tin của 3 đơn vị; không lộ số của đơn vị khác | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-45 | Thương hiệu tuyển dụng | Lượt xem trang bỏ bot, tải lại và người của doanh nghiệp; người theo dõi tăng giảm; điểm, số đánh giá, sẵn sàng giới thiệu chỉ từ đánh giá đã duyệt | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-46 | Lượt xem trang của trường | Trang giới thiệu và trang tuyển sinh; chưa có trang công khai cho từng ngành nên chưa có lượt xem theo ngành, xem GAP-31 | Một phần | T1; trình duyệt với phiên giả lập |
+| ANA-47 | Mục tiêu theo tháng, quý, năm | Chủ sở hữu và quản trị viên của doanh nghiệp, quản trị trường, quản trị nền tảng đặt mục tiêu cho đơn vị mình; quản trị nền tảng chỉ đọc mục tiêu của đơn vị | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-48 | Giữ chân doanh nghiệp và số ngày đến tin đầu tiên | Hoạt động nghĩa là đăng tin, xử lý hồ sơ hoặc mở sự kiện trong kỳ | Đạt | T1; trình duyệt với phiên giả lập |
+| ANA-49 | Thời gian hoạt động của website | Máy chủ tự gọi chính nó mỗi phút, khoảng 5 phút không ghi được là gián đoạn; không thấy lỗi đường truyền, xem GAP-31 | Một phần | T1; trình duyệt với phiên giả lập |

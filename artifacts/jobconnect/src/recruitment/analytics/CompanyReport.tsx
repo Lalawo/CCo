@@ -10,6 +10,7 @@ import {
   type Conversion, type Cost, type Efficiency, type Filters, type Funnel, type Head, type JobRow, type DimensionChoices, type Dimension, type Overview, type RateKey, type Source, type SourceRow, type Withdrawal,
 } from "./data";
 import { CrossView, DimensionSelects, DimensionView, PerformanceCards } from "./DimensionReport";
+import { BrandingTab, ServiceSection, TargetsTab } from "./growth";
 import CompanyDashboard from "./CompanyDashboard";
 import { CompanyDiscussion } from "./PartnerReport";
 import { BasisSwitch, Card, DataTable, EventLog, FilterBar, FunnelChart, JobsTable, MonthsTable, NoData, RateGrid, RatesChart, SourcesChart, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters } from "./parts";
@@ -35,7 +36,7 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
   const school = source.root.includes("/school/");
   // Costs belong to the whole company, so someone limited to departments does not see them.
   const costs = !school && !options.data?.limited;
-  const tabs: [string, string][] = [...(single ? [] : [["vai-tro", "Theo vai trò"]] as [string, string][]), ["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"], ["theo-chieu", "Vị trí, địa điểm"], ["ket-hop", "Phân tích kết hợp"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", costs ? "Hiệu quả và chi phí" : "Hiệu quả"], ["nhat-ky", "Đối soát"]];
+  const tabs: [string, string][] = [...(single ? [] : [["vai-tro", "Theo vai trò"]] as [string, string][]), ["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"], ["theo-chieu", "Vị trí, địa điểm"], ["ket-hop", "Phân tích kết hợp"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", costs ? "Hiệu quả và chi phí" : "Hiệu quả"], ...(single || school ? [] : [["thuong-hieu", "Thương hiệu"], ...(options.data?.limited ? [] : [["muc-tieu", "Mục tiêu"]])] as [string, string][]), ["nhat-ky", "Đối soát"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const title = single ? options.data?.jobs.find((j) => j.job_id === source.jobId)?.title ?? "Thống kê tin tuyển dụng" : source.root.startsWith("/admin") ? options.data?.company.name ?? "Thống kê doanh nghiệp" : "Thống kê tuyển dụng";
   const byDimension = tab === "theo-chieu" || tab === "ket-hop";
@@ -80,7 +81,9 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
       {tab === "tin" && <Loaded query={jobs}>{(d) => <><TrackingNote head={d} /><Card title="Hiệu quả từng tin" hint="Bấm vào tên tin để xem phễu, nguồn và nhật ký của riêng tin đó.">
         <JobsTable jobs={d.items} link={(j, text) => <Link href={`${base}/jobs/${j.job_id}?${periodQuery}`} className="hover:underline">{text}</Link>} /></Card></>}</Loaded>}
       {tab === "nguon" && <SourcesTab source={source} filters={filters} />}
-      {tab === "hieu-qua" && <EfficiencyTab source={source} filters={filters} options={options.data} costs={costs} />}
+      {tab === "hieu-qua" && <div className="space-y-4"><ServiceSection source={source} filters={filters} link={(j) => (single ? null : `${base}/jobs/${j.job_id}?${periodQuery}`)} /><EfficiencyTab source={source} filters={filters} options={options.data} costs={costs} /></div>}
+      {tab === "thuong-hieu" && <BrandingTab source={source} filters={filters} />}
+      {tab === "muc-tieu" && <TargetsTab source={source} />}
       {tab === "nhat-ky" && <EventLog source={source} filters={filters} />}
     </div>
   );

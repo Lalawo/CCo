@@ -1,10 +1,11 @@
 /**
  * Thống kê tuyển dụng: sự kiện hành vi, mốc tuyển dụng, tổng theo ngày, phòng ban và chi phí.
  * The physical DDL, triggers and the `recruitment_event_log` view live in `lib/db/drizzle/0032_recruitment_analytics.sql`,
- * the view `recruitment_job_dimensions` in `0034_analytics_dimensions.sql`.
+ * the view `recruitment_job_dimensions` in `0034_analytics_dimensions.sql`,
+ * activity days, page views, follower history, targets and uptime in `0035_growth_analytics.sql`.
  */
 import { sql } from "drizzle-orm";
-import { bigint, bigserial, boolean, check, date, index, integer, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, check, date, index, integer, numeric, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { companiesTable } from "./companies";
 import { companyMembershipsTable, jobApplicationsTable, jobPostingsTable, usersTable } from "./recruitment";
 import { schoolsTable } from "./schools";
@@ -51,6 +52,8 @@ export const analyticsDailyTable = pgTable("analytics_daily", {
 export const analyticsMetaTable = pgTable("analytics_meta", {
   one: boolean("one").primaryKey().default(true),
   trackingSince: timestamp("tracking_since", { withTimezone: true }).notNull().defaultNow(),
+  /** Start of activity days, page views and uptime (0035). */
+  growthSince: timestamp("growth_since", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const applicationStageHistoryTable = pgTable("application_stage_history", {
@@ -105,3 +108,68 @@ export const recruitmentCostsTable = pgTable("recruitment_costs", {
   check("recruitment_costs_category_check", sql`${t.category} in ('posting', 'advertising', 'agency', 'event', 'referral', 'other')`),
   check("recruitment_costs_amount_check", sql`${t.amount} > 0`),
 ]);
+
+// ── 0035: tăng trưởng, thương hiệu, mục tiêu, vận hành ──────────────────────
+export const PAGE_TYPES = ["company", "school"] as const;
+
+export const userActivityDaysTable = pgTable("user_activity_days", {
+  userId: bigint("user_id", { mode: "number" }).notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  day: date("day", { mode: "string" }).notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.day] }), index("user_activity_days_day").on(t.day)]);
+
+export const pageEventsTable = pgTable("page_events", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  eventId: uuid("event_id").notNull().unique(),
+  pageType: text("page_type").$type<(typeof PAGE_TYPES)[number]>().notNull(),
+  entityId: integer("entity_id").notNull(),
+  userId: bigint("user_id", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),
+  sessionId: uuid("session_id"),
+  viewerKey: text("viewer_key").generatedAlwaysAs(sql`coalesce('u' || user_id::text, 's' || session_id::text)`),
+  source: text("source").notNull().default("unknown"),
+  device: text("device").notNull().default("unknown"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("page_events_entity").on(t.pageType, t.entityId, t.createdAt), index("page_events_time").on(t.createdAt),
+  index("page_events_anonymous").on(t.sessionId).where(sql`${t.userId} is null`),
+  check("page_events_type_check", sql`${t.pageType} in ('company', 'school')`),
+]);
+
+export const pageDailyTable = pgTable("page_daily", {
+  day: date("day", { mode: "string" }).notNull(),
+  pageType: text("page_type").$type<(typeof PAGE_TYPES)[number]>().notNull(),
+  entityId: integer("entity_id").notNull(),
+  source: text("source").notNull(),
+  views: integer("views").notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.day, t.pageType, t.entityId, t.source] }), index("page_daily_entity").on(t.pageType, t.entityId, t.day)]);
+
+export const companyFollowerHistoryTable = pgTable("company_follower_history", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  companyId: integer("company_id").notNull().references(() => companiesTable.id, { onDelete: "cascade" }),
+  userId: bigint("user_id", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),
+  action: text("action").$type<"follow" | "unfollow">().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("company_follower_history_company").on(t.companyId, t.createdAt), check("company_follower_history_action_check", sql`${t.action} in ('follow', 'unfollow')`)]);
+
+/** Without a company and a school the target is of the whole platform. */
+export const kpiTargetsTable = pgTable("kpi_targets", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  kpiCode: text("kpi_code").notNull(),
+  companyId: integer("company_id").references(() => companiesTable.id, { onDelete: "cascade" }),
+  schoolId: integer("school_id").references(() => schoolsTable.id, { onDelete: "cascade" }),
+  periodStart: date("period_start", { mode: "string" }).notNull(),
+  periodEnd: date("period_end", { mode: "string" }).notNull(),
+  target: numeric("target", { precision: 14, scale: 2, mode: "number" }).notNull(),
+  createdBy: bigint("created_by", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("kpi_targets_one").on(t.kpiCode, sql`coalesce(${t.companyId}, 0)`, sql`coalesce(${t.schoolId}, 0)`, t.periodStart, t.periodEnd),
+  check("kpi_targets_period_check", sql`${t.periodEnd} >= ${t.periodStart}`), check("kpi_targets_target_check", sql`${t.target} > 0`),
+  check("kpi_targets_owner_check", sql`${t.companyId} is null or ${t.schoolId} is null`),
+]);
+
+/** One row per five minutes in which the server was running. */
+export const uptimeChecksTable = pgTable("uptime_checks", {
+  checkedAt: timestamp("checked_at", { withTimezone: true }).primaryKey(),
+  ok: boolean("ok").notNull(),
+  latencyMs: integer("latency_ms"),
+});

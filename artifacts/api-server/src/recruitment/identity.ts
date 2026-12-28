@@ -6,6 +6,7 @@ import {
   type User, type CandidateProfile,
 } from "@workspace/db";
 import { HttpError } from "./http";
+import { markActive } from "./analytics-tracking";
 
 export type ExternalProfile = { email: string; emailVerified: boolean; fullName: string; avatarUrl: string | null };
 export type ExternalIdentity = {
@@ -96,6 +97,7 @@ export function createAuth(resolveIdentity: IdentityResolver) {
     const identity = await resolveIdentity(req);
     const user = identity ? await provisionUser(identity) : null;
     if (user && user.status !== "active") throw new HttpError(403, "Tài khoản đã bị khóa.");
+    if (user) await markActive(user.id);
     res.locals.ccUserLoaded = true;
     res.locals.ccUser = user;
     return user;

@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { LEVEL_LABEL, STAGE_LABEL } from "../shared";
 import type { Level } from "../api";
 import { Loaded } from "./CompanyReport";
+import { ServiceStats, TargetsNow } from "./growth";
 import { AgeBars, ColumnsAndRate, Donut, GroupBars, MonthColumns, MonthLine } from "./charts";
 import { SOURCE_LABEL, STEP_LABEL, day, num, pct, useReport, vnd, type AttentionJob, type Dashboard, type Filters, type Source } from "./data";
 import { Card, DataTable, FunnelChart, LensPicker, NoData, Stats, TrackingNote, useFilters, type Lens, type StatItem } from "./parts";
@@ -96,6 +97,8 @@ export default function CompanyDashboard({ source, filters, state, role, base, c
   return (
     <div className="space-y-4">
       <LensPicker lenses={LENSES} value={lens} state={state} />
+      {lens.key === "lanh-dao" && costs && <TargetsNow source={source} onOpen={() => state.set({ muc: "muc-tieu" })} />}
+      {lens.key === "tuyen-dung" && <ServiceStats source={source} filters={filters} />}
       <Loaded query={query}>{(d) => <>
         {lens.key !== "tuyen-dung" && <p className="text-xs text-slate-500">Kỳ trước để so sánh: {day(d.previous_period.from)} – {day(d.previous_period.to)}.</p>}
         {lens.key === "lanh-dao" ? <Leader d={d} costs={costs} /> : lens.key === "tuyen-dung" ? <Recruiter d={d} link={link} /> : <Manager d={d} link={link} />}
