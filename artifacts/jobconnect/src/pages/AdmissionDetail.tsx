@@ -8,6 +8,7 @@ import { DETAIL_CONTAINER, DetailHero, DetailLayout, DetailSection, heroPrimary,
 import AdmissionCycleView, { ApplyCard, shortMethod, viDate } from "@/components/admissions/AdmissionCycleView";
 import AdmissionInquiryForm from "@/recruitment/AdmissionInquiryForm";
 import { useSchoolAdmissions, type PublicCycle, type PublicScore } from "@/recruitment/admissions";
+import { usePageView } from "@/recruitment/tracking";
 import HutechAdmissionDetail from "./HutechAdmissionDetail";
 import { HUTECH_SCHOOL_ID } from "@/data/hutech-admissions";
 
@@ -22,6 +23,7 @@ export default function AdmissionDetail() {
   const schoolId = Number(id);
   const valid = Number.isInteger(schoolId) && schoolId > 0;
   const overview = useSchoolAdmissions(valid ? schoolId : null);
+  usePageView("school", overview.data?.school ? schoolId : null);
   const [cycleId, setCycleId] = useState<string>();
   const hasCycle = !!overview.data?.cycles.length;
   const legacy = useQuery<LegacyAdmission | null>({

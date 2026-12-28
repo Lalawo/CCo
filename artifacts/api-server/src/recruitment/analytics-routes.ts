@@ -17,6 +17,9 @@ import {
 } from "./analytics-queries";
 import { accounts, dashboard, operations } from "./analytics-dashboard";
 import { companyActivity, crossReport, dimensionReport, dimensionTrend, performance } from "./analytics-dimensions";
+import { branding, brandingTable, connections, customers, jobAges, jobGrades, pageViews, serviceLevels, uptime, userActivity, userRetention } from "./analytics-growth";
+import { listTargets, saveTarget, type TargetOwner } from "./analytics-targets";
+import { definitionsFor, type KpiLevel } from "./kpi-definitions";
 import { HttpError, idParam, parse, plainText } from "./http";
 import { requireSchoolAccess } from "./access";
 import { ADMISSION_ROLES } from "./admissions-routes";
@@ -81,7 +84,7 @@ async function conversionOf(s: Scope) {
 
 type Resolve<T> = (req: Request, res: Response) => Promise<T>;
 /** `departmentIds`: set when the reader is limited to some departments. */
-type CompanyAccess = { companyId: number; canEdit: boolean; departmentIds?: number[] };
+type CompanyAccess = { companyId: number; canEdit: boolean; /** Owners and admins of the company set its targets. */ canSetTargets: boolean; departmentIds?: number[] };
 const pairOf = (dimensions: readonly Dimension[]) => { const one = z.enum(dimensions as [Dimension, ...Dimension[]]); return z.object({ row: one, column: one }).refine((x) => x.row !== x.column, "Hãy chọn hai chiều khác nhau."); };
 /** One dimension, its last twelve months for the largest groups, or two dimensions at once. */
 function dimensionRoutes(report: (path: string, build: (s: Scope, req: Request) => Promise<unknown>) => void, dimensions: readonly Dimension[]) {
@@ -101,6 +104,27 @@ const costBody = z.object({
   job_id: z.uuid().nullable().optional(), category: z.enum(COST_CATEGORIES), amount: z.number().int().min(1).max(100_000_000_000),
   spent_on: z.iso.date(), note: z.string().trim().max(300).transform(plainText).nullable().optional(),
 });
+
+/** Answering in time, and which postings are old or do worse than comparable ones. */
+const serviceOf = async (s: Scope) => {
+  const [levels, ages, grades] = await Promise.all([serviceLevels(s), jobAges(s), jobGrades(s)]);
+  return { ...levels, job_ages: ages, job_grades: grades };
+};
+/** Definitions and targets are the same three calls at every level; only the owner and who may write differ. */
+function targetRoutes(router: Router, level: KpiLevel, resolve: (req: Request, res: Response) => Promise<{ owner: TargetOwner; canSet: boolean; userId: number | null }>) {
+  router.get("/definitions", async (req, res) => { await resolve(req, res); res.json({ items: definitionsFor(level) }); });
+  router.get("/targets", async (req, res) => {
+    const { owner, canSet } = await resolve(req, res);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ can_set: canSet, items: await listTargets(owner) });
+  });
+  router.put("/targets", async (req, res) => {
+    const { owner, canSet, userId } = await resolve(req, res);
+    if (!canSet) throw new HttpError(403, "Bạn không có quyền đặt mục tiêu.");
+    await saveTarget(owner, req.body, userId);
+    res.sendStatus(204);
+  });
+}
 
 /** Reports on the postings of one owner. `resolve` decides which owner, from the session and never from an unchecked parameter. */
 function postingReports(resolve: Resolve<Owner>): Router {
@@ -130,6 +154,7 @@ function postingReports(resolve: Resolve<Owner>): Router {
     const [info, counts, left] = await Promise.all([head(s), totals(s), withdrawals(s)]);
     return { ...info, efficiency: await efficiency(s, counts), withdrawals: left };
   });
+  report("/service", async (s) => ({ ...(await head(s)), ...(await serviceOf(s)) }));
   report("/performance", async (s) => ({ ...(await head(s)), ...(await performance(s)) }));
   // Nothing to compare between companies here: every figure is of this owner's own postings.
   dimensionRoutes(report, DIMENSIONS.filter((d) => d !== "company"));
@@ -158,6 +183,19 @@ async function dimensionChoices() {
 function companyReports(resolve: Resolve<CompanyAccess>): Router {
   const router = Router({ mergeParams: true });
   router.use(postingReports(async (req, res) => { const { companyId, departmentIds } = await resolve(req, res); return { companyId, departmentIds }; }));
+  targetRoutes(router, "company", async (req, res) => {
+    const { companyId, canSetTargets, departmentIds } = await resolve(req, res);
+    if (departmentIds) throw new HttpError(403, "Mục tiêu là số của cả doanh nghiệp, bạn đang được phân quyền theo phòng ban.");
+    return { owner: { companyId }, canSet: canSetTargets, userId: userOf(res)?.id ?? null };
+  });
+  /** The public page of the company: who reads it, follows it and reviews it. */
+  router.get("/branding", async (req, res) => {
+    const { companyId } = await resolve(req, res);
+    const s = scopeOf(req.query, { companyId });
+    const [page, brand] = await Promise.all([pageViews({ type: "company", id: companyId }, s.period), branding(s)]);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ company_id: companyId, period: span(s), page, ...brand });
+  });
 
   /** Choices for the filter row. */
   router.get("/filters", async (req, res) => {
@@ -224,14 +262,14 @@ export function companyAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Rou
     const membership = await requireCompanyRole(user, companyId);
     // Read from the membership on every request; nothing the browser sends can widen it.
     const limits = membership.role === "HIRING_MANAGER" ? await db.select({ id: companyMembershipDepartmentsTable.departmentId }).from(companyMembershipDepartmentsTable).where(eq(companyMembershipDepartmentsTable.membershipId, membership.membershipId)) : [];
-    return { companyId, departmentIds: limits.length ? limits.map((d) => d.id) : undefined, canEdit: ["OWNER", "ADMIN", "RECRUITER"].includes(membership.role) };
+    return { companyId, departmentIds: limits.length ? limits.map((d) => d.id) : undefined, canEdit: ["OWNER", "ADMIN", "RECRUITER"].includes(membership.role), canSetTargets: ["OWNER", "ADMIN"].includes(membership.role) };
   }));
   return router;
 }
 
 // ── Trường ──────────────────────────────────────────────────────────────────
 type SchoolArea = "all" | "admissions";
-function schoolReports(resolve: (req: Request, res: Response, area: SchoolArea) => Promise<{ schoolId: number }>): Router {
+function schoolReports(resolve: (req: Request, res: Response, area: SchoolArea) => Promise<{ schoolId: number; canSetTargets: boolean }>): Router {
   const router = Router({ mergeParams: true });
   const report = (path: string, area: SchoolArea, build: (s: Scope & { schoolId: number }, req: Request) => Promise<object>) => router.get(path, async (req, res) => {
     const { schoolId } = await resolve(req, res, area);
@@ -257,6 +295,8 @@ function schoolReports(resolve: (req: Request, res: Response, area: SchoolArea) 
   });
   report("/careers", "all", careerReport);
   report("/admissions", "admissions", (s) => admissionReport(s.schoolId, s.period));
+  report("/page-views", "all", (s) => pageViews({ type: "school", id: s.schoolId }, s.period));
+  targetRoutes(router, "school", async (req, res) => { const { schoolId, canSetTargets } = await resolve(req, res, "all"); return { owner: { schoolId }, canSet: canSetTargets, userId: userOf(res)?.id ?? null }; });
   report("/activities", "all", (s) => eventReport(s.schoolId, s.period));
   router.get("/filters", async (req, res) => {
     const { schoolId } = await resolve(req, res, "all");
@@ -285,17 +325,17 @@ export function schoolAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Rout
       schoolId = first.id;
     }
     await requireSchoolAccess(user, schoolId, roles);
-    return { schoolId };
+    return { schoolId, canSetTargets: true };
   }));
   return router;
 }
 
-export function adminAnalyticsRoutes(): Router {
+export function adminAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Router {
   const router = Router();
   router.use((_req, res, next) => { res.setHeader("Cache-Control", "private, no-store"); next(); });
-  router.use("/company/:companyId", companyReports(async (req) => ({ companyId: parse(z.object({ companyId: z.coerce.number().int().positive() }), req.params).companyId, canEdit: false })));
+  router.use("/company/:companyId", companyReports(async (req) => ({ companyId: parse(z.object({ companyId: z.coerce.number().int().positive() }), req.params).companyId, canEdit: false, canSetTargets: false })));
 
-  router.use("/school/:schoolId", schoolReports(async (req) => ({ schoolId: parse(z.object({ schoolId: z.coerce.number().int().positive() }), req.params).schoolId })));
+  router.use("/school/:schoolId", schoolReports(async (req) => ({ schoolId: parse(z.object({ schoolId: z.coerce.number().int().positive() }), req.params).schoolId, canSetTargets: false })));
   router.get("/schools", async (req, res) => {
     const s = platformScope(req.query);
     const { q } = parse(z.object({ q: z.string().trim().max(100).optional() }), req.query);
@@ -357,6 +397,20 @@ export function adminAnalyticsRoutes(): Router {
   router.get("/operations", async (req, res) => {
     const s = platformScope(req.query);
     res.json({ period: span(s), ...(await operations(s)) });
+  });
+
+  // ── Tăng trưởng, thương hiệu, khách hàng, vận hành (phần F) ──
+  targetRoutes(router, "platform", async (req, res) => ({ owner: null, canSet: true, userId: (await auth.currentUser(req, res))?.id ?? null }));
+  const about = (path: string, build: (s: Scope) => Promise<object>) => router.get(path, async (req, res) => { const s = platformScope(req.query); res.json({ period: span(s), ...(await build(s)) }); });
+  about("/connections", (s) => connections(s.period));
+  about("/users/activity", (s) => userActivity(s.period));
+  about("/users/retention", (s) => userRetention(s.period));
+  about("/service", serviceOf);
+  about("/customers", customers);
+  about("/health", (s) => uptime(s.period));
+  about("/branding", async (s) => {
+    const [page, brand, companies] = await Promise.all([pageViews({ type: "company", within: s }, s.period), branding(s), brandingTable(s)]);
+    return { page, ...brand, companies };
   });
 
   router.get("/overview", async (req, res) => {

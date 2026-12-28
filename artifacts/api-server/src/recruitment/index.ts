@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { analyticsEventRoutes } from "./analytics-events";
+import { pageViewRoutes } from "./analytics-tracking";
 import { adminAnalyticsRoutes, companyAnalyticsRoutes, schoolAnalyticsRoutes } from "./analytics-routes";
 import { adminActivityRoutes } from "./admin-activity-routes";
 import { adminRecruitmentRoutes } from "./admin-routes";
@@ -36,7 +37,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   const router = Router();
   router.use("/company/analytics", companyAnalyticsRoutes(auth));
   router.use("/school/analytics", schoolAnalyticsRoutes(auth));
-  router.use("/admin/analytics", adminAnalyticsRoutes());
+  router.use("/admin/analytics", adminAnalyticsRoutes(auth));
   router.use("/v2/employer", employerRoutes(auth));
   router.use("/v2/employer", jobInvitationEmployerRoutes(auth));
   router.use("/v2/employer", internshipEmployerRoutes(auth));
@@ -63,6 +64,7 @@ export function createRecruitmentRouter(resolveIdentity: IdentityResolver = cler
   router.use("/v2", internshipListingMeRoutes(auth));
   router.use("/v2", jobInvitationMeRoutes(auth));
   router.use("/v2", analyticsEventRoutes(auth));
+  router.use("/v2", pageViewRoutes(auth));
   router.use("/v2", publicRoutes(auth));
   router.use("/v2", engagementPublicRoutes(auth));
   router.use("/v2", socialPublicRoutes());

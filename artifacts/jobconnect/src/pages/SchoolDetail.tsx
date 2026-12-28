@@ -10,6 +10,7 @@ import { HUTECH_SCHOOL_ID } from "@/data/hutech-admissions";
 import { shortMethod, tuitionText, viDate } from "@/components/admissions/AdmissionCycleView";
 import { useSchoolAdmissions } from "@/recruitment/admissions";
 import { DetailHero, DetailLayout, DetailSection, DetailText, FactList, SideCard, heroPrimary, heroSecondary } from "@/components/public/Detail";
+import { usePageView } from "@/recruitment/tracking";
 
 const EXPLORE_LINKS = [
   { label: "Ngành học đang tuyển sinh", href: "/nganh-hoc", icon: BookOpen },
@@ -21,6 +22,7 @@ export default function SchoolDetail() {
   const { id } = useParams<{ id: string }>();
   const schoolId = Number(id);
   const { data: school, isLoading } = useGetSchool(schoolId, { query: { queryKey: getGetSchoolQueryKey(schoolId) } });
+  usePageView("school", school?.id);
   const { data: availableInternships } = useListInternships({ limit: 100 }, { query: { queryKey: getListInternshipsQueryKey({ limit: 100 }) } });
   const internships = availableInternships?.filter(internship => internship.schoolId === schoolId) ?? [];
 

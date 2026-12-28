@@ -93,3 +93,19 @@ export function bucketsOf(p: Period, unit: "day" | "month"): string[] {
   else for (let i = 0, d = monthShift(p.from, 0); d <= utc(p.to); d = monthShift(p.from, ++i)) out.push(iso(d).slice(0, 7));
   return out;
 }
+
+// ── Mục tiêu ────────────────────────────────────────────────────────────────
+export type TargetState = "not_started" | "no_data" | "reached" | "on_track" | "behind" | "missed";
+/**
+ * A count grows through the period, so half way through it is on track at half the target. A rate or a duration is
+ * compared as it stands. After the last day only "reached" and "missed" are left.
+ */
+export function targetState(t: { unit: string; better: "higher" | "lower"; actual: number | null; target: number; elapsed: number }): TargetState {
+  if (t.elapsed <= 0) return "not_started";
+  const over = t.elapsed >= 1;
+  if (t.actual == null) return over ? "missed" : "no_data";
+  const met = t.better === "higher" ? t.actual >= t.target : t.actual <= t.target;
+  if (over) return met ? "reached" : "missed";
+  if (t.unit === "count") return met ? "reached" : t.actual >= t.target * t.elapsed ? "on_track" : "behind";
+  return met ? "on_track" : "behind";
+}

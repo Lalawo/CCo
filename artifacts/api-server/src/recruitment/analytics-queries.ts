@@ -262,16 +262,18 @@ export async function eventLog(s: Scope, q: { eventName?: string; page: number }
 /** A company somebody signed up for, as opposed to one the crawler or an import added to the directory. */
 export const registered = sql`exists (select 1 from company_memberships m where m.company_id = c.id and m.status = 'active')`;
 
+/** Posted, worked on an application, or ran an event in the period; alias `c`. */
+export const activeIn = (p: Period) => sql`(exists (select 1 from job_postings jp join posting_status_history h on h.job_posting_id = jp.id where jp.company_id = c.id and ${between(sql`h.changed_at`, p)})
+  or exists (select 1 from job_postings jp join job_applications a on a.job_posting_id = jp.id join application_events e on e.application_id = a.id
+    join company_memberships m on m.company_id = c.id and m.user_id = e.actor_user_id where jp.company_id = c.id and ${between(sql`e.created_at`, p)})
+  or exists (select 1 from org_events o where o.company_id = c.id and ${between(sql`o.created_at`, p)}))`;
+
 export async function companyKpis(p: Period, s: Partial<Scope> = {}) {
-  const did = sql`(exists (select 1 from job_postings jp join posting_status_history h on h.job_posting_id = jp.id where jp.company_id = c.id and ${between(sql`h.changed_at`, p)})
-    or exists (select 1 from job_postings jp join job_applications a on a.job_posting_id = jp.id join application_events e on e.application_id = a.id
-      join company_memberships m on m.company_id = c.id and m.user_id = e.actor_user_id where jp.company_id = c.id and ${between(sql`e.created_at`, p)})
-    or exists (select 1 from org_events o where o.company_id = c.id and ${between(sql`o.created_at`, p)}))`;
   const { rows: [row] } = await db.execute<Record<"total_companies" | "registered_companies" | "new_companies" | "active_companies" | "inactive_companies" | "verified_companies" | "unverified_companies", number>>(sql`
     select count(*)::int as total_companies, count(*) filter (where reg)::int as registered_companies, count(*) filter (where ${between(sql`created_at`, p)})::int as new_companies,
       count(*) filter (where reg and did)::int as active_companies, count(*) filter (where reg and not did)::int as inactive_companies,
       count(*) filter (where status = 'active')::int as verified_companies, count(*) filter (where status <> 'active')::int as unverified_companies
-    from (select c.status, c.created_at, ${registered} as reg, ${did} as did from companies c where ${companyIs(s)}) x`);
+    from (select c.status, c.created_at, ${registered} as reg, ${activeIn(p)} as did from companies c where ${companyIs(s)}) x`);
   // No plan, order or payment is recorded yet, so these are unknown rather than zero.
   return { ...row!, paid_companies: null, free_companies: null, renewed_companies: null, churned_companies: null };
 }

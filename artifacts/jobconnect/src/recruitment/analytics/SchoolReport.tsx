@@ -8,6 +8,7 @@ import { PageTitle, inputClass } from "../shared";
 import { day, exportWorkbook, num, pct, useReport, vnd, type Counts, type Filters, type FunnelStep, type Head, type JobRow, type Overview, type Source, type Span } from "./data";
 import { Loaded, PeriodStats } from "./CompanyReport";
 import { Discussion, SchoolBenchmark } from "./PartnerReport";
+import { SchoolPageViews, TargetsTab } from "./growth";
 import SchoolDashboard from "./SchoolDashboard";
 import type { Ages } from "./charts";
 import { BasisSwitch, Card, DataTable, FilterBar, FunnelChart, JobsTable, RankedChart, Stats, Tabs, TrackingNote, useFilters } from "./parts";
@@ -56,7 +57,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
   // Only platform admins compare a school with the others.
   const partnerId = /^\/admin\/analytics\/school\/(\d+)$/.exec(source.root)?.[1];
   const tabs: [string, string][] = admissionsOnly ? [["vai-tro", "Bảng điều khiển"], ["tuyen-sinh", "Chi tiết tuyển sinh"]]
-    : [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"]];
+    : [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"], ["trang", "Trang của trường"], ["muc-tieu", "Mục tiêu"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const options = useReport<{ company: { name: string }; terms: { id: string; name: string }[] }>(source, "filters", {}, !admissionsOnly);
   const span = { from: filters.from, to: filters.to };
@@ -112,6 +113,8 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
       {tab === "viec-lam" && <div className="space-y-4"><BasisSwitch state={state} /><Loaded query={careers}>{(d) => <CareersTab d={d} />}</Loaded></div>}
       {tab === "tuyen-sinh" && <Loaded query={admissions}>{(d) => <AdmissionsTab d={d} />}</Loaded>}
       {tab === "tin" && <PostingsTab source={source} filters={filters} base={base} periodQuery={periodQuery} />}
+      {tab === "trang" && <SchoolPageViews source={source} filters={filters} />}
+      {tab === "muc-tieu" && <TargetsTab source={source} />}
       {tab === "su-kien" && <EventsTab source={source} filters={filters} />}
     </div>
   );

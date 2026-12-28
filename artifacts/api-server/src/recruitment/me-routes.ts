@@ -8,6 +8,7 @@ import {
   companyMembershipsTable, companyReviewsTable, salaryReportsTable, profileViewsTable, provincesTable, schoolsTable,
   notificationPreferencesTable, CANDIDATE_MATCH_FREQUENCIES, JOB_KINDS, JOB_LEVELS, JOB_MATCH_FREQUENCIES, WORK_MODES,
 } from "@workspace/db";
+import { setFollowing } from "./analytics-tracking";
 import { SOURCE_RE } from "./social";
 import { recordEvents, visitOf } from "./analytics-events";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
@@ -513,13 +514,13 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const { id } = parse(idParam, req.params);
     const [company] = await db.select({ id: companiesTable.id }).from(companiesTable).where(eq(companiesTable.id, id));
     if (!company) throw new HttpError(404, "Không tìm thấy doanh nghiệp.");
-    await db.insert(companyFollowersTable).values({ companyId: id, userId: userOf(res).id }).onConflictDoNothing();
+    await setFollowing(id, userOf(res).id, true);
     res.sendStatus(204);
   });
 
   router.delete("/me/followed-companies/:id", async (req, res) => {
     const { id } = parse(idParam, req.params);
-    await db.delete(companyFollowersTable).where(and(eq(companyFollowersTable.companyId, id), eq(companyFollowersTable.userId, userOf(res).id)));
+    await setFollowing(id, userOf(res).id, false);
     res.sendStatus(204);
   });
 
