@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import path from "node:path";
 import { existsSync, readFileSync } from "node:fs";
+import compression from "compression";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
@@ -12,6 +13,7 @@ import {
   clerkProxyMiddleware,
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
+import { precompressedAssets } from "./middlewares/precompressedAssets";
 import { apiSecurityMiddleware } from "./middlewares/apiSecurity";
 import { measureLatency } from "./recruitment/analytics-recording";
 import { withPostingMeta } from "./recruitment/share-card";
@@ -40,6 +42,8 @@ app.use(
 
 app.use("/api", measureLatency);
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+// JSON and HTML shrink to roughly a fifth. Not every host puts a compressing proxy in front of the app.
+app.use(compression());
 // Production must name the web origins allowed to call the API with cookies (comma-separated).
 // Without the variable the previous behaviour stays (any origin), which is only acceptable in development.
 const allowedOrigins = (process.env["CORS_ALLOWED_ORIGINS"] ?? "").split(",").map((o) => o.trim()).filter(Boolean);
@@ -76,6 +80,7 @@ app.use("/api", apiSecurityMiddleware, router);
 const staticDir = process.env["STATIC_DIR"];
 if (staticDir && existsSync(path.join(staticDir, "index.html"))) {
   const root = path.resolve(staticDir);
+  app.use(precompressedAssets(root));
   app.use(
     express.static(root, {
       index: false,
@@ -83,6 +88,9 @@ if (staticDir && existsSync(path.join(staticDir, "index.html"))) {
         // Vite fingerprints everything under /assets, so it can be cached for good.
         if (filePath.includes(`${path.sep}assets${path.sep}`)) {
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else {
+          // Logos and pictures keep their name when replaced, so they are only kept for a day.
+          res.setHeader("Cache-Control", "public, max-age=86400");
         }
       },
     }),

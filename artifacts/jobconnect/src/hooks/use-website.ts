@@ -4,8 +4,8 @@ export function useWebsite() {
   return useGetPublishedWebsite({
     query: {
       queryKey: getGetPublishedWebsiteQueryKey(),
-      staleTime: 10_000,
-      refetchInterval: 30_000,
+      staleTime: 60_000,
+      refetchInterval: 5 * 60_000,
       refetchOnWindowFocus: true,
       retry: 1,
     },

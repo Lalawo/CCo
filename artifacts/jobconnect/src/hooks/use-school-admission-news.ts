@@ -57,7 +57,7 @@ export function useSchoolAdmissionNews(schoolId: number, authorized: boolean) {
     },
     enabled: authorized && !terminalDenied && !!userId && schoolId > 0,
     retry: false,
-    refetchInterval: authorized ? 5_000 : false,
+    refetchInterval: authorized ? 30_000 : false,
     refetchOnWindowFocus: true,
     staleTime: 0,
   });

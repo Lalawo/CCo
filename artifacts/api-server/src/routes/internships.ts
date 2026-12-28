@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, ilike, and, count } from "drizzle-orm";
+import { eq, ilike, and, count, inArray } from "drizzle-orm";
 import { db, internshipsTable, companiesTable, applicationsTable } from "@workspace/db";
 import {
   CreateInternshipBody,
@@ -48,12 +48,11 @@ router.get("/internships", async (req, res): Promise<void> => {
     .offset(offset ?? 0)
     .orderBy(internshipsTable.createdAt);
 
-  const internshipsWithCount = await Promise.all(
-    internships.map(async (i) => {
-      const [appCount] = await db.select({ count: count() }).from(applicationsTable).where(eq(applicationsTable.jobId, i.id));
-      return { ...i, applicationCount: Number(appCount?.count ?? 0) };
-    })
-  );
+  // One query for the whole page instead of one per internship.
+  const applicationCounts = internships.length ? await db.select({ jobId: applicationsTable.jobId, value: count() })
+    .from(applicationsTable).where(inArray(applicationsTable.jobId, internships.map((i) => i.id))).groupBy(applicationsTable.jobId) : [];
+  const countOf = new Map(applicationCounts.map((row) => [row.jobId, Number(row.value)]));
+  const internshipsWithCount = internships.map((i) => ({ ...i, applicationCount: countOf.get(i.id) ?? 0 }));
 
   res.json(internshipsWithCount);
 });

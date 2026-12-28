@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, ilike, and, count, desc } from "drizzle-orm";
+import { eq, ilike, and, count, desc, inArray } from "drizzle-orm";
 import { db, jobsTable, companiesTable, schoolsTable, applicationsTable } from "@workspace/db";
 import {
   CreateJobBody,
@@ -56,10 +56,11 @@ router.get("/jobs", async (req, res): Promise<void> => {
     .offset(offset ?? 0)
     .orderBy(desc(jobsTable.createdAt));
 
-  const applicationCounts = await db.select({
+  // Only the postings on this page: grouping the whole table made every list slower as applications grew.
+  const applicationCounts = jobs.length ? await db.select({
     jobId: applicationsTable.jobId,
     value: count(),
-  }).from(applicationsTable).groupBy(applicationsTable.jobId);
+  }).from(applicationsTable).where(inArray(applicationsTable.jobId, jobs.map((job) => job.id))).groupBy(applicationsTable.jobId) : [];
   const applicationCountByJob = new Map(applicationCounts.map(row => [row.jobId, Number(row.value)]));
   const jobsWithCount = jobs.map(job => ({
     ...job,
