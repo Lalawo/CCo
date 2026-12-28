@@ -3,7 +3,7 @@
  * screen for a second, and a click when a link to the posting inside it is followed. The server decides what is valid and drops repeats.
  */
 import { useEffect } from "react";
-import { newEventId, visitHeader } from "./visit";
+import { newEventId, newVisit, visitHeader } from "./visit";
 
 export type TrackedEvent = "job_impression" | "job_view" | "job_click" | "job_share" | "apply_click";
 const url = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/v2/events`;
@@ -25,6 +25,13 @@ export function track(name: TrackedEvent, jobId: string) {
 }
 
 const VISIBLE_MS = 1000;
+/** Tells the server once per visit where the reader came from. */
+export function useVisit() {
+  useEffect(() => {
+    const tags = newVisit();
+    if (tags) void fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/v2/visits`, { method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json", ...visitHeader() }, body: JSON.stringify(tags) }).catch(() => undefined);
+  }, []);
+}
 export function useJobTracking() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;

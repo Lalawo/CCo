@@ -23,14 +23,17 @@ export type Service = {
   job_ages: { key: string; jobs: number }[]; job_grades: { rules: { min_jobs: number; min_owners: number; min_days_shown: number }; counts: { grade: Grade; jobs: number }[]; low: GradedJob[]; high: GradedJob[] };
 };
 export type PageViews = { recorded: Recorded; views: number; previous_views: number | null; viewers: number | null; by_source: { source: string; views: number }[]; unit: "day" | "month"; points: { bucket: string; page_views: number }[] };
+export type Peers = { industry: string | null; min_peers: number; peers: number | null; items: { key: "page_views" | "followers" | "followers_gained" | "average_rating" | "recommend_rate"; own: number | null; middle: number | null }[] };
 export type Branding = {
   page: PageViews; followers: Record<"now" | "at_end" | "followed" | "unfollowed" | "gained", number>;
   reviews: { total: number; in_period: number; waiting: number; min_reviews: number; average: number | null; recommend: Rate }; by_month: { month: string; reviews: number; average_rating: number | null }[];
+  apply: { within_days: number; running: boolean; conversion: Rate | null }; compared?: Peers;
   companies?: { company_id: number; name: string; province: string | null; views: number; followers: number; gained: number; reviews: number; average: number | null }[];
 };
 export type Customers = { previous_period: Span; retention: Rate; first_posting: { median_days: number | null; companies: number } };
-export type Health = { recorded: Recorded; slot_minutes: number; uptime: number | null; checks: number; failed: number; down_minutes: number; average_latency_ms: number | null; by_day: { day: string; uptime: number | null; down_minutes: number }[] };
-export type Definition = { code: string; name: string; formula: string; unit: "count" | "percent" | "days" | "score"; version: number; better: "higher" | "lower" | null; can_target: boolean };
+type Answers = { requests: number; errors: number; error_rate: number | null; p95_ms: number | null; p50_ms: number | null };
+export type Health = { recorded: Recorded; slot_minutes: number; uptime: number | null; checks: number; failed: number; down_minutes: number; average_latency_ms: number | null; by_day: { day: string; uptime: number | null; down_minutes: number }[]; api: Answers & { by_day: (Answers & { day: string })[] }; crawler: { success: Rate; stopped: number; imported: number } };
+export type Definition = { code: string; name: string; formula: string; unit: "count" | "percent" | "days" | "score" | "money" | "ms"; version: number; better: "higher" | "lower" | null; can_target: boolean };
 export type TargetState = "not_started" | "no_data" | "reached" | "on_track" | "behind" | "missed";
 export type Target = { code: string; name: string; unit: Definition["unit"]; better: "higher" | "lower"; period_start: string; period_end: string; target: number; actual: number | null; achievement: number | null; state: TargetState; elapsed_rate: number };
 

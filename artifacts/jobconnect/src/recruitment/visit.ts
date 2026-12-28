@@ -18,6 +18,20 @@ export function sourceOf(search: string, referrer: string, host: string): string
   } catch { return "website"; }
 }
 
+const TAGS_KEY = "cc_visit_tags";
+/** Medium and campaign of the link that brought the reader here, for the whole visit. */
+export const tagsOf = (search: string) => { const q = new URLSearchParams(search), text = (key: string) => (q.get(key) ?? "").trim().toLowerCase().slice(0, 100); return { medium: text("utm_medium"), campaign: text("utm_campaign") }; };
+/** Set once per visit; null when this visit was already reported. */
+export function newVisit(): { medium: string; campaign: string } | null {
+  visit();
+  try {
+    if (window.sessionStorage.getItem(TAGS_KEY)) return null;
+    const tags = tagsOf(window.location.search);
+    window.sessionStorage.setItem(TAGS_KEY, JSON.stringify(tags));
+    return tags;
+  } catch { return null; }
+}
+
 let memory: { id: string; source: string } | null = null;
 function visit() {
   if (memory) return memory;

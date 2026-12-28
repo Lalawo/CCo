@@ -9,6 +9,7 @@ import { day, exportWorkbook, num, pct, useReport, vnd, type Counts, type Filter
 import { Loaded, PeriodStats } from "./CompanyReport";
 import { Discussion, SchoolBenchmark } from "./PartnerReport";
 import { SchoolPageViews, TargetsTab } from "./growth";
+import { SavedReports } from "./market";
 import SchoolDashboard from "./SchoolDashboard";
 import type { Ages } from "./charts";
 import { BasisSwitch, Card, DataTable, FilterBar, FunnelChart, JobsTable, RankedChart, Stats, Tabs, TrackingNote, useFilters } from "./parts";
@@ -95,6 +96,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
       <FilterBar state={state} bySource={false}>
         {tab === "thuc-tap" && !!options.data?.terms.length && <select aria-label="Đợt thực tập" className={`${inputClass} !w-auto max-w-[260px]`} value={term ?? ""} onChange={(e) => set({ dot: e.target.value })}>
           <option value="">Mọi đợt, theo ngày đăng ký</option>{options.data.terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>}
+        {!admissionsOnly && <SavedReports source={source} />}
       </FilterBar>
       <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key })} />
       {tab === "vai-tro" && <SchoolDashboard source={source} filters={filters} state={state} admissionsOnly={admissionsOnly} />}

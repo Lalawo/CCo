@@ -30,7 +30,7 @@ export type JobRow = {
   owner_name: string | null; department: string | null; featured: boolean; metrics: Counts; conversion: Rates; fulfillment_rate: number | null;
 };
 export type Efficiency = Record<"average_time_to_hire" | "average_time_to_fill" | "total_cost" | "cost_per_application" | "cost_per_valid_application" | "cost_per_interview" | "cost_per_hire"
-  | "applications_per_job" | "hired_per_job" | "job_fulfillment_rate", number | null> & { jobs_filled: number; jobs_in_period: number };
+  | "applications_per_job" | "hired_per_job" | "job_fulfillment_rate" | "advertising_cost" | "cost_per_click", number | null> & { jobs_filled: number; jobs_in_period: number };
 export type AgeCounts = Record<"0_3" | "4_7" | "8_14" | "15_plus", number>;
 type DemandGroup = { name: string | null; jobs: number; needed: number; hired: number; fulfillment_rate: number | null };
 export type AttentionJob = { job_id: string; title: string; company_id: number | null; owner_name: string | null; days_left: number | null; needed: number | null; hired: number; unread_late: number; reasons: ("unread" | "expiring" | "no_applications")[] };

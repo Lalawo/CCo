@@ -78,7 +78,7 @@ import SuperAdminSystem from "./pages/super-admin/System";
 import AdminAnalytics, { AdminCompanyAnalytics, AdminSchoolAnalytics } from "./recruitment/analytics/AdminAnalytics";
 import EmployerAnalytics from "./recruitment/analytics/EmployerAnalytics";
 import SchoolAnalytics, { SchoolPostingAnalytics } from "./recruitment/analytics/SchoolAnalytics";
-import { useJobTracking } from "./recruitment/tracking";
+import { useJobTracking, useVisit } from "./recruitment/tracking";
 import SuperAdminCampusEngagement from "./pages/super-admin/CampusEngagement";
 import SuperAdminInternshipExchange from "./pages/super-admin/InternshipExchange";
 import SuperAdminRecruitmentSettings from "./pages/super-admin/RecruitmentSettings";
@@ -301,6 +301,7 @@ const schoolAdminRouteComponents: Record<SchoolAdminPageId, ComponentType> = {
 
 function Router() {
   const [location] = useLocation();
+  useVisit();
   useJobTracking();
   const admissionsDemo = useAdmissionsDemoMode(location);
   if (admissionsDemo && isAdmissionsDemoPath(location)) {

@@ -11,16 +11,17 @@ import { CompanyMoves, AdminReport } from "./AdminReport";
 import { CrossView, DimensionSelects, REGION_LABEL, DimensionView, PerformanceCards } from "./DimensionReport";
 import AdminDashboard from "./AdminDashboard";
 import { BrandingTab, TargetsTab, UsersTab } from "./growth";
+import { MarketTab, MarketingTab, SavedReports, TalentSection } from "./market";
 import SchoolReport, { type SchoolRow } from "./SchoolReport";
 import { BasisSwitch, Card, RankedChart, RatesChart, RECRUITMENT_MEASURES, SourcesChart, DataTable, FilterBar, FunnelChart, JobsTable, MonthsTable, RateGrid, SourcesTable, Stats, Tabs, TrackingNote, TrendChart, WithdrawalsTable, useFilters, type FilterState } from "./parts";
 
 const ROOT = { root: "/admin/analytics" };
 export const BASE = "/super-admin/analytics";
-const TABS: [string, string][] = [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ["muc-tieu", "Mục tiêu"], ["nguoi-dung", "Người dùng"], ["doanh-nghiep", "Doanh nghiệp"], ["thuong-hieu", "Thương hiệu"], ["nganh", "Ngành nghề"], ["vi-tri", "Vị trí"], ["dia-diem", "Địa điểm"], ["ung-tuyen", "Hiệu quả tuyển dụng"], ["phan-tich", "Phân tích kết hợp"], ["tin", "Tin tuyển dụng"], ["truong", "Trường học"], ["doanh-thu", "Doanh thu"], ["bao-cao", "Báo cáo"]];
+const TABS: [string, string][] = [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ["muc-tieu", "Mục tiêu"], ["nguoi-dung", "Người dùng"], ["doanh-nghiep", "Doanh nghiệp"], ["thuong-hieu", "Thương hiệu"], ["thi-truong", "Thị trường"], ["nganh", "Ngành nghề"], ["vi-tri", "Vị trí"], ["dia-diem", "Địa điểm"], ["ung-tuyen", "Hiệu quả tuyển dụng"], ["phan-tich", "Phân tích kết hợp"], ["tin", "Tin tuyển dụng"], ["truong", "Trường học"], ["marketing", "Marketing"], ["doanh-thu", "Doanh thu"], ["bao-cao", "Báo cáo"]];
 /** Tabs whose filters are about the postings themselves: their industry, position and place of work. */
 const ABOUT_POSTINGS = ["nganh", "vi-tri", "dia-diem", "ung-tuyen", "phan-tich", "bao-cao"];
 /** Tabs that are not about postings, so the filters on who posts and where from say nothing there. */
-const NOT_POSTINGS = ["truong", "doanh-thu", "nguoi-dung", "muc-tieu"];
+const NOT_POSTINGS = ["truong", "doanh-thu", "marketing", "nguoi-dung", "muc-tieu"];
 /** Tabs about companies, whatever kind of owner was picked elsewhere. */
 const ABOUT_COMPANIES = ["doanh-nghiep", "thuong-hieu"];
 const CROSSED: Dimension[] = ["job_industry", "function_group", "function", "level", "job_province", "region", "company"];
@@ -64,7 +65,8 @@ function System() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageTitle title="Thống kê toàn hệ thống" subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." actions={<PartnerSearch periodQuery={state.periodQuery} />} />
-      {tab !== "muc-tieu" && <FilterBar state={state} bySource={recruiting && tab !== "thuong-hieu"} byKind={recruiting && tab !== "thuong-hieu"}>
+      {tab === "thi-truong" && <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Bộ lọc"><DimensionSelects state={state} choices={choices.data} functions={false} /><SavedReports source={ROOT} /></div>}
+      {tab !== "muc-tieu" && tab !== "thi-truong" && <FilterBar state={state} bySource={recruiting && tab !== "thuong-hieu"} byKind={recruiting && tab !== "thuong-hieu"}>
         {postings ? <><DimensionSelects state={state} choices={choices.data} /><CompanyFilter state={state} /></> : <>
         {recruiting && !companiesOnly && <select aria-label="Đơn vị đăng tin" className={select} value={group.owner ?? ""} onChange={(e) => set({ donvi: e.target.value, ...(e.target.value === "school" ? { nganh: undefined } : {}) })}>
           <option value="">Doanh nghiệp và trường</option><option value="company">Chỉ doanh nghiệp</option><option value="school">Chỉ trường</option></select>}
@@ -73,6 +75,7 @@ function System() {
         {narrowed && <select aria-label="Tỉnh thành của đơn vị" className={select} value={group.province_id ?? ""} onChange={(e) => set({ tinh: e.target.value })}>
           <option value="">Mọi tỉnh thành</option>{choices.data?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}</>}
         {narrowed && (Object.values(postings ? about : group).some(Boolean) || state.filters.kind || state.filters.source) && <Button size="sm" variant="ghost" onClick={() => set({ donvi: undefined, nganh: undefined, tinh: undefined, vt: undefined, cap: undefined, vung: undefined, dn: undefined, loai: undefined, nguon: undefined })}>Xóa bộ lọc</Button>}
+        <SavedReports source={ROOT} />
       </FilterBar>}
       <Tabs tabs={TABS} value={tab} onChange={(key) => state.set({ muc: key === TABS[0]![0] ? undefined : key })} />
       {tab === "vai-tro" && <AdminDashboard filters={filters} state={state} />}
@@ -81,6 +84,8 @@ function System() {
       {tab === "muc-tieu" && <TargetsTab source={ROOT} />}
       {tab === "nguoi-dung" && <UsersTab root={ROOT} filters={state.filters} />}
       {tab === "thuong-hieu" && <BrandingTab source={ROOT} filters={filters} link={(id) => `${BASE}/companies/${id}?muc=thuong-hieu&${state.periodQuery}`} />}
+      {tab === "thi-truong" && <MarketTab source={ROOT} about={about} state={state} />}
+      {tab === "marketing" && <MarketingTab root={ROOT} filters={state.filters} />}
       {tab === "nganh" && <DimensionView key={tab} platform source={ROOT} filters={filters} state={state} options={["job_industry"]} />}
       {tab === "vi-tri" && <DimensionView key={tab} platform source={ROOT} filters={filters} state={state} options={["function_group", "function", "level"]} />}
       {tab === "dia-diem" && <DimensionView key={tab} platform source={ROOT} filters={filters} state={state} options={["job_province", "region"]} />}
@@ -90,7 +95,7 @@ function System() {
         choices.data?.provinces.find((p) => String(p.id) === about.job_province_id)?.name, about.company && "một doanh nghiệp, tên ở bảng Theo doanh nghiệp", KIND_LABEL[state.filters.kind ?? ""], SOURCE_LABEL[state.filters.source ?? ""]].filter(Boolean).join(", ")} />}
       {tab === "truong" && <SchoolsTab filters={filters} periodQuery={state.periodQuery} />}
       {tab === "tin" && <JobsTab filters={filters} periodQuery={state.periodQuery} />}
-      {tab === "ung-tuyen" && <div className="space-y-4"><BasisSwitch state={state} /><PerformanceCards source={ROOT} filters={filters} /><RecruitmentTab filters={filters} /></div>}
+      {tab === "ung-tuyen" && <div className="space-y-4"><BasisSwitch state={state} /><PerformanceCards source={ROOT} filters={filters} /><RecruitmentTab filters={filters} /><TalentSection source={ROOT} filters={filters} /></div>}
       {tab === "doanh-thu" && <RevenueTab filters={state.filters} />}
     </div>
   );
