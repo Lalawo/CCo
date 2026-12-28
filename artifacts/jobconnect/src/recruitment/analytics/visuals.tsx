@@ -138,7 +138,7 @@ export function HeatTable<T>({ title, hint, control, rows, first, name, columns,
 // ── Dòng chảy ──
 export type Flow = { from: string; via: string; to: string; value: number };
 export type FlowNode = { key: string; label: string; color: string };
-const W = 760, H = 340, BAR = 14, GAP = 10;
+const W = 620, H = 340, BAR = 14, GAP = 10;
 /** Three columns of nodes. The first half is coloured by where people come from, the second by where they end up. */
 export function Sankey({ title, hint, flows, left, middle, right, unit, empty = "Chưa có dữ liệu trong kỳ này" }: { title: string; hint?: ReactNode; flows: Flow[]; left: FlowNode[]; middle: FlowNode[]; right: FlowNode[]; unit: string; empty?: string }) {
   const [over, setOver] = useState<string | null>(null);
@@ -157,7 +157,7 @@ export function Sankey({ title, hint, flows, left, middle, right, unit, empty = 
   });
   return (
     <ChartCard title={title} hint={hint} empty={!total && empty} table={<DataTable rows={links} rowKey={(l) => l.id} columns={[{ label: "Từ", value: (l) => l.from }, { label: "Đến", left: true, value: (l) => l.to }, { label: "Số lượng", value: (l) => num(l.value) }]} />}>
-      <div className="overflow-x-auto"><svg viewBox={`0 -6 ${W} ${H + 12}`} role="img" aria-label={`${title}: ${num(total)} ${unit}`} className="block w-full min-w-[620px]" onMouseLeave={() => setOver(null)}>
+      <div className="overflow-x-auto"><svg viewBox={`0 -6 ${W} ${H + 12}`} role="img" aria-label={`${title}: ${num(total)} ${unit}`} className="block w-full min-w-[440px]" onMouseLeave={() => setOver(null)}>
         {links.map((l) => <path key={l.id} d={l.d} fill="none" stroke={l.color} strokeWidth={Math.max(1, l.h)} strokeOpacity={over === l.id ? 0.75 : over ? 0.15 : 0.38} onMouseEnter={() => setOver(l.id)}><title>{l.text}</title></path>)}
         {placed.map((nodes, c) => nodes.map((n) => <g key={`${c}${n.key}`}><rect x={n.x} y={n.y} width={BAR} height={Math.max(1, n.h)} rx={2} fill={n.color}><title>{`${n.label}: ${num(n.value)} ${unit}`}</title></rect>
           <text x={c === 2 ? n.x - 6 : n.x + BAR + 6} y={n.y + n.h / 2 + 4} textAnchor={c === 2 ? "end" : "start"} fontSize={12} fontWeight={600} fill="#141d2f" stroke="#fff" strokeWidth={3} strokeOpacity={0.85} paintOrder="stroke" pointerEvents="none">{n.label} · {num(n.value)}</text></g>))}
