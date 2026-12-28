@@ -233,7 +233,7 @@ function publicRecordsQuery() {
       if (!response || !Array.isArray(response.records)) throw new Error("Phản hồi nội dung công khai không đúng định dạng.");
       return response.records.map(record => normalizeRecord(record, "shared"));
     },
-    refetchInterval: 5_000,
+    refetchInterval: 60_000,
     refetchOnMount: "always" as const,
     refetchOnWindowFocus: true,
     staleTime: 0,
@@ -252,7 +252,7 @@ function privateRecordsQuery(userId: string, token: string) {
       if (!response || !Array.isArray(response.records)) throw new Error("Phản hồi quản trị nội dung không đúng định dạng.");
       return response.records.map(record => normalizeRecord(record, "shared"));
     },
-    refetchInterval: 5_000,
+    refetchInterval: 30_000,
     refetchOnMount: "always" as const,
     refetchOnWindowFocus: true,
     staleTime: 0,

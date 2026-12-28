@@ -13,17 +13,19 @@ const notSample = (companyId: AnyPgColumn) => sql`not exists (select 1 from comp
 
 router.get("/dashboard/stats", async (_req, res): Promise<void> => {
   // Fictional sample companies and their postings are not counted.
-  const [jobs] = await db.select({ count: count() }).from(jobsTable).where(and(publicJobCondition, notSample(jobsTable.companyId)));
-  const [internships] = await db.select({ count: count() }).from(internshipsTable).where(and(publicInternshipCondition, notSample(internshipsTable.companyId)));
-  const [companies] = await db.select({ count: count() }).from(companiesTable).where(eq(companiesTable.isSample, false));
-  const [schools] = await db.select({ count: count() }).from(schoolsTable);
-  // People who signed up as candidates or students, plus older candidate records that have no account yet.
-  const { rows: [candidates] } = await db.execute<{ count: number }>(sql`select (
+  const [[jobs], [internships], [companies], [schools], { rows: [candidates] }, [applications], [fairs]] = await Promise.all([
+    db.select({ count: count() }).from(jobsTable).where(and(publicJobCondition, notSample(jobsTable.companyId))),
+    db.select({ count: count() }).from(internshipsTable).where(and(publicInternshipCondition, notSample(internshipsTable.companyId))),
+    db.select({ count: count() }).from(companiesTable).where(eq(companiesTable.isSample, false)),
+    db.select({ count: count() }).from(schoolsTable),
+    // People who signed up as candidates or students, plus older candidate records that have no account yet.
+    db.execute<{ count: number }>(sql`select (
       (select count(*) from candidate_profiles cp join users u on u.id = cp.user_id where u.deleted_at is null and u.account_type is distinct from 'employer')
       + (select count(*) from ${candidatesTable} c where not exists (select 1 from users u where lower(u.email) = lower(c.email)))
-    )::int as count`);
-  const [applications] = await db.select({ count: count() }).from(applicationsTable);
-  const [fairs] = await db.select({ count: count() }).from(careerFairsTable).where(eq(careerFairsTable.status, "upcoming"));
+    )::int as count`),
+    db.select({ count: count() }).from(applicationsTable),
+    db.select({ count: count() }).from(careerFairsTable).where(eq(careerFairsTable.status, "upcoming")),
+  ]);
 
   res.json({
     totalJobs: Number(jobs?.count ?? 0),

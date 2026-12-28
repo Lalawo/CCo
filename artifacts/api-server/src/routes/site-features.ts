@@ -9,19 +9,13 @@ const DEVELOPMENT_KEY = "development";
 const SOCIAL_MARKETING_KEY = "social_marketing";
 
 router.get("/site-features", async (_req, res): Promise<void> => {
-  const flags = await db.select()
-    .from(siteFeatureFlagsTable)
-    .where(eq(siteFeatureFlagsTable.key, COMPANY_TOUR_KEY));
-  const [careerFair, development, socialMarketing] = await Promise.all([
-    db.select().from(siteFeatureFlagsTable).where(eq(siteFeatureFlagsTable.key, CAREER_FAIR_KEY)),
-    db.select().from(siteFeatureFlagsTable).where(eq(siteFeatureFlagsTable.key, DEVELOPMENT_KEY)),
-    db.select().from(siteFeatureFlagsTable).where(eq(siteFeatureFlagsTable.key, SOCIAL_MARKETING_KEY)),
-  ]);
+  const flags = await db.select().from(siteFeatureFlagsTable);
+  const enabled = (key: string) => flags.find((flag) => flag.key === key)?.enabled ?? false;
   res.json({
-    companyTourVisible: flags[0]?.enabled ?? false,
-    careerFairVisible: careerFair[0]?.enabled ?? false,
-    developmentVisible: development[0]?.enabled ?? false,
-    socialMarketingVisible: socialMarketing[0]?.enabled ?? false,
+    companyTourVisible: enabled(COMPANY_TOUR_KEY),
+    careerFairVisible: enabled(CAREER_FAIR_KEY),
+    developmentVisible: enabled(DEVELOPMENT_KEY),
+    socialMarketingVisible: enabled(SOCIAL_MARKETING_KEY),
   });
 });
 
