@@ -124,7 +124,7 @@ export function eventManagementRoutes(auth: ReturnType<typeof createAuth>): Rout
   router.get("/events/:publicId/registrations", async (req, res) => {
     const { event } = await owned(res, parse(uuidParam, req.params).publicId);
     res.json(await db.select({ id: r.id, fullName: r.fullName, email: r.email, phone: r.phone, note: r.note, createdAt: r.createdAt, attendedAt: r.attendedAt })
-      .from(r).where(eq(r.eventId, event.id)).orderBy(asc(r.createdAt)).limit(5000));
+      .from(r).where(eq(r.eventId, event.id)).orderBy(asc(r.createdAt), asc(r.id)).limit(5000));
   });
 
   /** Who came. Open from the day of the event, so nobody is marked for something that has not happened. */

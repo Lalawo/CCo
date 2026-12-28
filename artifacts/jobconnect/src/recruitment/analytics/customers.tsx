@@ -11,6 +11,7 @@ import {
   LEAD_STATUS, ORDER_STATUS, PRODUCT, TOPIC, useReportAction, type Care, type Lead, type LeadInput, type LeadStatus, type Order, type OrderInput, type OrderStatus, type PostingReturn, type Product, type Revenue, type Survey, type Ticket,
 } from "./customer-data";
 import { SOURCE_LABEL, day, num, pct, today, useReport, vnd, type Filters, type Source } from "./data";
+import { million } from "./DimensionReport";
 import { Two } from "./growth";
 import { BarList, Card, DataTable, NoData, Stats } from "./parts";
 
@@ -43,7 +44,7 @@ export function RevenueTab({ root, filters }: { root: Source; filters: Filters }
         ]} /></Card>
         {d.available && <Two>
           <MonthColumns title="Doanh thu theo tháng" hint="12 tháng gần nhất, đơn vị triệu đồng." points={d.by_month.map((m) => ({ month: m.month, revenue: Math.round(m.revenue / 100_000) / 10, mrr: Math.round(m.mrr / 100_000) / 10 }))} series={[{ key: "revenue", label: "Doanh thu" }, { key: "mrr", label: "MRR cuối tháng" }]} />
-          <Card title="Theo sản phẩm" hint="Doanh thu trong kỳ, đã trừ hoàn tiền."><BarList unit="đồng" format={vnd} items={[["posting", r.job_posting_revenue], ["vip", r.vip_revenue], ["subscription", r.subscription_revenue], ["advertising", r.advertising_revenue], ["other", r.other_revenue]].map(([key, value]) => ({ key: String(key), label: PRODUCT[key as Product], value: Number(value ?? 0) }))} /></Card>
+          <Card title="Theo sản phẩm" hint="Doanh thu trong kỳ, đã trừ hoàn tiền."><BarList unit="đồng" format={million} items={[["posting", r.job_posting_revenue], ["vip", r.vip_revenue], ["subscription", r.subscription_revenue], ["advertising", r.advertising_revenue], ["other", r.other_revenue]].map(([key, value]) => ({ key: String(key), label: PRODUCT[key as Product], value: Number(value ?? 0) }))} /></Card>
         </Two>}
         {h && c && <Card title="Giữ khách và chi phí có khách"><Stats items={[
           { label: "Tỷ lệ gia hạn", value: h.renewal_rate, text: pct(h.renewal_rate), note: `${num(h.plans_renewed)} trên ${num(h.plans_due)} gói đã qua 30 ngày từ ngày hết hạn${h.plans_waiting ? `; ${num(h.plans_waiting)} gói còn trong 30 ngày` : ""}` },
@@ -53,7 +54,7 @@ export function RevenueTab({ root, filters }: { root: Source; filters: Filters }
         ]} /><MarginForm key={d.gross_margin ?? ""} root={root} value={d.gross_margin} /></Card>}
         <Card title="Khách hàng tiềm năng" hint="Theo ngày tiếp nhận trong kỳ. Chỉ tính là chuyển đổi khi doanh nghiệp đã trả tiền một đơn hàng từ ngày đó trở đi."><Stats columns="sm:grid-cols-3" items={[
           { label: "Khách hàng tiềm năng", value: d.leads.total }, { label: "Đã mua", value: d.leads.converted }, { label: "Tỷ lệ chuyển đổi", value: d.leads.conversion_rate, text: pct(d.leads.conversion_rate), note: d.leads.not_linked ? `${num(d.leads.not_linked)} khách chưa gắn với doanh nghiệp trên C-Co nên chưa đối chiếu được` : undefined },
-        ]} />{d.leads.total > 0 && <div className="mt-4 grid gap-6 lg:grid-cols-2"><div><h3 className="mb-2 text-sm font-semibold text-slate-700">Theo bước</h3><BarList unit="khách" items={d.leads.by_status.map((g) => ({ key: g.key, label: LEAD_STATUS[g.key as LeadStatus] ?? g.key, value: g.leads }))} /></div>
+        ]} />{d.leads.total > 0 && <div className="mt-4 grid gap-6 lg:grid-cols-2"><div><h3 className="mb-2 text-sm font-semibold text-slate-700">Theo bước</h3><BarList keepOrder unit="khách" items={Object.entries(LEAD_STATUS).map(([key, label]) => ({ key, label, value: d.leads.by_status.find((g) => g.key === key)?.leads ?? 0 }))} /></div>
           <div><h3 className="mb-2 text-sm font-semibold text-slate-700">Theo nguồn</h3><BarList unit="khách" items={d.leads.by_source.map((g) => ({ key: g.key, label: SOURCE_LABEL[g.key] ?? g.key, value: g.leads, note: g.converted ? `${num(g.converted)} đã mua` : undefined }))} /></div></div>}</Card>
       </>; }}</Loaded>
       <Orders root={root} filters={filters} />
@@ -142,8 +143,8 @@ function Leads({ root, filters }: { root: Source; filters: Filters }) {
 const SCORE = ["1 điểm, rất không hài lòng", "2 điểm", "3 điểm", "4 điểm", "5 điểm, rất hài lòng"];
 export function SurveyCard({ title, hint, d }: { title: string; hint: string; d: Survey }) {
   return <Card title={title} hint={hint}>
-    <Stats columns="sm:grid-cols-3" items={[{ label: "Điểm trung bình", value: d.average, text: d.average == null ? undefined : `${num(d.average)} trên 5`, note: d.average == null && d.answers ? `có ${num(d.answers)} câu trả lời, cần ít nhất ${d.min_answers} để giữ kín người trả lời` : undefined }, { label: "Chấm 4 hoặc 5 điểm", value: d.satisfied_rate, text: pct(d.satisfied_rate) }, { label: "Số câu trả lời", value: d.answers }]} />
-    {d.by_score && d.answers > 0 && <div className="mt-4"><BarList unit="câu trả lời" items={d.by_score.map((value, i) => ({ key: String(i + 1), label: SCORE[i]!, value }))} /></div>}
+    <Stats columns="sm:grid-cols-3" items={[{ label: "Điểm trung bình", value: d.average, text: d.average == null ? undefined : `${num(d.average)}/5`, note: d.average == null && d.answers ? `có ${num(d.answers)} câu trả lời, cần ít nhất ${d.min_answers} để giữ kín người trả lời` : undefined }, { label: "Chấm 4 hoặc 5 điểm", value: d.satisfied_rate, text: pct(d.satisfied_rate) }, { label: "Số câu trả lời", value: d.answers }]} />
+    {d.by_score && d.answers > 0 && <div className="mt-4"><BarList keepOrder unit="câu trả lời" items={d.by_score.map((value, i) => ({ key: String(i + 1), label: SCORE[i]!, value })).reverse()} /></div>}
     {d.comments.length > 0 && <div className="mt-4"><h3 className="text-sm font-semibold text-slate-700">Ý kiến gần đây</h3><ul className="mt-2 max-h-72 space-y-2 overflow-y-auto text-sm">{d.comments.map((c, i) => <li key={i} className="rounded-lg bg-slate-50 p-2.5 text-slate-800"><b>{c.score}/5</b> {c.comment}<span className="block text-xs text-slate-500">{formatDateTime(c.created_at)}</span></li>)}</ul></div>}
   </Card>;
 }
