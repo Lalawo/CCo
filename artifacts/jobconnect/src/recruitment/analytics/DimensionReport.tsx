@@ -13,7 +13,7 @@ import { Card, DataTable, NoData, RankedChart, Stats, TrackingNote, type FilterS
 export const REGION_LABEL: Record<string, string> = { north: "Miền Bắc", "north-central": "Bắc Trung Bộ", "south-central": "Nam Trung Bộ", "central-highlands": "Tây Nguyên", southeast: "Đông Nam Bộ", mekong: "Đồng bằng sông Cửu Long" };
 export const DIMENSION_LABEL: Record<Dimension, string> = { job_industry: "Ngành nghề", function_group: "Nhóm vị trí", function: "Vị trí cụ thể", level: "Cấp bậc", job_province: "Tỉnh thành", region: "Vùng", company: "Doanh nghiệp" };
 type Named = { key: string | null; name: string | null };
-const labelOf = (by: Dimension, g: Named) => g.name ?? (by === "level" ? LEVEL_LABEL[g.key as keyof typeof LEVEL_LABEL] : by === "region" ? REGION_LABEL[g.key ?? ""] : undefined) ?? (by === "job_province" || by === "region" ? "Chưa ghi địa điểm" : "Chưa phân loại");
+export const dimensionName = (by: Dimension, g: Named) => g.name ?? (by === "level" ? LEVEL_LABEL[g.key as keyof typeof LEVEL_LABEL] : by === "region" ? REGION_LABEL[g.key ?? ""] : undefined) ?? (by === "job_province" || by === "region" ? "Chưa ghi địa điểm" : "Chưa phân loại");
 const noteOf = (by: Dimension, g: Group) => (by === "job_province" ? REGION_LABEL[g.parent ?? ""] : g.parent) ?? undefined;
 
 /** Triệu đồng mỗi tháng. */
@@ -36,7 +36,7 @@ const COLUMNS: FigureColumn[] = [
 ];
 /** One company next to itself says nothing, so that count only shows where several can be in a group. */
 const onScreen = (by: Dimension, platform: boolean) => COLUMNS.filter(([label, , , screen]) => screen && (label !== "Doanh nghiệp" || (platform && by !== "company")));
-export const dimensionSheet = (by: Dimension, items: Group[]): Sheet => ({ name: DIMENSION_LABEL[by], columns: [DIMENSION_LABEL[by], ...COLUMNS.map(([label]) => label)], rows: items.map((g) => [labelOf(by, g), ...COLUMNS.map(([, value]) => value(g))]) });
+export const dimensionSheet = (by: Dimension, items: Group[]): Sheet => ({ name: DIMENSION_LABEL[by], columns: [DIMENSION_LABEL[by], ...COLUMNS.map(([label]) => label)], rows: items.map((g) => [dimensionName(by, g), ...COLUMNS.map(([, value]) => value(g))]) });
 export const totalSheet = (f: Figure): Sheet => ({ name: "Tổng hợp", columns: ["Chỉ tiêu", "Giá trị"], rows: COLUMNS.map(([label, value]) => [label, value(f)]) });
 
 export function ExportButtons({ name, sheet, extra = [] }: { name: string; sheet: Sheet; extra?: Sheet[] }) {
@@ -90,7 +90,7 @@ function Signals({ d, by }: { d: DimensionData; by: Dimension }) {
     <Card title="Điểm cần chú ý" hint={`Chỉ xét nhóm đủ lớn: từ ${r.min_viewers} người xem, ${r.min_applications} hồ sơ, ${r.min_hires} người được tuyển hoặc ${r.min_openings} chỗ cần tuyển.`}>
       {!found.length ? <p className="text-sm text-slate-600">Chưa có nhóm nào vượt ngưỡng cảnh báo trong kỳ này.</p> : <div className="grid gap-3 md:grid-cols-2">{found.map(({ s, groups }) => (
         <div key={s} className="rounded-xl border border-slate-200 p-3.5"><h3 className="flex items-start gap-1.5 text-sm font-bold text-slate-900"><TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />{SIGNAL[s].title}</h3><p className="text-xs text-slate-500">{SIGNAL[s].advice}</p>
-          <ul className="mt-2 space-y-1 text-sm">{groups.slice(0, 5).map((g) => <li key={g.key}><span className="font-medium text-slate-800">{labelOf(by, g)}</span>: <span className="text-slate-600">{SIGNAL[s].detail(g)}</span></li>)}</ul>{groups.length > 5 && <p className="mt-1 text-xs text-slate-500">Và {num(groups.length - 5)} nhóm khác.</p>}</div>))}</div>}
+          <ul className="mt-2 space-y-1 text-sm">{groups.slice(0, 5).map((g) => <li key={g.key}><span className="font-medium text-slate-800">{dimensionName(by, g)}</span>: <span className="text-slate-600">{SIGNAL[s].detail(g)}</span></li>)}</ul>{groups.length > 5 && <p className="mt-1 text-xs text-slate-500">Và {num(groups.length - 5)} nhóm khác.</p>}</div>))}</div>}
     </Card>
   );
 }
@@ -98,7 +98,7 @@ function Signals({ d, by }: { d: DimensionData; by: Dimension }) {
 const TRENDS: [keyof TrendPoint, string][] = [["new_openings", "Số cần tuyển của tin mới"], ["new_jobs", "Tin mới đăng"], ["applications", "Hồ sơ ứng tuyển"], ["hired", "Người được tuyển"]];
 function Trend({ d, by }: { d: DimensionData; by: Dimension }) {
   const [measure, setMeasure] = useState<keyof TrendPoint>("new_openings");
-  const series = d.trend.keys.map((key) => ({ key, label: labelOf(by, d.items.find((g) => g.key === key) ?? { key, name: null }) }));
+  const series = d.trend.keys.map((key) => ({ key, label: dimensionName(by, d.items.find((g) => g.key === key) ?? { key, name: null }) }));
   return <MonthLines title="Xu hướng 12 tháng" hint={`${series.length} nhóm có nhu cầu mới cao nhất trong kỳ. Hồ sơ và người được tuyển chỉ có từ khi hệ thống ghi nhận.`} series={series} points={d.trend.months.map((m) => ({ month: m.month, ...Object.fromEntries(d.trend.keys.map((k) => [k, m.groups[k]![measure]])) }))}
     control={<select aria-label="Chỉ tiêu của xu hướng" className={`${inputClass} !w-auto !py-1.5 text-xs`} value={measure} onChange={(e) => setMeasure(e.target.value as keyof TrendPoint)}>{TRENDS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>} />;
 }
@@ -110,11 +110,11 @@ function Compare({ d, by, platform }: { d: DimensionData; by: Dimension; platfor
   if (choices.length < 2) return null;
   const known = (key: string | undefined, fallback: Group) => choices.find((g) => g.key === key) ?? fallback;
   const a = known(picked[0], choices[0]!), b = known(picked[1], choices.find((g) => g.key !== a.key)!);
-  const pick = (value: string, set: (key: string) => void, label: string, other: Group) => <select aria-label={label} className={inputClass} value={value} onChange={(e) => set(e.target.value)}>{choices.map((g) => <option key={g.key} value={g.key!} disabled={g.key === other.key}>{labelOf(by, g)}</option>)}</select>;
+  const pick = (value: string, set: (key: string) => void, label: string, other: Group) => <select aria-label={label} className={inputClass} value={value} onChange={(e) => set(e.target.value)}>{choices.map((g) => <option key={g.key} value={g.key!} disabled={g.key === other.key}>{dimensionName(by, g)}</option>)}</select>;
   return (
     <Card title="So sánh hai nhóm" hint={`Cùng kỳ ${day(d.period.from)} – ${day(d.period.to)} và cùng bộ lọc.`}>
       <div className="mb-3 grid gap-2 sm:grid-cols-2">{pick(a.key!, (key) => setPicked([key, b.key!]), "Nhóm thứ nhất", b)}{pick(b.key!, (key) => setPicked([a.key!, key]), "Nhóm thứ hai", a)}</div>
-      <DataTable rows={onScreen(by, platform)} rowKey={([label]) => label} columns={[{ label: "Chỉ tiêu", value: ([label]) => label.replace(/ \((%|ngày)\)$/, "") }, ...[a, b].map((g, i) => ({ label: labelOf(by, g) + (labelOf(by, a) === labelOf(by, b) ? ` (${i + 1})` : ""), value: ([, value, text]: FigureColumn) => { const v = value(g); return v == null ? <NoData /> : <b className="text-slate-900">{text(v)}</b>; } }))]} />
+      <DataTable rows={onScreen(by, platform)} rowKey={([label]) => label} columns={[{ label: "Chỉ tiêu", value: ([label]) => label.replace(/ \((%|ngày)\)$/, "") }, ...[a, b].map((g, i) => ({ label: dimensionName(by, g) + (dimensionName(by, a) === dimensionName(by, b) ? ` (${i + 1})` : ""), value: ([, value, text]: FigureColumn) => { const v = value(g); return v == null ? <NoData /> : <b className="text-slate-900">{text(v)}</b>; } }))]} />
     </Card>
   );
 }
@@ -128,7 +128,7 @@ function ProvinceTiles({ items, onPick }: { items: Group[]; onPick?: (key: strin
     <Card title="Mật độ theo tỉnh thành" hint="Ô càng đậm thì số càng lớn. Bấm vào một tỉnh để lọc." action={<select aria-label="Chỉ tiêu của mật độ" className={`${inputClass} !w-auto !py-1.5 text-xs print:hidden`} value={measure} onChange={(e) => setMeasure(e.target.value)}>{MEASURES.filter((x) => ["openings", "jobs", "applicants", "salary", "hired"].includes(x.key)).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select>}>
       {!regions.length ? <p className="py-6 text-center"><NoData>Chưa có dữ liệu trong kỳ này</NoData></p> : <div className="space-y-3">{regions.map(({ region, provinces }) => (
         <div key={region} className="grid gap-2 sm:grid-cols-[11rem_minmax(0,1fr)]"><h3 className="text-sm font-medium text-slate-700">{REGION_LABEL[region]}</h3><ul className="flex flex-wrap gap-1">{provinces.map((g) => { const v = m.value(g); return (
-          <li key={g.key}><button type="button" disabled={!onPick} onClick={() => onPick?.(g.key!)} title={`${labelOf("job_province", g)}: ${m.format ? m.format(v) : num(v)} ${m.unit}`} className="rounded-lg px-2.5 py-1.5 text-left text-xs enabled:hover:ring-2 enabled:hover:ring-slate-400" style={heat(v / max)}><span className="block font-medium">{labelOf("job_province", g)}</span><b className="text-sm tabular-nums">{m.format ? m.format(v) : num(v)}</b></button></li>); })}</ul></div>))}</div>}
+          <li key={g.key}><button type="button" disabled={!onPick} onClick={() => onPick?.(g.key!)} title={`${dimensionName("job_province", g)}: ${m.format ? m.format(v) : num(v)} ${m.unit}`} className="rounded-lg px-2.5 py-1.5 text-left text-xs enabled:hover:ring-2 enabled:hover:ring-slate-400" style={heat(v / max)}><span className="block font-medium">{dimensionName("job_province", g)}</span><b className="text-sm tabular-nums">{m.format ? m.format(v) : num(v)}</b></button></li>); })}</ul></div>))}</div>}
     </Card>
   );
 }
@@ -160,7 +160,7 @@ export function DimensionView({ source, filters, state, options, platform = fals
       {before}
       <Loaded query={query}>{(d) => {
         // The previous dimension stays on screen while the next one loads, under its own names.
-        const shown = d.by, name = (g: Group) => labelOf(shown, g), item = (g: Group) => ({ key: g.key ?? "", label: name(g), note: noteOf(shown, g), href: link?.(g) });
+        const shown = d.by, name = (g: Group) => dimensionName(shown, g), item = (g: Group) => ({ key: g.key ?? "", label: name(g), note: noteOf(shown, g), href: link?.(g) });
         const paid = d.items.filter((g) => g.key && g.salary_jobs >= FEW.salaries).sort((a, b) => b.salary_median! - a.salary_median!);
         return <>
           <TrackingNote head={d} />
@@ -186,7 +186,7 @@ export function DimensionView({ source, filters, state, options, platform = fals
 }
 export function FigureTable({ by, items, link, platform, limit = 100 }: { by: Dimension; platform: boolean; items: Group[]; link?: (g: Group) => string | undefined; limit?: number }) {
   return <>
-    <DataTable rows={items.slice(0, limit)} rowKey={(g) => g.key ?? ""} columns={[{ label: DIMENSION_LABEL[by], value: (g) => { const href = link?.(g); return <><span className="font-semibold text-slate-900">{href ? <Link href={href} className="hover:underline">{labelOf(by, g)}</Link> : labelOf(by, g)}</span>{noteOf(by, g) && <span className="block text-xs text-slate-500">{noteOf(by, g)}</span>}</>; } },
+    <DataTable rows={items.slice(0, limit)} rowKey={(g) => g.key ?? ""} columns={[{ label: DIMENSION_LABEL[by], value: (g) => { const href = link?.(g); return <><span className="font-semibold text-slate-900">{href ? <Link href={href} className="hover:underline">{dimensionName(by, g)}</Link> : dimensionName(by, g)}</span>{noteOf(by, g) && <span className="block text-xs text-slate-500">{noteOf(by, g)}</span>}</>; } },
       ...onScreen(by, platform).map(([label, value, text]) => ({ label: label.replace(/ \((%|ngày)\)$/, ""), value: (g: Group) => <span className="whitespace-nowrap">{text(value(g))}</span> }))]} />
     {items.length > limit && <p className="mt-2 text-xs text-slate-500 print:hidden">Hiện {num(limit)} dòng đầu. Tệp Excel và CSV có đủ {num(items.length)} dòng.</p>}
   </>;
@@ -213,7 +213,7 @@ export function CrossView({ source, filters, state, options, platform = false }:
       const order = (list: Cross["rows"], sums: Map<string, number>) => [...list].sort((a, b) => (sums.get(b.key) ?? 0) - (sums.get(a.key) ?? 0));
       const rows = order(d.rows, weight("row")), columns = order(d.columns, weight("column")), top = rows.slice(0, ROWS), across = columns.slice(0, COLS);
       const max = Math.max(1, ...top.flatMap((r) => across.map((c) => at.get(`${r.key}|${c.key}`)?.[key] ?? 0)));
-      const name = (by: Dimension, g: { key: string; name: string | null }) => labelOf(by, { key: g.key || null, name: g.name });
+      const name = (by: Dimension, g: { key: string; name: string | null }) => dimensionName(by, { key: g.key || null, name: g.name });
       const names = [new Map(d.rows.map((r) => [r.key, name(byRow, r)])), new Map(d.columns.map((c) => [c.key, name(byColumn, c)]))] as const;
       const sheet: Sheet = { name: "Phân tích kết hợp", columns: [DIMENSION_LABEL[byRow], DIMENSION_LABEL[byColumn], ...CELLS.map(([, l]) => l)], rows: d.cells.map((c) => [names[0].get(c.row) ?? "", names[1].get(c.column) ?? "", ...CELLS.map(([k]) => c[k])]) };
       return <>

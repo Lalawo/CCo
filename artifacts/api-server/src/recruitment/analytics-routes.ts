@@ -18,6 +18,7 @@ import {
 import { accounts, dashboard, operations } from "./analytics-dashboard";
 import { companyActivity, crossReport, dimensionReport, dimensionTrend, performance } from "./analytics-dimensions";
 import { MARKET_BY, acquisition, brandConversion, brandingPeers, marketBalance, marketSkills, recruiters, strategicIndexes, talent } from "./analytics-market";
+import { pathways } from "./analytics-pathways";
 import { adminCustomerRoutes, companyCustomerRoutes, paidCompanies, revenueReport, satisfaction, supportFigures } from "./analytics-customers";
 import { outcomeReport } from "./analytics-outcomes";
 import { marketingCostRoutes, savedReportRoutes, type ReportOwner } from "./analytics-saved";
@@ -445,6 +446,7 @@ export function adminAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Route
   about("/customers", customers);
   about("/health", async (s) => { const [up, api] = await Promise.all([uptime(s.period), apiHealth(s.period)]); return { ...up, ...api }; });
   about("/talent", talent);
+  about("/pathways", pathways);
   about("/indexes", (s) => strategicIndexes(s.period.to));
   about("/acquisition", (s) => acquisition(s.period));
   router.get("/market/balance", async (req, res) => { res.json(await marketBalance(platformScope(req.query), parse(marketBy, only(req.query, marketBy)).by, false)); });

@@ -124,3 +124,14 @@ Danh mục KPI, công thức và ngưỡng nằm ở `artifacts/api-server/src/r
 | ANA-62 | Khảo sát một câu của ứng viên và doanh nghiệp | Ứng viên trả lời sau khi đơn có kết quả, doanh nghiệp sau khi tuyển được người, mỗi bên một lần cho mỗi đơn. Doanh nghiệp chỉ thấy điểm chung từ 5 câu trả lời trở lên và không thấy ý kiến | Đạt | T1; trình duyệt với phiên giả lập |
 | ANA-63 | Yêu cầu hỗ trợ của doanh nghiệp | Hạn 2 ngày làm việc, không tính thứ Bảy, Chủ nhật; chưa trừ ngày lễ. Doanh nghiệp được báo khi có trả lời và chỉ thấy yêu cầu của mình | Đạt | T1; trình duyệt với phiên giả lập |
 | ANA-64 | Hiệu quả chi phí của tin | Cần giá trị một lượt tuyển do doanh nghiệp nhập; chi phí chung không gắn với tin thì không tính | Đạt | T1; trình duyệt với phiên giả lập |
+
+## Phần H: màn hình Toàn cảnh
+
+Trang thống kê của quản trị nền tảng có menu riêng bên trái, chia 19 mục cũ thành bốn nhóm, và mở đầu bằng mục Toàn cảnh. Toàn cảnh không có công thức mới ngoài ANA-66 và ANA-67: mọi khối khác đọc từ báo cáo đã có và mở được sang mục chi tiết.
+
+| Mã | Nội dung | Quy tắc | Trạng thái | Kiểm chứng |
+|---|---|---|---|---|
+| ANA-65 | Toàn cảnh: thẻ KPI, xu hướng, bản đồ, nguồn, phễu, bảng so sánh, đồng hồ, cảnh báo | Bảng so sánh chỉ tô màu khi nhóm có ít nhất 20 trường hợp và lệch mức chung từ 10%, luôn kèm mũi tên. Không có biểu đồ nào dùng hai thang đo | Đạt | Trình duyệt với phiên và dữ liệu giả lập, 1440 và 390 px |
+| ANA-66 | Người dùng quay lại theo tháng đăng ký | Tháng thứ k: số người của nhóm có hoạt động trong tháng lịch thứ k chia cho cả nhóm. Tháng chưa kết thúc được đánh dấu và không vào bình quân. Chỉ tính người đăng ký từ ngày bắt đầu ghi nhận | Đạt | T1 |
+| ANA-67 | Từ học vấn đến ngành và kết quả | Đếm hồ sơ nộp trong kỳ, không đếm người. Học vấn là bằng cao nhất ứng viên đã ghi; kết quả là tình trạng lúc xem | Đạt | T1 |
+| ANA-68 | Bản đồ 34 tỉnh, thành | Theo nơi làm việc của tin. Bình Dương còn trong danh mục cũ được gộp vào TP.HCM. Có Hoàng Sa và Trường Sa. Ranh giới của Cục Đo đạc, Bản đồ và Thông tin địa lý Việt Nam qua HDX, CC BY 3.0 IGO, phải ghi nguồn cạnh bản đồ; chưa gồm điều chỉnh Hà Nội, Phú Thọ hiệu lực 01/01/2027 | Đạt | Trình duyệt |

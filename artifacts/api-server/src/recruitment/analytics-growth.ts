@@ -73,6 +73,27 @@ export async function userActivity(p: Period) {
 
 const WINDOWS = [["d7", 1, 7], ["d30", 8, 30], ["d90", 31, 90]] as const;
 type Cohort = Record<`${"d7" | "d30" | "d90"}_${"due" | "back"}`, number> & { users: number };
+/**
+ * Twelve sign-up months, and the share of each that was active in every calendar month since. Unlike the windows below, everybody of a
+ * month counts at once, so the figure of the running month is still growing. Months before activity was recorded are left out.
+ */
+async function monthlyRetention(p: Period, since: string) {
+  const months = lastMonths(p.to, 12), joined = dayOf(sql`u.created_at`), label = (day: SQL) => sql`to_char(${day}, 'YYYY-MM')`;
+  const people = sql`users u where ${realUser} and u.auth_provider_id is not null and ${between(sql`u.created_at`, months)} and ${joined} >= ${since}::date`;
+  const [size, back] = await Promise.all([
+    db.execute<{ month: string; n: number }>(sql`select ${monthOf(sql`u.created_at`)} as month, count(*)::int as n from ${people} group by 1`),
+    db.execute<{ month: string; active: string; n: number }>(sql`select x.month, ${label(sql`a.day`)} as active, count(distinct x.id)::int as n from (select u.id, ${joined} as joined, ${monthOf(sql`u.created_at`)} as month from ${people}) x
+      join user_activity_days a on a.user_id = x.id and a.day > x.joined and a.day <= ${p.to}::date and ${label(sql`a.day`)} > x.month group by 1, 2`),
+  ]);
+  const today = vietnamToday(), last = p.to < today ? p.to : today, keys = bucketsOf(months, "month").filter((m) => m <= last.slice(0, 7));
+  // Until its last day has passed, the newest month can only grow.
+  const unfinished = shift(last, 1).slice(0, 7) === last.slice(0, 7) || last === today ? last.slice(0, 7) : null;
+  return keys.flatMap((month, i) => {
+    const users = size.rows.find((r) => r.month === month)?.n ?? 0;
+    if (!users) return [];
+    return [{ month, users, back: keys.slice(i + 1).map((active) => { const n = back.rows.find((r) => r.month === month && r.active === active)?.n ?? 0; return { users: n, rate: percent(n, users), running: active === unfinished }; }) }];
+  });
+}
 /** Of the people who signed up in a month, how many came back. Someone only counts once the whole window has passed for them. */
 export async function userRetention(p: Period) {
   const months = lastMonths(p.to, 6), since = await growthSince(), today = vietnamToday();
@@ -83,9 +104,10 @@ export async function userRetention(p: Period) {
     ]), sql`, `)}
     from (select u.id, ${joined} as joined, ${monthOf(sql`u.created_at`)} as month from users u where ${realUser} and u.auth_provider_id is not null and ${between(sql`u.created_at`, months)} and ${joined} >= ${since}::date) x group by month`);
   const row = (r: Cohort) => ({ users: r.users, d7: rate(r.d7_back, r.d7_due), d30: rate(r.d30_back, r.d30_due), d90: rate(r.d90_back, r.d90_due) });
+  const monthly = await monthlyRetention(p, since);
   const none: Cohort = { users: 0, d7_due: 0, d7_back: 0, d30_due: 0, d30_back: 0, d90_due: 0, d90_back: 0 };
   const total = rows.reduce((t, r) => Object.fromEntries(Object.keys(none).map((k) => [k, t[k as keyof Cohort] + r[k as keyof Cohort]])) as Cohort, none);
-  return { since, total: row(total), cohorts: bucketsOf(months, "month").map((month) => ({ month, ...row(rows.find((r) => r.month === month) ?? none) })) };
+  return { since, monthly, total: row(total), cohorts: bucketsOf(months, "month").map((month) => ({ month, ...row(rows.find((r) => r.month === month) ?? none) })) };
 }
 
 // ── Kết nối thành công ──────────────────────────────────────────────────────

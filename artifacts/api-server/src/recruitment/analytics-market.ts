@@ -64,7 +64,7 @@ const noDemand: Demand = { openings: 0, jobs: 0, owners: 0, salary_jobs: 0, sala
 
 const EXPERIENCE = [["under_1", 0, 1], ["1_3", 1, 3], ["3_5", 3, 5], ["5_10", 5, 10], ["10_plus", 10, null]] as const;
 /** Highest first. Whatever else was typed in is "other". */
-const DEGREES = ["Tiến sĩ", "Thạc sĩ", "Kỹ sư", "Cử nhân", "Cao đẳng", "Trung cấp", "Chứng chỉ"];
+export const DEGREES = ["Tiến sĩ", "Thạc sĩ", "Kỹ sư", "Cử nhân", "Cao đẳng", "Trung cấp", "Chứng chỉ"];
 /** `shared`: read by a company, so a group that fewer than three employers post in is left out: its openings would be somebody's hiring plan. */
 export async function marketBalance(s: Scope, by: MarketBy, shared: boolean) {
   const [demand, supply, wholeDemand, wholeSupply, experience, degree, names] = await Promise.all([

@@ -186,6 +186,15 @@ test("users, pages, followers, service levels, targets, customers and uptime", {
   // Chủ các công ty đăng ký hôm nay nên chưa ai qua đủ 7 ngày.
   assert.deepEqual([kept.total.d7.part, kept.total.d7.whole, kept.total.d30.part, kept.total.d30.whole, kept.total.d90.part, kept.total.d90.whole], [1, 3, 2, 2, 1, 2]);
   assert.equal(kept.cohorts.length, 6);
+  // Bảng theo tháng: ai đăng ký tháng nào thì tính ở dòng đó, tháng đang chạy được đánh dấu.
+  const dated = (n: number) => back(n).slice(0, 7), first = kept.monthly.find((r: any) => r.month === dated(100)), here = dated(0);
+  assert.ok(first && first.users >= 2);
+  const index = (month: string) => { const at = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5)); return at(month) - at(dated(100)) - 1; };
+  // p1 quay lại sau 3, 20, 50 ngày; p2 sau 9 ngày. Hai người trong cùng một tháng chỉ đếm mỗi người một lần.
+  const seen = new Map<string, Set<string>>();
+  for (const [who, days] of [["p1", [3, 20, 50]], ["p2", [9]]] as const) for (const n of days) if (dated(100 - n) !== dated(100)) seen.set(dated(100 - n), (seen.get(dated(100 - n)) ?? new Set()).add(who));
+  first.back.forEach((b: any, i: number) => { const month = [...seen.keys()].find((m) => index(m) === i); assert.equal(b.users, month ? seen.get(month)!.size : 0); assert.equal(b.rate, Math.round((b.users / first.users) * 10_000) / 100); });
+  assert.equal(first.back.length, index(here) + 1); assert.deepEqual(first.back.map((b: any) => b.running), first.back.map((_: any, i: number) => i === index(here)));
   await query(`update analytics_meta set growth_since = now() - interval '5 days'`);
   const early = await admin("/users/activity");
   assert.deepEqual([early.active.stickiness, early.active.monthly_complete, early.recorded.since], [null, false, back(5)], "chưa đủ 30 ngày ghi nhận thì chưa tính độ gắn bó");

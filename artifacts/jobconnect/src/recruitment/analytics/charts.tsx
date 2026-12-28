@@ -2,15 +2,15 @@
 import { useState, type ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { num, pct } from "./data";
-import { BRAND, Card, DataTable, NoData, bucketLabel } from "./parts";
+import { INK, Card, DataTable, NoData, bucketLabel } from "./parts";
 
 /** Fixed order, checked for colour blindness. A sixth group is folded into the grey "Khác". */
-const COLORS = [BRAND, "#2a78d6", "#1baf7a", "#f2a600", "#6a4ce2"], REST = "#98a2b3";
+const COLORS = [INK, "#1baf7a", "#f2a600", "#6a4ce2", "#bd1e46"], REST = "#98a2b3";
 /** One hue, light to dark: the darker, the longer the wait. */
 const AGE_COLORS = ["#e48fa4", "#cf4d6c", "#9a1737", "#560a1d"];
 export type Series = { key: string; label: string };
 type Row = { label: string } & Record<string, string | number | null>;
-const AXIS = { fontSize: 11, fill: "#667085" };
+export const AXIS = { fontSize: 11, fill: "#667085" };
 const axisX = { tick: AXIS, tickLine: false, axisLine: { stroke: "#d0d5dd" } } as const, axisY = { tick: AXIS, tickLine: false, axisLine: false, width: 44 } as const;
 
 const Legend = ({ items, line }: { items: { label: string; color: string }[]; line?: boolean }) => (
@@ -24,7 +24,7 @@ export function ChartCard({ title, hint, table, empty, control, children }: { ti
     </Card>
   );
 }
-const Tip = ({ title, rows }: { title: string; rows: [string, string][] }) => (
+export const Tip = ({ title, rows }: { title: string; rows: [string, string][] }) => (
   <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-md"><p className="text-slate-500">{title}</p>{rows.map(([label, value]) => <p key={label} className="text-slate-900">{label}: <b>{value}</b></p>)}</div>
 );
 const rowTable = (rows: Row[], first: string, series: Series[], text: (v: number | null) => string = num) => (
@@ -66,7 +66,7 @@ function Curve({ rows, series, unit, height, sync }: { rows: Row[]; series: Seri
         <Tooltip content={({ active, payload, label }) => active && payload?.length ? <Tip title={String(label)} rows={[[series.label, text((payload.at(-1)!.payload as Row)[series.key] as number | null)]]} /> : null} />
         {/* An empty bar puts the points at the middle of each month, in line with the columns above. */}
         <Bar dataKey="none" legendType="none" isAnimationActive={false} />
-        <Line dataKey={series.key} stroke={BRAND} strokeWidth={2} dot={{ r: 4, fill: BRAND, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} connectNulls={false} />
+        <Line dataKey={series.key} stroke={INK} strokeWidth={2} dot={{ r: 4, fill: INK, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} connectNulls={false} />
       </ComposedChart>
     </ResponsiveContainer></div>
   );

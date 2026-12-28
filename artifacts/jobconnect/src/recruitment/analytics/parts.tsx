@@ -1,8 +1,8 @@
 /** Building blocks shared by the company and the platform reports. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { ArrowDownRight, ArrowUpRight, Info } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ArrowDownRight, ArrowUpRight, Banknote, Briefcase, Building2, CalendarCheck, CircleCheck, CircleX, Clock, Eye, FileText, GraduationCap, Handshake, Info, MessageCircle, Percent, Send, Star, Users, type LucideIcon } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "../shared";
 import {
@@ -10,11 +10,13 @@ import {
   type Benchmark, type Conversion, type Counts, type DimensionFilters, type Filters, type FunnelStep, type GroupFilters, type Head, type JobRow, type LogItem, type RateKey, type Rates, type Source, type SourceRow, type Withdrawal,
 } from "./data";
 
-export const BRAND = "#bd1e46";
+/** What bars, lines and areas are drawn in. The brand red stays out of the charts, where red means "worse". */
+export const INK = "#2a78d6";
+export const GOOD = "#0f7a55", BAD = "#c0262d";
 
 export function Card({ title, hint, action, children, className = "" }: { title?: string; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 print:break-inside-avoid ${className}`}>
+    <section className={`min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(16,24,40,.06)] sm:p-5 print:break-inside-avoid ${className}`}>
       {title && <div className="mb-3 flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 flex-1 basis-40"><h2 className="font-bold text-slate-900">{title}</h2>{hint && <p className="text-xs text-slate-500">{hint}</p>}</div>{action}</div>}
       {children}
     </section>
@@ -24,26 +26,40 @@ export function Card({ title, hint, action, children, className = "" }: { title?
 export const NoData = ({ children = "Chưa có dữ liệu" }: { children?: ReactNode }) => <span className="text-sm font-medium text-slate-500">{children}</span>;
 
 /** Change against the previous period. Without a base there is no percentage to show. */
-function Delta({ now, before }: { now: number; before: number | null | undefined }) {
+export function Delta({ now, before, lower }: { now: number; before: number | null | undefined; /** Less is better: costs, days. */ lower?: boolean }) {
   if (before == null) return null;
   if (before === 0) return <span className="text-xs text-slate-500">{now === 0 ? "Kỳ trước: 0" : "Kỳ trước chưa có"}</span>;
   const change = Math.round(((now - before) / before) * 1000) / 10;
-  const Icon = change < 0 ? ArrowDownRight : ArrowUpRight;
-  return <span className="inline-flex items-center gap-0.5 text-xs text-slate-600">{change !== 0 && <Icon className="h-3.5 w-3.5" aria-hidden />}{change > 0 ? "+" : ""}{pct(change)} so với kỳ trước</span>;
+  const Icon = change < 0 ? ArrowDownRight : ArrowUpRight, color = change === 0 ? undefined : change > 0 === !lower ? GOOD : BAD;
+  return <span className="flex flex-wrap items-center gap-x-1 text-xs text-slate-500"><span className="inline-flex items-center gap-0.5 font-semibold" style={{ color }}>{change !== 0 && <Icon className="h-3.5 w-3.5" aria-hidden />}{change > 0 ? "+" : ""}{pct(change)}</span> so với kỳ trước</span>;
 }
 
-export type StatItem = { label: string; value: number | null; before?: number | null; note?: ReactNode; text?: string };
+/** A picture for each kind of figure, so a wall of tiles can be scanned. The first pattern that fits the label wins. */
+const LOOKS: [RegExp, LucideIcon, string][] = [
+  [/chi phí|lương|doanh thu|tiền|giá trị|mrr|arpa|ltv|cac/i, Banknote, "#b45309"], [/từ chối|không|dừng|bỏ|hủy|quá|chưa|hết hạn/i, CircleX, "#b42318"], [/thời gian|giờ|ngày|chờ/i, Clock, "#b45309"], [/phỏng vấn|sự kiện|lịch/i, CalendarCheck, "#6a4ce2"],
+  [/được tuyển|kết nối|offer|đi làm|nhận việc/i, Handshake, "#0f7a55"], [/tỷ lệ|đáp ứng|trên lượt|phản hồi/i, Percent, "#0f7a55"], [/xem|hiển thị/i, Eye, "#2a78d6"], [/doanh nghiệp|công ty/i, Building2, "#6a4ce2"], [/sinh viên|thực tập|trường|nhập học/i, GraduationCap, "#0e7490"],
+  [/hồ sơ|cv/i, FileText, "#2a78d6"], [/đánh giá|điểm/i, Star, "#b45309"], [/câu hỏi|hỗ trợ|yêu cầu|trả lời/i, MessageCircle, "#0e7490"], [/tin/i, Briefcase, "#b45309"], [/ứng tuyển|đăng ký|gửi/i, Send, "#2a78d6"], [/ứng viên|người|tài khoản|theo dõi/i, Users, "#0e7490"],
+];
+export function TileIcon({ label, className = "h-9 w-9" }: { label: string; className?: string }) {
+  const [, Icon, color] = LOOKS.find(([pattern]) => pattern.test(label)) ?? [null, CircleCheck, "#475467"];
+  return <span aria-hidden className={`grid shrink-0 place-items-center rounded-full ${className}`} style={{ color, background: `${color}1a` }}><Icon className="h-1/2 w-1/2" /></span>;
+}
+
+export type StatItem = { label: string; value: number | null; before?: number | null; lower?: boolean; note?: ReactNode; text?: string };
 export function Stats({ items, columns = "sm:grid-cols-3 lg:grid-cols-4" }: { items: StatItem[]; columns?: string }) {
   return (
     <dl className={`grid grid-cols-2 gap-3 ${columns}`}>
       {items.map((s) => (
-        <div key={s.label} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5">
+        <div key={s.label} className="flex min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
+          <span className="hidden sm:block"><TileIcon label={s.label} /></span>
+          <div className="min-w-0">
           <dt className="text-xs text-slate-600">{s.label}</dt>
           <dd className="mt-1">
             {s.value == null ? <NoData /> : <span className={`block break-words font-extrabold leading-7 text-slate-900 ${s.text?.endsWith("đ") ? "text-base lg:text-lg" : "text-2xl"}`}>{s.text ?? num(s.value)}</span>}
-            {s.value != null && <Delta now={s.value} before={s.before} />}
+            {s.value != null && <Delta now={s.value} before={s.before} lower={s.lower} />}
             {s.note && <span className="block text-xs text-slate-500">{s.note}</span>}
           </dd>
+          </div>
         </div>
       ))}
     </dl>
@@ -153,19 +169,29 @@ export function BasisSwitch({ state }: { state: FilterState }) {
   );
 }
 
+/** One band of the funnel: as wide as its own step at the top, as wide as the next one at the bottom. */
+function FunnelBand({ from, to, shade }: { from: number; to: number; shade: number }) {
+  const l = (w: number) => 50 - w / 2, r = (w: number) => 50 + w / 2;
+  return (
+    <svg aria-hidden viewBox="0 0 100 40" preserveAspectRatio="none" className="block h-full w-full" fill={INK} fillOpacity={1 - shade * 0.5}>
+      <path d={`M${l(from)} 0H${r(from)}C${r(from)} 22 ${r(to)} 18 ${r(to)} 40H${l(to)}C${l(to)} 18 ${l(from)} 22 ${l(from)} 0Z`} />
+    </svg>
+  );
+}
 export function FunnelChart({ steps: raw, labels = STEP_LABEL, base = "người xem", title = "Phễu tuyển dụng" }: { steps: FunnelStep[]; labels?: Record<string, string>; base?: string; title?: string }) {
   const steps = raw.map((s) => ({ ...s, share: s.percent_of_viewers ?? s.percent_of_first ?? null }));
-  const max = Math.max(1, ...steps.map((s) => s.count));
+  const max = Math.max(1, ...steps.map((s) => s.count)), width = (n: number) => (n ? Math.max(1, (n / max) * 100) : 0);
+  const columns = "grid grid-cols-[5.75rem_minmax(0,1fr)_2.75rem_3.75rem] gap-x-2 sm:gap-x-3 sm:grid-cols-[9.5rem_minmax(0,1fr)_4rem_5rem_6rem]";
   return (
     <div role="table" aria-label={title} className="text-sm">
-      <div role="row" className="mb-1 grid grid-cols-[minmax(0,1fr)_3.5rem_4.5rem] gap-x-3 text-xs text-slate-500 sm:grid-cols-[10rem_minmax(0,1fr)_4rem_5.5rem_6.5rem]">
-        <span role="columnheader">Bước</span><span className="hidden sm:block" aria-hidden /><span role="columnheader" className="text-right">Số lượng</span><span role="columnheader" className="text-right">So với {base}</span><span role="columnheader" className="hidden text-right sm:block">Rơi so với bước trước</span>
+      <div role="row" className={`mb-1 items-end text-xs text-slate-500 ${columns}`}>
+        <span role="columnheader">Bước</span><span aria-hidden /><span role="columnheader" className="text-right">Số lượng</span><span role="columnheader" className="text-right">So với {base}</span><span role="columnheader" className="hidden text-right sm:block">Rơi so với bước trước</span>
       </div>
-      {steps.map((s) => (
+      {steps.map((s, i) => (
         <div role="row" key={s.step} title={`${labels[s.step]}: ${num(s.count)} · ${s.share == null ? `chưa có ${base} để so sánh` : `${pct(s.share)} so với ${base}`}${s.percent_of_previous == null ? "" : ` · ${pct(s.percent_of_previous)} bước trước`}`}
-          className="grid grid-cols-[minmax(0,1fr)_3.5rem_4.5rem] items-center gap-x-3 rounded-lg py-1.5 hover:bg-slate-50 sm:grid-cols-[10rem_minmax(0,1fr)_4rem_5.5rem_6.5rem]">
-          <span role="cell" className="font-medium text-slate-800">{labels[s.step] ?? s.step}</span>
-          <span aria-hidden className="order-last col-span-3 mt-1 h-3 sm:order-none sm:col-span-1 sm:mt-0 sm:h-5"><span className="block h-full rounded-r bg-[#bd1e46]" style={{ width: `${(s.count / max) * 100}%`, minWidth: s.count ? 2 : 0 }} /></span>
+          className={`h-10 items-center border-b border-dashed border-slate-200 last:border-0 hover:bg-slate-50 ${columns}`}>
+          <span role="cell" className="text-[13px] font-medium leading-4 text-slate-800">{labels[s.step] ?? s.step}</span>
+          <span aria-hidden className="h-10">{s.count > 0 && <FunnelBand from={width(s.count)} to={width(steps[i + 1]?.count ?? s.count)} shade={i / Math.max(1, steps.length - 1)} />}</span>
           <span role="cell" className="text-right font-bold tabular-nums text-slate-900">{num(s.count)}</span>
           <span role="cell" className="text-right tabular-nums text-slate-700">{pct(s.share)}</span>
           <span role="cell" className="hidden text-right tabular-nums text-slate-600 sm:block">{pct(s.drop_off_rate)}</span>
@@ -177,26 +203,27 @@ export function FunnelChart({ steps: raw, labels = STEP_LABEL, base = "người 
 
 export const bucketLabel = (b: string) => (b.length === 7 ? `${b.slice(5)}/${b.slice(0, 4)}` : `${b.slice(8)}/${b.slice(5, 7)}`);
 /** One measure over time. Views and applications differ by orders of magnitude, so each gets its own chart and axis. */
-export function TrendChart<K extends string>({ title, points: raw, field, unit }: { title: string; points: ({ bucket: string } & Record<K, number | null>)[]; field: K; unit: "day" | "month" }) {
+export function TrendChart<K extends string>({ title, points: raw, field, unit, control, height = "h-48" }: { title: string; control?: ReactNode; height?: string; points: ({ bucket: string } & Record<K, number | null>)[]; field: K; unit: "day" | "month" }) {
   const points = raw.map((p) => ({ bucket: p.bucket, value: p[field] ?? 0 }));
-  const total = points.reduce((sum, p) => sum + p.value, 0);
+  const total = points.reduce((sum, p) => sum + p.value, 0), fill = useId();
   const [table, setTable] = useState(false);
   const label = title.toLowerCase();
   return (
-    <Card title={title} hint={unit === "day" ? "Theo ngày" : "Theo tháng"} action={total > 0 && <button type="button" className="text-xs font-semibold text-slate-600 underline print:hidden" onClick={() => setTable(!table)}>{table ? "Xem biểu đồ" : "Xem bảng số"}</button>}>
-      {total === 0 ? <div className="grid h-48 place-items-center"><NoData>Chưa có {label} trong kỳ này</NoData></div> : table ? (
-        <div className="h-48 overflow-y-auto"><table className="w-full text-sm"><tbody>{points.map((p) => <tr key={p.bucket} className="border-b border-slate-100"><td className="py-1 text-slate-600">{bucketLabel(p.bucket)}</td><td className="py-1 text-right tabular-nums text-slate-900">{num(p.value)}</td></tr>)}</tbody></table></div>
+    <Card title={title} hint={unit === "day" ? "Theo ngày" : "Theo tháng"} action={<div className="flex items-center gap-3 print:hidden">{control}{total > 0 && <button type="button" className="text-xs font-semibold text-slate-600 underline" onClick={() => setTable(!table)}>{table ? "Xem biểu đồ" : "Xem bảng số"}</button>}</div>}>
+      {total === 0 ? <div className={`grid ${height} place-items-center`}><NoData>Chưa có {label} trong kỳ này</NoData></div> : table ? (
+        <div className={`${height} overflow-y-auto`}><table className="w-full text-sm"><tbody>{points.map((p) => <tr key={p.bucket} className="border-b border-slate-100"><td className="py-1 text-slate-600">{bucketLabel(p.bucket)}</td><td className="py-1 text-right tabular-nums text-slate-900">{num(p.value)}</td></tr>)}</tbody></table></div>
       ) : (
-        <div className="h-48" role="img" aria-label={`${title}: tổng ${num(total)}`}>
+        <div className={height} role="img" aria-label={`${title}: tổng ${num(total)}`}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={points} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} barCategoryGap={2}>
+            <AreaChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+              <defs><linearGradient id={fill} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={INK} stopOpacity={0.28} /><stop offset="1" stopColor={INK} stopOpacity={0.02} /></linearGradient></defs>
               <CartesianGrid vertical={false} stroke="#e8eaef" />
               <XAxis dataKey="bucket" tickFormatter={bucketLabel} tick={{ fontSize: 11, fill: "#667085" }} tickLine={false} axisLine={{ stroke: "#d0d5dd" }} minTickGap={24} />
               <YAxis allowDecimals={false} width={40} tick={{ fontSize: 11, fill: "#667085" }} tickLine={false} axisLine={false} tickFormatter={(v: number) => num(v)} />
-              <Tooltip cursor={{ fill: "#f2f4f7" }} content={({ active, payload }) => active && payload?.[0] ? (
+              <Tooltip cursor={{ stroke: "#98a2b3" }} content={({ active, payload }) => active && payload?.[0] ? (
                 <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-md"><p className="text-slate-500">{bucketLabel((payload[0].payload as { bucket: string }).bucket)}</p><p className="font-bold text-slate-900">{num(payload[0].value as number)} {label}</p></div>) : null} />
-              <Bar dataKey="value" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
-            </BarChart>
+              <Area dataKey="value" stroke={INK} strokeWidth={2} fill={`url(#${fill})`} dot={points.length <= 12 && { r: 3, fill: INK, stroke: "#fff", strokeWidth: 1.5 }} activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       )}
@@ -236,7 +263,7 @@ export function BarList({ items, unit, empty = "Chưa có dữ liệu trong kỳ
       {shown.slice(0, limit).map((i) => (
         <li key={i.key} title={`${i.label}: ${format ? format(i.value) : num(i.value)} ${unit}${format ? "" : `, ${pct(Math.round((i.value / total) * 1000) / 10)} tổng số`}${i.note ? ` · ${i.note}` : ""}`} className="grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-x-3 rounded-lg px-1 py-1 hover:bg-slate-50 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.5rem]">
           <span className="min-w-0 break-words font-medium leading-5 text-slate-800">{i.href ? <Link href={i.href} className="hover:underline">{i.label}</Link> : i.label}{i.note && <span className="block text-xs font-normal text-slate-500">{i.note}</span>}</span>
-          <span aria-hidden className="order-last col-span-2 h-3 sm:order-none sm:col-span-1 sm:h-4"><span className="block h-full rounded-r bg-[#bd1e46]" style={{ width: `${(i.value / max) * 100}%`, minWidth: i.value ? 2 : 0 }} /></span>
+          <span aria-hidden className="order-last col-span-2 h-3 sm:order-none sm:col-span-1 sm:h-4"><span className="block h-full rounded-r bg-[#2a78d6]" style={{ width: `${(i.value / max) * 100}%`, minWidth: i.value ? 2 : 0 }} /></span>
           <span className="text-right font-bold tabular-nums text-slate-900">{format ? format(i.value) : num(i.value)}</span>
         </li>
       ))}
@@ -263,7 +290,7 @@ export const RECRUITMENT_MEASURES: Measure<Counted>[] = [
 ];
 export const SourcesChart = ({ rows }: { rows: SourceRow[] }) => <RankedChart title="Ứng viên đến từ đâu" rows={rows} measures={RECRUITMENT_MEASURES} item={(r) => ({ key: r.source, label: SOURCE_LABEL[r.source] ?? r.source })} />;
 
-const RATE_LINES = [["view_to_apply_rate", "Xem tin → ứng tuyển", "#bd1e46"], ["valid_cv_rate", "CV đạt yêu cầu", "#2a78d6"], ["hire_rate", "Tuyển thành công", "#1baf7a"]] as const;
+const RATE_LINES = [["view_to_apply_rate", "Xem tin → ứng tuyển", "#2a78d6"], ["valid_cv_rate", "CV đạt yêu cầu", "#b45309"], ["hire_rate", "Tuyển thành công", "#1baf7a"]] as const;
 /** Three rates over six months on one percentage axis. A month without a denominator leaves a gap. */
 export function RatesChart({ months }: { months: Conversion["by_month"] }) {
   const points = months.map((m) => ({ month: m.month, ...m.conversion }));
@@ -314,11 +341,11 @@ export function BenchmarkCard({ data, partner }: { data: Benchmark; partner: "do
       : partner === "trường" ? `Mặt bằng là số gộp của các trường khác có số liệu trong kỳ, ít nhất ${data.min_peers} trường cho mỗi chỉ tiêu.` : `Mặt bằng là số gộp của ${num(data.peers)} doanh nghiệp khác trên C-Co có hồ sơ trong kỳ, vì chưa đủ ${data.min_peers} doanh nghiệp cùng ngành.`}>
       <p className="-mt-2 mb-3 text-xs text-slate-500">Khi số lượng còn ít, một vài hồ sơ cũng làm tỷ lệ thay đổi nhiều. Hãy xem cùng số lượng ở phễu phía trên.</p>
       <div className="mb-4 grid gap-3 sm:grid-cols-2 print:grid-cols-2">{list("Tốt hơn mặt bằng", ahead, "Chưa có chỉ tiêu nào vượt rõ rệt.")}{list("Nên trao đổi để cải thiện", behind, "Không có chỉ tiêu nào thấp hơn rõ rệt.")}</div>
-      <ul className="mb-2 flex gap-4 text-xs text-slate-700"><li className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-[#bd1e46]" />{partner === "trường" ? "Trường này" : "Doanh nghiệp này"}</li><li className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-[#98a2b3]" />Mặt bằng chung</li></ul>
+      <ul className="mb-2 flex gap-4 text-xs text-slate-700"><li className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-[#2a78d6]" />{partner === "trường" ? "Trường này" : "Doanh nghiệp này"}</li><li className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-[#98a2b3]" />Mặt bằng chung</li></ul>
       <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
         {both.map((i) => { const max = Math.max(i.own!, i.peer!, 0.01); return (
           <div key={i.key} className="text-sm" title={`${i.label}: ${text(i.own, i.unit)}, mặt bằng ${text(i.peer, i.unit)}`}><p className="font-medium text-slate-800">{i.label}{i.lower && <span className="text-xs font-normal text-slate-500"> (thấp hơn là tốt hơn)</span>}</p>
-            {([[i.own!, "#bd1e46", "font-bold text-slate-900"], [i.peer!, "#98a2b3", "text-slate-600"]] as const).map(([v, color, style], n) => (
+            {([[i.own!, INK, "font-bold text-slate-900"], [i.peer!, "#98a2b3", "text-slate-600"]] as const).map(([v, color, style], n) => (
               <div key={n} className="mt-0.5 grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-2"><span aria-hidden className="h-3"><span className="block h-full rounded-r" style={{ width: `${(v / max) * 100}%`, minWidth: v ? 2 : 0, background: color }} /></span><span className={`text-right tabular-nums ${style}`}>{text(v, i.unit)}</span></div>))}
           </div>); })}
       </div>

@@ -149,7 +149,7 @@ function AgeColumns({ rows, total }: { rows: Service["job_ages"]; total: number 
     <ChartCard title="Tuổi của tin đang hiển thị" hint="Tính đến lúc này, từ ngày đăng." empty={!total && "Không có tin nào đang hiển thị"} table={<DataTable rows={rows} rowKey={(r) => r.key} columns={[{ label: "Đã đăng", value: (r) => JOB_AGE[r.key] }, { label: "Số tin", value: (r) => num(r.jobs) }, { label: "Tỷ trọng", value: (r) => pct(Math.round((r.jobs / total) * 1000) / 10) }]} />}>
       <ul className="space-y-3 text-sm">{rows.map((r) => (
         <li key={r.key} title={`${JOB_AGE[r.key]}: ${num(r.jobs)} tin`} className="grid grid-cols-[7.5rem_minmax(0,1fr)_2.5rem] items-center gap-3"><span className="font-medium text-slate-800">{JOB_AGE[r.key]}</span>
-          <span aria-hidden className="h-5"><span className="block h-full rounded-r bg-[#bd1e46]" style={{ width: `${(r.jobs / max) * 100}%`, minWidth: r.jobs ? 2 : 0 }} /></span><b className="text-right tabular-nums text-slate-900">{num(r.jobs)}</b></li>))}</ul>
+          <span aria-hidden className="h-5"><span className="block h-full rounded-r bg-[#2a78d6]" style={{ width: `${(r.jobs / max) * 100}%`, minWidth: r.jobs ? 2 : 0 }} /></span><b className="text-right tabular-nums text-slate-900">{num(r.jobs)}</b></li>))}</ul>
     </ChartCard>
   );
 }
@@ -195,7 +195,7 @@ function TargetRow({ t, onRemove }: { t: Target; onRemove?: () => void }) {
       </div>
       <p className="mt-2 text-sm text-slate-700"><b className="text-lg text-slate-900">{inUnit(t.actual, t.unit)}</b> trên mục tiêu {t.better === "lower" ? "tối đa " : ""}{inUnit(t.target, t.unit)}{t.achievement != null && t.better === "higher" && <> · đạt {pct(t.achievement)}</>}</p>
       {t.better === "higher" && <div className="relative mt-2 h-2.5 rounded bg-slate-100" role="img" aria-label={`Đạt ${pct(t.achievement)}, đã qua ${pct(t.elapsed_rate)} thời gian`}>
-        <span className="absolute inset-y-0 left-0 rounded bg-[#bd1e46]" style={{ width: `${Math.min(100, t.achievement ?? 0)}%` }} />
+        <span className="absolute inset-y-0 left-0 rounded bg-[#2a78d6]" style={{ width: `${Math.min(100, t.achievement ?? 0)}%` }} />
         {t.unit === "count" && t.elapsed_rate > 0 && t.elapsed_rate < 100 && <span className="absolute -inset-y-0.5 w-0.5 bg-slate-800" style={{ left: `${t.elapsed_rate}%` }} title={`Đã qua ${pct(t.elapsed_rate)} thời gian`} />}
       </div>}
       {t.unit === "count" && t.elapsed_rate > 0 && t.elapsed_rate < 100 && <p className="mt-1 text-xs text-slate-500">Vạch đen: đã qua {pct(t.elapsed_rate)} thời gian của kỳ.</p>}

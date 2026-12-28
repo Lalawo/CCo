@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ElementType, type ReactNode } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, ChevronDown, ExternalLink, Home, LogOut, Menu, Search, X } from "lucide-react";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -101,6 +101,7 @@ function useWorkspaces(current: PortalId) {
 export default function PortalShell(props: PortalShellProps) {
   const { portal, groups, identity, primaryAction, footerLinks = [], mobileTabs, notifications, user, onSignOut, signOutError, banner, children } = props;
   const [location] = useLocation();
+  const search = useSearch();
   const [menuOpen, setMenuOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [switchOpen, setSwitchOpen] = useState(false);
@@ -121,7 +122,7 @@ export default function PortalShell(props: PortalShellProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  useEffect(() => { setMenuOpen(false); }, [location]);
+  useEffect(() => { setMenuOpen(false); }, [location, search]);
 
   const [, navigate] = useLocation();
   const go = (href: string) => { setJumpOpen(false); navigate(href); };
