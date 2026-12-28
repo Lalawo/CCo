@@ -11,6 +11,7 @@ import {
 import { setFollowing } from "./analytics-tracking";
 import { SOURCE_RE } from "./social";
 import { recordEvents, visitOf } from "./analytics-events";
+import { recordMatchScore } from "./analytics-recording";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { getOrCreateProfile, userOf, type createAuth } from "./identity";
 import { attachSkills, postingListQuery, publicPostingCondition } from "./job-search";
@@ -284,7 +285,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       return row;
     });
     if (!created) throw new HttpError(409, "Bạn đã ứng tuyển vị trí này rồi.");
-    await markInvitationApplied(posting.id, profile.id);
+    await Promise.all([markInvitationApplied(posting.id, profile.id), recordMatchScore(created.id, posting.id, profile.id)]);
 
     if (posting.companyId) {
       const recruiters = await db.select({ userId: companyMembershipsTable.userId }).from(companyMembershipsTable)

@@ -7,6 +7,7 @@ import {
   candidateExperiencesTable, candidateEducationsTable, profileViewsTable, provincesTable, jobIndustriesTable,
   companyDepartmentsTable, companyMembershipDepartmentsTable, APPLICATION_STAGES, APPLICATION_STATUSES, BENEFIT_CODES, COMPANY_ROLES, EMPLOYMENT_TYPES, INTERNSHIP_TRACKS, JOB_KINDS, JOB_LEVELS, WORK_MODES,
 } from "@workspace/db";
+import { recordSearch } from "./analytics-recording";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { imageAddress } from "./image-routes";
 import { requireCompanyRole, userOf, type createAuth } from "./identity";
@@ -555,6 +556,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
       profileId: c.id, fullName: usersTable.fullName, avatarUrl: usersTable.avatarUrl, headline: c.headline, yearsExperience: c.yearsExperience,
       currentLevel: c.currentLevel, provinceName: provincesTable.name, jobSeekingStatus: c.jobSeekingStatus, updatedAt: c.updatedAt,
       appliedToCompany: sql<boolean>`exists (select 1 from job_applications ja join job_postings jp on jp.id = ja.job_posting_id where ja.profile_id = ${c.id} and jp.company_id = ${companyId})`,
+      found: sql<number>`(count(*) over ())::int`,
     }).from(c).innerJoin(usersTable, eq(usersTable.id, c.userId)).leftJoin(provincesTable, eq(provincesTable.id, c.provinceId))
       .where(and(
         ne(c.visibility, "hidden"), ne(c.jobSeekingStatus, "not_looking"), isNull(usersTable.deletedAt),
@@ -564,11 +566,12 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
         query.q ? sql`cc_unaccent(lower(coalesce(${c.headline}, ''))) like '%' || cc_unaccent(lower(${query.q.replace(/[%_\\]/g, "\\$&")})) || '%'` : undefined,
         skillIds ? sql`exists (select 1 from candidate_skills cs where cs.profile_id = ${c.id} and ${inArray(sql`cs.skill_id`, skillIds)})` : undefined,
       )).orderBy(desc(c.updatedAt)).limit(20).offset((query.page - 1) * 20);
+    if (query.page === 1) await recordSearch(companyId, userOf(res).id, { q: query.q, province_id: query.provinceId, level: query.level, skill_ids: skillIds }, rows[0]?.found ?? 0);
     const skills = rows.length ? await db.select({ profileId: candidateSkillsTable.profileId, name: skillsTable.name }).from(candidateSkillsTable)
       .innerJoin(skillsTable, eq(skillsTable.id, candidateSkillsTable.skillId)).where(inArray(candidateSkillsTable.profileId, rows.map((r) => r.profileId))) : [];
     res.json({
       page: query.page,
-      items: rows.map((r) => ({ ...r, skills: skills.filter((s) => s.profileId === r.profileId).map((s) => s.name) })),
+      items: rows.map(({ found: _found, ...r }) => ({ ...r, skills: skills.filter((s) => s.profileId === r.profileId).map((s) => s.name) })),
     });
   });
 

@@ -13,6 +13,7 @@ import {
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
 import { apiSecurityMiddleware } from "./middlewares/apiSecurity";
+import { measureLatency } from "./recruitment/analytics-recording";
 import { withPostingMeta } from "./recruitment/share-card";
 
 const app: Express = express();
@@ -37,6 +38,7 @@ app.use(
   }),
 );
 
+app.use("/api", measureLatency);
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 // Production must name the web origins allowed to call the API with cookies (comma-separated).
 // Without the variable the previous behaviour stays (any origin), which is only acceptable in development.

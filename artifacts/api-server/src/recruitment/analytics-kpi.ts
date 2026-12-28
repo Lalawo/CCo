@@ -109,3 +109,35 @@ export function targetState(t: { unit: string; better: "higher" | "lower"; actua
   if (t.unit === "count") return met ? "reached" : t.actual >= t.target * t.elapsed ? "on_track" : "behind";
   return met ? "on_track" : "behind";
 }
+
+// ── Độ trễ API ──────────────────────────────────────────────────────────────
+/** Upper edges in milliseconds. The last one takes everything slower. */
+export const LATENCY_BUCKETS = [25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000, 10_000, 30_000] as const;
+export const latencyBucket = (ms: number): number => LATENCY_BUCKETS.find((edge) => ms <= edge) ?? LATENCY_BUCKETS[LATENCY_BUCKETS.length - 1]!;
+/** The edge below which this share of the answers falls. Never better than it was: the real figure lies at or under it. */
+export function percentileEdge(rows: { upper_ms: number; requests: number }[], share: number): number | null {
+  const total = rows.reduce((n, r) => n + r.requests, 0);
+  if (!total) return null;
+  let seen = 0;
+  for (const r of [...rows].sort((a, b) => a.upper_ms - b.upper_ms)) { seen += r.requests; if (seen >= total * share) return r.upper_ms; }
+  return null;
+}
+
+// ── Chỉ số tổng hợp ─────────────────────────────────────────────────────────
+export const COMPETITION_RULES = { min_openings: 5, min_candidates: 20 } as const;
+/** 0–100, higher is harder to hire; 50 when there is one reachable candidate for every opening. */
+export const competitionIndex = (openings: number, candidates: number): number | null =>
+  (openings >= COMPETITION_RULES.min_openings && candidates >= COMPETITION_RULES.min_candidates ? round((100 * openings) / (openings + candidates), 1) : null);
+
+export const INDEX_MIN_SUBJECTS = 20;
+export type IndexPart = { key: string; weight: number; value: number | null; /** How many postings, people or answers the value stands on. */ subjects: number };
+/** Weighted mean of parts on 0–100. A part with too few subjects is missing; with one missing the others share its weight, with two there is no score. */
+export function weightedIndex(parts: IndexPart[]) {
+  const checked = parts.map((p) => ({ ...p, value: p.value == null || p.subjects < INDEX_MIN_SUBJECTS ? null : round(Math.max(0, Math.min(100, p.value)), 1) }));
+  const present = checked.filter((p) => p.value != null), missing = checked.length - present.length;
+  const weights = present.reduce((n, p) => n + p.weight, 0);
+  return {
+    score: missing > 1 || !weights ? null : round(present.reduce((n, p) => n + p.value! * p.weight, 0) / weights, 1), reweighted: missing === 1,
+    parts: checked.map((p) => ({ ...p, used_weight: missing > 1 || p.value == null ? 0 : round((p.weight / weights) * 100, 1) })),
+  };
+}

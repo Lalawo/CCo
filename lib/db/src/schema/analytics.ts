@@ -2,10 +2,11 @@
  * Thống kê tuyển dụng: sự kiện hành vi, mốc tuyển dụng, tổng theo ngày, phòng ban và chi phí.
  * The physical DDL, triggers and the `recruitment_event_log` view live in `lib/db/drizzle/0032_recruitment_analytics.sql`,
  * the view `recruitment_job_dimensions` in `0034_analytics_dimensions.sql`,
- * activity days, page views, follower history, targets and uptime in `0035_growth_analytics.sql`.
+ * activity days, page views, follower history, targets and uptime in `0035_growth_analytics.sql`,
+ * visits, sign-up sources, marketing costs, talent searches, match scores, API latency and saved reports in `0036_market_analytics.sql`.
  */
 import { sql } from "drizzle-orm";
-import { bigint, bigserial, boolean, check, date, index, integer, numeric, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, check, date, index, integer, jsonb, numeric, pgTable, primaryKey, serial, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { companiesTable } from "./companies";
 import { companyMembershipsTable, jobApplicationsTable, jobPostingsTable, usersTable } from "./recruitment";
 import { schoolsTable } from "./schools";
@@ -54,6 +55,8 @@ export const analyticsMetaTable = pgTable("analytics_meta", {
   trackingSince: timestamp("tracking_since", { withTimezone: true }).notNull().defaultNow(),
   /** Start of activity days, page views and uptime (0035). */
   growthSince: timestamp("growth_since", { withTimezone: true }).notNull().defaultNow(),
+  /** Start of visits, sign-up sources, talent searches, match scores and API latency (0036). */
+  marketSince: timestamp("market_since", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const applicationStageHistoryTable = pgTable("application_stage_history", {
@@ -173,3 +176,83 @@ export const uptimeChecksTable = pgTable("uptime_checks", {
   ok: boolean("ok").notNull(),
   latencyMs: integer("latency_ms"),
 });
+
+/** One browser on one day from one source and campaign. */
+export const siteVisitsTable = pgTable("site_visits", {
+  day: date("day", { mode: "string" }).notNull(),
+  visitorId: uuid("visitor_id").notNull(),
+  source: text("source").notNull(),
+  medium: text("medium").notNull().default(""),
+  campaign: text("campaign").notNull().default(""),
+  device: text("device").notNull().default("unknown"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.day, t.visitorId, t.source, t.campaign] }), index("site_visits_visitor").on(t.visitorId, t.createdAt)]);
+
+export const siteDailyTable = pgTable("site_daily", {
+  day: date("day", { mode: "string" }).notNull(),
+  source: text("source").notNull(),
+  campaign: text("campaign").notNull().default(""),
+  visits: integer("visits").notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.day, t.source, t.campaign] })]);
+
+export const userAcquisitionTable = pgTable("user_acquisition", {
+  userId: bigint("user_id", { mode: "number" }).primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
+  source: text("source").notNull(),
+  medium: text("medium").notNull().default(""),
+  campaign: text("campaign").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const MARKETING_COST_CATEGORIES = ["marketing", "sales"] as const;
+/** What the platform itself spends, as opposed to `recruitment_costs` of a company. */
+export const marketingCostsTable = pgTable("marketing_costs", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  category: text("category").$type<(typeof MARKETING_COST_CATEGORIES)[number]>().notNull().default("marketing"),
+  source: text("source").notNull().default("other"),
+  campaign: text("campaign").notNull().default(""),
+  spentOn: date("spent_on", { mode: "string" }).notNull(),
+  amount: bigint("amount_vnd", { mode: "number" }).notNull(),
+  note: text("note"),
+  createdBy: bigint("created_by", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("marketing_costs_day").on(t.spentOn), check("marketing_costs_category_check", sql`${t.category} in ('marketing', 'sales')`), check("marketing_costs_amount_check", sql`${t.amount} > 0`)]);
+
+export const candidateSearchEventsTable = pgTable("candidate_search_events", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  companyId: integer("company_id").notNull().references(() => companiesTable.id, { onDelete: "cascade" }),
+  userId: bigint("user_id", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),
+  filters: jsonb("filters").$type<Record<string, unknown>>().notNull().default({}),
+  resultCount: integer("result_count").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("candidate_search_events_company").on(t.companyId, t.createdAt), index("candidate_search_events_time").on(t.createdAt)]);
+
+/** Fixed at the moment of applying. */
+export const applicationMatchScoresTable = pgTable("application_match_scores", {
+  applicationId: bigint("application_id", { mode: "number" }).primaryKey().references(() => jobApplicationsTable.id, { onDelete: "cascade" }),
+  score: smallint("score").notNull(),
+  version: smallint("version").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [check("application_match_scores_range_check", sql`${t.score} between 0 and 100`)]);
+
+/** Histogram of answer times per hour. */
+export const apiLatencyTable = pgTable("api_latency", {
+  hour: timestamp("hour", { withTimezone: true }).notNull(),
+  upperMs: integer("upper_ms").notNull(),
+  requests: integer("requests").notNull().default(0),
+  errors: integer("errors").notNull().default(0),
+}, (t) => [primaryKey({ columns: [t.hour, t.upperMs] })]);
+
+/** The address of a report: its tab and filters. */
+export const savedReportsTable = pgTable("saved_reports", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  ownerId: bigint("owner_id", { mode: "number" }).notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  companyId: integer("company_id").references(() => companiesTable.id, { onDelete: "cascade" }),
+  schoolId: integer("school_id").references(() => schoolsTable.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  query: text("query").notNull(),
+  shared: boolean("shared").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("saved_reports_owner").on(t.ownerId), index("saved_reports_company").on(t.companyId).where(sql`${t.companyId} is not null`), index("saved_reports_school").on(t.schoolId).where(sql`${t.schoolId} is not null`),
+  check("saved_reports_owner_check", sql`${t.companyId} is null or ${t.schoolId} is null`),
+]);

@@ -4,14 +4,14 @@
  */
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@workspace/db";
-import { bucketsOf, daysIn, lastMonths, percent, periodOf, previousPeriod, ratio, vietnamToday, type Period } from "./analytics-kpi";
+import { LATENCY_BUCKETS, bucketsOf, daysIn, lastMonths, percent, percentileEdge, periodOf, previousPeriod, ratio, vietnamToday, type Period } from "./analytics-kpi";
 import { MIN_PEERS, TZ, activeIn, all, between, companyIs, jobStatus, live, postings, registered, shownIn, type Row, type Scope } from "./analytics-queries";
 import { PAGE_VIEW_RETENTION_DAYS, UPTIME_SLOT_SECONDS } from "./analytics-tracking";
 import { CANDIDATE_REPLY_DAYS, MIN_REVIEWS, RESPONSE_DAYS, RESULT_DAYS, SMALL_SAMPLE } from "./kpi-definitions";
 
 /** A rate with what it was computed from, so a reader can judge it. */
 export type Rate = { value: number | null; part: number; whole: number; small_sample: boolean };
-const rate = (part: number, whole: number): Rate => ({ value: percent(part, whole), part, whole, small_sample: whole > 0 && whole < SMALL_SAMPLE });
+export const rate = (part: number, whole: number): Rate => ({ value: percent(part, whole), part, whole, small_sample: whole > 0 && whole < SMALL_SAMPLE });
 const days = (n: number) => sql.raw(`interval '${n} days'`);
 const dayOf = (column: SQL) => sql`(${column} at time zone ${TZ})::date`;
 const monthOf = (column: SQL) => sql`to_char(${column} at time zone ${TZ}, 'YYYY-MM')`;
@@ -231,5 +231,26 @@ export async function uptime(p: Period) {
   return {
     recorded: await recorded(p), slot_minutes: UPTIME_SLOT_SECONDS / 60, uptime: percent(good, slots), checks: slots, failed: slots - good, down_minutes: ((slots - good) * UPTIME_SLOT_SECONDS) / 60, average_latency_ms: ratio(latency || null, good, 0),
     by_day: rows.map((r) => ({ day: r.day, uptime: percent(r.good, r.slots), down_minutes: ((r.slots - r.good) * UPTIME_SLOT_SECONDS) / 60 })),
+  };
+}
+
+// ── Tốc độ và lỗi của API, thu thập tin ─────────────────────────────────────
+type Slice = { day: string; upper_ms: number; requests: number; errors: number };
+const answers = (rows: Slice[]) => {
+  const requests = rows.reduce((n, r) => n + r.requests, 0), errors = rows.reduce((n, r) => n + r.errors, 0);
+  return { requests, errors, error_rate: percent(errors, requests), p95_ms: percentileEdge(rows, 0.95), p50_ms: percentileEdge(rows, 0.5) };
+};
+export async function apiHealth(p: Period) {
+  const [{ rows }, runs] = await Promise.all([
+    db.execute<Slice>(sql`select ${dayOf(sql`hour`)}::text as day, upper_ms, sum(requests)::int as requests, sum(errors)::int as errors from api_latency where ${between(sql`hour`, p)} group by 1, 2`),
+    db.execute<Record<"completed" | "failed" | "stopped" | "imported", number>>(sql`select count(*) filter (where status = 'completed')::int as completed, count(*) filter (where status = 'failed')::int as failed, count(*) filter (where status = 'stopped')::int as stopped, coalesce(sum(imported), 0)::int as imported
+      from job_crawler_runs where ${between(sql`started_at`, p)}`),
+  ]);
+  const byDay = new Map<string, Slice[]>(), r = runs.rows[0]!;
+  for (const row of rows) byDay.set(row.day, [...(byDay.get(row.day) ?? []), row]);
+  return {
+    api: { ...answers(rows), slowest_edge_ms: LATENCY_BUCKETS[LATENCY_BUCKETS.length - 1], by_day: [...byDay].sort(([a], [b]) => a.localeCompare(b)).map(([day, list]) => ({ day, ...answers(list) })) },
+    // A run somebody stopped by hand is neither a success nor a failure.
+    crawler: { success: rate(r.completed, r.completed + r.failed), stopped: r.stopped, imported: r.imported },
   };
 }
