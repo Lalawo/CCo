@@ -183,10 +183,8 @@ export function usePortalHref(): (href: string) => string {
 
 /** Screens that still show sample content. Listed here so every one of them carries the same visible label. */
 export const DEMO_PATHS = [
-  "/super-admin/recruitment-settings", "/super-admin/email-templates",
-  "/super-admin/media", "/super-admin/payments", "/super-admin/permissions", "/super-admin/logs", "/super-admin/system",
   "/super-admin/campus-engagement", "/super-admin/social-marketing",
-  "/employer/billing", "/employer/campus-tours", "/employer/social-connections",
+  "/employer/campus-tours", "/employer/social-connections",
   "/student/company-tour", "/student/career-fair", "/student/learning", "/student/ai-coach",
 ];
 

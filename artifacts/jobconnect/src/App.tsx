@@ -8,7 +8,6 @@ import { publishableKeyFromHost } from "@clerk/react/internal";
 import { viVN } from "@clerk/localizations";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/contexts/AuthContext";
 
 const careerConnectLocalization = {
   ...viVN,
@@ -88,18 +87,17 @@ const LearningHub = lazyPage(() => import("./pages/LearningHub"));
 const AiEngine = lazyPage(() => import("./pages/AiEngine"));
 const GraduationInternship = lazyPage(() => import("./pages/GraduationInternship"));
 const SchoolDetail = lazyPage(() => import("./pages/SchoolDetail"));
-const Login = lazyPage(() => import("./pages/Login"));
 const AuthCompletePage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.AuthCompletePage })));
 const SignInPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.SignInPage })));
 const SignUpPage = lazyPage(() => import("./pages/Auth").then((m) => ({ default: m.SignUpPage })));
 const SuperAdminDashboard = lazyPage(() => import("./pages/super-admin/Dashboard"));
-const SuperAdminUsers = lazyPage(() => import("./pages/super-admin/Users"));
+const SuperAdminUsers = lazyPage(() => import("./recruitment/admin/Accounts"));
 const SuperAdminSchools = lazyPage(() => import("./pages/super-admin/Schools"));
 const SuperAdminCompanies = lazyPage(() => import("./pages/super-admin/Companies"));
-const SuperAdminPayments = lazyPage(() => import("./pages/super-admin/Payments"));
-const SuperAdminPermissions = lazyPage(() => import("./pages/super-admin/Permissions"));
-const SuperAdminLogs = lazyPage(() => import("./pages/super-admin/Logs"));
-const SuperAdminSystem = lazyPage(() => import("./pages/super-admin/System"));
+const SuperAdminPayments = lazyPage(() => import("./recruitment/admin/Payments"));
+const SuperAdminPermissions = lazyPage(() => import("./recruitment/admin/Accounts").then((m) => ({ default: m.AdminPermissions })));
+const SuperAdminLogs = lazyPage(() => import("./recruitment/admin/System").then((m) => ({ default: m.AdminLogs })));
+const SuperAdminSystem = lazyPage(() => import("./recruitment/admin/System").then((m) => ({ default: m.AdminSystem })));
 const AdminAnalytics = lazyPage(() => import("./recruitment/analytics/AdminAnalytics"));
 const AdminCompanyAnalytics = lazyPage(() => import("./recruitment/analytics/AdminAnalytics").then((m) => ({ default: m.AdminCompanyAnalytics })));
 const AdminSchoolAnalytics = lazyPage(() => import("./recruitment/analytics/AdminAnalytics").then((m) => ({ default: m.AdminSchoolAnalytics })));
@@ -108,13 +106,11 @@ const SchoolAnalytics = lazyPage(() => import("./recruitment/analytics/SchoolAna
 const SchoolPostingAnalytics = lazyPage(() => import("./recruitment/analytics/SchoolAnalytics").then((m) => ({ default: m.SchoolPostingAnalytics })));
 const SuperAdminCampusEngagement = lazyPage(() => import("./pages/super-admin/CampusEngagement"));
 const SuperAdminInternshipExchange = lazyPage(() => import("./pages/super-admin/InternshipExchange"));
-const SuperAdminRecruitmentSettings = lazyPage(() => import("./pages/super-admin/RecruitmentSettings"));
 const SuperAdminRecruitmentCategories = lazyPage(() => import("./pages/super-admin/RecruitmentCategories"));
 const SuperAdminContentSettings = lazyPage(() => import("./pages/super-admin/ContentSettings"));
 const WebsitePages = lazyPage(() => import("./pages/super-admin/WebsiteManagement/WebsitePages"));
 const WebsitePage = lazyPage(() => import("./pages/WebsitePage"));
-const SuperAdminEmailTemplates = lazyPage(() => import("./pages/super-admin/EmailTemplates"));
-const SuperAdminMedia = lazyPage(() => import("./pages/super-admin/Media"));
+const SuperAdminMedia = lazyPage(() => import("./recruitment/admin/System").then((m) => ({ default: m.AdminMedia })));
 const SuperAdminJobCrawler = lazyPage(() => import("./pages/super-admin/JobCrawler"));
 const SuperAdminProvinces = lazyPage(() => import("./pages/super-admin/Provinces"));
 const EmployerJobForm = lazyPage(() => import("./recruitment/employer/JobForm"));
@@ -162,7 +158,7 @@ const SchoolAdminStudents = lazyPage(() => import("./pages/school-admin/Students
 const SchoolAdminInternships = lazyPage(() => import("./pages/school-admin/Internships"));
 const SchoolAdminCompanies = lazyPage(() => import("./pages/school-admin/Companies"));
 const SchoolNotifications = lazyPage(() => import("./pages/school-admin/Notifications"));
-const SchoolAdminReports = lazyPage(() => import("./pages/school-admin/Reports"));
+const SchoolAdminReports = () => <Redirect to="/school-admin/analytics" />;
 const SchoolAdminAdmissions = lazyPage(() => import("./pages/school-admin/Admissions"));
 const SchoolAdminAdmissionScores = lazyPage(() => import("./pages/school-admin/AdmissionScores"));
 const SchoolAdmissionInquiries = lazyPage(() => import("./pages/school-admin/AdmissionInquiries"));
@@ -348,7 +344,6 @@ function Router() {
     <Switch>
       {/* Auth */}
       <Route path="/login"><Redirect to="/sign-in" /></Route>
-      <Route path="/demo-login" component={Login} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route path="/auth/complete" component={AuthCompletePage} />
@@ -520,7 +515,7 @@ function Router() {
       <Route path="/super-admin/campus-engagement" component={GatedSuperAdminCampusEngagement} />
       <Route path="/super-admin/internship-exchange" component={SuperAdminInternshipExchange} />
       <Route path="/super-admin/provinces" component={SuperAdminProvinces} />
-      <Route path="/super-admin/recruitment-settings" component={SuperAdminRecruitmentSettings} />
+      <Route path="/super-admin/recruitment-settings"><Redirect to="/super-admin/recruitment-categories" /></Route>
       <Route path="/super-admin/recruitment-categories" component={SuperAdminRecruitmentCategories} />
       <Route path="/super-admin/content-settings" component={SuperAdminContentSettings} />
       <Route path="/super-admin/website-content" component={WebsitePages} />
@@ -532,7 +527,7 @@ function Router() {
       <Route path="/chinh-sach-bao-mat">{() => <InfoArticlePage slug="chinh-sach-bao-mat" />}</Route>
       <Route path="/quy-che-hoat-dong">{() => <InfoArticlePage slug="quy-che-hoat-dong" />}</Route>
       <Route path="/trang/:slug">{params => <WebsitePage slug={params.slug} />}</Route>
-      <Route path="/super-admin/email-templates" component={SuperAdminEmailTemplates} />
+      <Route path="/super-admin/email-templates"><Redirect to="/super-admin/system" /></Route>
       <Route path="/super-admin/media" component={SuperAdminMedia} />
       <Route path="/super-admin/job-crawler" component={SuperAdminJobCrawler} />
       <Route path="/super-admin/content" component={AdminPostings} />
@@ -592,7 +587,6 @@ function App() {
     >
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <AuthProvider>
             <WouterRouter base={basePath}>
               <RouteMetadata />
               <PageBoundary>
@@ -601,7 +595,6 @@ function App() {
                 </Suspense>
               </PageBoundary>
             </WouterRouter>
-          </AuthProvider>
           <Toaster />
         </TooltipProvider>
       </QueryClientProvider>

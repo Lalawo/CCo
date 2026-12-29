@@ -1,12 +1,11 @@
 import { ReactNode } from "react";
-import { useLocation } from "wouter";
-import { useAuth } from "@/contexts/AuthContext";
+import { useClerk } from "@clerk/react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { DemoNotice } from "@/recruitment/shared";
-import { useAdminOverview } from "@/recruitment/api";
+import { useAdminOverview, useSession } from "@/recruitment/api";
 import {
   BadgeCheck, LayoutDashboard, Users, School, Building2, FileText, CreditCard, Shield, ClipboardList, Settings, BarChart3,
-  Camera, Zap, Image, Mail, ListTree, Sliders, PanelLeft, Database, DownloadCloud, Share2, Compass, GraduationCap, Map,
+  Camera, Zap, Image, ListTree, PanelLeft, Database, DownloadCloud, Share2, Compass, GraduationCap, Map,
   ShieldCheck, Globe, Megaphone, Briefcase, CalendarDays, Activity,
 } from "lucide-react";
 import PortalShell, { type PortalNavGroup, type PortalShellProps } from "./PortalShell";
@@ -40,7 +39,6 @@ export function adminNav(opts: { queue: number; scores?: number; events?: number
     { label: "Dữ liệu tuyển dụng", items: [
       { href: "/super-admin/recruitment-categories", label: "Ngành nghề & kỹ năng", icon: ListTree },
       { href: "/super-admin/provinces", label: "Tỉnh thành", icon: Database },
-      { href: "/super-admin/recruitment-settings", label: "Cấu hình tuyển dụng", icon: Sliders },
       { href: "/super-admin/job-crawler", label: "Thu thập tin", icon: DownloadCloud, keywords: "crawler" },
     ]},
     { label: "Tuyển sinh & hướng nghiệp", items: [
@@ -54,14 +52,13 @@ export function adminNav(opts: { queue: number; scores?: number; events?: number
       { href: "/super-admin/facebook", label: "Đăng tin Facebook", icon: Megaphone, keywords: "fanpage group nhóm chia sẻ tỉnh" },
       { href: "/super-admin/website-content", label: "Trang & nội dung", icon: FileText },
       { href: "/super-admin/content-settings", label: "Cài đặt website", icon: PanelLeft, keywords: "menu hero tính năng" },
-      { href: "/super-admin/email-templates", label: "Mẫu email", icon: Mail },
       { href: "/super-admin/media", label: "Thư viện ảnh", icon: Image },
       { href: "/super-admin/social-marketing", label: "Social Marketing", icon: Share2, hidden: !opts.social },
     ]},
     { label: "Hệ thống", items: [
       { href: "/super-admin/permissions", label: "Phân quyền", icon: Shield },
       { href: "/super-admin/logs", label: "Nhật ký thao tác", icon: ClipboardList, keywords: "audit log" },
-      { href: "/super-admin/payments", label: "Thanh toán", icon: CreditCard },
+      { href: "/super-admin/payments", label: "Đơn hàng", icon: CreditCard, keywords: "thanh toán doanh thu gói" },
       { href: "/super-admin/system", label: "Hệ thống", icon: Settings },
     ]},
   ];
@@ -70,12 +67,12 @@ export function adminNav(opts: { queue: number; scores?: number; events?: number
 /** `menu` replaces the platform menu for an area with many screens of its own, such as the reports. */
 export default function SuperAdminLayout({ children, designPreview = false, menu }: { children: ReactNode; designPreview?: boolean; menu?: Pick<PortalShellProps, "groups" | "isActive"> }) {
   const { data: siteFeatures } = useSiteFeatures();
-  const { user, logout } = useAuth();
-  const [, navigate] = useLocation();
+  const { signOut } = useClerk();
+  const { me } = useSession();
   const overview = useAdminOverview(!designPreview);
   const t = overview.data?.totals;
-  const queue = t ? t.pending_postings + t.pending_reviews + t.pending_salaries + t.pending_school_access : 0;
-  const name = designPreview ? "Thiết kế giao diện" : user?.fullName ?? "Quản trị viên";
+  const queue = t ? t.pending_postings + t.pending_reports + t.pending_reviews + t.pending_salaries + t.pending_school_access : 0;
+  const name = designPreview ? "Thiết kế giao diện" : me?.user.fullName ?? "Quản trị viên";
 
   return (
     <PortalShell
@@ -84,13 +81,13 @@ export default function SuperAdminLayout({ children, designPreview = false, menu
       groups={menu?.groups ?? adminNav({ queue, events: t?.pending_events, scores: t?.pending_scores, companyTour: siteFeatures?.companyTourVisible === true, social: siteFeatures?.socialMarketingVisible === true })}
       identity={{
         title: name,
-        subtitle: designPreview ? "Xem và thử tự do" : user?.role?.replace(/_/g, " ") ?? "Quản trị nền tảng",
+        subtitle: designPreview ? "Xem và thử tự do" : "Quản trị nền tảng",
         initials: designPreview ? "TK" : name.trim().split(/\s+/).slice(-1)[0]?.[0]?.toUpperCase() ?? "A",
       }}
       primaryAction={menu ? undefined : { label: "Xử lý hàng chờ kiểm duyệt", href: "/super-admin/recruitment-moderation", icon: ShieldCheck }}
       footerLinks={[{ href: "/", label: "Xem website", icon: Globe, external: true }]}
       user={designPreview ? undefined : { name, detail: "Quản trị nền tảng" }}
-      onSignOut={designPreview ? undefined : () => { logout(); navigate("/login"); }}
+      onSignOut={designPreview ? undefined : () => void signOut({ redirectUrl: "/" })}
     >
       <DemoNotice />{children}
     </PortalShell>

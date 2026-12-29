@@ -3,6 +3,7 @@ import { Bell, CheckCheck } from "lucide-react";
 import CandidateLayout from "@/components/layout/CandidateLayout";
 import { Button } from "@/components/ui/button";
 import { useCandidateActions, useNotificationPreferences, useNotifications, type NotificationPreferences } from "../api";
+import { ImportantEmailSetting } from "../workflows";
 import { Empty, ErrorNote, PageTitle, Spinner, formatDateTime, usePortalHref } from "../shared";
 
 export function NotificationList() {
@@ -65,5 +66,5 @@ export function MatchNotificationSettings() {
 }
 
 export default function CandidateNotifications() {
-  return <CandidateLayout><NotificationList /><MatchNotificationSettings /></CandidateLayout>;
+  return <CandidateLayout><NotificationList /><ImportantEmailSetting audience="candidate" /><MatchNotificationSettings /></CandidateLayout>;
 }

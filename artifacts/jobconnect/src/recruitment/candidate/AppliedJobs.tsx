@@ -7,13 +7,14 @@ import { useToast } from "@/hooks/use-toast";
 import MyApplicationStats from "../analytics/MyApplicationStats";
 import SatisfactionPrompt from "../SatisfactionPrompt";
 import { useCandidateActions, useMyApplication, useMyApplications, type Stage } from "../api";
+import { Conversation, CvFileLink, myCvUrl } from "../workflows";
 import { Empty, ErrorNote, Logo, PageTitle, STAGE_LABEL, Spinner, StageBadge, formatDate, formatDateTime, postingHref, usePortalHref } from "../shared";
 
 const TABS: [string, string, Stage[]][] = [
   ["all", "Tất cả", []], ["active", "Đang xử lý", ["new", "screening"]], ["interview", "Phỏng vấn", ["interview"]],
   ["offer", "Đề nghị & trúng tuyển", ["offer", "hired"]], ["closed", "Đã kết thúc", ["rejected", "withdrawn"]],
 ];
-const EVENT_LABEL: Record<string, string> = { applied: "Bạn đã nộp hồ sơ", stage_changed: "Cập nhật trạng thái", viewed: "Nhà tuyển dụng đã xem hồ sơ", withdrawn: "Bạn đã rút đơn", interview_scheduled: "Nhà tuyển dụng đặt lịch phỏng vấn", status_changed: "Bạn đã trả lời đề nghị" };
+const EVENT_LABEL: Record<string, string> = { applied: "Bạn đã nộp hồ sơ", stage_changed: "Cập nhật trạng thái", viewed: "Nhà tuyển dụng đã xem hồ sơ", withdrawn: "Bạn đã rút đơn", interview_scheduled: "Nhà tuyển dụng đặt lịch phỏng vấn", interview_changed: "Lịch phỏng vấn thay đổi", interview_answered: "Bạn trả lời lịch phỏng vấn", status_changed: "Bạn đã trả lời đề nghị" };
 
 export default function CandidateAppliedJobs({ initialTab = "all" }: { initialTab?: string }) {
   return <CandidateLayout><Content initialTab={initialTab} /></CandidateLayout>;
@@ -70,7 +71,7 @@ function Content({ initialTab }: { initialTab: string }) {
               </div>
               <StageBadge stage={a.stage} />
               <div className="flex gap-2">
-                {a.status === "offer_sent" ? <Button size="sm" onClick={() => setOpenId(a.publicId)}>Trả lời đề nghị</Button> : <Button variant="outline" size="sm" onClick={() => setOpenId(a.publicId)}>Chi tiết</Button>}
+                {a.status === "offer_sent" ? <Button size="sm" onClick={() => setOpenId(a.publicId)}>Trả lời đề nghị</Button> : <Button variant="outline" size="sm" onClick={() => setOpenId(a.publicId)}>Chi tiết{a.unreadMessages > 0 && <span className="ml-1.5 rounded-full bg-[#bd1e46] px-1.5 text-[11px] font-bold text-white" aria-label={`${a.unreadMessages} tin nhắn chưa đọc`}>{a.unreadMessages}</span>}</Button>}
                 {!["hired", "rejected", "withdrawn"].includes(a.stage) && <Button variant="ghost" size="sm" className="text-red-600" onClick={() => withdraw(a.publicId)}>Rút đơn</Button>}
               </div>
             </li>
@@ -102,11 +103,14 @@ function Content({ initialTab }: { initialTab: string }) {
                     <div key={i.id} className="rounded-xl border border-violet-200 bg-violet-50 p-3">
                       <p className="font-semibold text-violet-800">{formatDateTime(i.scheduledStart)}</p>
                       <p className="text-xs text-slate-600">{i.mode === "video" ? "Trực tuyến" : i.mode === "phone" ? "Điện thoại" : "Trực tiếp"}{i.locationOrLink ? ` · ${i.locationOrLink}` : ""}</p>
-                      <Link href={ph("/candidate/interviews")} className="mt-1 inline-block text-xs font-semibold text-violet-700 underline">Xác nhận tại Lịch phỏng vấn</Link>
+                      {i.status === "cancelled" ? <p className="mt-1 text-xs text-slate-600">Đã hủy{i.cancelReason ? `: ${i.cancelReason}` : ""}</p>
+                        : i.status === "scheduled" && new Date(i.scheduledEnd) > new Date() && <Link href={ph("/candidate/interviews")} className="mt-1 inline-block text-xs font-semibold text-violet-700 underline">{i.candidateResponse === "confirmed" ? "Bạn đã xác nhận · đổi câu trả lời" : i.candidateResponse === "reschedule" ? "Bạn đã xin đổi giờ" : "Trả lời tại Lịch phỏng vấn"}</Link>}
                     </div>
                   ))}
                 </section>
               )}
+              <Conversation key={`chat:${detail.data.publicId}`} publicId={detail.data.publicId} side="candidate" closed={detail.data.stage === "withdrawn"} />
+              {detail.data.cvFileId && <p><CvFileLink href={myCvUrl(detail.data.cvFileId)}>{`CV đã gửi: ${detail.data.resumeTitle ?? "tệp đính kèm"}`}</CvFileLink></p>}
               <section>
                 <h3 className="mb-2 font-bold text-slate-900">Tiến trình</h3>
                 <ol className="space-y-3 border-l-2 border-slate-200 pl-4">

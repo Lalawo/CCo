@@ -25,10 +25,11 @@ function Content() {
   const t = overview.data.totals;
   const queues: { label: string; n: number; href: string; icon: typeof ShieldCheck; hint: string }[] = [
     { label: "Tin chờ duyệt", n: t.pending_postings, href: "/super-admin/recruitment-moderation", icon: Briefcase, hint: "Tin của doanh nghiệp, trường chưa xác minh" },
+    { label: "Tin bị báo cáo", n: t.pending_reports, href: "/super-admin/recruitment-moderation?tab=reports", icon: AlertTriangle, hint: "Người tìm việc báo tin đáng ngờ" },
     { label: "Sự kiện chờ duyệt", n: t.pending_events, href: "/super-admin/events?status=pending_review", icon: CalendarDays, hint: "Sự kiện của đơn vị chưa xác minh" },
     { label: "Doanh nghiệp chờ xác minh", n: t.pending_companies, href: "/super-admin/companies", icon: Building2, hint: "Đối chiếu mã số thuế, giấy phép" },
-    { label: "Đánh giá công ty", n: t.pending_reviews, href: "/super-admin/recruitment-moderation", icon: Star, hint: "Kiểm tra lời lẽ, thông tin cá nhân" },
-    { label: "Báo cáo lương", n: t.pending_salaries, href: "/super-admin/recruitment-moderation", icon: Wallet, hint: "Loại số liệu bất thường" },
+    { label: "Đánh giá công ty", n: t.pending_reviews, href: "/super-admin/recruitment-moderation?tab=reviews", icon: Star, hint: "Kiểm tra lời lẽ, thông tin cá nhân" },
+    { label: "Báo cáo lương", n: t.pending_salaries, href: "/super-admin/recruitment-moderation?tab=salaries", icon: Wallet, hint: "Loại số liệu bất thường" },
   ];
   const kpis: [string, number, string, typeof Users][] = [
     ["Tin đang hiển thị", t.live_postings, `+${nf.format(t.new_postings_7d)} trong 7 ngày`, Briefcase],

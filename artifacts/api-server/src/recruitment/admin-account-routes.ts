@@ -6,6 +6,7 @@ import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod/v4";
 import { ACCOUNT_TYPES, auditLogsTable, companiesTable, companyMembershipsTable, db, schoolMembershipsTable, schoolsTable, uploadedImagesTable, usersTable } from "@workspace/db";
+import { keptFields } from "../middlewares/adminAudit";
 import { mailConfigured } from "../services/mailer";
 import { HttpError, parse, plainText } from "./http";
 import { userOf, type createAuth } from "./identity";
@@ -143,15 +144,17 @@ export function adminAuditRoutes(): Router {
       db.select({ n: sql<number>`count(*)::int` }).from(log).leftJoin(u, eq(u.authProviderId, log.actorUserId)).where(where),
       db.selectDistinct({ type: log.entityType }).from(log).orderBy(log.entityType).limit(200),
     ]);
-    res.json({ items, total: total!.n, page: query.page, pageSize: 50, types: types.map((t) => t.type) });
+    // School records keep whole rows here, with personal data in them. This screen needs only the decision itself.
+    res.json({ items: items.map((x) => ({ ...x, details: keptFields(x.details) })), total: total!.n, page: query.page, pageSize: 50, types: types.map((t) => t.type) });
   });
 
   router.get("/export", async (req, res) => {
     const items = await rows(conditions(parse(filters, req.query))).limit(10_000);
     // A leading =, +, - or @ would run as a formula in Excel.
     const cell = (v: unknown) => { const s = v == null ? "" : String(v); return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
+    const details = (v: unknown) => { const kept = keptFields(v); return kept ? JSON.stringify(kept) : ""; };
     const lines = [["Thời gian", "Người thực hiện", "Email", "Thao tác", "Đối tượng", "Mã", "Trường", "Chi tiết"], ...items.map((x) => [
-      x.createdAt.toLocaleString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }), x.actorName, x.actorEmail, x.action, x.entityType, x.entityId, x.schoolName, x.details ? JSON.stringify(x.details) : "",
+      x.createdAt.toLocaleString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }), x.actorName, x.actorEmail, x.action, x.entityType, x.entityId, x.schoolName, details(x.details),
     ])];
     res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="nhat-ky-thao-tac.csv"`, "Cache-Control": "private, no-store" }).send(`\ufeff${lines.map((l) => l.map(cell).join(",")).join("\r\n")}`);
   });

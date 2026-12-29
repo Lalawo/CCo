@@ -73,7 +73,7 @@ function CompanyChoice({ value, onChange }: { value: { id: number; name: string 
 }
 const plusDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const blankOrder = () => ({ id: 0, company: null as { id: number; name: string } | null, product: "subscription" as Product, plan_name: "", amount: "", status: "paid" as OrderStatus, ordered_on: today(), paid_on: today(), starts_on: today(), ends_on: plusDays(today(), 29), refunded: "", refunded_on: today(), note: "" });
-function Orders({ root, filters }: { root: Source; filters: Filters }) {
+export function Orders({ root, filters }: { root: Source; filters: Filters }) {
   const query = useReport<{ items: Order[] }>(root, "orders", span(filters)), { run, busy } = useSave(root), { toast } = useToast(), [form, setForm] = useState(blankOrder);
   const put = (change: Partial<typeof form>) => setForm((f) => ({ ...f, ...change }));
   function save(e: FormEvent) {

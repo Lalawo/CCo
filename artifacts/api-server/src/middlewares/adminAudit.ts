@@ -7,10 +7,13 @@ const ID = /^(?:\d+|[0-9a-f]{8}-[0-9a-f-]{27}|[0-9a-f]{64})$/i;
 /** Only these answers of the admin are copied into the log. Everything else in a request may hold personal data or secrets. */
 const KEPT_FIELDS = ["decision", "action", "status", "role", "grant", "active", "enabled", "reason", "note"];
 /** POSTs that only calculate or show something. */
-const READ_ONLY = /\/(?:preview|test|suggest|search|validate)$/;
+const READ_ONLY = /\/(?:preview|suggest|search|validate)$/;
 
 /** "/admin/recruitment/job-postings/<uuid>/decision" becomes what was touched and which one. */
 export function describeAdminPath(path: string): { entityType: string; entityId: string } {
+  // These two are addressed by a name instead of a number.
+  const named = /^\/admin\/(discovery-content|job-crawler\/sources)\/([^/]+)(\/.*)?$/.exec(path);
+  if (named) return { entityType: `${named[1]}${named[3] ?? ""}`, entityId: decodeURIComponent(named[2]!).slice(0, 200) };
   const parts = path.replace(/^\/admin\/?/, "").split("/").filter(Boolean);
   return { entityType: parts.filter((x) => !ID.test(x)).join("/").slice(0, 200) || "admin", entityId: parts.find((x) => ID.test(x)) ?? "-" };
 }

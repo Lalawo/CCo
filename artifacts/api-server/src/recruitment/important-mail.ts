@@ -25,8 +25,8 @@ const isQuiet = () => { const h = vnHour(); return h >= QUIET_FROM || h < QUIET_
 /** Sends what is due and returns how many e-mails went out. `options` exists for tests. */
 export async function runImportantMail(options: { quiet?: boolean; send?: Send } = {}): Promise<number> {
   if (options.quiet ?? isQuiet()) return 0;
-  // Without a mail server nothing is marked as sent, and a day later it is too old to matter.
-  if (!options.send && !mailConfigured()) return 0;
+  // Without a mail server, or the site's own address for the links, nothing is marked as sent; a day later it is too old to matter.
+  if (!options.send && (!mailConfigured() || !process.env["PUBLIC_APP_URL"]?.trim())) return 0;
   const send = options.send ?? sendMail;
   const types = sql.join(IMPORTANT_TYPES.map((t) => sql`${t}`), sql`, `);
   const waiting = sql`n.type in (${types}) and n.read_at is null and n.emailed_at is null and n.created_at > now() - interval '1 day'`;
