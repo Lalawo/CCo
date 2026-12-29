@@ -8,7 +8,7 @@ import {
 } from "@workspace/db";
 import { HttpError, parse, rateLimit, slugify } from "./http";
 import { userOf, type createAuth } from "./identity";
-import { requireSchoolAccess } from "./access";
+import { applicantMatches, requireSchoolAccess } from "./access";
 import { normalizePosting, postingBody } from "./employer-routes";
 import { insertPostingSkills } from "./skills";
 
@@ -76,21 +76,24 @@ export function schoolRoutes(auth: ReturnType<typeof createAuth>): Router {
   router.get("/:schoolId/applications", async (req, res) => {
     const { schoolId } = parse(schoolParam, req.params);
     await requireSchoolAccess(userOf(res), schoolId);
-    const query = parse(z.object({ posting: z.uuid().optional(), stage: z.enum(APPLICATION_STAGES).optional(), page: z.coerce.number().int().min(1).max(500).default(1) }), req.query);
-    const scope = and(eq(p.schoolId, schoolId), query.posting ? eq(p.publicId, query.posting) : undefined);
+    const query = parse(z.object({ posting: z.uuid().optional(), stage: z.enum(APPLICATION_STAGES).optional(), q: z.string().trim().max(100).optional(),
+      page: z.coerce.number().int().min(1).max(500).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(50) }), req.query);
+    const scope = and(eq(p.schoolId, schoolId), query.posting ? eq(p.publicId, query.posting) : undefined, applicantMatches(query.q));
     const [items, counts] = await Promise.all([
       db.select({
-        publicId: a.publicId, stage: a.stage, rating: a.rating, appliedAt: a.appliedAt, employerViewedAt: a.employerViewedAt,
+        publicId: a.publicId, stage: a.stage, status: a.status, rating: a.rating, appliedAt: a.appliedAt, employerViewedAt: a.employerViewedAt,
+        hasCvFile: sql<boolean>`${a.resumeFileId} is not null`,
+        unreadMessages: sql<number>`(select count(*)::int from application_messages am where am.application_id = ${a.id} and am.side = 'candidate' and am.read_at is null)`,
         postingPublicId: p.publicId, postingTitle: p.title, candidateName: usersTable.fullName, candidateAvatar: usersTable.avatarUrl,
         headline: candidateProfilesTable.headline, yearsExperience: candidateProfilesTable.yearsExperience, provinceName: provincesTable.name,
       }).from(a).innerJoin(p, eq(p.id, a.jobPostingId))
         .innerJoin(candidateProfilesTable, eq(candidateProfilesTable.id, a.profileId))
         .innerJoin(usersTable, eq(usersTable.id, candidateProfilesTable.userId))
         .leftJoin(provincesTable, eq(provincesTable.id, candidateProfilesTable.provinceId))
-        .where(and(scope, query.stage ? eq(a.stage, query.stage) : undefined)).orderBy(desc(a.appliedAt)).limit(50).offset((query.page - 1) * 50),
+        .where(and(scope, query.stage ? eq(a.stage, query.stage) : undefined)).orderBy(desc(a.appliedAt)).limit(query.pageSize).offset((query.page - 1) * query.pageSize),
       db.select({ stage: a.stage, n: sql<number>`count(*)::int` }).from(a).innerJoin(p, eq(p.id, a.jobPostingId)).where(scope).groupBy(a.stage),
     ]);
-    res.json({ items, stageCounts: Object.fromEntries(counts.map((c) => [c.stage, c.n])), page: query.page, pageSize: 50 });
+    res.json({ items, stageCounts: Object.fromEntries(counts.map((c) => [c.stage, c.n])), page: query.page, pageSize: query.pageSize });
   });
 
   // ── Education verification (CAN-14): the school confirms or declines what a candidate declared ──

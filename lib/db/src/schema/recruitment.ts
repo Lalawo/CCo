@@ -17,6 +17,7 @@ import { schoolsTable } from "./schools";
 import { studentsTable } from "./students";
 import { jobIndustriesTable } from "./job-industries";
 
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date());
@@ -68,6 +69,8 @@ export const usersTable = pgTable("users", {
   avatarUrl: text("avatar_url"),
   accountType: text("account_type"),
   status: text("status").notNull().default("active"),
+  /** Shown to the person when a platform admin locks the account (0039). */
+  suspendedReason: text("suspended_reason"),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   /** Engagement: consecutive active days (Asia/Ho_Chi_Minh calendar) and invite tracking. */
   lastActiveOn: date("last_active_on", { mode: "string" }),
@@ -287,6 +290,17 @@ export const candidateSkillsTable = pgTable("candidate_skills", {
   index("candidate_skills_skill").on(t.skillId),
 ]);
 
+/** A CV the candidate already has, as PDF or DOCX (0039). Private: read only by its owner and by who received it with an application. */
+export const resumeFilesTable = pgTable("resume_files", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  profileId: bigint("profile_id", { mode: "number" }).notNull().references(() => candidateProfilesTable.id, { onDelete: "cascade" }),
+  filename: text("filename").notNull(),
+  contentType: text("content_type").notNull(),
+  size: integer("size").notNull(),
+  data: bytea("data").notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("resume_files_profile").on(t.profileId, t.createdAt.desc())]);
+
 export const resumesTable = pgTable("resumes", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   profileId: bigint("profile_id", { mode: "number" }).notNull().references(() => candidateProfilesTable.id, { onDelete: "cascade" }),
@@ -294,6 +308,8 @@ export const resumesTable = pgTable("resumes", {
   template: text("template").notNull().default("classic"),
   /** Snapshot of the CV content (builder output). */
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+  /** Set for an uploaded file; `data` is then empty. */
+  fileId: uuid("file_id").references(() => resumeFilesTable.id, { onDelete: "set null" }),
   isDefault: boolean("is_default").notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -311,6 +327,8 @@ export const jobApplicationsTable = pgTable("job_applications", {
   resumeId: bigint("resume_id", { mode: "number" }).references(() => resumesTable.id, { onDelete: "set null" }),
   /** CV content frozen at apply time so later edits do not change what the employer saw. */
   resumeSnapshot: jsonb("resume_snapshot").$type<Record<string, unknown>>(),
+  /** The uploaded CV sent with this application. Kept when the candidate removes the CV from their list. */
+  resumeFileId: uuid("resume_file_id").references(() => resumeFilesTable.id, { onDelete: "set null" }),
   coverLetter: text("cover_letter"),
   stage: text("stage").notNull().default("new"),
   status: text("status").$type<(typeof APPLICATION_STATUSES)[number]>().notNull().default("applied"),
@@ -348,9 +366,25 @@ export const applicationEventsTable = pgTable("application_events", {
   createdAt: createdAt(),
 }, (t) => [
   index("application_events_application").on(t.applicationId, t.createdAt),
-  check("application_events_type_check", sql`${t.eventType} in ('applied','stage_changed','note','viewed','rated','withdrawn','interview_scheduled','status_changed','contacted')`),
+  check("application_events_type_check", sql`${t.eventType} in ('applied','stage_changed','note','viewed','rated','withdrawn','interview_scheduled','status_changed','contacted','interview_changed','interview_answered')`),
 ]);
 
+/** Conversation inside one application (ENG-12). `side` says who wrote; the other side marks it read. */
+export const applicationMessagesTable = pgTable("application_messages", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  applicationId: bigint("application_id", { mode: "number" }).notNull().references(() => jobApplicationsTable.id, { onDelete: "cascade" }),
+  senderUserId: bigint("sender_user_id", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),
+  side: text("side").$type<"candidate" | "employer">().notNull(),
+  body: text("body").notNull(),
+  readAt: timestamp("read_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [
+  index("application_messages_application").on(t.applicationId, t.id),
+  index("application_messages_unread").on(t.applicationId, t.side).where(sql`${t.readAt} is null`),
+  check("application_messages_side_check", sql`${t.side} in ('candidate', 'employer')`),
+]);
+
+export const INTERVIEW_RESPONSES = ["confirmed", "reschedule", "declined"] as const;
 export const interviewsTable = pgTable("interviews", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   applicationId: bigint("application_id", { mode: "number" }).notNull().references(() => jobApplicationsTable.id, { onDelete: "cascade" }),
@@ -361,9 +395,14 @@ export const interviewsTable = pgTable("interviews", {
   note: text("note"),
   status: text("status").notNull().default("scheduled"),
   candidateConfirmedAt: timestamp("candidate_confirmed_at", { withTimezone: true }),
+  candidateResponse: text("candidate_response").$type<(typeof INTERVIEW_RESPONSES)[number]>(),
+  candidateNote: text("candidate_note"),
+  candidateRespondedAt: timestamp("candidate_responded_at", { withTimezone: true }),
+  cancelReason: text("cancel_reason"),
   createdAt: createdAt(),
 }, (t) => [
   index("interviews_application").on(t.applicationId),
+  check("interviews_candidate_response_check", sql`${t.candidateResponse} is null or ${t.candidateResponse} in (${inList(INTERVIEW_RESPONSES)})`),
   check("interviews_mode_check", sql`${t.mode} in ('onsite','video','phone')`),
   check("interviews_status_check", sql`${t.status} in ('scheduled','completed','cancelled','no_show')`),
   check("interviews_time_check", sql`${t.scheduledEnd} > ${t.scheduledStart}`),
@@ -409,6 +448,8 @@ export const notificationsTable = pgTable("notifications", {
   body: text("body"),
   link: text("link"),
   readAt: timestamp("read_at", { withTimezone: true }),
+  /** When it was also sent by e-mail (0039); only the important kinds are. */
+  emailedAt: timestamp("emailed_at", { withTimezone: true }),
   createdAt: createdAt(),
 }, (t) => [index("notifications_user").on(t.userId, t.createdAt.desc())]);
 
@@ -472,3 +513,22 @@ export type JobPosting = typeof jobPostingsTable.$inferSelect;
 export type CandidateProfile = typeof candidateProfilesTable.$inferSelect;
 export type JobApplication = typeof jobApplicationsTable.$inferSelect;
 export type Resume = typeof resumesTable.$inferSelect;
+
+export const REPORT_REASONS = ["fee", "fake", "wrong_info", "closed", "discrimination", "other"] as const;
+/** A signed-in person tells the platform a posting looks wrong (CAT-12). */
+export const postingReportsTable = pgTable("posting_reports", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  jobPostingId: bigint("job_posting_id", { mode: "number" }).notNull().references(() => jobPostingsTable.id, { onDelete: "cascade" }),
+  reporterUserId: bigint("reporter_user_id", { mode: "number" }).notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  reason: text("reason").$type<(typeof REPORT_REASONS)[number]>().notNull(),
+  detail: text("detail"),
+  status: text("status").$type<"open" | "dismissed" | "taken_down">().notNull().default("open"),
+  resolutionNote: text("resolution_note"),
+  resolvedBy: bigint("resolved_by", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [
+  uniqueIndex("posting_reports_one_open").on(t.jobPostingId, t.reporterUserId).where(sql`${t.status} = 'open'`),
+  index("posting_reports_queue").on(t.status, t.createdAt),
+  check("posting_reports_reason_check", sql`${t.reason} in (${inList(REPORT_REASONS)})`),
+]);

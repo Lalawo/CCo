@@ -13,19 +13,24 @@ export function appUrl(path: string): string {
   return new URL(path, base.origin).toString();
 }
 
+/** Whether the SMTP settings are complete enough to try. */
+export function mailConfigured(): boolean {
+  const env = (name: string) => process.env[name]?.trim();
+  const port = Number(env("SMTP_PORT"));
+  return !!env("SMTP_HOST") && !!env("SMTP_FROM_EMAIL") && Number.isInteger(port) && port > 0 && port <= 65535 && !!env("SMTP_USER") === !!process.env.SMTP_PASSWORD;
+}
+
 /**
  * Sends one transactional e-mail with the SMTP settings in the environment.
  * Never throws and never logs addresses or bodies: callers only learn whether it went out.
  */
 export async function sendMail(mail: { to: string; subject: string; text: string; html: string }): Promise<MailDelivery> {
-  const host = process.env.SMTP_HOST?.trim();
-  const portValue = process.env.SMTP_PORT?.trim();
-  const fromEmail = process.env.SMTP_FROM_EMAIL?.trim();
+  if (!mailConfigured()) return "not_configured";
+  const host = process.env.SMTP_HOST!.trim();
+  const fromEmail = process.env.SMTP_FROM_EMAIL!.trim();
   const username = process.env.SMTP_USER?.trim();
   const password = process.env.SMTP_PASSWORD;
-  const port = Number(portValue);
-  if (!host || !portValue || !fromEmail || !Number.isInteger(port) || port < 1 || port > 65535) return "not_configured";
-  if ((username && !password) || (!username && password)) return "not_configured";
+  const port = Number(process.env.SMTP_PORT);
   try {
     const fromName = process.env.SMTP_FROM_NAME?.trim() || "CareerConnect.vn";
     const transporter = nodemailer.createTransport({

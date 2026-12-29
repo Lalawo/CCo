@@ -335,8 +335,8 @@ test("self-service flows: company profile, moderation feedback, school postings,
   const when = new Date(Date.now() + 3 * 86_400_000);
   const slot = await call("POST", `/v2/employer/applications/${applicationId}/interviews`, "dean", { mode: "onsite", scheduledStart: when.toISOString(), scheduledEnd: new Date(when.getTime() + 3_600_000).toISOString(), locationOrLink: "Phòng A1" });
   assert.equal(slot.status, 201, JSON.stringify(slot.body));
-  assert.equal((await call("POST", `/v2/me/interviews/${slot.body.id}/confirm`, "ceo")).status, 404, "only the candidate confirms");
-  assert.equal((await call("POST", `/v2/me/interviews/${slot.body.id}/confirm`, "sv")).status, 204);
+  assert.equal((await call("POST", `/v2/me/interviews/${slot.body.id}/answer`, "ceo", { answer: "confirmed" })).status, 404, "only the candidate confirms");
+  assert.equal((await call("POST", `/v2/me/interviews/${slot.body.id}/answer`, "sv", { answer: "confirmed" })).status, 200);
   assert.ok((await call("GET", "/v2/me/interviews", "sv")).body[0].candidateConfirmedAt);
   assert.equal((await call("POST", `/v2/me/applications/${applicationId}/withdraw`, "sv")).status, 200);
   assert.equal((await call("PATCH", `/v2/employer/applications/${applicationId}`, "dean", { stage: "offer" })).status, 409);

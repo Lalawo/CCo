@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 import {
   db, usersTable, candidateProfilesTable, candidateExperiencesTable, candidateEducationsTable, candidateSkillsTable,
   skillsTable, resumesTable, jobPostingsTable, jobPostingSkillsTable, jobApplicationsTable, applicationEventsTable,
-  interviewsTable, savedJobsTable, jobAlertsTable, notificationsTable, companyFollowersTable, companiesTable,
+  interviewsTable, resumeFilesTable, savedJobsTable, jobAlertsTable, notificationsTable, companyFollowersTable, companiesTable,
   companyMembershipsTable, companyReviewsTable, salaryReportsTable, profileViewsTable, provincesTable, schoolsTable,
   notificationPreferencesTable, CANDIDATE_MATCH_FREQUENCIES, JOB_KINDS, JOB_LEVELS, JOB_MATCH_FREQUENCIES, WORK_MODES,
 } from "@workspace/db";
@@ -16,7 +16,8 @@ import { recordMatchScore } from "./analytics-recording";
 import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } from "./http";
 import { getOrCreateProfile, userOf, type createAuth } from "./identity";
 import { attachSkills, postingListQuery, publicPostingCondition } from "./job-search";
-import { isPlatformAdmin, notifyPostingOwners } from "./access";
+import { applicationLink, isPlatformAdmin, notifyPostingOwners } from "./access";
+import { dropUnusedResumeFile } from "./application-routes";
 import { touchStreak } from "./engagement-routes";
 import { activateStudentByEmail } from "./admissions-routes";
 import { resolveSkillIds } from "./skills";
@@ -213,7 +214,9 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
   // ── Resumes ──────────────────────────────────────────────────────────────
   router.get("/me/resumes", async (_req, res) => {
     const profile = await getOrCreateProfile(userOf(res));
-    res.json(await db.select().from(resumesTable).where(eq(resumesTable.profileId, profile.id)).orderBy(desc(resumesTable.isDefault), desc(resumesTable.updatedAt)));
+    const rows = await db.select({ resume: resumesTable, name: resumeFilesTable.filename, size: resumeFilesTable.size, contentType: resumeFilesTable.contentType }).from(resumesTable)
+      .leftJoin(resumeFilesTable, eq(resumeFilesTable.id, resumesTable.fileId)).where(eq(resumesTable.profileId, profile.id)).orderBy(desc(resumesTable.isDefault), desc(resumesTable.updatedAt));
+    res.json(rows.map(({ resume, name, size, contentType }) => ({ ...resume, file: name ? { name, size, contentType } : null })));
   });
 
   router.post("/me/resumes", async (req, res) => {
@@ -251,6 +254,9 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const { id } = parse(idParam, req.params);
     const [row] = await db.delete(resumesTable).where(and(eq(resumesTable.id, id), eq(resumesTable.profileId, profile.id))).returning();
     if (!row) throw new HttpError(404, "Không tìm thấy CV.");
+    if (row.fileId) await dropUnusedResumeFile(row.fileId);
+    // Quick apply uses the default CV, so there is always one while any CV is left.
+    if (row.isDefault) await db.execute(sql`update resumes set is_default = true where id = (select id from resumes where profile_id = ${profile.id} order by updated_at desc limit 1)`);
     res.sendStatus(204);
   });
 
@@ -259,7 +265,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const user = userOf(res);
     const { publicId } = parse(uuidParam, req.params);
     const body = parse(z.object({ resumeId: z.number().int().positive().nullable().optional(), coverLetter: text(4000).nullable().optional(), source: z.string().regex(SOURCE_RE).optional() }), req.body ?? {});
-    const [posting] = await db.select({ id: p.id, title: p.title, companyId: p.companyId, isSample: companiesTable.isSample }).from(p)
+    const [posting] = await db.select({ id: p.id, title: p.title, companyId: p.companyId, schoolId: p.schoolId, isSample: companiesTable.isSample }).from(p)
       .leftJoin(companiesTable, eq(companiesTable.id, p.companyId)).where(and(eq(p.publicId, publicId), publicPostingCondition));
     if (!posting) throw new HttpError(404, "Tin tuyển dụng không tồn tại hoặc đã hết hạn.");
     if (posting.isSample) throw new HttpError(409, "Đây là tin mẫu để minh họa, không nhận hồ sơ ứng tuyển.");
@@ -273,11 +279,12 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       [resume] = await db.select().from(resumesTable).where(and(eq(resumesTable.profileId, profile.id), eq(resumesTable.isDefault, true)));
     }
     // No CV yet: freeze the profile itself so the employer still receives something to read.
-    const snapshot = resume ? { title: resume.title, template: resume.template, data: resume.data } : { fromProfile: true, ...(await loadFullProfile(user.id)) };
+    const [file] = resume?.fileId ? await db.select({ id: resumeFilesTable.id, name: resumeFilesTable.filename, size: resumeFilesTable.size, contentType: resumeFilesTable.contentType }).from(resumeFilesTable).where(eq(resumeFilesTable.id, resume.fileId)) : [];
+    const snapshot = resume ? { title: resume.title, template: resume.template, data: resume.data, ...(file ? { file: { name: file.name, size: file.size, contentType: file.contentType } } : {}) } : { fromProfile: true, ...(await loadFullProfile(user.id)) };
 
     const created = await db.transaction(async (tx) => {
       const [row] = await tx.insert(jobApplicationsTable).values({
-        jobPostingId: posting.id, profileId: profile.id, resumeId: resume?.id ?? null,
+        jobPostingId: posting.id, profileId: profile.id, resumeId: resume?.id ?? null, resumeFileId: file?.id ?? null,
         resumeSnapshot: snapshot as Record<string, unknown>, coverLetter: body.coverLetter ?? null, source: body.source ?? null,
         channel: body.source ? "facebook" : visitOf(req).source,
       }).onConflictDoNothing().returning();
@@ -297,6 +304,8 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
           body: `${user.fullName} vừa ứng tuyển.`, link: `/employer/applications?application=${created.publicId}`,
         })));
       }
+    } else {
+      await notifyPostingOwners(posting.id, { type: "application_received", title: `Ứng viên mới: ${posting.title}`, body: `${user.fullName} vừa ứng tuyển.`, link: applicationLink({ publicId: created.publicId, schoolId: posting.schoolId }) });
     }
     res.status(201).json({ publicId: created.publicId, stage: created.stage, appliedAt: created.appliedAt });
   });
@@ -310,6 +319,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       postingPublicId: p.publicId, postingSlug: p.slug, postingTitle: p.title, postingKind: p.kind, postingStatus: p.status,
       companyId: companiesTable.id, companyName: companiesTable.name, companyLogo: companiesTable.logo,
       schoolName: schoolsTable.name, provinceName: provincesTable.name,
+      unreadMessages: sql<number>`(select count(*)::int from application_messages am where am.application_id = ${a.id} and am.side = 'employer' and am.read_at is null)`,
     }).from(a).innerJoin(p, eq(p.id, a.jobPostingId))
       .leftJoin(companiesTable, eq(companiesTable.id, p.companyId))
       .leftJoin(schoolsTable, eq(schoolsTable.id, p.schoolId))
@@ -322,7 +332,7 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const profile = await getOrCreateProfile(userOf(res));
     const { publicId } = parse(uuidParam, req.params);
     const a = jobApplicationsTable;
-    const [app] = await db.select({ id: a.id, publicId: a.publicId, stage: a.stage, status: a.status, appliedAt: a.appliedAt, coverLetter: a.coverLetter, employerViewedAt: a.employerViewedAt, postingTitle: p.title, postingSlug: p.slug })
+    const [app] = await db.select({ id: a.id, publicId: a.publicId, stage: a.stage, status: a.status, appliedAt: a.appliedAt, coverLetter: a.coverLetter, employerViewedAt: a.employerViewedAt, postingTitle: p.title, postingSlug: p.slug, postingKind: p.kind, cvFileId: a.resumeFileId, resumeTitle: sql<string | null>`${a.resumeSnapshot} ->> 'title'` })
       .from(a).innerJoin(p, eq(p.id, a.jobPostingId)).where(and(eq(a.publicId, publicId), eq(a.profileId, profile.id)));
     if (!app) throw new HttpError(404, "Không tìm thấy đơn ứng tuyển.");
     const [events, interviews] = await Promise.all([
@@ -347,13 +357,16 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const profile = await getOrCreateProfile(user);
     const { publicId } = parse(uuidParam, req.params);
     const a = jobApplicationsTable;
-    const [app] = await db.select({ id: a.id, stage: a.stage }).from(a).where(and(eq(a.publicId, publicId), eq(a.profileId, profile.id)));
+    const [app] = await db.select({ id: a.id, stage: a.stage, jobPostingId: a.jobPostingId, schoolId: p.schoolId, title: p.title }).from(a).innerJoin(p, eq(p.id, a.jobPostingId)).where(and(eq(a.publicId, publicId), eq(a.profileId, profile.id)));
     if (!app) throw new HttpError(404, "Không tìm thấy đơn ứng tuyển.");
     if (["hired", "rejected", "withdrawn"].includes(app.stage)) throw new HttpError(409, "Đơn ứng tuyển đã kết thúc, không thể rút.");
     await db.transaction(async (tx) => {
       await tx.update(a).set({ stage: "withdrawn" }).where(eq(a.id, app.id));
+      await tx.update(interviewsTable).set({ status: "cancelled", cancelReason: "Ứng viên rút đơn" })
+        .where(and(eq(interviewsTable.applicationId, app.id), eq(interviewsTable.status, "scheduled"), sql`${interviewsTable.scheduledStart} > now()`));
       await tx.insert(applicationEventsTable).values({ applicationId: app.id, actorUserId: user.id, eventType: "withdrawn", fromStage: app.stage, toStage: "withdrawn" });
     });
+    await notifyPostingOwners(app.jobPostingId, { type: "application_withdrawn", title: `${user.fullName} đã rút đơn ứng tuyển`, body: app.title, link: applicationLink({ publicId, schoolId: app.schoolId }) });
     res.json({ stage: "withdrawn" });
   });
 
@@ -373,7 +386,8 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
       return row;
     });
     if (!answered) throw new HttpError(409, "Không có đề nghị làm việc nào đang chờ bạn trả lời.");
-    await notifyPostingOwners(answered.jobPostingId, { type: "offer_answered", title: `${user.fullName} ${accept ? "đã chấp nhận" : "đã từ chối"} đề nghị làm việc`, link: `/employer/applications?application=${publicId}` });
+    const [posting] = await db.select({ schoolId: p.schoolId, title: p.title }).from(p).where(eq(p.id, answered.jobPostingId));
+    await notifyPostingOwners(answered.jobPostingId, { type: "offer_answered", title: `${user.fullName} ${accept ? "đã chấp nhận" : "đã từ chối"} đề nghị làm việc`, body: posting?.title, link: applicationLink({ publicId, schoolId: posting?.schoolId ?? null }) });
     res.json({ stage: answered.stage, status });
   });
 
@@ -382,21 +396,12 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
     const rows = await db.select({
       id: interviewsTable.id, mode: interviewsTable.mode, scheduledStart: interviewsTable.scheduledStart, scheduledEnd: interviewsTable.scheduledEnd,
       locationOrLink: interviewsTable.locationOrLink, note: interviewsTable.note, status: interviewsTable.status, candidateConfirmedAt: interviewsTable.candidateConfirmedAt,
-      applicationPublicId: jobApplicationsTable.publicId, postingTitle: p.title, companyName: companiesTable.name,
+      candidateResponse: interviewsTable.candidateResponse, candidateNote: interviewsTable.candidateNote, cancelReason: interviewsTable.cancelReason,
+      applicationPublicId: jobApplicationsTable.publicId, postingTitle: p.title, companyName: sql<string | null>`coalesce(${companiesTable.name}, ${schoolsTable.name})`,
     }).from(interviewsTable).innerJoin(jobApplicationsTable, eq(jobApplicationsTable.id, interviewsTable.applicationId))
-      .innerJoin(p, eq(p.id, jobApplicationsTable.jobPostingId)).leftJoin(companiesTable, eq(companiesTable.id, p.companyId))
+      .innerJoin(p, eq(p.id, jobApplicationsTable.jobPostingId)).leftJoin(companiesTable, eq(companiesTable.id, p.companyId)).leftJoin(schoolsTable, eq(schoolsTable.id, p.schoolId))
       .where(eq(jobApplicationsTable.profileId, profile.id)).orderBy(desc(interviewsTable.scheduledStart)).limit(100);
     res.json(rows);
-  });
-
-  router.post("/me/interviews/:id/confirm", async (req, res) => {
-    const profile = await getOrCreateProfile(userOf(res));
-    const { id } = parse(idParam, req.params);
-    const [row] = await db.update(interviewsTable).set({ candidateConfirmedAt: new Date() })
-      .where(and(eq(interviewsTable.id, id), eq(interviewsTable.status, "scheduled"),
-        sql`${interviewsTable.applicationId} in (select id from job_applications where profile_id = ${profile.id})`)).returning({ id: interviewsTable.id });
-    if (!row) throw new HttpError(404, "Không tìm thấy lịch phỏng vấn.");
-    res.sendStatus(204);
   });
 
   // ── Saved jobs ───────────────────────────────────────────────────────────
@@ -504,11 +509,11 @@ export function meRoutes(auth: ReturnType<typeof createAuth>): Router {
   router.put("/me/notification-preferences", async (req, res) => {
     const userId = userOf(res).id;
     const body = parse(z.object({
-      jobMatches: z.enum(JOB_MATCH_FREQUENCIES), jobMatchEmail: z.boolean(), candidateMatches: z.enum(CANDIDATE_MATCH_FREQUENCIES),
+      jobMatches: z.enum(JOB_MATCH_FREQUENCIES), jobMatchEmail: z.boolean(), candidateMatches: z.enum(CANDIDATE_MATCH_FREQUENCIES), importantEmail: z.boolean().optional(),
     }), req.body);
     const [row] = await db.insert(notificationPreferencesTable).values({ userId, ...body })
       .onConflictDoUpdate({ target: notificationPreferencesTable.userId, set: { ...body, updatedAt: new Date() } })
-      .returning({ jobMatches: notificationPreferencesTable.jobMatches, jobMatchEmail: notificationPreferencesTable.jobMatchEmail, candidateMatches: notificationPreferencesTable.candidateMatches });
+      .returning({ jobMatches: notificationPreferencesTable.jobMatches, jobMatchEmail: notificationPreferencesTable.jobMatchEmail, candidateMatches: notificationPreferencesTable.candidateMatches, importantEmail: notificationPreferencesTable.importantEmail });
     res.json(row);
   });
 

@@ -23,8 +23,8 @@ export const WEEKLY_PROFILE_PUSHES = 10;
 /** Someone who left this many instant match notifications unread in two weeks gets the daily digest instead. */
 export const IGNORED_BEFORE_SLOWDOWN = 5;
 /** Vietnam time: no e-mail before 7:00 or from 21:00. */
-const QUIET_FROM = 21;
-const QUIET_TO = 7;
+export const QUIET_FROM = 21;
+export const QUIET_TO = 7;
 
 export type MatchSubject = "posting" | "profile";
 
@@ -33,8 +33,8 @@ export async function enqueueMatch(kind: MatchSubject, id: number): Promise<void
   await db.insert(matchQueueTable).values({ subjectKind: kind, subjectId: id }).onConflictDoNothing();
 }
 
-type Pref = { jobMatches: string; jobMatchEmail: boolean; candidateMatches: string };
-const DEFAULT_PREF: Pref = { jobMatches: "instant", jobMatchEmail: true, candidateMatches: "daily" };
+type Pref = { jobMatches: string; jobMatchEmail: boolean; candidateMatches: string; importantEmail: boolean };
+const DEFAULT_PREF: Pref = { jobMatches: "instant", jobMatchEmail: true, candidateMatches: "daily", importantEmail: true };
 
 export async function preferencesOf(userIds: number[]): Promise<Map<number, Pref>> {
   const rows = userIds.length ? await db.select().from(notificationPreferencesTable).where(inArray(notificationPreferencesTable.userId, userIds)) : [];
@@ -152,7 +152,7 @@ export async function runMatchQueue(): Promise<number> {
   return taken.rows.length;
 }
 
-const vnHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()));
+export const vnHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()));
 
 /** Hourly: digests for candidates and for the recruiters of each posting. Returns how many digests were sent. */
 export async function runMatchDigests(now = { quiet: (() => { const h = vnHour(); return h >= QUIET_FROM || h < QUIET_TO; })() }): Promise<number> {

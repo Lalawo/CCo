@@ -2,6 +2,7 @@ import { getAuth } from "@clerk/express";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Request, Response } from "express";
 import { db, schoolMembershipsTable } from "@workspace/db";
+import { membershipAccountActive } from "./accountStatus";
 import { educationMembershipAllows } from "./educationAccessPolicy";
 
 export type EducationRole =
@@ -36,7 +37,7 @@ export async function requireEducationAccess(
     schoolId: schoolMembershipsTable.schoolId,
     role: schoolMembershipsTable.role,
   }).from(schoolMembershipsTable)
-    .where(and(eq(schoolMembershipsTable.userId, userId), inArray(schoolMembershipsTable.role, allowedRoles)));
+    .where(and(eq(schoolMembershipsTable.userId, userId), membershipAccountActive, inArray(schoolMembershipsTable.role, allowedRoles)));
   const role = educationMembershipAllows(roles, schoolId, allowedRoles) as EducationRole | null;
   if (!role) {
     res.status(403).json({ error: "Tài khoản chưa được cấp quyền cho trường này." });

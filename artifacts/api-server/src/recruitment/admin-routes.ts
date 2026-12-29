@@ -61,6 +61,7 @@ export function adminRecruitmentRoutes(): Router {
         (select count(*)::int from salary_reports where moderation_status = 'pending') as pending_salaries,
         (select count(*)::int from school_access_requests where status = 'pending') as pending_school_access,
         (select count(*)::int from admission_scores where status = 'UNVERIFIED' and score is not null and source_url is not null and source_title is not null and source_date is not null and source_excerpt is not null) as pending_scores,
+        (select count(distinct r.job_posting_id)::int from posting_reports r join job_postings jp on jp.id = r.job_posting_id where r.status = 'open' and jp.deleted_at is null) as pending_reports,
         (select count(*)::int from job_postings where status = 'published' and deleted_at is null and ${notSamplePosting}) as live_postings,
         (select count(*)::int from job_postings where status = 'published' and deleted_at is null and ${notSamplePosting} and published_at > now() - interval '7 days') as new_postings_7d,
         (select count(*)::int from job_applications) as applications_total,

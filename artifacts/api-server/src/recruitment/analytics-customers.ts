@@ -180,6 +180,14 @@ export function companyCustomerRoutes(router: Router, resolve: Member) {
     const [row] = await db.insert(tickets).values({ companyId, createdBy: userId, ...input, dueAt: supportDue(new Date()) }).returning({ id: tickets.id, due_at: tickets.dueAt });
     res.status(201).json(row);
   });
+  /** What the company bought, as the platform recorded it. The platform's own note stays with the platform. */
+  router.get("/orders", async (req, res) => {
+    const { companyId } = await resolve(req, res), o = orders;
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ items: await db.select({
+      id: o.id, product: o.product, plan_name: o.planName, amount: o.amount, refunded: o.refunded, refunded_on: o.refundedOn, status: o.status, ordered_on: o.orderedOn, paid_on: o.paidOn, starts_on: o.startsOn, ends_on: o.endsOn,
+    }).from(o).where(eq(o.companyId, companyId)).orderBy(desc(o.orderedOn), desc(o.id)).limit(200) });
+  });
   /** JOB-14: what the hires of postings with recorded costs are worth, against those costs. Needs the company's own estimate. */
   router.get("/posting-return", async (req, res) => {
     const { companyId, departmentIds } = await resolve(req, res);

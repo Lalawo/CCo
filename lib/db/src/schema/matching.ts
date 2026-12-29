@@ -49,6 +49,8 @@ export const notificationPreferencesTable = pgTable("notification_preferences", 
   jobMatches: text("job_matches").notNull().default("instant"),
   jobMatchEmail: boolean("job_match_email").notNull().default(true),
   candidateMatches: text("candidate_matches").notNull().default("daily"),
+  /** E-mail for interviews, messages, results and approvals (0039). */
+  importantEmail: boolean("important_email").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 

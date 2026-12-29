@@ -2,6 +2,7 @@ import { getAuth } from "@clerk/express";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Request, RequestHandler } from "express";
 import { db, schoolMembershipsTable } from "@workspace/db";
+import { membershipAccountActive } from "./accountStatus";
 import { apiGuardPolicy } from "./apiSecurityPolicy";
 
 const ADMIN_ROLES = ["SYSTEM_ADMIN", "SUPER_ADMIN"] as const;
@@ -34,7 +35,7 @@ async function hasVerifiedAdminMembership(userId: string): Promise<boolean> {
   const memberships = await db.select({ role: schoolMembershipsTable.role })
     .from(schoolMembershipsTable)
     .where(and(
-      eq(schoolMembershipsTable.userId, userId),
+      eq(schoolMembershipsTable.userId, userId), membershipAccountActive,
       inArray(schoolMembershipsTable.role, [...ADMIN_ROLES]),
     ));
   return memberships.length > 0;
@@ -47,7 +48,7 @@ async function hasVerifiedSchoolDataMembership(userId: string, schoolId: number)
   })
     .from(schoolMembershipsTable)
     .where(and(
-      eq(schoolMembershipsTable.userId, userId),
+      eq(schoolMembershipsTable.userId, userId), membershipAccountActive,
       inArray(schoolMembershipsTable.role, [...SCHOOL_DATA_ROLES]),
     ));
   return memberships.some((membership) =>
