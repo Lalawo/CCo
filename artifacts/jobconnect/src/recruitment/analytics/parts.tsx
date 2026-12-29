@@ -25,10 +25,13 @@ export function Card({ title, hint, action, children, className = "" }: { title?
 
 export const NoData = ({ children = "Chưa có dữ liệu" }: { children?: ReactNode }) => <span className="text-sm font-medium text-slate-500">{children}</span>;
 
+/** From 1 to 11 is not "+1.000%" in any useful sense: a small base is written out instead. */
+const SMALL_BASE = 10;
 /** Change against the previous period. Without a base there is no percentage to show. */
 export function Delta({ now, before, lower }: { now: number; before: number | null | undefined; /** Less is better: costs, days. */ lower?: boolean }) {
   if (before == null) return null;
   if (before === 0) return <span className="text-xs text-slate-500">{now === 0 ? "Kỳ trước: 0" : "Kỳ trước chưa có"}</span>;
+  if (Number.isInteger(before) && Number.isInteger(now) && before < SMALL_BASE) return <span className="text-xs text-slate-500">Kỳ trước: {num(before)}</span>;
   const change = Math.round(((now - before) / before) * 1000) / 10;
   const Icon = change < 0 ? ArrowDownRight : ArrowUpRight, color = change === 0 ? undefined : change > 0 === !lower ? GOOD : BAD;
   return <span className="flex flex-wrap items-center gap-x-1 text-xs text-slate-500"><span className="inline-flex items-center gap-0.5 font-semibold" style={{ color }}>{change !== 0 && <Icon className="h-3.5 w-3.5" aria-hidden />}{change > 0 ? "+" : ""}{pct(change)}</span> so với kỳ trước</span>;

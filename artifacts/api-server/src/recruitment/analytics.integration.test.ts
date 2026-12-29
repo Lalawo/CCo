@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import test, { after, before } from "node:test";
 import express from "express";
-import { bucketsOf, conversionRates, emptyCounts, funnelSteps, periodOf, previousPeriod, vietnamToday } from "./analytics-kpi";
+import { applicationSteps, bucketsOf, conversionRates, emptyCounts, funnelSteps, periodOf, previousPeriod, vietnamToday } from "./analytics-kpi";
 
 const url = process.env.RECRUITMENT_TEST_DATABASE_URL;
 process.env.DATABASE_URL = url ?? "postgres://unused";
@@ -55,6 +55,7 @@ test("KPI formulas: no denominator means no figure, not zero", () => {
   const steps = funnelSteps(c);
   assert.equal(steps.length, 10);
   assert.deepEqual([steps[1]!.percent_of_viewers, steps[1]!.drop_off_rate, steps[6]!.drop_off_rate], [11.68, 88.32, null]);
+  assert.deepEqual(applicationSteps(c).map((x) => [x.step, x.count, x.percent_of_first, x.drop_off_rate]), [["sent", 150, 100, null], ["valid", 90, 60, 40], ["interviewed", 0, 0, 100], ["offered", 3, 2, null], ["hired", 0, 0, 100]], "cùng một đơn vị là hồ sơ từ đầu đến cuối");
 });
 
 test("periods follow the Vietnamese calendar", () => {
@@ -300,6 +301,7 @@ test("three levels: tracking, statuses, figures, corrections and company isolati
   assert.deepEqual([board.metrics, board.previous, board.conversion], [figures.overview, figures.previous, figures.conversion]);
   assert.deepEqual(board.steps, (await call("GET", `/company/analytics/funnel?${range}`, "owna")).body.steps);
   assert.deepEqual([board.by_month.length, board.by_month[5].applications, board.by_month[5].hired], [6, figures.overview.total_applications, figures.overview.hired]);
+  assert.deepEqual([board.offers.sent, board.by_month[5].offers_sent, board.by_month[5].offers_taken <= board.by_month[5].offers_sent], [figures.overview.offers_sent, figures.overview.offers_sent, true]);
   assert.equal(board.demand.by_job.length, 1, "tin không ghi số lượng thì không đo được");
   assert.deepEqual([board.demand.by_department[0].name, board.demand.by_department[0].needed, board.demand.by_level[0].name], ["Kỹ thuật", 2, "middle"]);
   const waiting = async () => (await call("GET", `/company/analytics/dashboard?${range}`, "owna")).body.workload;
@@ -329,4 +331,33 @@ test("three levels: tracking, statuses, figures, corrections and company isolati
   assert.deepEqual(slow.slow_companies.map((c: any) => [c.company_id, c.unread_late, c.oldest_days]), [[a, 1, 5]]);
   const pendingNow = (await query(`select count(*)::int as n from job_postings where status = 'pending_review' and deleted_at is null`)).rows[0].n;
   assert.equal(Object.values(slow.pending_jobs as Record<string, number>).reduce((x, y) => x + y, 0), pendingNow);
+
+  // ── Tin thu thập từ website khác: doanh nghiệp chưa có tài khoản nên không ai mở được hồ sơ ──
+  const read = async (path: string) => (await call("GET", `/admin/analytics/${path}${path.includes("?") ? "&" : "?"}${range}`)).body;
+  const looks = async () => { const [d, o, s, r] = [await read("dashboard"), await read("overview"), await read("service"), await read("operations")]; return { d, o, s, r }; };
+  const was = await looks();
+  const [{ id: crawled }] = (await query(`insert into companies(name, industry, province, description, size, status, tax_code) values ('Công ty thu thập', 'CNTT', 'Hà Nội', 'Từ website khác', '50-199', 'active', '9900000199') returning id`)).rows;
+  const [{ public_id: outside }] = (await query(`insert into job_postings(slug, title, description, requirements, kind, status, published_at, expires_at, company_id, province_id, headcount, source, source_url)
+    values ('thu-thap-1', 'Kỹ sư phần mềm', 'x', 'x', 'job', 'published', now(), now() + interval '30 days', $1, 1, 9, 'crawler', 'https://example.test/1') returning public_id`, [crawled])).rows;
+  await apply("c3", outside);
+  const is = await looks();
+  assert.equal(is.o.overview.total_applications, was.o.overview.total_applications + 1, "vẫn là một hồ sơ ứng tuyển trên C-Co");
+  assert.deepEqual([is.o.companies.total_companies, is.o.companies.new_companies, is.o.jobs.current.published_jobs, is.o.jobs.current.managed_jobs],
+    [was.o.companies.total_companies + 1, was.o.companies.new_companies, was.o.jobs.current.published_jobs + 1, was.o.jobs.current.managed_jobs], "chưa phải khách hàng mới");
+  assert.equal(is.o.growth.points.at(-1).new_companies, is.o.companies.new_companies, "biểu đồ và thẻ cùng một số");
+  assert.deepEqual([is.d.workload, is.d.efficiency.job_fulfillment_rate, is.d.demand, is.d.cohort, is.s.response, is.r.slow_companies], [was.d.workload, was.d.efficiency.job_fulfillment_rate, was.d.demand, was.d.cohort, was.s.response, was.r.slow_companies], "không làm xấu số đo cách nhà tuyển dụng làm việc");
+  const waitingFor = await read("unclaimed");
+  assert.deepEqual([waitingFor.companies, waitingFor.applications, waitingFor.waiting, waitingFor.items[0].company_id, waitingFor.items[0].active_jobs], [1, 1, 1, crawled, 1]);
+  assert.equal((await read("overview?managed=1")).overview.total_applications, was.o.overview.total_applications);
+  // Khi doanh nghiệp nhận trang của mình, tin được tính như mọi tin khác và doanh nghiệp là khách mới của hôm đó.
+  await query(`update companies set created_at = now() - interval '400 days' where id = $1`, [crawled]);
+  await query(`insert into company_memberships(company_id, user_id, role) select $1, id, 'OWNER' from users where email = 'ownd@test.local'`, [crawled]);
+  const joined = await looks();
+  assert.deepEqual([joined.o.companies.new_companies, joined.d.workload.now.unread, (await read("unclaimed")).companies], [was.o.companies.new_companies + 1, was.d.workload.now.unread + 1, 0]);
+
+  // Tin này tuyển vượt không bù cho chỗ còn trống ở tin khác.
+  await query(`update job_postings set headcount = 1 where public_id = $1`, [outside]);
+  const need = (await read("dashboard")).demand.by_job;
+  const filled = need.reduce((n: number, j: any) => n + Math.min(j.hired, j.needed), 0), needed = need.reduce((n: number, j: any) => n + j.needed, 0);
+  assert.equal((await read("dashboard")).efficiency.job_fulfillment_rate, Math.round((filled / needed) * 10_000) / 100);
 });

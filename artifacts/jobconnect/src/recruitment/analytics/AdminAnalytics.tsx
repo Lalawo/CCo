@@ -10,11 +10,11 @@ import CompanyReport, { EfficiencyStats, Loaded, PeriodStats } from "./CompanyRe
 import { CompanyMoves, AdminReport } from "./AdminReport";
 import { CrossView, DimensionSelects, REGION_LABEL, DimensionView, PerformanceCards } from "./DimensionReport";
 import AdminDashboard from "./AdminDashboard";
-import Executive, { PLACE_MEASURES, placesOf } from "./Executive";
+import { PLACE_MEASURES, placesOf } from "./Executive";
 import { ALL_SECTIONS, SECTIONS, analyticsMenu, sectionOf } from "./sections";
 import { ProvinceMap } from "./visuals";
 import { BrandingTab, TargetsTab, UsersTab } from "./growth";
-import { MarketTab, MarketingTab, SavedReports, TalentSection } from "./market";
+import { IndexCards, MarketTab, MarketingTab, SavedReports, TalentSection } from "./market";
 import { CareTab, RevenueTab } from "./customers";
 import { OutcomesTab } from "./outcomes";
 import { UnitSearch } from "./UnitSearch";
@@ -33,7 +33,7 @@ const CROSSED: Dimension[] = ["job_industry", "function_group", "function", "lev
 
 export default function AdminAnalytics() {
   const search = useSearch(), q = new URLSearchParams(search);
-  return <SuperAdminLayout menu={analyticsMenu(BASE, search, sectionOf(q.get("muc") ?? undefined, q.get("vai") ?? undefined))}><System /></SuperAdminLayout>;
+  return <SuperAdminLayout menu={analyticsMenu(BASE, search, sectionOf(q.get("muc") ?? undefined))}><System /></SuperAdminLayout>;
 }
 export function AdminCompanyAnalytics() {
   const { companyId = "", jobId } = useParams<{ companyId: string; jobId?: string }>();
@@ -62,7 +62,7 @@ function System() {
   const state = useFilters();
   const { group, about, set } = state;
   const choices = useReport<DimensionChoices>(ROOT, "filters", {});
-  const tab = sectionOf(state.tab, state.lens), section = ALL_SECTIONS.find((x) => x.key === tab)!;
+  const tab = sectionOf(state.tab), section = ALL_SECTIONS.find((x) => x.key === tab)!;
   const postings = ABOUT_POSTINGS.includes(tab);
   const recruiting = !NOT_POSTINGS.includes(tab), companiesOnly = ABOUT_COMPANIES.includes(tab), narrowed = tab === "truong" || recruiting;
   // The companies tab is about companies whatever was picked elsewhere.
@@ -86,11 +86,10 @@ function System() {
       {/* On a phone the menu is behind a button, so the sections are one tap away here too. */}
       <select aria-label="Mục thống kê" className={`${inputClass} mb-4 font-semibold md:!hidden print:hidden`} value={tab} onChange={(e) => state.set({ muc: e.target.value, vai: undefined })}>
         {SECTIONS.map((g) => <optgroup key={g.label} label={g.label}>{g.items.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>)}</select>
-      {tab === "toan-canh" && <Executive filters={filters} state={state} />}
-      {tab === "vai-tro" && <AdminDashboard filters={filters} state={state} />}
+      {tab === "toan-canh" && <AdminDashboard filters={filters} state={state} />}
       {tab === "tong-quan" && <OverviewTab filters={filters} />}
       {tab === "doanh-nghiep" && <CompaniesTab filters={filters} state={state} />}
-      {tab === "muc-tieu" && <TargetsTab source={ROOT} />}
+      {tab === "muc-tieu" && <div className="space-y-4"><TargetsTab source={ROOT} /><IndexCards root={ROOT} filters={state.filters} /></div>}
       {tab === "nguoi-dung" && <UsersTab root={ROOT} filters={state.filters} />}
       {tab === "thuong-hieu" && <BrandingTab source={ROOT} filters={filters} link={(id) => `${BASE}/companies/${id}?muc=thuong-hieu&${state.periodQuery}`} />}
       {tab === "thi-truong" && <MarketTab source={ROOT} about={about} state={state} />}
@@ -138,7 +137,7 @@ export function BreakdownChart({ by, title, filters }: { by: "industry" | "provi
 
 function CompanyCards({ k, previous }: { k: CompanyKpis; previous?: Partial<CompanyKpis> }) {
   return <Stats items={[
-    { label: "Tổng doanh nghiệp", value: k.total_companies, note: `${num(k.registered_companies)} có người quản lý tài khoản` }, { label: "Mới trong kỳ", value: k.new_companies, before: previous?.new_companies },
+    { label: "Tổng doanh nghiệp", value: k.total_companies, note: `${num(k.registered_companies)} có người quản lý tài khoản` }, { label: "Mới trong kỳ", value: k.new_companies, before: previous?.new_companies, note: "có người quản lý lần đầu" },
     { label: "Có hoạt động trong kỳ", value: k.active_companies, before: previous?.active_companies, note: "đăng tin, xử lý hồ sơ hoặc mở sự kiện" }, { label: "Không hoạt động trong kỳ", value: k.inactive_companies },
     { label: "Đã xác minh", value: k.verified_companies }, { label: "Chưa xác minh", value: k.unverified_companies }, { label: "Dùng gói trả phí", value: k.paid_companies }, { label: "Dùng miễn phí", value: k.free_companies },
     { label: "Gia hạn dịch vụ", value: k.renewed_companies }, { label: "Dừng dịch vụ", value: k.churned_companies },
@@ -148,7 +147,7 @@ function JobCards({ k }: { k: JobKpis }) {
   return (
     <>
       <Card title="Tin hiện có" hint="Tính đến lúc này."><Stats columns="sm:grid-cols-5" items={[
-        { label: "Tổng số tin", value: k.current.total_jobs }, { label: "Đang hiển thị", value: k.current.published_jobs }, { label: "Chờ duyệt", value: k.current.pending_jobs }, { label: "Tin nổi bật", value: k.current.featured_jobs },
+        { label: "Tổng số tin", value: k.current.total_jobs }, { label: "Đang hiển thị", value: k.current.published_jobs, note: `${num(k.current.managed_jobs)} tin có người quản lý` }, { label: "Chờ duyệt", value: k.current.pending_jobs }, { label: "Tin nổi bật", value: k.current.featured_jobs },
         { label: "Tin mỗi doanh nghiệp", value: k.current.average_jobs_per_company },
       ]} /></Card>
       <Card title="Biến động trong kỳ"><Stats columns="sm:grid-cols-3" items={[

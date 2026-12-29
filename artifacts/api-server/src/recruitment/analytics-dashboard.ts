@@ -4,8 +4,8 @@
  */
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@workspace/db";
-import { bucketsOf, conversionRates, emptyCounts, funnelSteps, lastMonths, percent, previousPeriod, type Period } from "./analytics-kpi";
-import { TZ, all, between, companyIs, companyTable, countMetrics, efficiency, jobStatus, live, postings, shownIn, sourceTable, totals, type Row, type Scope } from "./analytics-queries";
+import { applicationSteps, bucketsOf, conversionRates, emptyCounts, funnelSteps, lastMonths, percent, previousPeriod, type Period } from "./analytics-kpi";
+import { TZ, all, between, companyIs, companyTable, countMetrics, efficiency, jobStatus, live, managed, postings, registered, shownIn, sourceTable, totals, type Row, type Scope } from "./analytics-queries";
 
 export const AGE_BUCKETS = ["0_3", "4_7", "8_14", "15_plus"] as const;
 /** How long something has been waiting, in whole days. */
@@ -24,11 +24,21 @@ const applicationsOf = (s: Scope) => all([postings(s), channelOf(s)]);
 const hiredOf = (before: Date) => sql`(select count(*)::int from application_milestones m join job_applications a on a.id = m.application_id
   where a.job_posting_id = jp.id and m.event_name = 'candidate_hired' and m.reached_at < ${before.toISOString()}::timestamptz)`;
 
+/** Offers by the day they were sent, and how many of those same offers were taken up since. Both happening in one period would mix offers of two periods. */
+async function offers(s: Scope, by: "none" | "month" = "none") {
+  const { rows } = await db.execute<{ key: string; sent: number; accepted: number } & Row>(sql`select ${by === "month" ? sql`to_char(m.reached_at at time zone ${TZ}, 'YYYY-MM')` : sql`''`} as key, count(*)::int as sent,
+      count(*) filter (where exists (select 1 from application_milestones y where y.application_id = m.application_id and y.event_name = 'offer_accepted'))::int as accepted
+    from application_milestones m join job_applications a on a.id = m.application_id join job_postings jp on jp.id = a.job_posting_id
+    where ${all([sql`m.event_name = 'offer_sent'`, between(sql`m.reached_at`, s.period), applicationsOf(s)])} group by 1`);
+  const found = new Map(rows.map((r) => [r.key, r]));
+  return (key = "") => { const { sent, accepted } = found.get(key) ?? { sent: 0, accepted: 0 }; return { sent, accepted, rate: percent(accepted, sent) }; };
+}
+
 /** Six months of offers and hires. A month without hires has no time to hire. */
 async function monthly(s: Scope) {
   const months = { ...s, basis: "period" as const, period: lastMonths(s.period.to, 6) };
-  const [counts, speed] = await Promise.all([
-    countMetrics(months, "month"),
+  const [taken, counts, speed] = await Promise.all([
+    offers(months, "month"), countMetrics(months, "month"),
     db.execute<{ month: string; days: number } & Row>(sql`select to_char(m.reached_at at time zone ${TZ}, 'YYYY-MM') as month, round(avg(extract(epoch from m.reached_at - a.applied_at) / 86400)::numeric, 1)::float8 as days
       from application_milestones m join job_applications a on a.id = m.application_id join job_postings jp on jp.id = a.job_posting_id
       where ${all([sql`m.event_name = 'candidate_hired'`, between(sql`m.reached_at`, months.period), applicationsOf(s)])} group by 1`),
@@ -36,7 +46,7 @@ async function monthly(s: Scope) {
   const days = new Map(speed.rows.map((r) => [r.month, r.days]));
   return bucketsOf(months.period, "month").map((month) => {
     const c = counts.get(month) ?? emptyCounts();
-    return { month, applications: c.total_applications, valid_applications: c.valid_applications, interview_attended: c.interview_attended, offers_sent: c.offers_sent, offers_accepted: c.offers_accepted, hired: c.hired, offer_acceptance_rate: conversionRates(c).offer_acceptance_rate, average_time_to_hire: days.get(month) ?? null };
+    return { month, applications: c.total_applications, valid_applications: c.valid_applications, interview_attended: c.interview_attended, offers_sent: c.offers_sent, offers_taken: taken(month).accepted, hired: c.hired, offer_acceptance_rate: taken(month).rate, average_time_to_hire: days.get(month) ?? null };
   });
 }
 
@@ -44,14 +54,14 @@ type Demand = { job_id: string; title: string; department: string | null; level:
 /** Places to fill against people hired, for the postings on show in the period. Postings without a headcount cannot be measured. */
 async function demand(s: Scope) {
   const { rows } = await db.execute<Demand & Row>(sql`select jp.public_id as job_id, jp.title, d.name as department, jp.level, jp.headcount as needed, ${hiredOf(s.period.end)} as hired
-    from job_postings jp left join company_departments d on d.id = jp.department_id where ${all([shownIn(s.period), postings(s), sql`jp.headcount > 0`])} order by jp.headcount desc, jp.id desc limit 5000`);
+    from job_postings jp left join company_departments d on d.id = jp.department_id where ${all([shownIn(s.period), postings(s), managed, sql`jp.headcount > 0`])} order by jp.headcount desc, jp.id desc limit 5000`);
   const group = (key: "department" | "level") => {
-    const out = new Map<string | null, { name: string | null; jobs: number; needed: number; hired: number }>();
+    const out = new Map<string | null, { name: string | null; jobs: number; needed: number; hired: number; filled: number }>();
     for (const r of rows) {
-      const g = out.get(r[key]) ?? { name: r[key], jobs: 0, needed: 0, hired: 0 };
-      out.set(r[key], { ...g, jobs: g.jobs + 1, needed: g.needed + r.needed, hired: g.hired + r.hired });
+      const g = out.get(r[key]) ?? { name: r[key], jobs: 0, needed: 0, hired: 0, filled: 0 };
+      out.set(r[key], { ...g, jobs: g.jobs + 1, needed: g.needed + r.needed, hired: g.hired + r.hired, filled: g.filled + Math.min(r.hired, r.needed) });
     }
-    return [...out.values()].map((g) => ({ ...g, fulfillment_rate: percent(g.hired, g.needed) })).sort((a, b) => b.needed - a.needed);
+    return [...out.values()].map((g) => ({ ...g, fulfillment_rate: percent(g.filled, g.needed) })).sort((a, b) => b.needed - a.needed);
   };
   return { by_department: group("department"), by_level: group("level"), by_job: rows.slice(0, 12) };
 }
@@ -73,8 +83,9 @@ export async function stepTimes<K extends string>(s: Scope, steps: readonly (rea
   return steps.map(([step]) => { const r = rows.find((x) => x.step === step); return { step, median_days: r?.days ?? null, applications: r?.n ?? 0 }; });
 }
 
-/** What is waiting right now. Independent of the period. */
-async function workload(s: Scope) {
+/** What is waiting right now, where somebody can act on it. Independent of the period. */
+async function workload(all_: Scope) {
+  const s = { ...all_, managedOnly: true };
   const [now, backlog, jobs] = await Promise.all([
     db.execute<Record<"unread" | "unread_late" | "interviews_next_7_days" | "offers_waiting", number>>(sql`select count(*) filter (where ${unread})::int as unread, count(*) filter (where ${unread} and ${late})::int as unread_late,
         coalesce(sum((select count(*) from interviews i where i.application_id = a.id and i.status = 'scheduled' and i.scheduled_start >= now() and i.scheduled_start < now() + interval '7 days')), 0)::int as interviews_next_7_days,
@@ -98,14 +109,24 @@ async function workload(s: Scope) {
   };
 }
 
+/**
+ * How far the applications sent in the period have got since. The only fair base for "how many of them were hired": what merely
+ * happened in the period belongs to applications of other periods, and such a share can pass 100%.
+ */
+async function followed(s: Scope) {
+  const sent = { ...s, basis: "cohort" as const, managedOnly: true };
+  const [counts, sources] = await Promise.all([totals(sent), sourceTable(sent)]);
+  return { conversion: conversionRates(counts), steps: applicationSteps(counts), by_source: sources.map((x) => ({ source: x.source, applications: x.metrics.total_applications, hired: x.metrics.hired, hire_rate: x.conversion.hire_rate })) };
+}
+
 /** One request holds everything the role dashboards of a company, a school's postings or the platform draw. */
 export async function dashboard(s: Scope) {
   const before = { ...s, period: previousPeriod(s.period) };
-  const [metrics, previous, sources, months, needs, times, work] = await Promise.all([totals(s), totals(before), sourceTable(s), monthly(s), demand(s), stepTimes(s, STEPS), workload(s)]);
+  const [metrics, previous, sources, months, needs, times, work, cohort, offered, offeredBefore] = await Promise.all([totals(s), totals(before), sourceTable(s), monthly(s), demand(s), stepTimes(s, STEPS), workload(s), followed(s), offers(s), offers(before)]);
   const [now, then] = await Promise.all([efficiency(s, metrics), efficiency(before, previous)]);
   return {
     previous_period: { from: before.period.from, to: before.period.to }, metrics, previous, conversion: conversionRates(metrics), previous_conversion: conversionRates(previous), efficiency: now, previous_efficiency: then,
-    steps: funnelSteps(metrics), by_source: sources, by_month: months, demand: needs, step_times: times, workload: work,
+    steps: funnelSteps(metrics), cohort, offers: offered(), previous_offers: offeredBefore(), by_source: sources, by_month: months, demand: needs, step_times: times, workload: work,
   };
 }
 
@@ -131,6 +152,20 @@ export async function accounts(s: Scope) {
   };
 }
 
+/** Companies without an account whose postings still receive applications: nobody can open these, and an applicant is the best reason to call. */
+export async function unclaimed(s: Scope) {
+  const { rows } = await db.execute<{ company_id: number; name: string; province: string | null; applications: number; waiting: number; active_jobs: number; viewers: number } & Row>(sql`select * from (
+      select c.id as company_id, c.name, c.province, (select count(*)::int from job_applications a join job_postings jp on jp.id = a.job_posting_id where jp.company_id = c.id and ${all([postings(s), between(sql`a.applied_at`, s.period)])}) as applications,
+        (select count(*)::int from job_applications a join job_postings jp on jp.id = a.job_posting_id where jp.company_id = c.id and ${postings(s)} and cc_status_stage(a.status) = 'new') as waiting,
+        (select count(*)::int from job_postings jp where jp.company_id = c.id and ${all([live, postings(s), sql`${jobStatus} = 'published'`])}) as active_jobs,
+        (select count(distinct e.viewer_key)::int from recruitment_events e join job_postings jp on jp.id = e.job_id where jp.company_id = c.id and e.event_name = 'job_view' and ${all([postings(s), between(sql`e.created_at`, s.period)])}) as viewers
+      from companies c where ${companyIs(s)} and not ${registered}
+        and (exists (select 1 from job_applications a join job_postings jp on jp.id = a.job_posting_id where jp.company_id = c.id and cc_status_stage(a.status) = 'new') or exists (select 1 from job_applications a join job_postings jp on jp.id = a.job_posting_id where jp.company_id = c.id and ${between(sql`a.applied_at`, s.period)}))
+    ) x where applications > 0 or waiting > 0 order by waiting desc, applications desc, viewers desc, name`);
+  const sum = (key: "applications" | "waiting") => rows.reduce((n, r) => n + r[key], 0);
+  return { companies: rows.length, applications: sum("applications"), waiting: sum("waiting"), items: rows.slice(0, 20) };
+}
+
 /** Moderation and employers who leave applicants waiting. */
 export async function operations(s: Scope) {
   const p: Period = s.period;
@@ -141,7 +176,7 @@ export async function operations(s: Scope) {
         join lateral (select max(x.changed_at) as at from posting_status_history x where x.job_posting_id = h.job_posting_id and x.to_status = 'pending_review' and x.changed_at <= h.changed_at) sent on sent.at is not null
       where ${all([sql`h.from_status = 'pending_review' and h.to_status in ('published', 'rejected')`, between(sql`h.changed_at`, p), postings(s)])}`),
     db.execute<Row>(sql`select c.id as company_id, c.name, count(*)::int as unread, count(*) filter (where ${late})::int as unread_late, floor(extract(epoch from now() - min(a.applied_at)) / 86400)::int as oldest_days
-      from job_applications a join job_postings jp on jp.id = a.job_posting_id join companies c on c.id = jp.company_id where ${all([unread, companyIs(s), applicationsOf(s)])} group by c.id, c.name having count(*) filter (where ${late}) > 0 order by unread_late desc, oldest_days desc limit 10`),
+      from job_applications a join job_postings jp on jp.id = a.job_posting_id join companies c on c.id = jp.company_id where ${all([unread, companyIs(s), applicationsOf(s), managed])} group by c.id, c.name having count(*) filter (where ${late}) > 0 order by unread_late desc, oldest_days desc limit 10`),
   ]);
   const r = review.rows[0]!;
   return { late_after_days: LATE_DAYS, pending_jobs: pending.rows[0]!, review: { median_hours: r.hours, decided: r.n, rejected: r.rejected, rejection_rate: percent(r.rejected, r.n) }, slow_companies: slow.rows };

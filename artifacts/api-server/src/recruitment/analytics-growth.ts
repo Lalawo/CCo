@@ -130,7 +130,9 @@ export async function connections(p: Period) {
 // ── Mức phản hồi và chất lượng tin ──────────────────────────────────────────
 /** The first thing the employer did with an application; alias `a`. */
 const answeredAt = sql`(select min(m.reached_at) from application_milestones m where m.application_id = a.id and m.event_name in ('application_viewed', 'candidate_contacted', 'application_validated', 'application_rejected', 'application_shortlisted', 'interview_invited', 'offer_sent', 'candidate_hired'))`;
-export async function serviceLevels(s: Scope) {
+/** Only where somebody can answer: applications to companies without an account are reported by `unclaimed`. */
+export async function serviceLevels(all_: Scope) {
+  const s = { ...all_, managedOnly: true };
   const { rows: [r] } = await db.execute<Record<"applications" | "applicants" | "unknown_source" | "due_response" | "in_response" | "due_reply" | "in_reply" | "due_result" | "with_result", number>>(sql`select count(*)::int as applications, count(distinct profile_id)::int as applicants, count(*) filter (where channel = 'unknown')::int as unknown_source,
       count(*) filter (where applied_at <= now() - ${days(RESPONSE_DAYS)})::int as due_response, count(*) filter (where applied_at <= now() - ${days(RESPONSE_DAYS)} and answered <= applied_at + ${days(RESPONSE_DAYS)})::int as in_response,
       count(*) filter (where applied_at <= now() - ${days(CANDIDATE_REPLY_DAYS)})::int as due_reply, count(*) filter (where applied_at <= now() - ${days(CANDIDATE_REPLY_DAYS)} and answered <= applied_at + ${days(CANDIDATE_REPLY_DAYS)})::int as in_reply,

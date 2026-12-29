@@ -60,6 +60,15 @@ export function funnelSteps(c: Counts) {
   });
 }
 
+const APPLICATION_STEPS: [key: string, count: CountKey][] = [
+  ["sent", "total_applications"], ["valid", "valid_applications"], ["interviewed", "interview_attended"], ["offered", "offers_sent"], ["hired", "hired"],
+];
+/** The same applications from being sent to a hire, one unit all the way down. Meant for counts on the cohort basis. */
+export const applicationSteps = (c: Counts) => APPLICATION_STEPS.map(([step, key], i) => {
+  const count = c[key], previous = i ? c[APPLICATION_STEPS[i - 1]![1]] : null;
+  return { step, count, percent_of_first: percent(count, c.total_applications), percent_of_previous: previous == null ? null : percent(count, previous), drop_off_rate: previous == null || count > previous ? null : percent(previous - count, previous) };
+});
+
 // ── Kỳ thống kê ─────────────────────────────────────────────────────────────
 const DAY = 86_400_000;
 export type Period = { from: string; to: string; start: Date; end: Date };

@@ -15,7 +15,7 @@ import { conversionRates, funnelSteps, lastMonths, bucketsOf, emptyCounts, perio
 import {
   DIMENSIONS, breakdown, candidateKpis, companyBenchmark, companyKpis, companyTable, countMetrics, currentState, efficiency, eventLog, growth, jobKpis, jobTable, series, sourceTable, totals, trackingInfo, withdrawals, type Dimension, type Scope,
 } from "./analytics-queries";
-import { accounts, dashboard, operations } from "./analytics-dashboard";
+import { accounts, dashboard, operations, unclaimed } from "./analytics-dashboard";
 import { companyActivity, crossReport, dimensionReport, dimensionTrend, performance } from "./analytics-dimensions";
 import { MARKET_BY, acquisition, brandConversion, brandingPeers, marketBalance, marketSkills, recruiters, strategicIndexes, talent } from "./analytics-market";
 import { pathways } from "./analytics-pathways";
@@ -59,10 +59,10 @@ function scopeOf(query: unknown, owner?: Owner): Scope {
   };
 }
 /** Platform reports can also be narrowed to a group of companies and schools. */
-const groupFilters = z.object({ company: z.coerce.number().int().positive().optional(), owner: z.enum(["company", "school"]).optional(), industry_id: z.coerce.number().int().positive().optional(), province_id: z.coerce.number().int().positive().max(32_767).optional() });
+const groupFilters = z.object({ /** "1" leaves out postings nobody on C-Co looks after. */ managed: z.literal("1").optional(), company: z.coerce.number().int().positive().optional(), owner: z.enum(["company", "school"]).optional(), industry_id: z.coerce.number().int().positive().optional(), province_id: z.coerce.number().int().positive().max(32_767).optional() });
 function platformScope(query: unknown): Scope {
   const g = parse(groupFilters, query);
-  return { ...scopeOf(query), companyId: g.company, owner: g.owner, industryId: g.industry_id, provinceId: g.province_id };
+  return { ...scopeOf(query), companyId: g.company, managedOnly: !!g.managed, owner: g.owner, industryId: g.industry_id, provinceId: g.province_id };
 }
 const span = (s: Scope) => ({ from: s.period.from, to: s.period.to });
 const head = async (s: Scope) => ({ ...(s.companyId ? { company_id: s.companyId } : {}), ...(s.schoolId ? { school_id: s.schoolId } : {}), period: span(s), basis: s.basis, tracking: await trackingInfo(s.period) });
@@ -430,6 +430,10 @@ export function adminAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Route
   router.get("/accounts", async (req, res) => {
     const s = platformScope(req.query);
     res.json({ period: span(s), ...(await accounts({ ...s, owner: "company" })) });
+  });
+  router.get("/unclaimed", async (req, res) => {
+    const s = platformScope(req.query);
+    res.json({ period: span(s), ...(await unclaimed({ ...s, owner: "company", basis: "period" })) });
   });
   router.get("/operations", async (req, res) => {
     const s = platformScope(req.query);

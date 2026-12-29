@@ -32,12 +32,16 @@ export type JobRow = {
 export type Efficiency = Record<"average_time_to_hire" | "average_time_to_fill" | "total_cost" | "cost_per_application" | "cost_per_valid_application" | "cost_per_interview" | "cost_per_hire"
   | "applications_per_job" | "hired_per_job" | "job_fulfillment_rate" | "advertising_cost" | "cost_per_click", number | null> & { jobs_filled: number; jobs_in_period: number };
 export type AgeCounts = Record<"0_3" | "4_7" | "8_14" | "15_plus", number>;
-type DemandGroup = { name: string | null; jobs: number; needed: number; hired: number; fulfillment_rate: number | null };
+type DemandGroup = { name: string | null; jobs: number; needed: number; hired: number; /** Openings that have somebody: extra hires at one posting do not fill another. */ filled: number; fulfillment_rate: number | null };
 export type AttentionJob = { job_id: string; title: string; company_id: number | null; owner_name: string | null; days_left: number | null; needed: number | null; hired: number; unread_late: number; reasons: ("unread" | "expiring" | "no_applications")[] };
 /** Everything the dashboards by role draw, for one company, one school's postings or the platform. */
 export type Dashboard = Head & {
   previous_period: Span; metrics: Counts; previous: Counts; conversion: Rates; previous_conversion: Rates; efficiency: Efficiency; previous_efficiency: Efficiency; steps: FunnelStep[]; by_source: SourceRow[];
-  by_month: { month: string; applications: number; valid_applications: number; interview_attended: number; offers_sent: number; offers_accepted: number; hired: number; offer_acceptance_rate: number | null; average_time_to_hire: number | null }[];
+  /** The applications sent in the period, followed to today; only of postings somebody looks after. The one fair base for shares. */
+  cohort: { conversion: Rates; steps: FunnelStep[]; by_source: { source: string; applications: number; hired: number; hire_rate: number | null }[] };
+  /** Offers sent in the period and how many of those were taken up. */
+  offers: Offers; previous_offers: Offers;
+  by_month: { month: string; applications: number; valid_applications: number; interview_attended: number; offers_sent: number; offers_taken: number; hired: number; offer_acceptance_rate: number | null; average_time_to_hire: number | null }[];
   demand: { by_department: DemandGroup[]; by_level: DemandGroup[]; by_job: { job_id: string; title: string; department: string | null; level: string | null; needed: number; hired: number }[] };
   step_times: { step: string; median_days: number | null; applications: number }[];
   workload: {
@@ -45,6 +49,8 @@ export type Dashboard = Head & {
     jobs: { total: number; items: AttentionJob[] };
   };
 };
+type Offers = { sent: number; accepted: number; rate: number | null };
+export type Unclaimed = { companies: number; applications: number; waiting: number; items: { company_id: number; name: string; province: string | null; applications: number; waiting: number; active_jobs: number; viewers: number }[] };
 export type AccountState = "hiring" | "steady" | "falling" | "no_applications" | "no_jobs";
 export type Accounts = { total: number; by_state: { state: AccountState; companies: number }[]; items: { company_id: number; name: string; province: string | null; state: AccountState; active_jobs: number; expiring_jobs: number; applications: number; previous_applications: number; hired: number }[] };
 export type Operations = {
@@ -81,7 +87,7 @@ export type CompanyRow = { company_id: number; name: string; status: string; pro
 export type CompanyKpis = Record<"total_companies" | "registered_companies" | "new_companies" | "active_companies" | "inactive_companies" | "verified_companies" | "unverified_companies", number>
   & Record<"paid_companies" | "free_companies" | "renewed_companies" | "churned_companies", number | null>;
 export type JobKpis = {
-  current: Record<"total_jobs" | "published_jobs" | "pending_jobs" | "featured_jobs", number> & { average_jobs_per_company: number | null };
+  current: Record<"total_jobs" | "published_jobs" | "managed_jobs" | "pending_jobs" | "featured_jobs", number> & { average_jobs_per_company: number | null };
   period: Record<"new_jobs" | "approved_jobs" | "rejected_jobs" | "expired_jobs" | "closed_jobs", number> & { reported_jobs: number | null };
 };
 export type AdminOverview = Overview & { companies: CompanyKpis; jobs: JobKpis; candidates: Record<"total_candidates" | "new_candidates" | "active_candidates", number> };
@@ -108,6 +114,7 @@ export const STEP_LABEL: Record<string, string> = {
   viewers: "Người xem tin", applicants: "Người ứng tuyển", valid: "CV đạt yêu cầu", shortlisted: "Qua vòng lọc", interview_invited: "Được mời phỏng vấn",
   interview_attended: "Đã phỏng vấn", offers_sent: "Nhận offer", offers_accepted: "Chấp nhận offer", hired: "Được tuyển", started: "Đã đi làm",
 };
+export const APPLICATION_STEP: Record<string, string> = { sent: "Đã nộp hồ sơ", valid: "CV đạt yêu cầu", interviewed: "Đã phỏng vấn", offered: "Nhận offer", hired: "Được tuyển" };
 export const SOURCE_LABEL: Record<string, string> = {
   website: "Website C-Co", facebook: "Facebook", google: "Google", zalo: "Zalo", tiktok: "TikTok", linkedin: "LinkedIn", email: "Email", other: "Nguồn khác", unknown: "Chưa xác định",
 };
@@ -146,7 +153,7 @@ export function presetSpan(key: string, now = today()): Span {
 // ── Requests ──
 /** `root` is /company/analytics, /admin/analytics or /admin/analytics/company/:id; the server checks the right to each. */
 export type Source = { root: string; companyId?: number; schoolId?: number; jobId?: string };
-export type Filters = Span & { job_id?: string; department_id?: string; source?: string; kind?: string; basis?: string };
+export type Filters = Span & { job_id?: string; department_id?: string; source?: string; kind?: string; basis?: string; /** "1": only postings somebody on C-Co looks after. Platform reports only. */ managed?: string };
 /** What the postings are about. */
 export type DimensionFilters = { job_industry_id?: string; function_id?: string; level?: string; job_province_id?: string; region?: string; company?: string };
 /** Platform filters on who posts: companies or schools, their industry and home province. */

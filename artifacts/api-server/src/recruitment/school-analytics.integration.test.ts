@@ -111,6 +111,13 @@ test("school analytics: internships, student careers, admissions, own postings, 
   assert.deepEqual([careers.totals.students_with_profile, careers.totals.applications, careers.totals.applied, careers.totals.offered, careers.totals.hired, careers.totals.started, careers.totals.hire_rate], [5, 4, 3, 2, 1, 0, 33.33], JSON.stringify(careers.totals));
   assert.deepEqual(careers.by_major.map((m: any) => [m.major, m.applied, m.students_with_profile]).sort(), [["Công nghệ thông tin", 2, 2], ["Marketing", 1, 1]]);
   assert.equal(careers.by_company[0].hired, 1);
+  // Người nộp hồ sơ từ trước được tuyển trong kỳ: là một người được tuyển, nhưng không nâng tỷ lệ của những người nộp trong kỳ.
+  await query(`update job_applications set applied_at = applied_at - interval '60 days' where public_id = $1`, [s1]);
+  await query(`update application_milestones set reached_at = reached_at - interval '60 days' where event_name = 'application_submitted' and application_id = (select id from job_applications where public_id = $1)`, [s1]);
+  const later = (await call("GET", `/school/analytics/careers?${range}`, "dean")).body.totals;
+  assert.deepEqual([later.hired, later.hire_rate], [1, 0]);
+  await query(`update job_applications set applied_at = now() where public_id = $1`, [s1]);
+  await query(`update application_milestones set reached_at = now() where event_name = 'application_submitted' and application_id = (select id from job_applications where public_id = $1)`, [s1]);
   assert.deepEqual([careers.by_month.length, careers.by_month[5].applied, careers.by_month[5].hired], [6, 3, 1]);
   const placedNow = (await call("GET", `/school/analytics/internships?${range}`, "dean")).body;
   assert.deepEqual([placedNow.by_month.length, placedNow.by_month[5].registered, placedNow.by_month[5].confirmed], [6, placedNow.totals.registered, placedNow.totals.confirmed]);
