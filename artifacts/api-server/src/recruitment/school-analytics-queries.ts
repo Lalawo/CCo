@@ -117,8 +117,11 @@ type CareerCounts = Record<"applications" | "applied" | "interviewed" | "offered
 const hireRate = <T extends CareerCounts>(r: T) => ({ ...r, hire_rate: percent(r.hired, r.applied) });
 
 export async function careerTotals(s: CareerScope & { schoolId: number }) {
-  const { rows: [row] } = await db.execute<CareerCounts & Row>(sql`select ${careerCounts} from ${careerRows(s)} r`);
-  return hireRate(row!);
+  const [{ rows: [row] }, { rows: [sent] }] = await Promise.all([
+    db.execute<CareerCounts & Row>(sql`select ${careerCounts} from ${careerRows(s)} r`), db.execute<CareerCounts & Row>(sql`select ${careerCounts} from ${careerRows({ ...s, basis: "cohort" })} r`),
+  ]);
+  // Hired out of those who applied in the period. People hired now often applied in an earlier one, and would push the share past 100%.
+  return { ...row!, hire_rate: percent(sent!.hired, sent!.applied), sent_applied: sent!.applied, sent_hired: sent!.hired };
 }
 export async function careerReport(s: CareerScope & { schoolId: number }) {
   const by = (column: SQL, order: SQL) => db.execute<CareerCounts & Row>(sql`select ${column}, ${careerCounts} from ${careerRows(s)} r group by 1 order by ${order} limit 100`);
@@ -159,10 +162,10 @@ export async function admissionReport(schoolId: number, p: Period) {
     admissionTotals(schoolId, p),
     db.execute<InquiryCounts & Row>(sql`select coalesce(source, 'other') as source, ${inquiryCounts} from ${inquiryRows(schoolId, p)} x group by 1 order by inquiries desc`),
     db.execute<InquiryCounts & Row>(sql`select pr.program_name as program, ${inquiryCounts} from ${inquiryRows(schoolId, p)} x join programs pr on pr.id = any(x.program_ids) group by pr.id, pr.program_name order by inquiries desc, program limit 50`),
-    // Hồ sơ xét tuyển trường đã nhập vào hệ thống, theo đợt.
+    // Hồ sơ xét tuyển trường đã nhập vào hệ thống, theo đợt. The quota is for the whole season, so everything of the season counts, whatever the period.
     db.execute<Row>(sql`select c.id, c.cycle_name as name, c.admission_year as year, (select sum(q.quota)::int from admission_quotas q where q.admission_cycle_id = c.id) as quota,
         count(distinct aa.id)::int as applications, count(distinct aa.id) filter (where lower(ar.result) = 'admitted')::int as admitted, count(distinct en.id) filter (where en.enrollment_status = 'enrolled')::int as enrolled
-      from admission_cycles c left join admission_applications aa on aa.admission_cycle_id = c.id and ${between(sql`aa.submitted_at`, p)}
+      from admission_cycles c left join admission_applications aa on aa.admission_cycle_id = c.id and aa.submitted_at is not null
         left join application_choices ac on ac.application_id = aa.id left join admission_results ar on ar.application_choice_id = ac.id left join enrollments en on en.admission_result_id = ar.id
       where c.school_id = ${schoolId} group by c.id order by c.admission_year desc, c.cycle_name limit 30`),
     db.execute<Ages & { n: number } & Row>(sql`select count(*)::int as n, ${ageCounts(sql`created_at`)} from admission_inquiries where school_id = ${schoolId} and stage = 'new'`),
@@ -239,7 +242,7 @@ export async function schoolBenchmark(schoolId: number, p: Period) {
     rate("activation_rate", (f) => f.students.activated_students, (f) => f.students.total_students),
     rate("placement_rate", (f) => f.internships.confirmed, (f) => f.internships.eligible),
     rate("completion_rate", (f) => f.internships.completed, (f) => f.internships.confirmed),
-    rate("student_hire_rate", (f) => f.careers.hired, (f) => f.careers.applied),
+    rate("student_hire_rate", (f) => f.careers.sent_hired, (f) => f.careers.sent_applied),
     rate("contact_rate", (f) => f.admissions.contacted, (f) => f.admissions.inquiries),
     rate("application_rate", (f) => f.admissions.applied, (f) => f.admissions.inquiries),
     rate("enrollment_rate", (f) => f.admissions.enrolled, (f) => f.admissions.inquiries),

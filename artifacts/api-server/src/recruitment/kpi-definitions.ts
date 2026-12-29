@@ -10,7 +10,9 @@ export type KpiDefinition = {
   /** Levels that can set a target, and which way is better. */
   target?: { levels: KpiLevel[]; better: "higher" | "lower" };
 };
-const define = (code: string, name: string, formula: string, unit: KpiDefinition["unit"], levels: KpiLevel[], target?: KpiDefinition["target"]): KpiDefinition => ({ code, name, formula, unit, version: 1, levels, ...(target ? { target } : {}) });
+/** Formulas changed since they were first published. A stored target keeps its number; the actual is measured the new way. */
+const REVISED = new Set(["EMP-02", "EMP-07", "EMP-09", "JOB-10"]);
+const define = (code: string, name: string, formula: string, unit: KpiDefinition["unit"], levels: KpiLevel[], target?: KpiDefinition["target"]): KpiDefinition => ({ code, name, formula, unit, version: REVISED.has(code) ? 2 : 1, levels, ...(target ? { target } : {}) });
 const higher = (...levels: KpiLevel[]) => ({ levels, better: "higher" as const });
 const P: KpiLevel[] = ["platform"], PC: KpiLevel[] = ["platform", "company"], ALL: KpiLevel[] = ["platform", "company", "school"], S: KpiLevel[] = ["school"], PS: KpiLevel[] = ["platform", "school"];
 
@@ -34,11 +36,11 @@ export const KPI_DEFINITIONS: KpiDefinition[] = [
   define("USR-05", "Hồ sơ hoàn thiện", "Hồ sơ ứng viên có độ hoàn thiện từ 80 trở lên chia tổng hồ sơ ứng viên", "percent", P),
   define("USR-06", "Giữ chân sau 7, 30, 90 ngày", "Người quay lại trong ngày 1–7, 8–30, 31–90 sau khi đăng ký chia số người đăng ký đã qua đủ khoảng ngày đó", "percent", P),
   define("USR-07", "Đang tích cực tìm việc", "Hồ sơ ghi đang tích cực tìm việc chia tổng hồ sơ ứng viên", "percent", P),
-  define("EMP-02", "Doanh nghiệp mới", "Doanh nghiệp tạo trong kỳ", "count", P, higher("platform")),
+  define("EMP-02", "Doanh nghiệp mới", "Doanh nghiệp có người quản lý tài khoản đầu tiên trong kỳ; trang tạo từ nguồn khác mà chưa ai nhận thì không tính", "count", P, higher("platform")),
   define("EMP-03", "Doanh nghiệp hoạt động", "Doanh nghiệp có đăng tin, xử lý hồ sơ hoặc mở sự kiện trong kỳ", "count", P, higher("platform")),
-  define("EMP-07", "Phản hồi đúng hạn", `Hồ sơ được mở hoặc xử lý trong ${RESPONSE_DAYS} ngày chia hồ sơ nộp trong kỳ đã đủ ${RESPONSE_DAYS} ngày`, "percent", ALL, higher("platform", "company")),
-  define("EMP-09", "Tỷ lệ trả kết quả", `Hồ sơ đã được tuyển, từ chối hoặc rút chia hồ sơ nộp trong kỳ đã đủ ${RESULT_DAYS} ngày`, "percent", ALL, higher("platform", "company")),
-  define("JOB-10", "Đáp ứng nhu cầu", "Người được tuyển chia số cần tuyển của các tin hiển thị trong kỳ", "percent", ALL, higher("company")),
+  define("EMP-07", "Phản hồi đúng hạn", `Hồ sơ được mở hoặc xử lý trong ${RESPONSE_DAYS} ngày chia hồ sơ nộp trong kỳ đã đủ ${RESPONSE_DAYS} ngày, không tính tin của doanh nghiệp chưa có tài khoản`, "percent", ALL, higher("platform", "company")),
+  define("EMP-09", "Tỷ lệ trả kết quả", `Hồ sơ đã được tuyển, từ chối hoặc rút chia hồ sơ nộp trong kỳ đã đủ ${RESULT_DAYS} ngày, không tính tin của doanh nghiệp chưa có tài khoản`, "percent", ALL, higher("platform", "company")),
+  define("JOB-10", "Đáp ứng nhu cầu", "Người được tuyển chia số cần tuyển của các tin hiển thị trong kỳ, mỗi tin tính tối đa bằng số cần của tin đó, không tính tin của doanh nghiệp chưa có tài khoản", "percent", ALL, higher("company")),
   define("JOB-11", "Tuổi tin", "Tin đang hiển thị chia theo số ngày từ lúc đăng", "count", ALL),
   define("JOB-13", "Xếp loại hiệu quả tin", "Số hồ sơ của tin so với mức giữa của tin cùng nhóm vị trí và vùng: dưới một nửa là thấp, từ gấp rưỡi là cao", "count", ALL),
   define("CAN-04", "Ứng viên được phản hồi", `Hồ sơ được mở, liên hệ hoặc có kết quả trong ${CANDIDATE_REPLY_DAYS} ngày chia hồ sơ nộp trong kỳ đã đủ ${CANDIDATE_REPLY_DAYS} ngày`, "percent", ALL),

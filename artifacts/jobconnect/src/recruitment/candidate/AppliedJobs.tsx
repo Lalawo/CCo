@@ -63,7 +63,7 @@ function Content({ initialTab }: { initialTab: string }) {
           {rows.map((a) => (
             <li key={a.publicId} className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
               <Logo src={a.companyLogo} name={a.companyName ?? ""} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-52">
                 <Link href={postingHref({ kind: a.postingKind, slug: a.postingSlug })} className="font-bold text-slate-900 hover:underline">{a.postingTitle}</Link>
                 <p className="text-sm text-slate-600">{a.companyName ?? a.schoolName}{a.provinceName ? ` · ${a.provinceName}` : ""}</p>
                 <p className="mt-1 text-xs text-slate-500">Nộp ngày {formatDate(a.appliedAt)} · {a.employerViewedAt ? `NTD đã xem ${formatDate(a.employerViewedAt)}` : "NTD chưa xem hồ sơ"}{a.postingStatus === "expired" ? " · Tin đã hết hạn" : a.postingStatus !== "published" ? " · Tin đã đóng" : ""}</p>

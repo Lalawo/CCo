@@ -60,7 +60,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
   // Only platform admins compare a school with the others.
   const partnerId = /^\/admin\/analytics\/school\/(\d+)$/.exec(source.root)?.[1];
   const tabs: [string, string][] = admissionsOnly ? [["vai-tro", "Bảng điều khiển"], ["tuyen-sinh", "Chi tiết tuyển sinh"]]
-    : [["vai-tro", "Theo vai trò"], ["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tot-nghiep", "Sau tốt nghiệp"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"], ["trang", "Trang của trường"], ["muc-tieu", "Mục tiêu"]];
+    : [["vai-tro", "Dành cho bạn"], ["tong-quan", "Tổng quan"], ...(partnerId ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["thuc-tap", "Thực tập"], ["viec-lam", "Việc làm sinh viên"], ["tot-nghiep", "Sau tốt nghiệp"], ["tuyen-sinh", "Tuyển sinh"], ["tin", "Tin của trường"], ["su-kien", "Sự kiện"], ["trang", "Trang của trường"], ["muc-tieu", "Mục tiêu"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const options = useReport<{ company: { name: string }; terms: { id: string; name: string }[] }>(source, "filters", {}, !admissionsOnly);
   const span = { from: filters.from, to: filters.to };
@@ -91,7 +91,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
   const admissions = useReport<AdmissionReport>(source, "admissions", span, tab === "tuyen-sinh" || tab === "trao-doi");
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1400px]">
       {back && <Link href={`${back.href}&${periodQuery}`} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-slate-600 print:hidden hover:text-slate-900"><ArrowLeft className="h-4 w-4" />{back.label}</Link>}
       <PageTitle title={back ? options.data?.company.name ?? "Thống kê trường" : "Thống kê của trường"} subtitle={back ? undefined : name}
         actions={!admissionsOnly && <Button variant="outline" size="sm" className="print:hidden" onClick={() => void download()}><Download className="mr-1.5 h-4 w-4" />Xuất Excel</Button>} />
@@ -101,7 +101,7 @@ export default function SchoolReport({ source, name, base, admissionsOnly = fals
         {!admissionsOnly && <SavedReports source={source} />}
       </FilterBar>
       <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key })} />
-      {tab === "vai-tro" && <SchoolDashboard source={source} filters={filters} state={state} admissionsOnly={admissionsOnly} />}
+      {tab === "vai-tro" && <SchoolDashboard source={source} filters={filters} state={state} admissionsOnly={admissionsOnly} name={back ? undefined : name} />}
       {tab === "tong-quan" && <OverviewTab source={source} filters={filters} open={(muc) => set({ muc })} />}
       {tab === "trao-doi" && partnerId && (
         <Discussion filters={filters}>

@@ -27,7 +27,7 @@ export function Sparkline({ values, className = "h-8 w-full" }: { values: (numbe
 
 export function KpiTiles({ items }: { items: (StatItem & { trend?: (number | null)[]; href?: string })[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">{items.map((s) => (
+    <dl className={`grid grid-cols-2 gap-3 ${items.length === 5 ? "lg:grid-cols-5 [&>div:last-child]:max-lg:col-span-2" : items.length === 4 ? "lg:grid-cols-4" : "md:grid-cols-3 2xl:grid-cols-6"}`}>{items.map((s) => (
       <div key={s.label} className="relative flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_1px_3px_rgba(16,24,40,.06)] hover:border-slate-300">
         <div className="flex flex-1 items-start gap-3">
           <span className="hidden sm:block"><TileIcon label={s.label} className="h-11 w-11" /></span>
@@ -94,17 +94,19 @@ export function ProvinceMap({ title, hint, places, measures, onPick, wide }: { t
 }
 
 // ── Đồng hồ ──
+const TargetMark = ({ share }: { share: number }) => { const a = Math.PI * (1 - share), at = (r: number) => ({ x: 50 + r * Math.cos(a), y: 50 - r * Math.sin(a) }), [p, q] = [at(32), at(48)]; return <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#141d2f" strokeWidth={2.5} strokeLinecap="round" />; };
 /** One percentage on a half circle. Without enough data there is no needle, only the reason. */
-export function Gauge({ label, value, text, note, missing = "Chưa đủ dữ liệu" }: { label: string; value: number | null; text?: string; note?: ReactNode; missing?: string }) {
+export function Gauge({ label, value, text, note, target, missing = "Chưa đủ dữ liệu" }: { label: string; value: number | null; text?: string; note?: ReactNode; /** Drawn as a mark on the scale. */ target?: number | null; missing?: string }) {
   const at = (share: number) => { const a = Math.PI * (1 - share); return `${50 + 40 * Math.cos(a)} ${50 - 40 * Math.sin(a)}`; }, share = Math.max(0, Math.min(1, (value ?? 0) / 100));
   return (
     <div className="min-w-0 text-center">
       <svg viewBox="0 0 100 56" role="img" aria-label={`${label}: ${value == null ? missing : text ?? num(value)}`} className="mx-auto block w-full max-w-[170px]">
         <path d={`M${at(0)}A40 40 0 0 1 ${at(1)}`} fill="none" stroke="#e8ecf2" strokeWidth={11} />
         {share > 0 && <path d={`M${at(0)}A40 40 0 0 1 ${at(share)}`} fill="none" stroke={INK} strokeWidth={11} />}
+        {target != null && <TargetMark share={Math.min(1, target / 100)} />}
         <text x={50} y={49} textAnchor="middle" fontSize={value == null ? 8 : (text ?? num(value)).length > 4 ? 13 : 17} fontWeight={800} fill={value == null ? "#667085" : "#141d2f"}>{value == null ? "–" : text ?? num(value)}</text>
       </svg>
-      <p className="mt-1 text-sm font-semibold leading-5 text-slate-900">{label}</p>{value == null ? <p className="text-xs text-slate-500">{missing}</p> : note && <p className="text-xs text-slate-500">{note}</p>}
+      <p className="mt-1 text-sm font-semibold leading-5 text-slate-900">{label}</p>{value == null ? <p className="text-xs text-slate-500">{missing}</p> : note && <p className="text-xs text-slate-500">{note}</p>}{target != null && <p className="text-xs font-semibold" style={{ color: value == null ? "#475467" : value >= target ? GOOD : BAD }}>{value == null ? "" : value >= target ? "Đạt " : "Chưa đạt "}mục tiêu {pct(target)}</p>}
     </div>
   );
 }
@@ -178,9 +180,9 @@ export function CohortTable({ rows, since }: { rows: CohortRow[]; since: string 
   return (
     <Card title="Người dùng quay lại theo tháng" hint={`Mỗi dòng là những người đăng ký trong một tháng. T+1 là phần trăm trong số đó còn hoạt động ở tháng kế tiếp. Ghi nhận từ ${since}.`}>
       {!rows.length ? <p className="grid min-h-40 place-items-center"><NoData>Chưa có người đăng ký nào từ ngày bắt đầu ghi nhận</NoData></p> : <div className="overflow-x-auto"><table className="w-full border-separate border-spacing-0.5 text-xs">
-        <thead><tr className="text-slate-500"><th scope="col" className="pr-2 text-left font-medium">Tháng đăng ký</th><th scope="col" className="px-1 text-right font-medium">Người</th><th scope="col" className="px-1 font-medium">T+0</th>{average.map((_, i) => <th key={i} scope="col" className="px-1 font-medium">T+{i + 1}</th>)}</tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.month}><th scope="row" className="whitespace-nowrap pr-2 text-left font-medium text-slate-800">{bucketLabel(r.month)}</th><td className="px-1 text-right tabular-nums text-slate-700">{num(r.users)}</td>{cell("0", 100)}{r.back.map((b, i) => cell(`${i + 1}`, b.rate, { title: `${num(b.users)} trên ${num(r.users)} người`, running: b.running }))}</tr>)}
-          <tr className="font-semibold"><th scope="row" className="whitespace-nowrap pr-2 text-left text-slate-900">Bình quân</th><td />{cell("0", 100)}{average.map((a, i) => cell(`${i + 1}`, a))}</tr></tbody>
+        <thead><tr className="text-slate-500"><th scope="col" className="pr-2 text-left font-medium">Tháng đăng ký</th><th scope="col" className="px-1 text-right font-medium">Người</th>{average.map((_, i) => <th key={i} scope="col" className="px-1 font-medium">T+{i + 1}</th>)}</tr></thead>
+        <tbody>{rows.map((r) => <tr key={r.month}><th scope="row" className="whitespace-nowrap pr-2 text-left font-medium text-slate-800">{bucketLabel(r.month)}</th><td className="px-1 text-right tabular-nums text-slate-700">{num(r.users)}</td>{r.back.map((b, i) => cell(`${i + 1}`, b.rate, { title: `${num(b.users)} trên ${num(r.users)} người`, running: b.running }))}</tr>)}
+          <tr className="font-semibold"><th scope="row" className="whitespace-nowrap pr-2 text-left text-slate-900">Bình quân</th><td />{average.map((a, i) => cell(`${i + 1}`, a))}</tr></tbody>
       </table></div>}
       {rows.some((r) => r.back.some((b) => b.running)) && <p className="mt-2 text-xs text-slate-500">* Tháng chưa kết thúc nên số còn tăng, không tính vào bình quân.</p>}
     </Card>
@@ -192,7 +194,7 @@ export type SummaryRow = { label: string; now: number | null; before: number | n
 /** Each figure with its last six months, and whether it moved the right way since the period before. */
 export function KpiSummary({ rows }: { rows: SummaryRow[] }) {
   return (
-    <Card title="Tóm tắt chỉ số" hint="Đường nhỏ là 6 tháng gần nhất. Mũi tên so với kỳ trước." className="h-full"><table className="w-full text-sm"><tbody>{rows.map((r) => {
+    <Card title="Tóm tắt chỉ số" hint="Đường nhỏ là 6 tháng gần nhất, tính cả tháng này. Mũi tên so với kỳ trước." className="h-full"><table className="w-full text-sm"><tbody>{rows.map((r) => {
       const change = r.now != null && r.before != null ? r.now - r.before : null, good = change ? change > 0 === !r.lower : null;
       return <tr key={r.label} className="border-b border-slate-100 last:border-0"><th scope="row" className="py-2 pr-2 text-left font-medium leading-5 text-slate-800">{r.label}</th><td className="w-20"><Sparkline values={r.trend} className="h-6 w-20" /></td><td className="whitespace-nowrap pl-2 text-right font-bold tabular-nums text-slate-900">{r.text(r.now)}</td>
         <td className="w-7 pl-2 text-right" title={r.before == null ? "Chưa có kỳ trước để so" : `Kỳ trước: ${r.text(r.before)}`}>{good == null ? <span className="text-slate-400">–</span> : <span className="font-bold" style={{ color: good ? GOOD : BAD }}>{change! > 0 ? "▲" : "▼"}<span className="sr-only">{good ? "tốt lên" : "kém đi"}</span></span>}</td></tr>; })}</tbody></table></Card>

@@ -1,7 +1,7 @@
 /** Chart forms of the role dashboards. Every one has its numbers in a table too, and no chart has two scales. */
 import { useState, type ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { num, pct } from "./data";
+import { num, pct, today } from "./data";
 import { INK, Card, DataTable, NoData, bucketLabel } from "./parts";
 
 /** Fixed order, checked for colour blindness. A sixth group is folded into the grey "Khác". */
@@ -30,7 +30,10 @@ export const Tip = ({ title, rows }: { title: string; rows: [string, string][] }
 const rowTable = (rows: Row[], first: string, series: Series[], text: (v: number | null) => string = num) => (
   <DataTable rows={rows} rowKey={(r) => r.label} columns={[{ label: first, value: (r) => r.label }, ...series.map((s) => ({ label: s.label, value: (r: Row) => text(r[s.key] as number | null) }))]} />
 );
-const months = <T extends { month: string }>(points: T[]): Row[] => points.map((p) => ({ ...p, label: bucketLabel(p.month) }));
+/** The month under way is not over, so it is marked: otherwise every chart seems to end in a drop. */
+const running = (month: string) => month === today().slice(0, 7);
+const months = <T extends { month: string }>(points: T[]): Row[] => points.map((p) => ({ ...p, label: `${bucketLabel(p.month)}${running(p.month) ? "*" : ""}` }));
+const withNote = (hint: ReactNode, points: { month: string }[]) => (points.some((p) => running(p.month)) ? <>{hint} * Tháng chưa hết.</> : hint);
 type Unit = "%" | "ngày" | "điểm";
 const NONE = "Chưa có dữ liệu trong 6 tháng này";
 
@@ -38,7 +41,7 @@ const NONE = "Chưa có dữ liệu trong 6 tháng này";
 export function MonthColumns<T extends { month: string }>({ title, hint = "6 tháng gần nhất.", points, series }: { title: string; hint?: ReactNode; points: T[]; series: Series[] }) {
   const rows = months(points);
   return (
-    <ChartCard title={title} hint={hint} empty={!rows.some((r) => series.some((s) => r[s.key])) && NONE} table={rowTable(rows, "Tháng", series)}>
+    <ChartCard title={title} hint={withNote(hint, points)} empty={!rows.some((r) => series.some((s) => r[s.key])) && NONE} table={rowTable(rows, "Tháng", series)}>
       <Legend items={series.map((s, i) => ({ label: s.label, color: COLORS[i]! }))} />
       <Columns rows={rows} series={series} height="h-52" label={title} />
     </ChartCard>
@@ -74,13 +77,13 @@ function Curve({ rows, series, unit, height, sync }: { rows: Row[]; series: Seri
 /** One measure over six months. A month without a figure leaves a gap instead of dropping to zero. */
 export function MonthLine<T extends { month: string }>({ title, hint = "6 tháng gần nhất.", points, series, unit }: { title: string; hint?: ReactNode; points: T[]; series: Series; unit: Unit }) {
   const rows = months(points);
-  return <ChartCard title={title} hint={hint} empty={!rows.some((r) => r[series.key] != null) && NONE} table={rowTable(rows, "Tháng", [series], (v) => (v == null ? "–" : unit === "%" ? pct(v) : num(v)))}><Curve rows={rows} series={series} unit={unit} height="h-56" /></ChartCard>;
+  return <ChartCard title={title} hint={withNote(hint, points)} empty={!rows.some((r) => r[series.key] != null) && NONE} table={rowTable(rows, "Tháng", [series], (v) => (v == null ? "–" : unit === "%" ? pct(v) : num(v)))}><Curve rows={rows} series={series} unit={unit} height="h-56" /></ChartCard>;
 }
 /** Volume above, its rate below, on the same months. Two panels instead of one chart with two scales. */
 export function ColumnsAndRate<T extends { month: string }>({ title, hint = "6 tháng gần nhất.", points, series, rate }: { title: string; hint?: ReactNode; points: T[]; series: Series[]; rate: Series }) {
   const rows = months(points);
   return (
-    <ChartCard title={title} hint={hint} empty={!rows.some((r) => series.some((s) => r[s.key])) && NONE} table={<DataTable rows={rows} rowKey={(r) => r.label} columns={[{ label: "Tháng", value: (r) => r.label }, ...series.map((s) => ({ label: s.label, value: (r: Row) => num(r[s.key] as number) })), { label: rate.label, value: (r) => pct(r[rate.key] as number | null) }]} />}>
+    <ChartCard title={title} hint={withNote(hint, points)} empty={!rows.some((r) => series.some((s) => r[s.key])) && NONE} table={<DataTable rows={rows} rowKey={(r) => r.label} columns={[{ label: "Tháng", value: (r) => r.label }, ...series.map((s) => ({ label: s.label, value: (r: Row) => num(r[s.key] as number) })), { label: rate.label, value: (r) => pct(r[rate.key] as number | null) }]} />}>
       <Legend items={series.map((s, i) => ({ label: s.label, color: COLORS[i]! }))} />
       <Columns rows={rows} series={series} height="h-32" label={title} sync={title} axis={false} />
       <p className="mb-1 mt-3 text-xs text-slate-700">{rate.label}</p>
@@ -91,9 +94,9 @@ export function ColumnsAndRate<T extends { month: string }>({ title, hint = "6 t
 
 /** Up to five groups over the same months, one unit, one scale. */
 export function MonthLines({ title, hint, points, series, control, empty = "Chưa có dữ liệu trong 12 tháng này" }: { title: string; hint?: ReactNode; points: ({ month: string } & Record<string, string | number | null>)[]; series: Series[]; control?: ReactNode; empty?: string }) {
-  const rows: Row[] = points.map((p) => ({ ...p, label: bucketLabel(p.month) }));
+  const rows = months(points);
   return (
-    <ChartCard title={title} hint={hint} control={control} empty={!rows.some((r) => series.some((s) => r[s.key])) && empty} table={rowTable(rows, "Tháng", series)}>
+    <ChartCard title={title} hint={withNote(hint, points)} control={control} empty={!rows.some((r) => series.some((s) => r[s.key])) && empty} table={rowTable(rows, "Tháng", series)}>
       <Legend line items={series.map((s, i) => ({ label: s.label, color: COLORS[i]! }))} />
       <div className="h-60" role="img" aria-label={title}><ResponsiveContainer width="100%" height="100%">
         <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>

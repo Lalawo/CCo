@@ -135,3 +135,18 @@ Trang thống kê của quản trị nền tảng có menu riêng bên trái, ch
 | ANA-66 | Người dùng quay lại theo tháng đăng ký | Tháng thứ k: số người của nhóm có hoạt động trong tháng lịch thứ k chia cho cả nhóm. Tháng chưa kết thúc được đánh dấu và không vào bình quân. Chỉ tính người đăng ký từ ngày bắt đầu ghi nhận | Đạt | T1 |
 | ANA-67 | Từ học vấn đến ngành và kết quả | Đếm hồ sơ nộp trong kỳ, không đếm người. Học vấn là bằng cao nhất ứng viên đã ghi; kết quả là tình trạng lúc xem | Đạt | T1 |
 | ANA-68 | Bản đồ 34 tỉnh, thành | Theo nơi làm việc của tin. Bình Dương còn trong danh mục cũ được gộp vào TP.HCM. Có Hoàng Sa và Trường Sa. Ranh giới của Cục Đo đạc, Bản đồ và Thông tin địa lý Việt Nam qua HDX, CC BY 3.0 IGO, phải ghi nguồn cạnh bản đồ; chưa gồm điều chỉnh Hà Nội, Phú Thọ hiệu lực 01/01/2027 | Đạt | Trình duyệt |
+
+## Phần I: rà soát chỉ số và luồng xem theo vai
+
+Mỗi vai đọc theo cùng thứ tự: một con số trả lời câu hỏi chính, rồi các phần đánh số từ kết quả đến nguyên nhân đến chi tiết. "Theo vai trò" của quản trị nền tảng gộp vào Toàn cảnh; liên kết cũ vẫn mở được. "Tin có người quản lý" là tin của trường hoặc của doanh nghiệp có thành viên đang hoạt động; tin thu thập từ website khác thuộc doanh nghiệp chưa có tài khoản thì không ai mở được hồ sơ.
+
+| Mã | Nội dung | Quy tắc | Trạng thái | Kiểm chứng |
+|---|---|---|---|---|
+| ANA-69 | Tách tin không có người quản lý | Vẫn tính vào số tin, lượt xem, hồ sơ. Không tính vào phản hồi, hồ sơ chờ, đáp ứng nhu cầu, tỷ lệ tuyển trên bảng điều khiển. Doanh nghiệp nhận trang thì tin được tính như mọi tin khác | Đạt | T1 |
+| ANA-70 | Doanh nghiệp chưa có tài khoản, đã có người ứng tuyển | Chỉ quản trị nền tảng xem, để mời doanh nghiệp nhận trang | Đạt | T1 |
+| ANA-71 | Doanh nghiệp mới | Tính ngày có thành viên đầu tiên, không tính ngày tạo trang | Đạt | T1 |
+| ANA-72 | Phễu và tỷ lệ tuyển trên bảng điều khiển | Theo dõi hồ sơ nộp trong kỳ đến hôm nay, một đơn vị là hồ sơ. Người xem và người ứng tuyển để riêng. Offer được nhận tính trên chính các offer gửi trong kỳ. Tỷ lệ sinh viên được tuyển cũng tính trên người ứng tuyển trong kỳ | Đạt | T1 |
+| ANA-73 | Đáp ứng nhu cầu | Mỗi tin tính tối đa bằng số cần của tin đó; tuyển vượt không bù cho tin khác | Đạt | T1 |
+| ANA-74 | Chỉ tiêu tuyển sinh theo đợt | Tính mọi hồ sơ của đợt, không cắt theo kỳ đang chọn | Đạt | Đọc mã; chưa có kiểm thử riêng |
+| ANA-75 | Tháng chưa hết, nền nhỏ | Tháng đang chạy được đánh dấu. Kỳ trước dưới 10 thì ghi số, không ghi phần trăm thay đổi. Đồng hồ có vạch mục tiêu nếu đã đặt | Đạt | Trình duyệt với phiên giả lập |
+| ANA-76 | Ảnh chia sẻ kết quả | Nền tảng, doanh nghiệp, trường, ứng viên tự tải; C-Co không tự đăng. Số người dưới 5 và tỷ lệ dưới 20 trường hợp không lên ảnh. Không tạo khi đang lọc hoặc khi người xem bị giới hạn phòng ban. Ảnh của ứng viên không có tên nhà tuyển dụng | Đạt | `test:share-card`; trình duyệt với phiên giả lập |

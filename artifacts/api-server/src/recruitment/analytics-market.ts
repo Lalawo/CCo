@@ -236,7 +236,7 @@ export async function strategicIndexes(to: string) {
   const published = periodOf(period.from, shift(end, -FIRST_DAYS));
   const [early, market, service, counts, school, graduates] = await Promise.all([
     db.execute<{ jobs: number; served: number }>(sql`select count(*)::int as jobs, count(*) filter (where exists (select 1 from job_applications a join application_milestones m on m.application_id = a.id and m.event_name = 'application_validated'
-        where a.job_posting_id = jp.id and a.applied_at < jp.published_at + make_interval(days => ${FIRST_DAYS})))::int as served from job_postings jp where ${all([between(sql`jp.published_at`, published), postings({})])}`),
+        where a.job_posting_id = jp.id and a.applied_at < jp.published_at + make_interval(days => ${FIRST_DAYS})))::int as served from job_postings jp where ${all([between(sql`jp.published_at`, published), postings({ managedOnly: true })])}`),
     marketBalance(s, "region", false), serviceLevels(s), totals(s), educationFigures(period), recentOutcomes(),
   ]);
   const speed = await efficiency(s, counts), a = early.rows[0]!, m = market.total!, probation = counts.probation_passed + counts.probation_failed;

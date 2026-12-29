@@ -38,7 +38,7 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
   const school = source.root.includes("/school/");
   // Costs belong to the whole company, so someone limited to departments does not see them.
   const costs = !school && !options.data?.limited;
-  const tabs: [string, string][] = [...(single ? [] : [["vai-tro", "Theo vai trò"]] as [string, string][]), ["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"], ["theo-chieu", "Vị trí, địa điểm"], ["ket-hop", "Phân tích kết hợp"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", costs ? "Hiệu quả và chi phí" : "Hiệu quả"], ...(single || school ? [] : [["thuong-hieu", "Thương hiệu"], ["nguoi-tuyen-dung", "Người tuyển dụng"], ["thi-truong", "Thị trường"], ...(options.data?.limited ? [] : [["muc-tieu", "Mục tiêu"]])] as [string, string][]), ["nhat-ky", "Đối soát"]];
+  const tabs: [string, string][] = [...(single ? [] : [["vai-tro", "Dành cho bạn"]] as [string, string][]), ["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"], ["theo-chieu", "Vị trí, địa điểm"], ["ket-hop", "Phân tích kết hợp"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", costs ? "Hiệu quả và chi phí" : "Hiệu quả"], ...(single || school ? [] : [["thuong-hieu", "Thương hiệu"], ["nguoi-tuyen-dung", "Người tuyển dụng"], ["thi-truong", "Thị trường"], ...(options.data?.limited ? [] : [["muc-tieu", "Mục tiêu"]])] as [string, string][]), ["nhat-ky", "Đối soát"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const title = single ? options.data?.jobs.find((j) => j.job_id === source.jobId)?.title ?? "Thống kê tin tuyển dụng" : source.root.startsWith("/admin") ? options.data?.company.name ?? "Thống kê doanh nghiệp" : "Thống kê tuyển dụng";
   const byDimension = tab === "theo-chieu" || tab === "ket-hop", market = tab === "thi-truong";
@@ -61,7 +61,7 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1400px]">
       {back && <Link href={`${back.href}${back.href.includes("?") ? "&" : "?"}${periodQuery}`} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-slate-600 print:hidden hover:text-slate-900"><ArrowLeft className="h-4 w-4" />{back.label}</Link>}
       <PageTitle title={title} subtitle={single ? options.data?.company.name : "Tính trực tiếp từ sự kiện trên tin và lịch sử xử lý hồ sơ, theo giờ Việt Nam."}
         actions={<Button variant="outline" size="sm" className="print:hidden" onClick={() => void download()} disabled={!overview.data}><Download className="mr-1.5 h-4 w-4" />Xuất Excel</Button>} />
@@ -75,7 +75,7 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
       </FilterBar>}
       {options.data?.limited && <p role="note" className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Bạn đang xem số liệu của phòng ban được phân quyền: {options.data.departments.map((d) => d.name).join(", ")}.</p>}
       <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key })} />
-      {tab === "vai-tro" && <CompanyDashboard source={source} filters={filters} state={state} role={role} base={base} costs={costs} />}
+      {tab === "vai-tro" && <CompanyDashboard source={source} filters={filters} state={state} role={role} base={base} costs={costs} name={source.root === "/company/analytics" && options.data && !options.data.limited ? options.data.company.name : undefined} />}
       {tab === "theo-chieu" && <DimensionView source={source} filters={mine} state={state} options={OWN_DIMENSIONS} />}
       {tab === "ket-hop" && <CrossView source={source} filters={mine} state={state} options={OWN_DIMENSIONS} />}
       {tab === "tong-quan" && <OverviewTab query={overview} source={source} filters={filters} single={single} onOpenFunnel={() => set({ muc: "pheu" })} />}
@@ -164,7 +164,7 @@ export function EfficiencyStats({ e, costs = true }: { e: Efficiency; costs?: bo
       <Card title="Hiệu quả tuyển dụng"><Stats columns="sm:grid-cols-3" items={[
         { label: "Thời gian tuyển trung bình", value: e.average_time_to_hire, text: days(e.average_time_to_hire), note: "từ lúc nộp hồ sơ đến lúc được tuyển" },
         { label: "Thời gian lấp đầy vị trí", value: e.average_time_to_fill, text: days(e.average_time_to_fill), note: "từ lúc đăng tin đến lúc tuyển đủ" },
-        { label: "Đáp ứng nhu cầu tuyển", value: e.job_fulfillment_rate, text: pct(e.job_fulfillment_rate), note: "đã tuyển ÷ số lượng cần của các tin hiển thị trong kỳ" },
+        { label: "Đáp ứng nhu cầu tuyển", value: e.job_fulfillment_rate, text: pct(e.job_fulfillment_rate), note: "đã tuyển ÷ số cần của các tin hiển thị trong kỳ, tin tuyển vượt không bù cho tin thiếu" },
         { label: "Tin hiển thị trong kỳ", value: e.jobs_in_period }, { label: "Hồ sơ mỗi tin", value: e.applications_per_job }, { label: "Người được tuyển mỗi tin", value: e.hired_per_job },
       ]} /></Card>
       {costs && <Card title="Chi phí tuyển dụng" hint="Tổng chi trong kỳ chia cho số lượng phát sinh trong cùng kỳ. Không tính được khi lọc theo nguồn hoặc phòng ban."><Stats columns="sm:grid-cols-3" items={([
