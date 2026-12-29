@@ -62,7 +62,7 @@ function Chips({ values, onChange, suggestions, placeholder, max }: { values: st
       <input className={inputClass} value={text} maxLength={80} placeholder={placeholder} onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(text); } }} onBlur={() => text && add(text)} />
       <span className="mt-2 flex flex-wrap gap-1.5">
-        {values.map((v) => <Badge key={v} variant="secondary" className="gap-1 font-normal">{v}<button type="button" aria-label={`Xóa ${v}`} onClick={() => onChange(values.filter((x) => x !== v))}><X className="h-3 w-3" /></button></Badge>)}
+        {values.map((v) => <Badge key={v} variant="secondary" className="gap-1 font-normal">{v}<button type="button" className="-my-1 -mr-2 p-2" aria-label={`Xóa ${v}`} onClick={() => onChange(values.filter((x) => x !== v))}><X className="h-3 w-3" /></button></Badge>)}
         {suggestions?.filter((s) => !values.includes(s)).map((s) => <button key={s} type="button" onClick={() => add(s)} className="rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:border-slate-400">+ {s}</button>)}
       </span>
     </div>

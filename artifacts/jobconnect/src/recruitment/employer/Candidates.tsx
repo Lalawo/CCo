@@ -31,7 +31,7 @@ function Content() {
       <PageTitle title="Tìm ứng viên" subtitle="Chỉ hiển thị ứng viên cho phép nhà tuyển dụng tìm thấy. Thông tin liên hệ mở khi ứng viên ứng tuyển vào tin của bạn." />
       <Recommended companyId={company.companyId} />
       <h2 className="mb-2 font-bold text-slate-900">Tìm theo chức danh</h2>
-      <form className="mb-4 grid gap-2 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-[1fr_180px_180px_auto]" onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(draft); }}>
+      <form className="mb-4 grid gap-2 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-2 lg:grid-cols-[1fr_180px_180px_auto]" onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(draft); }}>
         <input className={inputClass} placeholder="Chức danh, VD: kế toán trưởng" value={draft.q} maxLength={80} onChange={(e) => setDraft({ ...draft, q: e.target.value })} aria-label="Chức danh" />
         <select className={inputClass} value={draft.provinceId} onChange={(e) => setDraft({ ...draft, provinceId: e.target.value })} aria-label="Tỉnh thành"><option value="">Toàn quốc</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         <select className={inputClass} value={draft.level} onChange={(e) => setDraft({ ...draft, level: e.target.value })} aria-label="Cấp bậc"><option value="">Mọi cấp bậc</option>{Object.entries(LEVEL_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -53,16 +53,16 @@ function Content() {
 
 function CandidateRow({ c, action }: { c: TalentCandidate | RecommendedCandidate; action?: React.ReactNode }) {
   return (
-    <li className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+    <li className="flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-white p-4">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fdf0f3] text-sm font-bold text-[#bd1e46]">{initials(c.fullName)}</span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[200px] flex-1">
         <p className="font-bold text-slate-900">{c.fullName}{c.jobSeekingStatus === "actively_looking" && <Badge className="ml-2 border-0 bg-emerald-100 text-emerald-800">Đang tìm việc</Badge>}{c.appliedToCompany && <Badge variant="outline" className="ml-2">Đã ứng tuyển công ty bạn</Badge>}</p>
         <p className="text-sm text-slate-600">{c.headline ?? "Chưa có chức danh"} · {c.yearsExperience} năm KN{c.currentLevel ? ` · ${LEVEL_LABEL[c.currentLevel]}` : ""}{c.provinceName ? ` · ${c.provinceName}` : ""}</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">{c.skills.slice(0, 8).map((s) => <Badge key={s} variant="secondary" className="font-normal">{s}</Badge>)}</div>
         {"tier" in c && <MatchNote match={c} />}
         <p className="mt-1 text-xs text-slate-400">Cập nhật {timeAgo(c.updatedAt)}</p>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
+      <div className="ml-auto flex shrink-0 flex-col items-end gap-2">
         {c.appliedToCompany && <Button asChild variant="outline" size="sm"><Link href="/employer/applications">Xem hồ sơ</Link></Button>}
         {action}
       </div>

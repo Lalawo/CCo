@@ -774,12 +774,12 @@ export default function SuperAdminSchools() {
   return (
     <SuperAdminLayout>
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-start justify-between mb-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Trường học</h1>
             <p className="text-slate-500 text-sm mt-0.5">{schoolsError ? "Không thể tải danh sách trường" : `${schools.length} trường trong dữ liệu · ${filtered.length} kết quả`}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => {
               const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
               const rows = filtered.map(s => [s.name, s.code, s.province, s.type, s.studentCount == null ? s.studentCountNote : String(s.studentCount)]);
@@ -800,7 +800,7 @@ export default function SuperAdminSchools() {
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-sm md:min-w-[840px]">
             <thead>
               <tr className="bg-slate-50/60 border-b border-slate-100">
                 <th className="text-left px-5 py-3 text-slate-500 font-medium">Trường học</th>
@@ -848,7 +848,7 @@ export default function SuperAdminSchools() {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
           <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
             <span>
               Hiển thị {filtered.length === 0 ? 0 : (visiblePage - 1) * pageSize + 1}–{Math.min(visiblePage * pageSize, filtered.length)}

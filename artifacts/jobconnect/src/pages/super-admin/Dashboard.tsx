@@ -81,14 +81,14 @@ function Content() {
             <h2 className="font-display text-lg font-bold">14 ngày gần nhất</h2>
             <p className="flex gap-4 text-xs text-[#667085]"><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#bd1e46]" />Lượt ứng tuyển</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#141d2f]/25" />Tin mới đăng</span></p>
           </div>
-          <div className="flex h-44 items-end gap-1.5" role="img" aria-label="Biểu đồ lượt ứng tuyển và tin mới theo ngày">
+          <div className="flex h-44 items-end gap-0.5 sm:gap-1.5" role="img" aria-label="Biểu đồ lượt ứng tuyển và tin mới theo ngày">
             {daily.map((d) => (
-              <div key={d.day} className="flex flex-1 flex-col items-center gap-1" title={`${d.day}: ${d.applications} lượt ứng tuyển, ${d.postings} tin mới`}>
+              <div key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${d.day}: ${d.applications} lượt ứng tuyển, ${d.postings} tin mới`}>
                 <div className="flex h-36 w-full items-end justify-center gap-0.5">
                   <div className="w-1/2 rounded-t bg-[#bd1e46]" style={{ height: `${(d.applications / peak) * 100}%`, minHeight: d.applications ? 3 : 0 }} />
                   <div className="w-1/2 rounded-t bg-[#141d2f]/25" style={{ height: `${(d.postings / peak) * 100}%`, minHeight: d.postings ? 3 : 0 }} />
                 </div>
-                <span className="text-[10px] text-[#667085]">{d.day.slice(8, 10)}/{d.day.slice(5, 7)}</span>
+                <span className="text-[10px] text-[#667085]">{d.day.slice(8, 10)}<span className="hidden sm:inline">/{d.day.slice(5, 7)}</span></span>
               </div>
             ))}
           </div>

@@ -188,7 +188,7 @@ export default function SuperAdminCampusEngagement() {
     <SuperAdminLayout>
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-slate-800">Campus Engagement</h1>
             <p className="text-slate-500 text-sm mt-0.5">Quản lý toàn bộ chương trình kết nối doanh nghiệp ↔ trường học ↔ sinh viên</p>
@@ -228,8 +228,8 @@ export default function SuperAdminCampusEngagement() {
           </div>
           <div className="space-y-3">
             {CONVERSION_FUNNEL.map((item, i) => (
-              <div key={i} className="flex items-center gap-4">
-                <div className="w-40 text-sm text-slate-600 font-medium shrink-0">{item.step}</div>
+              <div key={i} className="flex items-center gap-2 sm:gap-4">
+                <div className="w-24 text-sm text-slate-600 sm:w-40 font-medium shrink-0">{item.step}</div>
                 <div className="flex-1 h-8 bg-slate-100 rounded-xl overflow-hidden">
                   <div className={`h-full ${item.color} rounded-xl flex items-center pl-3 transition-all duration-700`} style={{ width: `${item.pct}%` }}>
                     <span className="text-white text-xs font-bold">{item.count.toLocaleString()}</span>
@@ -263,7 +263,7 @@ export default function SuperAdminCampusEngagement() {
                     placeholder="Tìm theo tên tour, doanh nghiệp..."
                     value={search} onChange={(e) => setSearch(e.target.value)} />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {["Tất cả","Pending","Approved","Published","Rejected"].map((s) => (
                     <button key={s} onClick={() => setStatusFilter(s)}
                       className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${statusFilter === s ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>

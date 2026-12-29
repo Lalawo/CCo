@@ -72,7 +72,7 @@ function Content() {
 
       <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
         <Logo src={form.logo || null} name={form.name} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[200px] flex-1">
           <p className="font-bold text-slate-900">{c.name}</p>
           <p className="text-sm text-slate-500">Mã số thuế {c.taxCode ?? "chưa có"} · <span className={c.status === "active" ? "inline-flex items-center gap-1 font-medium text-emerald-700" : "font-medium text-amber-700"}>{c.status === "active" && <BadgeCheck className="h-4 w-4" />}{statusText}</span>{c.reviewedAt ? ` · ${formatDate(c.reviewedAt)}` : ""}</p>
           <p className="mt-1 flex flex-wrap gap-4 text-sm text-slate-600"><span className="inline-flex items-center gap-1"><Users className="h-4 w-4" />{c.followers} người theo dõi</span><span className="inline-flex items-center gap-1"><Star className="h-4 w-4" />{c.reviews} đánh giá đã duyệt</span></p>
@@ -117,7 +117,7 @@ function Content() {
       </section>
 
       {editable && (
-        <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
+        <div className="sticky bottom-[var(--tabbar,0px)] z-20 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
           {c.status !== "active" && c.reviewDecision && c.reviewDecision !== "approved" && <span className="mr-auto text-xs text-amber-700">Lưu sẽ gửi hồ sơ xét duyệt lại.</span>}
           <Button type="button" variant="ghost" onClick={() => { setForm(toForm(c)); setErrors({}); }}>Hoàn tác</Button>
           <Button type="submit" disabled={actions.saveCompany.isPending}>{actions.saveCompany.isPending ? "Đang lưu…" : "Lưu hồ sơ"}</Button>

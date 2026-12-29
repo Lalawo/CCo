@@ -145,9 +145,9 @@ export default function PortalShell(props: PortalShellProps) {
   };
 
   return (
-    <div className="flex min-h-[100dvh] bg-[#f5f6f8] text-[#141d2f] print:bg-white">
+    <div className={`flex min-h-[100dvh] bg-[#f5f6f8] text-[#141d2f] print:bg-white ${mobileTabs ? "[--tabbar:calc(3.625rem+env(safe-area-inset-bottom))] lg:[--tabbar:0px] [@media(max-height:480px)]:[--tabbar:0px]" : ""}`}>
       <aside id="portal-navigation" aria-label={`Điều hướng ${meta.short.toLowerCase()}`}
-        className={`${menuOpen ? "translate-x-0" : "-translate-x-full"} print:!hidden fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-[#0b1220] transition-transform duration-300 md:sticky md:top-0 md:h-[100dvh] md:translate-x-0`}>
+        className={`${menuOpen ? "translate-x-0" : "-translate-x-full"} print:!hidden fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-[#0b1220] transition-transform duration-300 lg:sticky lg:top-0 lg:h-[100dvh] lg:translate-x-0`}>
         <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/[.06] px-4">
           <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5" aria-label="Về trang chủ CareerConnect.vn">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#bd1e46] font-display text-sm font-bold text-white">C</span>
@@ -156,7 +156,7 @@ export default function PortalShell(props: PortalShellProps) {
               <span className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-400"><span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />{meta.short}</span>
             </span>
           </Link>
-          <button type="button" aria-label="Đóng menu" onClick={() => setMenuOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 md:hidden"><X className="h-4 w-4" /></button>
+          <button type="button" aria-label="Đóng menu" onClick={() => setMenuOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 lg:hidden"><X className="h-4 w-4" /></button>
         </div>
 
         <div className="border-b border-white/[.06] p-3">
@@ -220,12 +220,12 @@ export default function PortalShell(props: PortalShellProps) {
         </div>
       </aside>
 
-      {menuOpen && <button type="button" aria-label="Đóng menu điều hướng" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 bg-[#0b1220]/60 md:hidden" />}
+      {menuOpen && <button type="button" aria-label="Đóng menu điều hướng" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 bg-[#0b1220]/60 lg:hidden" />}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="print:hidden sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-[#e6e8ed] bg-white/90 px-4 backdrop-blur md:px-6">
           <button type="button" aria-label={menuOpen ? "Đóng menu" : "Mở menu"} aria-expanded={menuOpen} aria-controls="portal-navigation"
-            onClick={() => setMenuOpen((o) => !o)} className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 md:hidden"><Menu className="h-5 w-5" /></button>
+            onClick={() => setMenuOpen((o) => !o)} className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden"><Menu className="h-5 w-5" /></button>
           <nav aria-label="Vị trí hiện tại" className="flex min-w-0 items-center gap-1.5 text-sm">
             <span className="hidden truncate text-[#667085] sm:inline">{meta.name}</span>
             {current && <><span className="hidden text-slate-300 sm:inline" aria-hidden>/</span><span className="truncate font-semibold text-[#141d2f]">{current.label}</span></>}
@@ -253,11 +253,11 @@ export default function PortalShell(props: PortalShellProps) {
           </div>
         </header>
         {banner}
-        <main className={`min-w-0 flex-1 p-4 md:p-6 ${mobileTabs ? "pb-24 md:pb-6" : ""}`}>{children}</main>
+        <main className={`min-w-0 flex-1 p-4 md:p-6 ${mobileTabs ? "pb-24 md:pb-24 lg:pb-6 [@media(max-height:480px)]:pb-6" : ""}`}>{children}</main>
       </div>
 
       {mobileTabs && (
-        <nav aria-label="Điều hướng nhanh" className="print:hidden fixed inset-x-0 bottom-0 z-30 grid border-t border-[#e6e8ed] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" style={{ gridTemplateColumns: `repeat(${mobileTabs.length}, minmax(0, 1fr))` }}>
+        <nav aria-label="Điều hướng nhanh" className="print:hidden fixed inset-x-0 bottom-0 z-30 grid border-t border-[#e6e8ed] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden [@media(max-height:480px)]:hidden" style={{ gridTemplateColumns: `repeat(${mobileTabs.length}, minmax(0, 1fr))` }}>
           {mobileTabs.map((tab) => {
             const on = active(tab.href, tab.exact);
             const Icon = tab.icon;

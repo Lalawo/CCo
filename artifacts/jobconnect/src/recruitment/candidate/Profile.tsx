@@ -107,7 +107,7 @@ function Content() {
 
       <Card title="Kỹ năng">
         <div className="mb-2 flex flex-wrap gap-1.5">
-          {form.skills.map((s) => <Badge key={s.name} variant="secondary" className="gap-1 font-normal">{s.name}<button type="button" aria-label={`Xóa ${s.name}`} onClick={() => set("skills", form.skills.filter((x) => x.name !== s.name))}><X className="h-3 w-3" /></button></Badge>)}
+          {form.skills.map((s) => <Badge key={s.name} variant="secondary" className="gap-1 font-normal">{s.name}<button type="button" className="-my-1 -mr-2 p-2" aria-label={`Xóa ${s.name}`} onClick={() => set("skills", form.skills.filter((x) => x.name !== s.name))}><X className="h-3 w-3" /></button></Badge>)}
           {form.skills.length === 0 && <p className="text-sm text-slate-500">Thêm ít nhất 3 kỹ năng để nhận gợi ý việc làm.</p>}
         </div>
         <div className="relative max-w-md">
@@ -175,15 +175,15 @@ function Content() {
           <Field label="Vị trí mong muốn (tối đa 5)" hint="Nhấn Enter để thêm">
             <input className={inputClass} value={titleText} maxLength={80} onChange={(e) => setTitleText(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const t = titleText.trim(); if (t && form.desiredTitles.length < 5 && !form.desiredTitles.includes(t)) set("desiredTitles", [...form.desiredTitles, t]); setTitleText(""); } }} />
-            <span className="mt-1.5 flex flex-wrap gap-1.5">{form.desiredTitles.map((t) => <Badge key={t} variant="secondary" className="gap-1 font-normal">{t}<button type="button" aria-label={`Xóa ${t}`} onClick={() => set("desiredTitles", form.desiredTitles.filter((x) => x !== t))}><X className="h-3 w-3" /></button></Badge>)}</span>
+            <span className="mt-1.5 flex flex-wrap gap-1.5">{form.desiredTitles.map((t) => <Badge key={t} variant="secondary" className="gap-1 font-normal">{t}<button type="button" className="-my-1 -mr-2 p-2" aria-label={`Xóa ${t}`} onClick={() => set("desiredTitles", form.desiredTitles.filter((x) => x !== t))}><X className="h-3 w-3" /></button></Badge>)}</span>
           </Field>
           <Field label="Nơi làm việc mong muốn (tối đa 5)">
             <select className={inputClass} value="" onChange={(e) => { const id = Number(e.target.value); if (id && form.desiredProvinceIds.length < 5 && !form.desiredProvinceIds.includes(id)) set("desiredProvinceIds", [...form.desiredProvinceIds, id]); }}><option value="">Thêm tỉnh thành…</option>{meta?.provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-            <span className="mt-1.5 flex flex-wrap gap-1.5">{form.desiredProvinceIds.map((id) => <Badge key={id} variant="secondary" className="gap-1 font-normal">{meta?.provinces.find((p) => p.id === id)?.name ?? id}<button type="button" aria-label="Xóa" onClick={() => set("desiredProvinceIds", form.desiredProvinceIds.filter((x) => x !== id))}><X className="h-3 w-3" /></button></Badge>)}</span>
+            <span className="mt-1.5 flex flex-wrap gap-1.5">{form.desiredProvinceIds.map((id) => <Badge key={id} variant="secondary" className="gap-1 font-normal">{meta?.provinces.find((p) => p.id === id)?.name ?? id}<button type="button" className="-my-1 -mr-2 p-2" aria-label="Xóa" onClick={() => set("desiredProvinceIds", form.desiredProvinceIds.filter((x) => x !== id))}><X className="h-3 w-3" /></button></Badge>)}</span>
           </Field>
           <Field label="Lĩnh vực mong muốn (tối đa 5)">
             <select className={inputClass} value="" onChange={(e) => { const id = Number(e.target.value); if (id && form.desiredIndustryIds.length < 5 && !form.desiredIndustryIds.includes(id)) set("desiredIndustryIds", [...form.desiredIndustryIds, id]); }}><option value="">Thêm lĩnh vực…</option>{meta?.industries.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
-            <span className="mt-1.5 flex flex-wrap gap-1.5">{form.desiredIndustryIds.map((id) => <Badge key={id} variant="secondary" className="gap-1 font-normal">{meta?.industries.find((p) => p.id === id)?.label ?? id}<button type="button" aria-label="Xóa" onClick={() => set("desiredIndustryIds", form.desiredIndustryIds.filter((x) => x !== id))}><X className="h-3 w-3" /></button></Badge>)}</span>
+            <span className="mt-1.5 flex flex-wrap gap-1.5">{form.desiredIndustryIds.map((id) => <Badge key={id} variant="secondary" className="gap-1 font-normal">{meta?.industries.find((p) => p.id === id)?.label ?? id}<button type="button" className="-my-1 -mr-2 p-2" aria-label="Xóa" onClick={() => set("desiredIndustryIds", form.desiredIndustryIds.filter((x) => x !== id))}><X className="h-3 w-3" /></button></Badge>)}</span>
           </Field>
           <Field label="Lương mong muốn từ (triệu/tháng)"><input type="number" min={0} max={2000} className={inputClass} value={form.salaryMin} onChange={(e) => set("salaryMin", e.target.value)} /></Field>
           <Field label="Đến (triệu/tháng)" error={errors.salary}><input type="number" min={0} max={2000} className={inputClass} value={form.salaryMax} onChange={(e) => set("salaryMax", e.target.value)} /></Field>
@@ -200,7 +200,7 @@ function Content() {
       </Card>
 
       <datalist id="cc-school-options">{schools.data?.map((s) => <option key={s.id} value={s.name} />)}</datalist>
-      <div className="sticky bottom-16 -mx-4 border-t border-slate-200 bg-white/95 px-4 py-3 text-right backdrop-blur md:bottom-0 md:-mx-6 md:px-6">
+      <div className="sticky bottom-[var(--tabbar,0px)] z-20 -mx-4 border-t border-slate-200 bg-white/95 px-4 py-3 text-right backdrop-blur md:-mx-6 md:px-6">
         <Button type="submit" disabled={actions.saveProfile.isPending}>{actions.saveProfile.isPending ? "Đang lưu…" : "Lưu hồ sơ"}</Button>
       </div>
     </form>

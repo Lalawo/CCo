@@ -78,7 +78,7 @@ export default function SuperAdminMedia() {
   return (
     <SuperAdminLayout>
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Thư viện Media</h1>
             <p className="text-slate-500 text-sm mt-0.5">Quản lý toàn bộ hình ảnh, video và tài liệu của hệ thống</p>
@@ -89,12 +89,12 @@ export default function SuperAdminMedia() {
           </div>
         </div>
 
-        <div className="flex gap-5">
+        <div className="flex flex-col gap-5 lg:flex-row">
           {/* Sidebar */}
-          <div className="w-52 shrink-0">
+          <div className="w-full shrink-0 lg:w-52">
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-4">
               <div className="px-3 py-2.5 border-b border-slate-50"><p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Thư mục</p></div>
-              {FOLDERS.map(folder => {
+              <div className="grid grid-cols-2 lg:block">{FOLDERS.map(folder => {
                 const Icon = folder.icon;
                 const active = activeFolder === folder.id;
                 return (
@@ -105,7 +105,7 @@ export default function SuperAdminMedia() {
                     <span className={`text-xs font-bold ${active ? "text-white/70" : "text-slate-400"}`}>{folder.count}</span>
                   </button>
                 );
-              })}
+              })}</div>
             </div>
 
             {/* Upload zone */}
@@ -119,8 +119,8 @@ export default function SuperAdminMedia() {
           {/* Main content */}
           <div className="flex-1 min-w-0">
             {/* Toolbar */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 mb-4 flex items-center gap-3">
-              <div className="relative flex-1">
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 mb-4 flex flex-wrap items-center gap-3">
+              <div className="relative min-w-[180px] flex-1">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <Input value={search} onChange={e => setSearch(e.target.value)} className="pl-9 rounded-xl" placeholder="Tìm kiếm file, tags..." />
               </div>
@@ -142,7 +142,7 @@ export default function SuperAdminMedia() {
 
             {/* Grid view */}
             {viewMode === "grid" && (
-              <div className="grid grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                 {filtered.map(file => {
                   const TypeIcon = TYPE_ICON[file.type];
                   const isChecked = checked.has(file.id);

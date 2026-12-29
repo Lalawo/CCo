@@ -109,7 +109,7 @@ export default function SuperAdminPayments() {
   return (
     <SuperAdminLayout>
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-start justify-between mb-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Quản lý Thanh toán</h1>
             <p className="text-slate-500 text-sm mt-0.5">Doanh thu & Subscription · Cập nhật: 11/06/2026</p>

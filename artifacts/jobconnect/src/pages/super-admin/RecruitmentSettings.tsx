@@ -66,7 +66,7 @@ function SectionCard({ title, children }: { title: string; children: React.React
 
 function ActionBar({ onSave }: { onSave: () => void }) {
   return (
-    <div className="flex gap-2 mb-5">
+    <div className="flex flex-wrap gap-2 mb-5">
       <Button size="sm" className="bg-blue-600 hover:bg-blue-500 gap-1.5 rounded-xl" onClick={onSave}><Save className="w-4 h-4" />Lưu thay đổi</Button>
       <Button size="sm" variant="outline" className="gap-1.5 rounded-xl"><Eye className="w-4 h-4" />Xem trước</Button>
       <Button size="sm" variant="outline" className="gap-1.5 rounded-xl text-slate-400">Khôi phục mặc định</Button>
@@ -237,7 +237,7 @@ export default function RecruitmentSettings() {
   return (
     <SuperAdminLayout>
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Cấu hình Tuyển dụng</h1>
             <p className="text-slate-500 text-sm mt-0.5">Quản lý toàn bộ hành vi hệ thống tuyển dụng, thực tập và campus engagement</p>
@@ -245,10 +245,10 @@ export default function RecruitmentSettings() {
           <Badge className="bg-blue-100 text-blue-700 border-blue-200">v2.5.0</Badge>
         </div>
 
-        <div className="flex gap-5">
+        <div className="flex flex-col gap-5 lg:flex-row">
           {/* Left nav */}
-          <div className="w-56 shrink-0">
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden sticky top-20">
+          <div className="w-full shrink-0 lg:w-56">
+            <div className="max-h-64 overflow-y-auto rounded-2xl border border-slate-100 bg-white shadow-sm lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)]">
               {GROUPS.map(group => (
                 <div key={group}>
                   <div className="px-3 pt-3 pb-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">{group}</div>
@@ -278,7 +278,7 @@ export default function RecruitmentSettings() {
             {activeSection === "career-site" && (
               <>
                 <SectionCard title="Thông tin chung">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <div><label className="text-xs text-slate-500 mb-1 block">Website Name</label><Input value={siteName} onChange={e => setSiteName(e.target.value)} className="rounded-xl" /></div>
                     <div><label className="text-xs text-slate-500 mb-1 block">Slogan</label><Input value={siteSlogan} onChange={e => setSiteSlogan(e.target.value)} className="rounded-xl" /></div>
                     <div><label className="text-xs text-slate-500 mb-1 block">Support Email</label><Input value={supportEmail} onChange={e => setSupportEmail(e.target.value)} className="rounded-xl" /></div>
@@ -286,7 +286,7 @@ export default function RecruitmentSettings() {
                   </div>
                 </SectionCard>
                 <SectionCard title="Ngôn ngữ">
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap gap-3">
                     {[["vi","🇻🇳 Tiếng Việt"],["en","🇬🇧 English"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"]].map(([code, label]) => (
                       <label key={code} className={`border-2 rounded-xl px-4 py-2.5 cursor-pointer transition-all text-sm font-medium ${defaultLang === code ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-100 hover:bg-slate-50"}`}>
                         <input type="radio" className="sr-only" checked={defaultLang === code} onChange={() => setDefaultLang(code)} />{label}
@@ -311,11 +311,11 @@ export default function RecruitmentSettings() {
                   <div className="space-y-3">
                     <div><label className="text-xs text-slate-500 mb-1 block">Tiêu đề chính</label><Input value={heroTitle} onChange={e => setHeroTitle(e.target.value)} className="rounded-xl" /></div>
                     <div><label className="text-xs text-slate-500 mb-1 block">Mô tả phụ</label><Input value={heroSubtitle} onChange={e => setHeroSubtitle(e.target.value)} className="rounded-xl" /></div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       <div><label className="text-xs text-slate-500 mb-1 block">Search Placeholder</label><Input value={heroPlaceholder} onChange={e => setHeroPlaceholder(e.target.value)} className="rounded-xl" /></div>
                       <div><label className="text-xs text-slate-500 mb-1 block">Nút CTA</label><Input value={ctaText} onChange={e => setCtaText(e.target.value)} className="rounded-xl" /></div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       <div><label className="text-xs text-slate-500 mb-1 block">Hình ảnh Hero</label><Button variant="outline" size="sm" className="w-full gap-1.5 rounded-xl"><Upload className="w-4 h-4" />Tải lên ảnh</Button></div>
                       <div><label className="text-xs text-slate-500 mb-1 block">Video Hero (URL)</label><Input placeholder="https://youtube.com/..." className="rounded-xl" /></div>
                     </div>
@@ -331,7 +331,7 @@ export default function RecruitmentSettings() {
                     </div>
                   </FieldRow>
                   {countersMode === "manual" && (
-                    <div className="grid grid-cols-2 gap-3 mt-3">
+                    <div className="grid gap-3 sm:grid-cols-2 mt-3">
                       {[["Số việc làm", counterJobs, setCounterJobs],["Số doanh nghiệp", counterCompanies, setCounterCompanies],["Số trường học", counterSchools, setCounterSchools],["Số sinh viên", counterStudents, setCounterStudents]].map(([label, val, setter]) => (
                         <div key={label as string}><label className="text-xs text-slate-500 mb-1 block">{label as string}</label><Input value={val as string} onChange={e => (setter as any)(e.target.value)} className="rounded-xl" /></div>
                       ))}
@@ -533,7 +533,7 @@ export default function RecruitmentSettings() {
                   <FieldRow label="Xác thực email doanh nghiệp"><Toggle value={emailVerification} onChange={setEmailVerification} /></FieldRow>
                 </SectionCard>
                 <SectionCard title="Giới hạn tuyển dụng">
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid gap-3 sm:grid-cols-3">
                     {[["Max Jobs", maxJobs, setMaxJobs],["Max Internships", maxInternships, setMaxInternships],["Max Recruiters", maxRecruiters, setMaxRecruiters]].map(([label, val, setter]) => (
                       <div key={label as string}>
                         <label className="text-xs text-slate-500 mb-1 block">{label as string}</label>
@@ -630,7 +630,7 @@ export default function RecruitmentSettings() {
             {/* ── Email Settings ── */}
             {activeSection === "email-settings" && (
               <SectionCard title="Cấu hình SMTP">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div><label className="text-xs text-slate-500 mb-1 block">SMTP Host</label><Input value={smtpHost} onChange={e => setSmtpHost(e.target.value)} className="rounded-xl font-mono" /></div>
                   <div><label className="text-xs text-slate-500 mb-1 block">SMTP Port</label><Input value={smtpPort} onChange={e => setSmtpPort(e.target.value)} className="rounded-xl font-mono" /></div>
                   <div><label className="text-xs text-slate-500 mb-1 block">Username</label><Input value={smtpUser} onChange={e => setSmtpUser(e.target.value)} className="rounded-xl font-mono" /></div>

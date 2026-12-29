@@ -94,7 +94,7 @@ function Postings({ items }: { items: ModerationQueue["postings"] }) {
               <p className="text-xs text-slate-500">Gửi {timeAgo(p.updatedAt)} · {formatSalary(p)}</p>
               {p.moderationNote && <p className="mt-1 text-xs text-amber-700">Gửi lại sau khi bị từ chối: {p.moderationNote}</p>}
             </div>
-            <div className="flex shrink-0 gap-2">
+            <div className="flex max-w-full flex-wrap gap-2 sm:shrink-0">
               <Button size="sm" variant="outline" onClick={() => setOpen(open === p.publicId ? null : p.publicId)}>{open === p.publicId ? "Thu gọn" : "Xem nội dung"}</Button>
               <Button size="sm" disabled={actions.decidePosting.isPending} onClick={() => decide(p.publicId, "approved")}><Check className="mr-1 h-4 w-4" />Duyệt</Button>
               <Button size="sm" variant="outline" className="text-red-600" onClick={() => { setRejecting(p.publicId); setNote(""); }}><X className="mr-1 h-4 w-4" />Từ chối</Button>
@@ -198,7 +198,7 @@ function SchoolAccounts({ items }: { items: SchoolAccessQueueItem[] }) {
               )}
               <p className="mt-2 text-xs text-amber-700">Người được duyệt sẽ sửa được mọi dữ liệu của trường này. Nên kiểm tra email có đúng tên miền của trường.</p>
             </div>
-            <div className="flex shrink-0 gap-2">
+            <div className="flex max-w-full flex-wrap gap-2 sm:shrink-0">
               <Button size="sm" disabled={actions.decideSchoolAccess.isPending} onClick={() => decide(item.id, "approved")}><Check className="mr-1 h-4 w-4" />Cấp quyền</Button>
               <Button size="sm" variant="outline" className="text-red-600" onClick={() => { setRejecting(item.id); setNote(""); }}><X className="mr-1 h-4 w-4" />Từ chối</Button>
             </div>

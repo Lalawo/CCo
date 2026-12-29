@@ -130,7 +130,7 @@ export function HeroImagesEditor({ value, onChange }: { value: string[] | undefi
               }}
             />
             <div className="min-w-0 flex-1 space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2">
                 <span className="text-[13px] font-semibold text-[#25334a]">{HOME_HERO_SLIDE_NAMES[index]}</span>
                 <span className="text-[11px] text-[#8490a0]">{!trimmed ? "Ảnh mặc định" : uploaded ? "Ảnh đã tải lên" : "Ảnh từ đường dẫn"}</span>
               </div>
@@ -141,7 +141,7 @@ export function HeroImagesEditor({ value, onChange }: { value: string[] | undefi
                   value={uploaded ? "" : image}
                   disabled={uploaded}
                   onChange={(event) => setAt(index, event.target.value)}
-                  className={`h-8 min-w-[12rem] flex-1 text-xs ${invalid ? "border-red-400" : ""}`}
+                  className={`h-8 min-w-[min(12rem,100%)] flex-1 text-xs ${invalid ? "border-red-400" : ""}`}
                   data-testid={`input-home-hero-image-${index}`}
                 />
                 <input ref={(node) => { inputs.current[index] = node; }} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => { void upload(index, event.target.files?.[0]); event.target.value = ""; }} />
