@@ -1236,7 +1236,7 @@ export default function SuperAdminCompanies() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input className="pl-9 h-9 rounded-xl" placeholder="Tên công ty, MST..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {["Tất cả","Enterprise","Professional","Basic"].map(p => (
                 <button key={p} onClick={() => setPlanFilter(p)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${planFilter === p ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
@@ -1273,7 +1273,7 @@ export default function SuperAdminCompanies() {
 
         {/* ── Table ── */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm md:min-w-[760px] lg:min-w-[1100px]">
             <thead>
               <tr className="bg-slate-50/60 border-b border-slate-100">
                 <th className="px-4 py-3 w-10">
@@ -1336,7 +1336,7 @@ export default function SuperAdminCompanies() {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
           {filtered.length === 0 && (
             <div className="text-center py-12 text-slate-400">
               <Building2 className="w-10 h-10 mx-auto mb-2 opacity-30" />
@@ -1446,8 +1446,8 @@ export default function SuperAdminCompanies() {
               {importStep === 2 && (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-500">Đã đọc <strong>{importRows.length} dòng</strong> từ file <strong>{importFileName}</strong>. Kiểm tra mapping:</p>
-                  <div className="border border-slate-100 rounded-2xl overflow-hidden">
-                    <table className="w-full text-sm">
+                  <div className="border border-slate-100 rounded-2xl overflow-x-auto">
+                    <table className="w-full min-w-[480px] text-sm">
                       <thead><tr className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500">
                         <th className="text-left px-4 py-2.5 font-medium">Cột trong file Excel</th>
                         <th className="text-left px-4 py-2.5 font-medium">→</th>
@@ -1495,7 +1495,7 @@ export default function SuperAdminCompanies() {
                   </div>
                   <div>
                     <div className="text-xs font-bold text-red-600 mb-2 flex items-center gap-1.5"><AlertCircle className="w-3.5 h-3.5" />Chi tiết lỗi ({importErrors.length})</div>
-                    <div className="border border-red-100 rounded-2xl overflow-hidden max-h-48 overflow-y-auto">
+                    <div className="border border-red-100 rounded-2xl max-h-48 overflow-auto">
                       <table className="w-full text-xs">
                         <thead><tr className="bg-red-50 border-b border-red-100"><th className="text-left px-3 py-2 font-medium text-red-700">Dòng</th><th className="text-left px-3 py-2 font-medium text-red-700">Cột</th><th className="text-left px-3 py-2 font-medium text-red-700">Lỗi</th></tr></thead>
                         <tbody className="divide-y divide-red-50">
@@ -1698,7 +1698,7 @@ export default function SuperAdminCompanies() {
       ══════════════════════════════════════════════════════ */}
       {showHistory && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowHistory(false)}>
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90dvh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="p-6 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-extrabold text-slate-800">Lịch sử Import</h2>
@@ -1707,8 +1707,8 @@ export default function SuperAdminCompanies() {
               <button onClick={() => setShowHistory(false)} className="p-2 hover:bg-slate-100 rounded-xl"><X className="w-5 h-5 text-slate-400" /></button>
             </div>
             <div className="p-6">
-              <div className="border border-slate-100 rounded-2xl overflow-hidden">
-                <table className="w-full text-sm">
+              <div className="border border-slate-100 rounded-2xl overflow-x-auto">
+                <table className="w-full min-w-[600px] text-sm">
                   <thead><tr className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500">
                     <th className="text-left px-4 py-2.5 font-medium">Thời gian</th>
                     <th className="text-left px-4 py-2.5 font-medium">Người import</th>

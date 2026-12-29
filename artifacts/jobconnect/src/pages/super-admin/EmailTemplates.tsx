@@ -106,7 +106,7 @@ export default function EmailTemplates() {
   return (
     <SuperAdminLayout>
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Mẫu Email Thông báo</h1>
             <p className="text-slate-500 text-sm mt-0.5">Quản lý toàn bộ template email hệ thống với dynamic variables</p>
@@ -114,12 +114,12 @@ export default function EmailTemplates() {
           <Button size="sm" className="bg-slate-800 hover:bg-slate-700 gap-1.5 rounded-xl"><Plus className="w-4 h-4" />Tạo template mới</Button>
         </div>
 
-        <div className="flex gap-4 h-[calc(100vh-180px)]">
+        <div className="flex flex-col gap-4 xl:h-[calc(100vh-180px)] xl:flex-row">
           {/* Column 1: Categories */}
-          <div className="w-44 shrink-0">
+          <div className="w-full shrink-0 xl:w-44">
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden h-full">
               <div className="px-3 py-2.5 border-b border-slate-50"><p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Danh mục</p></div>
-              <div className="overflow-y-auto">
+              <div className="grid grid-cols-2 overflow-y-auto sm:grid-cols-3 xl:block">
                 {CATEGORIES.map(cat => {
                   const tpls = TEMPLATES[cat.id] ?? [];
                   const active = activeCategory === cat.id;
@@ -136,7 +136,7 @@ export default function EmailTemplates() {
           </div>
 
           {/* Column 2: Templates list */}
-          <div className="w-64 shrink-0">
+          <div className="w-full shrink-0 xl:w-64">
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden h-full flex flex-col">
               <div className="px-3 py-2.5 border-b border-slate-50 flex items-center justify-between">
                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{currentCat.label}</p>
@@ -162,11 +162,11 @@ export default function EmailTemplates() {
           </div>
 
           {/* Column 3: Editor */}
-          <div className="flex-1 min-w-0 flex flex-col gap-4">
+          <div className="flex-1 min-w-0 flex flex-col gap-4 xl:overflow-y-auto">
             {selectedTpl ? (
               <>
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4 text-blue-600" />
                       <h3 className="font-bold text-slate-800">{selectedTpl.name}</h3>
@@ -205,8 +205,8 @@ export default function EmailTemplates() {
 
                 {/* Actions */}
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="min-w-[180px] flex-1">
                       <label className="text-xs font-medium text-slate-500 mb-1 block">Gửi email test đến</label>
                       <Input value={testEmail} onChange={e => setTestEmail(e.target.value)} placeholder="email@example.com" className="rounded-xl" type="email" />
                     </div>

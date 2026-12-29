@@ -199,8 +199,8 @@ function AuthShell({
         </aside>
 
         <section className="relative flex min-h-[100dvh] flex-col px-5 py-6 sm:px-10 sm:py-9 lg:px-14 xl:px-24">
-          <header className="flex items-center justify-between lg:justify-end">
-            <Link href="/" className="group flex items-center gap-2.5 lg:hidden" data-testid="link-home-mobile">
+          <header className="flex items-center justify-between gap-3 lg:justify-end">
+            <Link href="/" className="group flex shrink-0 items-center gap-2.5 lg:hidden" data-testid="link-home-mobile">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#143f4a] text-[#e8bb67]">
                 <BriefcaseBusiness size={17} />
               </span>
@@ -212,7 +212,7 @@ function AuthShell({
               {isSignIn ? "Chưa có tài khoản?" : "Đã có tài khoản?"}{" "}
               <Link
                 href={isSignIn ? signUpPath : signInPath}
-                className="ml-1 font-semibold text-[#126c68] transition-colors hover:text-[#b17c21]"
+                className="ml-1 inline-block whitespace-nowrap font-semibold text-[#126c68] transition-colors hover:text-[#b17c21]"
                 data-testid={isSignIn ? "link-sign-up" : "link-sign-in"}
               >
                 {isSignIn ? "Đăng ký" : "Đăng nhập"}

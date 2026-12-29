@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import SchoolAdminLayout from "@/components/layout/SchoolAdminLayout";
 import { useToast } from "@/hooks/use-toast";
+import { useSchoolAdminSchool } from "@/hooks/use-school-admin-school";
 import {
   Activity, AlertCircle, Check, CheckCircle2, ChevronDown, ChevronUp, CircleDashed,
   CloudUpload, Database, FileSpreadsheet, Globe2, HardDrive, Loader2, MoreHorizontal,
@@ -35,7 +36,10 @@ const METHODS: { value: Method; label: string; icon: typeof Globe2; hint: string
 
 async function api<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, { credentials: "include", headers: { "Content-Type": "application/json", ...(options?.headers ?? {}) }, ...options });
-  if (!response.ok) throw new Error((await response.text()) || `Request failed (${response.status})`);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { error?: string } | null;
+    throw new Error(body?.error || `Máy chủ trả lỗi ${response.status}. Vui lòng thử lại.`);
+  }
   if (response.status === 204) return undefined as T;
   return response.json();
 }
@@ -58,19 +62,24 @@ function statusMeta(status: Status) {
 export default function DataConnections() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { schoolId } = useSchoolAdminSchool();
+  // The server refuses requests that do not name the school they are for.
+  const forSchool = (url: string) => `${url}?schoolId=${schoolId}`;
+  const queryKey = ["/api/school/data-connections", schoolId];
   const [showCreate, setShowCreate] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [syncGroup, setSyncGroup] = useState<Record<string, Group>>({});
   const [uploading, setUploading] = useState<string | null>(null);
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const query = useQuery<{ connections: Connection[]; runs: SyncRun[] }>({
-    queryKey: ["/api/school/data-connections"],
-    queryFn: () => api("/api/school/data-connections"),
+    queryKey,
+    queryFn: () => api(forSchool("/api/school/data-connections")),
+    enabled: schoolId > 0,
   });
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["/api/school/data-connections"] });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey });
   const mutation = useMutation({
     mutationFn: ({ url, method = "POST", body }: { url: string; method?: string; body?: unknown }) =>
-      api(url, { method, body: body ? JSON.stringify(body) : undefined }),
+      api(forSchool(url), { method, body: body ? JSON.stringify(body) : undefined }),
     onSuccess: (_, variables) => {
       invalidate();
       if (variables.url.endsWith("/test")) toast({ title: "Kiểm tra thành công", description: "Kết nối đã sẵn sàng để đồng bộ." });

@@ -104,7 +104,7 @@ function Board({ items, counts, onOpen }: { items: EmployerApplication[]; counts
     });
   };
   return (
-    <div className="-mx-1 overflow-x-auto pb-3">
+    <div className="relative -mx-1 overflow-x-auto pb-3">
       <div className="grid min-w-[1080px] grid-cols-6 gap-3 px-1">
         {BOARD.map((stage) => {
           const cards = items.filter((a) => a.stage === stage);
@@ -224,12 +224,12 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
           <SheetDescription>{d ? `Ứng tuyển “${d.postingTitle}” ngày ${formatDate(d.appliedAt)}` : "Đang tải…"}</SheetDescription>
         </SheetHeader>
         {detail.isLoading ? <Spinner /> : detail.isError ? <div className="p-4"><ErrorNote error={detail.error} /></div> : d && (
-          <div className="space-y-5 px-4 pb-8 text-sm">
+          <div className="space-y-5 pb-8 pt-4 text-sm sm:px-4">
             <section className="rounded-xl border border-slate-200 p-3">
               <div className="flex flex-wrap items-center gap-2"><StageBadge stage={d.stage} />{d.candidate.currentLevel && <Badge variant="outline">{LEVEL_LABEL[d.candidate.currentLevel]}</Badge>}<span className="text-slate-600">{d.candidate.yearsExperience} năm kinh nghiệm{d.candidate.provinceName ? ` · ${d.candidate.provinceName}` : ""}</span></div>
               {d.candidate.headline && <p className="mt-1 font-medium text-slate-800">{d.candidate.headline}</p>}
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-slate-700">
-                <a href={`mailto:${d.candidate.email}`} className="inline-flex items-center gap-1 hover:underline"><Mail className="h-4 w-4" />{d.candidate.email}</a>
+                <a href={`mailto:${d.candidate.email}`} className="inline-flex min-w-0 items-center gap-1 hover:underline"><Mail className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{d.candidate.email}</span></a>
                 {d.candidate.phone && <a href={`tel:${d.candidate.phone}`} className="inline-flex items-center gap-1 hover:underline"><Phone className="h-4 w-4" />{d.candidate.phone}</a>}
               </p>
               {editable && (

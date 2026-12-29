@@ -94,8 +94,13 @@ export function useWebsiteEditor() {
       setBaseRevision(canManage ? adminQuery.data?.revision ?? null : null);
       setPrivateDraftLoaded(canManage);
       setLoadedFor(ownerKey);
+    } else if (canManage && !sourceChanged && baseRevision !== (adminQuery.data?.revision ?? null)) {
+      // The public copy loaded first and the private draft has the same content. Local edits are based on that
+      // content, so only the revision is missing; without it the editor reports a conflict that does not exist.
+      setBaseRevision(adminQuery.data?.revision ?? null);
+      setPrivateDraftLoaded(true);
     }
-  }, [adminQuery.data?.revision, baseFingerprint, canManage, document, fingerprint, loadedFor, ownerKey]);
+  }, [adminQuery.data?.revision, baseRevision, baseFingerprint, canManage, document, fingerprint, loadedFor, ownerKey]);
 
   // Do not render a prior principal's local document even for the render before effects run.
   const effectiveDocument = canManage

@@ -11,6 +11,7 @@ import { PROMO_BANNERS } from "@/data/promo-banners";
 import ScrollRow from "@/components/public/ScrollRow";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useToast } from "@/hooks/use-toast";
 import {
   useCandidateActions, useJobFunctions, useJobSearch, useMeta, useSavedIds, useSession, useSuggest,
@@ -223,6 +224,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   const savedIds = useSavedIds();
   const actions = useCandidateActions();
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const [keyword, setKeyword] = useState(params.q ?? "");
   const [showSuggest, setShowSuggest] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -303,7 +305,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   // ── Filter groups: the same definitions feed the pills and the drawer ──
   const groups: { key: string; label: string; summary?: string; active: boolean; clear: () => void; body: ReactNode; drawerBody?: ReactNode; inBar: boolean; wide?: boolean }[] = [
     { key: "nganh-nghe", label: "Ngành nghề", summary: functionSummary(functions, params.functionIds ?? []), active: !!params.functionIds?.length, clear: () => update({ "nganh-nghe": undefined }), inBar: true, wide: true,
-      body: functions ? <JobFunctionPicker groups={functions} selected={params.functionIds ?? []} onChange={(ids) => update({ "nganh-nghe": ids })} /> : <Spinner />,
+      body: functions ? <JobFunctionPicker layout={isMobile ? "stacked" : undefined} groups={functions} selected={params.functionIds ?? []} onChange={(ids) => update({ "nganh-nghe": ids })} /> : <Spinner />,
       drawerBody: functions ? <JobFunctionPicker layout="stacked" groups={functions} selected={params.functionIds ?? []} onChange={(ids) => update({ "nganh-nghe": ids })} /> : <Spinner /> },
     { key: "nganh", label: "Lĩnh vực", summary: nameOf(industries, params.industryIds), active: !!params.industryIds?.length, clear: () => update({ nganh: undefined }), inBar: true,
       body: <OptionList searchable placeholder="Tìm lĩnh vực" options={industries} selected={params.industryIds ?? []} onPick={(v) => toggle("nganh", params.industryIds ?? [], v)} /> },

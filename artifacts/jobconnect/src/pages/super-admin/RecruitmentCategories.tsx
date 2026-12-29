@@ -560,7 +560,7 @@ export default function RecruitmentCategories() {
     <SuperAdminLayout>
       <div className="max-w-7xl mx-auto">
         {/* Page header */}
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Danh mục Tuyển dụng</h1>
             <p className="text-slate-500 text-sm mt-0.5">
@@ -579,10 +579,10 @@ export default function RecruitmentCategories() {
           </div>
         </div>
 
-        <div className="flex gap-5">
+        <div className="flex flex-col gap-5 lg:flex-row">
           {/* ── Left sidebar ─────────────────────────────────────────────── */}
-          <div className="w-64 shrink-0">
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden sticky top-20">
+          <div className="w-full shrink-0 lg:w-64">
+            <div className="max-h-64 overflow-y-auto rounded-2xl border border-slate-100 bg-white shadow-sm lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)]">
               {SECTIONS.map(section => {
                 const groupsInSection = CATEGORY_GROUPS.filter(g => g.section === section);
                 const collapsed = collapsedSections.has(section);
@@ -621,7 +621,7 @@ export default function RecruitmentCategories() {
           <div className="flex-1 min-w-0">
             {/* Toolbar */}
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-4">
-              <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                 <div>
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-xl">{currentGroup.icon}</span>
@@ -635,7 +635,7 @@ export default function RecruitmentCategories() {
                   </div>
                   <p className="text-slate-500 text-xs mt-1 ml-0.5">{currentGroup.description}</p>
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" className="gap-1.5 rounded-xl"
                     onClick={() => toast({ title: `Export ${currentGroup.label}`, description: `Đang xuất ${currentItems.length} mục ra Excel...` })}>
                     <Download className="w-3.5 h-3.5" />Export
@@ -701,10 +701,10 @@ export default function RecruitmentCategories() {
               <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-4">
                 <p className="text-sm font-semibold text-blue-800 mb-2.5">➕ Thêm mục vào "{currentGroup.label}"</p>
                 <div className="flex flex-col gap-2.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Input value={newLabel} onChange={e => setNewLabel(e.target.value)}
                       placeholder={`Tên ${currentGroup.label} mới...`}
-                      className="rounded-xl flex-1 bg-white" onKeyDown={e => e.key === "Enter" && handleAdd()} autoFocus />
+                      className="min-w-[180px] flex-1 rounded-xl bg-white" onKeyDown={e => e.key === "Enter" && handleAdd()} autoFocus />
                     {currentGroup.hasMeta && (
                       <Input value={newMeta} onChange={e => setNewMeta(e.target.value)}
                         placeholder={currentGroup.metaPlaceholder}

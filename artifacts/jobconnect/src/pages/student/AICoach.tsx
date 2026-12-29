@@ -54,7 +54,7 @@ export default function StudentAICoach() {
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Chat */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 flex flex-col" style={{height:"calc(100vh - 8rem)"}}>
+          <div className="min-w-0 lg:col-span-2 bg-white rounded-2xl border border-slate-100 flex flex-col" style={{height:"calc(100dvh - 8rem - var(--tabbar, 0px))"}}>
             <div className="p-4 border-b border-slate-100 flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center"><Bot className="w-5 h-5 text-white" /></div>
               <div><p className="font-extrabold text-slate-800">AI Career Coach</p><div className="flex items-center gap-1"><div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" /><p className="text-xs text-slate-500">Online · Chuyên biệt cho sinh viên</p></div></div>
@@ -83,7 +83,7 @@ export default function StudentAICoach() {
               ))}
             </div>
             <div className="p-3 border-t border-slate-100 flex gap-2">
-              <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key==="Enter" && send()} placeholder="Hỏi AI Career Coach..." className="flex-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
+              <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key==="Enter" && send()} placeholder="Hỏi AI Career Coach..." className="min-w-0 flex-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
               <Button onClick={send} disabled={!input.trim() || loading} className="rounded-xl px-4 bg-emerald-600 hover:bg-emerald-700"><Send className="w-4 h-4" /></Button>
             </div>
           </div>

@@ -218,7 +218,7 @@ function Content() {
               </div>
             )}
           </div>
-          <span className="mt-2 flex flex-wrap gap-1.5">{form.skills.map((s) => <Badge key={s.name} variant={s.required === false ? "outline" : "secondary"} className="gap-1 font-normal"><button type="button" title="Bấm để đổi Bắt buộc / Nên có" onClick={() => set("skills", form.skills.map((x) => (x.name === s.name ? { ...x, required: x.required === false } : x)))}>{s.name}<span className="ml-1 text-[10px] text-slate-500">{s.required === false ? "nên có" : "bắt buộc"}</span></button><button type="button" aria-label={`Xóa ${s.name}`} onClick={() => set("skills", form.skills.filter((x) => x.name !== s.name))}><X className="h-3 w-3" /></button></Badge>)}</span>
+          <span className="mt-2 flex flex-wrap gap-1.5">{form.skills.map((s) => <Badge key={s.name} variant={s.required === false ? "outline" : "secondary"} className="gap-1 font-normal"><button type="button" title="Bấm để đổi Bắt buộc / Nên có" onClick={() => set("skills", form.skills.map((x) => (x.name === s.name ? { ...x, required: x.required === false } : x)))}>{s.name}<span className="ml-1 text-[10px] text-slate-500">{s.required === false ? "nên có" : "bắt buộc"}</span></button><button type="button" className="-my-1 -mr-2 p-2" aria-label={`Xóa ${s.name}`} onClick={() => set("skills", form.skills.filter((x) => x.name !== s.name))}><X className="h-3 w-3" /></button></Badge>)}</span>
         </Field>
       </section>
 
@@ -244,7 +244,7 @@ function Content() {
         </section>
       )}
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
+      <div className="sticky bottom-[var(--tabbar,0px)] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
         {!owner.verified && <span className="mr-auto text-xs text-amber-700">{owner.type === "school" ? "Hồ sơ trường" : "Doanh nghiệp"} chưa xác minh: tin sẽ vào hàng chờ duyệt.</span>}
         <Button type="button" variant="ghost" onClick={() => setPreview(!preview)}><Eye className="mr-1 h-4 w-4" />{preview ? "Ẩn xem trước" : "Xem trước"}</Button>
         <Button type="submit" variant="outline" disabled={busy}>{publicId ? "Lưu thay đổi" : "Lưu nháp"}</Button>

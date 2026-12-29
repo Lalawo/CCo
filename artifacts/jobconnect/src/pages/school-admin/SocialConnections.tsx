@@ -102,8 +102,8 @@ export default function SocialConnections() {
             const Icon = p.icon;
             return (
               <div key={p.id} className="bg-white border rounded-2xl p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex min-w-[220px] flex-1 items-start gap-3">
                     <div className={`w-11 h-11 rounded-xl ${p.bg} flex items-center justify-center shrink-0`}>
                       <Icon className={`w-5 h-5 ${p.color}`} />
                     </div>
@@ -126,7 +126,7 @@ export default function SocialConnections() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     {!p.connected && (
                       <Button size="sm" onClick={() => handleConnect(p.id)} disabled={connecting === p.id}
                         className="bg-[#bd1e46] hover:bg-[#a3193c] text-white">

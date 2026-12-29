@@ -24,7 +24,7 @@ export default function EmployerBilling() {
   return (
     <EmployerAdminLayout>
       <div className="max-w-5xl mx-auto">
-        <div className="flex items-start justify-between mb-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Gói dịch vụ & Billing</h1>
             <p className="text-slate-500 text-sm mt-0.5">{user?.tenantName}</p>
@@ -34,7 +34,7 @@ export default function EmployerBilling() {
 
         {/* Current plan */}
         <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-3xl p-6 mb-6 shadow-lg">
-          <div className="flex items-start justify-between">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-blue-200 text-sm mb-1">Gói đang sử dụng</p>
               <h2 className="text-3xl font-bold">Enterprise</h2>
@@ -80,7 +80,7 @@ export default function EmployerBilling() {
             <h3 className="font-bold text-slate-800">Lịch sử hoá đơn</h3>
             <Button variant="ghost" size="sm" className="text-blue-600 text-xs">Xem tất cả →</Button>
           </div>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-sm">
             <thead><tr className="bg-slate-50/60">
               <th className="text-left px-5 py-3 text-slate-500 font-medium">Mã hoá đơn</th>
               <th className="text-left px-4 py-3 text-slate-500 font-medium">Ngày</th>
@@ -107,7 +107,7 @@ export default function EmployerBilling() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
 
         <div className="mt-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">

@@ -71,12 +71,12 @@ function Finder({ data, onPick }: { data: MyRequests; onPick: (c: HostCompany) =
   const filtered = !!(filter.q || filter.province || filter.industry);
   return (
     <div>
-      <form className="mb-4 grid gap-3 rounded-2xl border border-[#e6e8ed] bg-white p-4 sm:grid-cols-[1fr_180px_200px_auto]" onSubmit={(e) => { e.preventDefault(); setFilter({ ...filter, q: draft.trim(), page: 1 }); }}>
+      <form className="mb-4 grid gap-3 rounded-2xl border border-[#e6e8ed] bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_180px_200px_auto]" onSubmit={(e) => { e.preventDefault(); setFilter({ ...filter, q: draft.trim(), page: 1 }); }}>
         <input aria-label="Tên doanh nghiệp hoặc ngành" className={inputClass} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Tên doanh nghiệp hoặc ngành học" />
         <select aria-label="Tỉnh thành" className={inputClass} value={filter.province} onChange={(e) => setFilter({ ...filter, province: e.target.value, page: 1 })}><option value="">Mọi tỉnh thành</option>{(list.data?.provinces ?? []).map((p) => <option key={p}>{p}</option>)}</select>
         <select aria-label="Lĩnh vực" className={inputClass} value={filter.industry} onChange={(e) => setFilter({ ...filter, industry: e.target.value, page: 1 })}><option value="">Mọi lĩnh vực</option>{(list.data?.industries ?? []).map((p) => <option key={p}>{p}</option>)}</select>
         <Button type="submit"><Search className="mr-1.5 h-4 w-4" />Tìm</Button>
-        {suggestion && filter.q !== suggestion && <button type="button" onClick={() => { setDraft(suggestion); setFilter({ ...filter, q: suggestion, page: 1 }); }} className="w-fit text-left text-xs font-semibold text-[#bd1e46] hover:underline sm:col-span-4">Tìm nơi nhận ngành {suggestion}</button>}
+        {suggestion && filter.q !== suggestion && <button type="button" onClick={() => { setDraft(suggestion); setFilter({ ...filter, q: suggestion, page: 1 }); }} className="w-fit text-left text-xs font-semibold text-[#bd1e46] hover:underline sm:col-span-2 lg:col-span-4">Tìm nơi nhận ngành {suggestion}</button>}
       </form>
       {list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : !list.data?.items.length ? (
         <Empty title={filter.q || filter.province || filter.industry ? "Không có doanh nghiệp khớp bộ lọc" : "Chưa có doanh nghiệp nào nhận đề nghị"} hint="Bạn vẫn có thể ứng tuyển tin thực tập, hoặc tự liên hệ bên ngoài rồi khai nơi thực tập cho trường."

@@ -64,7 +64,7 @@ export default function SuperAdminProvinces() {
     <SuperAdminLayout>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Quản lý Tỉnh Thành</h1>
             <p className="text-slate-500 text-sm mt-0.5">
@@ -72,7 +72,7 @@ export default function SuperAdminProvinces() {
               {data?.updatedAt && ` · ${new Date(data.updatedAt).toLocaleTimeString("vi-VN")}`}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" disabled={isFetching} className="gap-1.5 rounded-xl" onClick={() => refetch()}>
               <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />Cập nhật
             </Button>
@@ -106,7 +106,7 @@ export default function SuperAdminProvinces() {
           </div>
         )}
 
-        <div className="flex gap-5">
+        <div className="flex flex-col gap-5 lg:flex-row">
           {/* Left: Province grid */}
           <div className="flex-1 min-w-0">
             {/* Search */}
@@ -158,7 +158,7 @@ export default function SuperAdminProvinces() {
 
           {/* Right: Detail panel */}
           {selected && (
-            <div className="w-72 shrink-0">
+            <div className="w-full shrink-0 lg:w-72">
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden sticky top-20">
                 <div className="bg-gradient-to-br from-slate-800 to-slate-900 p-5">
                   <div className="flex items-start justify-between">
