@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { useSchoolAdminSchool } from "@/hooks/use-school-admin-school";
-import { DemoNotice } from "@/recruitment/shared";
+import { DemoNotice, SessionProblem } from "@/recruitment/shared";
 import { useEducationVerifications, useSession } from "@/recruitment/api";
 import { useSchoolInquiries } from "@/recruitment/admissions";
 import { useSchoolPlacements, useSchoolRegistrations } from "@/recruitment/internships";
@@ -91,7 +91,7 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
   const placements = useSchoolPlacements(schoolAccess.schoolId, { view: "queue" });
   const registrations = useSchoolRegistrations(schoolAccess.schoolId, { status: "submitted" });
   const inquiries = useSchoolInquiries(schoolAccess.schoolId || null, {});
-  const { me } = useSession();
+  const { me, error: sessionError } = useSession();
   const unread = me?.unreadNotifications ?? 0;
   const [logoutError, setLogoutError] = useState("");
 
@@ -135,7 +135,7 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
     >
       <div data-testid="school-admin-main">
         {/* Without a school every screen below could only report "no access". */}
-        {schoolAccess.isSignedIn && schoolAccess.isError ? <SchoolAccessRequest fallback={children} onRefresh={() => { void schoolAccess.refetch(); }} /> : <><DemoNotice />{children}</>}
+        {schoolAccess.isSignedIn && sessionError ? <SessionProblem error={sessionError} /> : schoolAccess.isSignedIn && schoolAccess.isError ? <SchoolAccessRequest fallback={children} onRefresh={() => { void schoolAccess.refetch(); }} /> : <><DemoNotice />{children}</>}
       </div>
     </PortalShell>
   );

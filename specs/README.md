@@ -45,11 +45,12 @@ Thư mục này là nguồn sự thật về việc hệ thống **phải làm g
 | T1: kiểm thử đầu cuối API tuyển dụng trên PostgreSQL thật | `cd artifacts/api-server && RECRUITMENT_TEST_DATABASE_URL=... pnpm run test:recruitment` |
 | T2: chính sách bảo vệ API | `node --test artifacts/api-server/src/middlewares/apiSecurityPolicy.test.js` |
 | T3: kiểm tra kiểu toàn dự án | `pnpm run typecheck` |
+| T5: toàn bộ kiểm thử đơn vị của web và API | `pnpm test` |
 | T4: điều hướng cổng trường | `pnpm --filter @workspace/jobconnect run test:school-admin` |
 | L1: thử tải 1 triệu tin, 500 nghìn doanh nghiệp | số liệu trong `docs/huong-dan-tuyen-dung-v2.md` mục 4 |
 | B1: chạy thử trình duyệt màn hình công khai | ảnh chụp `/viec-lam`, `/viec-lam/:slug`, `/doanh-nghiep/:id`, `/luong` |
 
-Các màn hình sau đăng nhập chưa được chạy thử trên trình duyệt vì môi trường phát triển không có khóa Clerk thật. Phần API phía sau chúng nằm trong T1.
+Các màn hình sau đăng nhập được mở trên trình duyệt với phiên đăng nhập giả lập (30/12/2026); chưa thử bằng khóa Clerk thật. Phần API phía sau chúng nằm trong T1.
 
 ## Tổng hợp trạng thái (05/12/2026)
 

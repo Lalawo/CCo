@@ -174,6 +174,8 @@ test("generated response schemas accept serialized record dates and coerce them 
       programId: "0cb623f5-1c25-4e7a-8df4-a603eed5d94b",
       programCode: "1234567",
       programName: "Example program",
+      admissionCycleId: "3f1c2a90-0d5e-4a55-9a53-0d6f2f0f7a11",
+      publicationScope: "SPECIFIC_CYCLE",
       admissionYear: 2025,
       scoreType: "CUTOFF",
       methodCode: "THPT",

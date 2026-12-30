@@ -1,6 +1,6 @@
 # GAP: Sổ khoảng lệch giữa spec và mã nguồn
 
-Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệu thật, P1 cần trước khi mở rộng người dùng, P2 cải thiện.
+Cập nhật 30/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệu thật, P1 cần trước khi mở rộng người dùng, P2 cải thiện.
 
 ## Đã đóng trong đợt này
 
@@ -20,6 +20,12 @@ Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệ
 | GAP-25 | Liên kết thông báo đổi bước trỏ sai đường dẫn (`/candidate/applied`) | Sửa thành `/candidate/applied-jobs` | `employer-routes.ts` |
 
 | GAP-10 | Chưa có thao tác trường xác nhận học vấn của sinh viên | Migration 0007, API và màn hình `/school-admin/education-verification`; sinh viên chọn trường trong hồ sơ để gửi yêu cầu | T1 (21/12/2026) |
+| GAP-08 | Chưa tải được tệp CV lên | Tệp lưu riêng tư trong cơ sở dữ liệu, đính kèm khi ứng tuyển (migration 0039) | T1 (30/12/2026) |
+| GAP-09 | Chưa có nút báo cáo tin đáng ngờ | Nút trên trang tin, hàng chờ trong trang duyệt | T1 (30/12/2026) |
+| GAP-11 | Trường chưa tự đăng ký được | Yêu cầu quản trị trường và bước duyệt | T1 (30/12/2026) |
+| GAP-14 | Chưa có nhắn tin hai chiều trong đơn ứng tuyển | Bảng `application_messages`; ứng viên trả lời lịch phỏng vấn, nhà tuyển dụng đổi hoặc hủy lịch | T1 (30/12/2026) |
+| GAP-33 | Trang `/demo-login` mở được trên bản thật và cho xem giao diện quản trị bằng tài khoản giả (API vẫn chặn) | Bỏ trang, tài khoản giả, API `/auth/test-login`, `/admin/users` cũ và các màn hình mẫu không còn đường dẫn | T3 (30/12/2026) |
+| GAP-34 | Chưa có sơ đồ trang cho công cụ tìm kiếm | `/sitemap.xml` và dòng Sitemap trong `robots.txt`, không gồm nội dung mẫu | T1 (30/12/2026) |
 
 ## Còn mở
 
@@ -27,19 +33,15 @@ Cập nhật 05/12/2026. Mức ưu tiên: P0 chặn phát hành với dữ liệ
 | --- | --- | --- | --- | --- |
 | GAP-02 | P1 | Thực tập qua nhà trường: đợt, đăng ký, duyệt và xác nhận ba bên đã chạy thật (`08-thuc-tap-ba-ben.md`). Nhật ký, đánh giá, chấm điểm, phân bổ và giấy tờ đã có (INT-08..14). Còn lại: người liên hệ khẩn cấp chưa được mã hóa khi lưu; giấy tờ in chưa chạy thử trên trình duyệt; gợi ý ghép là bản tạm | CAN-13, SCH-11, INT-14 | Mã hóa cột liên hệ khẩn cấp; thay bộ gợi ý ghép bằng bản đầy đủ |
 | GAP-26 | P0 | Chưa chạy thử bất kỳ màn hình sau đăng nhập nào bằng phiên Clerk thật | mọi dòng "Một phần" | Cấu hình khóa Clerk cho môi trường thử, chạy kịch bản bấm tay theo từng spec |
-| GAP-07 | P0 | Thư viện phụ thuộc có lỗ hổng mức critical theo bản audit 01/10/2026 | NFR-14 | Nâng Orval, Vite và các gói được nêu; chạy lại codegen và build |
+| GAP-07 | P1 | Đã vá mức critical ngày 30/12/2026 (proxy-addr) và các gói body-parser, undici, http-proxy-middleware. Còn 4 cảnh báo high: zod 3, parse5, domutils, cần nâng phiên bản lớn | NFR-14 | Nâng Orval, zod 4 và cheerio; chạy lại codegen và build |
 | GAP-03 | P1 | Giới hạn tần suất lưu trong bộ nhớ từng máy | NFR-08, NFR-13 | Chuyển sang Redis trước khi chạy nhiều máy chủ |
-| GAP-04 | P1 | Chưa gửi email, Zalo cho thông báo việc làm, lịch phỏng vấn, kết quả duyệt | ENG-10 | Hàng đợi gửi ngoài ứng dụng, mẫu nội dung, nút hủy nhận |
-| GAP-08 | P1 | Chưa tải được tệp CV dạng PDF lên (logo doanh nghiệp đã xong) | CAN-04 | Dùng lại dịch vụ lưu tệp đã có của phân hệ minh chứng trường (`objectStorage.ts`) |
-| GAP-12 | P1 | Quản trị nền tảng: người dùng, phân quyền, nhật ký, thanh toán, mẫu email, thư viện ảnh là màn hình mẫu | ADM-08 đến ADM-12 | Ưu tiên phân quyền và nhật ký vì liên quan bảo mật |
+| GAP-04 | P1 | Email việc quan trọng đã có nhưng chỉ chạy khi máy chủ có SMTP và `PUBLIC_APP_URL`; chưa có Zalo và bản tin tuần | ENG-10 | Khai báo biến trên nơi chạy web; nối Zalo OA khi có tài khoản |
+| GAP-12 | P2 | Chưa sửa được mẫu email và cấu hình tuyển dụng qua giao diện; danh sách người dùng chưa lọc theo tỉnh | ADM-08, ADM-12 | Làm khi đã gửi email ổn định |
 | GAP-06 | P1 | API `/api/v2` chưa có trong OpenAPI nên chưa sinh mã tự động | NFR-11 | Bổ sung vào `openapi.yaml` sau khi nâng Orval (GAP-07) |
-| GAP-11 | P1 | Trường chưa tự đăng ký được | SCH-06 | Form đăng ký trường và bước duyệt tương tự doanh nghiệp |
-| GAP-09 | P1 | Chưa có nút báo cáo tin đáng ngờ | CAT-12 | Bảng báo cáo và hàng chờ trong trang duyệt |
 | GAP-05 | P2 | Gói JavaScript một tệp khoảng 950 KB nén | NFR-12 | Tách theo cổng bằng `React.lazy` |
 | GAP-13 | P2 | Chưa cài được như ứng dụng, chưa có thông báo đẩy | ENG-11 | Manifest, service worker, khóa VAPID |
-| GAP-14 | P2 | Chưa có nhắn tin hai chiều trong đơn ứng tuyển | ENG-12 | Mở rộng `application_events` |
 | GAP-27 | P2 | Các trang đọc bảng cũ (trang chủ, tìm kiếm chung, trang trường) vẫn phụ thuộc đồng bộ trigger | CAT-08 | Chuyển dần sang đọc `job_postings`, sau đó bỏ trigger |
-| GAP-29 | P2 | Doanh thu lấy từ đơn hàng nhập tay, chưa nối với cổng thanh toán; trang Gói dịch vụ của doanh nghiệp chưa đọc các đơn hàng này; thống kê chưa có hiệu quả tin VIP, dự báo nhu cầu, số tin bị báo cáo | ANA-12, ANA-13, ANA-60 | Làm sau khi có đơn hàng và thanh toán thật |
+| GAP-29 | P2 | Doanh thu lấy từ đơn hàng nhập tay, chưa nối với cổng thanh toán; thống kê chưa có hiệu quả tin VIP, dự báo nhu cầu, số tin bị báo cáo | ANA-12, ANA-13, ANA-60 | Làm sau khi có đơn hàng và thanh toán thật |
 | GAP-30 | P2 | Thống kê theo chiều: chưa có cấp phường xã, lịch sử đổi địa giới và ranh giới bản đồ; mỗi tin chỉ có một vị trí; giới hạn phòng ban chưa áp dụng cho trang Hồ sơ ứng tuyển | ANA-37, ANA-39 | Thêm danh mục đơn vị hành chính có thời hạn hiệu lực; bảng liên kết tin và vị trí nếu cần tin tuyển nhiều vị trí |
 | GAP-31 | P2 | Thống kê tăng trưởng: uptime do máy chủ tự đo nên không thấy lỗi đường truyền hay tên miền; chưa có lượt xem theo từng ngành của trường vì chưa có trang công khai cho từng ngành; số người xem trang chỉ đếm được trong 90 ngày gần nhất | ANA-46, ANA-49 | Thêm dịch vụ theo dõi từ bên ngoài; làm trang ngành rồi ghi lượt xem |
 | GAP-32 | P2 | Chưa có lượt hiển thị, lượt bấm và vị trí trên Google | ANA-54 | Cấp quyền đọc Google Search Console cho C-Co rồi nối dữ liệu |

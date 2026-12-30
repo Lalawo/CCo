@@ -18,7 +18,7 @@ Quyền: bản ghi `school_memberships` với vai trò `SCHOOL_ADMIN` của đú
 | SCH-03 | Trường đăng tin tuyển dụng và thực tập | Tạo, sửa, gửi duyệt, tạm ẩn, đóng, xóa; tin hiện ở `/viec-lam` hoặc `/thuc-tap` với tên trường | Đạt | T1 |
 | SCH-04 | Tin của trường chưa xác minh phải qua duyệt | Hồ sơ trường chưa "verified" thì tin vào Chờ duyệt | Đạt | T1 |
 | SCH-05 | Trường xử lý hồ sơ ứng tuyển vào tin của mình | Xem danh sách, mở hồ sơ, đổi bước; doanh nghiệp khác không xem được | Một phần | API trong T1; màn hình `/school-admin/job-applications` chưa chạy thử phiên thật |
-| SCH-06 | Tự đăng ký trường mới | Trường gửi yêu cầu mở tài khoản, nền tảng duyệt | Chưa có | Hiện do quản trị nền tảng tạo. GAP-11 |
+| SCH-06 | Tự đăng ký trường mới | Trường gửi yêu cầu mở tài khoản, nền tảng duyệt | Đạt | Gửi yêu cầu ngay trong không gian nhà trường, quản trị duyệt ở "Tài khoản nhà trường". T1 |
 | SCH-07 | Quản lý đào tạo 5 mục (khoa, chương trình, khóa, lớp, sinh viên) | Thêm, sửa, nhập từ tệp | Một phần | Có API và kiểm thử nhập tệp; theo quét mã |
 | SCH-08 | Quản lý tuyển sinh và tin tuyển sinh | Tạo đợt, nhận câu hỏi tư vấn, đăng tin có kiểm chứng nguồn | Một phần | Có API và kiểm thử xác minh nguồn; theo quét mã |
 | SCH-09 | Quản lý điểm chuẩn có nguồn | Nhập điểm kèm nguồn, duyệt, lưu lịch sử sửa | Một phần | Có kiểm thử chính sách và lịch sử; theo quét mã |

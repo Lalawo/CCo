@@ -48,4 +48,4 @@ Tin đang hiển thị → Tạm ẩn / Đóng / Hết hạn (tự động) → 
 | EMP-15 | Xử lý hồ sơ theo bước | Đổi bước, chấm điểm, ghi chú nội bộ, hẹn phỏng vấn; ứng viên nhận thông báo | Đạt | T1 |
 | EMP-16 | Tìm ứng viên chỉ khi đã xác minh | Doanh nghiệp chưa xác minh nhận 403; thông tin liên hệ chỉ hiện sau khi ứng viên nộp đơn | Đạt | T1 |
 | EMP-17 | Mời thành viên và phân quyền | Mời bằng email, người được mời có quyền ngay lần đăng nhập đầu; "Chỉ xem" không đổi được bước | Đạt | T1 |
-| EMP-18 | Gói dịch vụ và thanh toán | Chọn gói, thanh toán, xuất hóa đơn | Demo | `/employer/billing` có nhãn Demo |
+| EMP-18 | Gói dịch vụ và thanh toán | Chọn gói, thanh toán, xuất hóa đơn | Một phần | `/employer/billing` đọc đơn hàng thật của công ty; chưa thanh toán trực tuyến, chưa xuất hóa đơn. GAP-29 |

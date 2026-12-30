@@ -13,7 +13,7 @@ import { actionLabel, entityLabel } from "./audit-labels";
 
 type LogRow = { id: string; createdAt: string; action: string; entityType: string; entityId: string; details: Record<string, unknown> | null; schoolName: string | null; actorName: string | null; actorEmail: string | null };
 const DETAIL: Record<string, string> = { decision: "Quyết định", action: "Thao tác", status: "Trạng thái", role: "Vai trò", grant: "Cấp quyền", active: "Đang dùng", enabled: "Bật", reason: "Lý do", note: "Ghi chú" };
-const VALUE: Record<string, string> = { approved: "duyệt", approve: "duyệt", rejected: "từ chối", reject: "từ chối hoặc gỡ", delete: "xóa", dismiss: "giữ tin", take_down: "gỡ tin", suspended: "khóa", active: "đang hoạt động", true: "có", false: "không" };
+const VALUE: Record<string, string> = { approved: "duyệt", approve: "duyệt", rejected: "từ chối", reject: "từ chối hoặc gỡ", delete: "xóa", dismiss: "giữ tin", take_down: "gỡ tin", suspended: "khóa", active: "đang hoạt động", paid: "đã thanh toán", pending: "chờ", cancelled: "đã hủy", true: "có", false: "không" };
 const shown = (details: LogRow["details"]) => Object.entries(details ?? {}).filter(([k, v]) => DETAIL[k] && v !== null && v !== "").map(([k, v]) => `${DETAIL[k]}: ${VALUE[String(v)] ?? String(v)}`).join(" · ");
 const short = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}…` : id);
 

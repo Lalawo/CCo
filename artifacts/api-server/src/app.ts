@@ -13,6 +13,7 @@ import {
   clerkProxyMiddleware,
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
+import { siteFiles } from "./lib/site-files";
 import { precompressedAssets } from "./middlewares/precompressedAssets";
 import { apiSecurityMiddleware } from "./middlewares/apiSecurity";
 import { adminAudit } from "./middlewares/adminAudit";
@@ -81,6 +82,7 @@ app.use("/api", apiSecurityMiddleware, adminAudit(), router);
 const staticDir = process.env["STATIC_DIR"];
 if (staticDir && existsSync(path.join(staticDir, "index.html"))) {
   const root = path.resolve(staticDir);
+  app.use(siteFiles(root));
   app.use(precompressedAssets(root));
   app.use(
     express.static(root, {

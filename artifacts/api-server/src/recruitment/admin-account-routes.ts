@@ -6,7 +6,7 @@ import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod/v4";
 import { ACCOUNT_TYPES, auditLogsTable, companiesTable, companyMembershipsTable, db, schoolMembershipsTable, schoolsTable, uploadedImagesTable, usersTable } from "@workspace/db";
-import { keptFields } from "../middlewares/adminAudit";
+import { keptFields } from "../lib/audit-entry";
 import { mailConfigured } from "../services/mailer";
 import { HttpError, parse, plainText } from "./http";
 import { userOf, type createAuth } from "./identity";

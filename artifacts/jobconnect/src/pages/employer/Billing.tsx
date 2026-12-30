@@ -31,7 +31,7 @@ function Content() {
           <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm">{items.map((o) => (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4">
               <span><span className="block font-semibold text-slate-900">{o.plan_name}</span><span className="text-slate-500">{PRODUCT[o.product]} · đặt {day(o.ordered_on)} · dùng {day(o.starts_on)} đến {day(o.ends_on)}</span></span>
-              <span className="text-right"><span className="block font-semibold tabular-nums text-slate-900">{vnd(o.amount)}</span><span className={o.status === "pending" ? "text-amber-700" : "text-slate-500"}>{ORDER_STATUS[o.status]}{o.paid_on && ` ${day(o.paid_on)}`}{o.refunded > 0 && ` · đã hoàn ${vnd(o.refunded)}`}</span></span>
+              <span className="sm:text-right"><span className="block font-semibold tabular-nums text-slate-900">{vnd(o.amount)}</span><span className={o.status === "pending" ? "text-amber-700" : "text-slate-500"}>{ORDER_STATUS[o.status]}{o.paid_on && ` ${day(o.paid_on)}`}{o.refunded > 0 && ` · đã hoàn ${vnd(o.refunded)}`}</span></span>
             </li>))}</ul>}
       </>}
     </div>

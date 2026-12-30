@@ -245,3 +245,13 @@ test("important news also goes out by e-mail: once, not at night, not to people 
   assert.doesNotMatch(an.text, /Tin mới/);
   assert.equal(await runImportantMail({ quiet: false, send }), 0, "nothing is sent twice");
 });
+
+test("the sitemap lists what is live and leaves drafts and samples out", { skip: !url }, async () => {
+  const { siteBase, sitemapXml } = await import("../lib/site-files");
+  const slug = (await pool.query(`update job_postings set status = 'published', published_at = now(), expires_at = now() + interval '5 days' where public_id = $1 returning slug`, [postingId])).rows[0].slug;
+  const live = await sitemapXml("https://c-co.test");
+  assert.match(live, new RegExp(`<loc>https://c-co.test/viec-lam/${slug}</loc><lastmod>`));
+  await pool.query(`update job_postings set status = 'paused' where public_id = $1`, [postingId]);
+  assert.doesNotMatch(await sitemapXml("https://c-co.test"), new RegExp(slug));
+  assert.equal(siteBase({ get: () => "evil.test/<x>" } as never), null);
+});
