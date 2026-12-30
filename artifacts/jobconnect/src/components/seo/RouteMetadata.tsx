@@ -164,7 +164,7 @@ const PORTAL_LABELS: Record<string, string> = {
   "/employer/campus-tours": "Tham quan doanh nghiệp",
   "/employer/team": "Thành viên doanh nghiệp",
   "/employer/settings": "Cài đặt doanh nghiệp",
-  "/employer/billing": "Thanh toán doanh nghiệp",
+  "/employer/billing": "Gói dịch vụ",
   "/employer/social-connections": "Kết nối mạng xã hội",
   "/school-admin": "Bảng điều khiển trường học",
   "/school-admin/students": "Sinh viên",
@@ -193,17 +193,15 @@ const PORTAL_LABELS: Record<string, string> = {
   "/super-admin/campus-engagement": "Hoạt động kết nối trường học",
   "/super-admin/internship-exchange": "Sàn thực tập",
   "/super-admin/provinces": "Quản lý tỉnh thành",
-  "/super-admin/recruitment-settings": "Cài đặt tuyển dụng",
   "/super-admin/recruitment-categories": "Danh mục tuyển dụng",
   "/super-admin/content-settings": "Cài đặt nội dung",
-  "/super-admin/email-templates": "Mẫu email",
   "/super-admin/media": "Thư viện media",
   "/super-admin/job-crawler": "Thu thập tin tuyển dụng",
   "/super-admin/content": "Quản lý tin đăng",
   "/super-admin/events": "Quản lý sự kiện",
   "/super-admin/activity": "Hoạt động theo đơn vị",
   "/super-admin/website-content": "Nội dung website",
-  "/super-admin/payments": "Thanh toán",
+  "/super-admin/payments": "Đơn hàng",
   "/super-admin/permissions": "Quyền truy cập",
   "/super-admin/logs": "Nhật ký hệ thống",
   "/super-admin/system": "Cài đặt hệ thống",
@@ -317,7 +315,6 @@ function resolveMetadata(pathname: string): PageMetadata {
       pathname,
     ) ||
     pathname === "/login" ||
-    pathname === "/demo-login" ||
     pathname.startsWith("/auth/") ||
     pathname === "/dang-tin";
 

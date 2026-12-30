@@ -12,10 +12,12 @@ import { InternshipPostingDetails } from "./InternshipPostingDetails";
 import { BenefitTiles } from "./benefits";
 import { shareSource, useShareVisit } from "./social";
 import { track } from "./tracking";
+import { ReportPosting, UploadCvButton, fileSize } from "./workflows";
 import { ApiError, api, useCandidateActions, usePosting, useResumes, useSession, type Kind, type PostingDetail } from "./api";
 import { EMPLOYMENT_LABEL, Empty, ErrorNote, LEVEL_LABEL, Logo, PostingCard, SampleNotice, Spinner, StageBadge, WORK_MODE_LABEL, formatDate, formatSalary, inputClass, postingHref, usePortalHref } from "./shared";
 
-const SITE = "https://careerconnect.vn";
+/** The address people are on, so previews and Google point at the site that is really running. */
+const SITE = window.location.origin;
 
 /** schema.org JobPosting so the page is eligible for Google for Jobs. */
 function jobPostingJsonLd(p: PostingDetail) {
@@ -240,7 +242,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
             Tin được tổng hợp từ nguồn bên ngoài. <a href={posting.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-semibold underline">Xem tin gốc<ExternalLink className="h-3 w-3" /></a>
           </p>
         )}
-        <p className="flex gap-2 rounded-xl border border-[#e6e8ed] bg-white p-3 text-xs leading-5 text-[#667085]"><ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" />Cảnh báo an toàn: nhà tuyển dụng hợp pháp không yêu cầu ứng viên đặt cọc hay nộp phí. Nếu thấy dấu hiệu bất thường, hãy dừng lại và báo cho CareerConnect.</p>
+        <div className="flex gap-2 rounded-xl border border-[#e6e8ed] bg-white p-3 text-xs leading-5 text-[#667085]"><ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" /><p>Cảnh báo an toàn: nhà tuyển dụng hợp pháp không yêu cầu ứng viên đặt cọc hay nộp phí. Nếu thấy dấu hiệu bất thường, hãy dừng lại và báo cho quản trị viên.{!posting.isSample && !expired && <> <ReportPosting publicId={posting.publicId} title={posting.title} isSignedIn={isSignedIn} onSignIn={signIn} /></>}</p></div>
         <div className="h-16 lg:hidden" aria-hidden />
       </DetailLayout>
 
@@ -263,7 +265,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
                   {resumes.data.map((r) => (
                     <label key={r.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm ${resumeId === r.id ? "border-[#bd1e49] bg-[#f9edf0]/40" : "border-slate-200"}`}>
                       <input type="radio" name="resume" checked={resumeId === r.id} onChange={() => setResumeId(r.id)} />
-                      <span className="flex-1 font-medium">{r.title}</span>{r.isDefault && <Badge variant="secondary">Mặc định</Badge>}
+                      <span className="min-w-0 flex-1 break-words font-medium">{r.title}{r.file && <span className="ml-1.5 text-xs font-normal text-slate-500">{r.file.contentType === "application/pdf" ? "PDF" : "Word"} · {fileSize(r.file.size)}</span>}</span>{r.isDefault && <Badge variant="secondary">Mặc định</Badge>}
                     </label>
                   ))}
                 </div>
@@ -272,6 +274,7 @@ export default function JobPostingPage({ kind = "job" }: { kind?: Kind }) {
                   Bạn chưa có CV. Hệ thống sẽ gửi thông tin từ hồ sơ cá nhân. <Link href={ph("/candidate/cv")} className="font-semibold underline">Tạo CV</Link> hoặc <Link href={ph("/candidate/profile")} className="font-semibold underline">hoàn thiện hồ sơ</Link> để tăng cơ hội.
                 </p>
               )}
+              <div className="mt-2"><UploadCvButton disabled={(resumes.data?.length ?? 0) >= 10} onUploaded={(r) => setResumeId(r.id)} /></div>
             </div>
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium text-slate-700">Thư giới thiệu (không bắt buộc)</span>

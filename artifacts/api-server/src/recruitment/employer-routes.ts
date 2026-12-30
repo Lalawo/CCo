@@ -13,7 +13,7 @@ import { HttpError, idParam, parse, plainText, rateLimit, slugify, uuidParam } f
 import { imageAddress } from "./image-routes";
 import { requireCompanyRole, userOf, type createAuth } from "./identity";
 import { notify } from "./me-routes";
-import { notifyFollowers, requirePostingAccess } from "./access";
+import { applicantMatches, notifyFollowers, requirePostingAccess } from "./access";
 import { vietnamToday } from "./analytics-kpi";
 import { insertPostingSkills } from "./skills";
 import { recommendProfiles } from "./match-data";
@@ -369,13 +369,16 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const { companyId } = parse(companyParam, req.params);
     await requireCompanyRole(userOf(res), companyId);
     const query = parse(z.object({
-      posting: z.uuid().optional(), stage: z.enum(APPLICATION_STAGES).optional(),
+      posting: z.uuid().optional(), stage: z.enum(APPLICATION_STAGES).optional(), q: z.string().trim().max(100).optional(),
       page: z.coerce.number().int().min(1).max(500).default(1), pageSize: z.coerce.number().int().min(1).max(100).default(50),
     }), req.query);
-    const where = and(eq(p.companyId, companyId), query.posting ? eq(p.publicId, query.posting) : undefined, query.stage ? eq(a.stage, query.stage) : undefined);
+    const scope = and(eq(p.companyId, companyId), query.posting ? eq(p.publicId, query.posting) : undefined, applicantMatches(query.q));
+    const where = and(scope, query.stage ? eq(a.stage, query.stage) : undefined);
     const [items, counts] = await Promise.all([
       db.select({
-        publicId: a.publicId, stage: a.stage, rating: a.rating, appliedAt: a.appliedAt, employerViewedAt: a.employerViewedAt,
+        publicId: a.publicId, stage: a.stage, status: a.status, rating: a.rating, appliedAt: a.appliedAt, employerViewedAt: a.employerViewedAt,
+        hasCvFile: sql<boolean>`${a.resumeFileId} is not null`,
+        unreadMessages: sql<number>`(select count(*)::int from application_messages am where am.application_id = ${a.id} and am.side = 'candidate' and am.read_at is null)`,
         postingPublicId: p.publicId, postingTitle: p.title,
         candidateName: usersTable.fullName, candidateAvatar: usersTable.avatarUrl,
         headline: candidateProfilesTable.headline, yearsExperience: candidateProfilesTable.yearsExperience, provinceName: provincesTable.name,
@@ -385,7 +388,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
         .leftJoin(provincesTable, eq(provincesTable.id, candidateProfilesTable.provinceId))
         .where(where).orderBy(desc(a.appliedAt)).limit(query.pageSize).offset((query.page - 1) * query.pageSize),
       db.select({ stage: a.stage, n: sql<number>`count(*)::int` }).from(a).innerJoin(p, eq(p.id, a.jobPostingId))
-        .where(and(eq(p.companyId, companyId), query.posting ? eq(p.publicId, query.posting) : undefined)).groupBy(a.stage),
+        .where(scope).groupBy(a.stage),
     ]);
     res.json({ items, stageCounts: Object.fromEntries(counts.map((c) => [c.stage, c.n])), page: query.page, pageSize: query.pageSize });
   });
@@ -425,7 +428,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
     const visibleEducations = internship && !internship.shareGpa ? educations.map((e) => ({ ...e, gpa: null, gpaScale: null })) : educations;
     res.json({
       publicId: app.publicId, stage: app.stage, status: app.status, contactedAt: app.contactedAt, channel: app.channel, rating: app.rating, rejectionReason: app.rejectionReason, coverLetter: app.coverLetter,
-      resumeSnapshot: app.resumeSnapshot, appliedAt: app.appliedAt, postingTitle: row.postingTitle, postingPublicId: row.postingPublicId,
+      resumeSnapshot: app.resumeSnapshot, hasCvFile: app.resumeFileId !== null, appliedAt: app.appliedAt, postingTitle: row.postingTitle, postingPublicId: row.postingPublicId,
       candidate, skills, experiences, educations: visibleEducations, events, interviews, internship,
       satisfaction: app.stage === "hired" ? await satisfactionOf("employer", app.id) : null,
     });
@@ -560,6 +563,7 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
       page: z.coerce.number().int().min(1).max(50).default(1),
     }), req.query);
     const c = candidateProfilesTable;
+    const like = sql`'%' || cc_unaccent(lower(${(query.q ?? "").replace(/[%_\\]/g, "\\$&")})) || '%'`;
     const skillIds = query.skillIds?.split(",").map(Number).slice(0, 10);
     const rows = await db.select({
       profileId: c.id, fullName: usersTable.fullName, avatarUrl: usersTable.avatarUrl, headline: c.headline, yearsExperience: c.yearsExperience,
@@ -568,11 +572,12 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
       found: sql<number>`(count(*) over ())::int`,
     }).from(c).innerJoin(usersTable, eq(usersTable.id, c.userId)).leftJoin(provincesTable, eq(provincesTable.id, c.provinceId))
       .where(and(
-        ne(c.visibility, "hidden"), ne(c.jobSeekingStatus, "not_looking"), isNull(usersTable.deletedAt),
+        ne(c.visibility, "hidden"), ne(c.jobSeekingStatus, "not_looking"), isNull(usersTable.deletedAt), eq(usersTable.status, "active"),
         sql`${c.completeness} >= 30`, // empty shells created on first sign-in are not searchable
         query.provinceId ? eq(c.provinceId, query.provinceId) : undefined,
         query.level ? eq(c.currentLevel, query.level) : undefined,
-        query.q ? sql`cc_unaccent(lower(coalesce(${c.headline}, ''))) like '%' || cc_unaccent(lower(${query.q.replace(/[%_\\]/g, "\\$&")})) || '%'` : undefined,
+        query.q ? sql`(cc_unaccent(lower(coalesce(${c.headline}, '') || ' ' || array_to_string(${c.desiredTitles}, ' '))) like ${like}
+          or exists (select 1 from candidate_skills cs join skills sk on sk.id = cs.skill_id where cs.profile_id = ${c.id} and cc_unaccent(lower(sk.name)) like ${like}))` : undefined,
         skillIds ? sql`exists (select 1 from candidate_skills cs where cs.profile_id = ${c.id} and ${inArray(sql`cs.skill_id`, skillIds)})` : undefined,
       )).orderBy(desc(c.updatedAt)).limit(20).offset((query.page - 1) * 20);
     if (query.page === 1) await recordSearch(companyId, userOf(res).id, { q: query.q, province_id: query.provinceId, level: query.level, skill_ids: skillIds }, rows[0]?.found ?? 0);
@@ -630,6 +635,10 @@ export function employerRoutes(auth: ReturnType<typeof createAuth>): Router {
       .onConflictDoUpdate({ target: [companyMembershipsTable.companyId, companyMembershipsTable.userId], set: { role: body.role, status: "active" }, setWhere: ne(companyMembershipsTable.role, "OWNER") })
       .returning();
     if (!member) throw new HttpError(409, "Không thể thay đổi quyền của chủ sở hữu.");
+    if (invitee!.id !== inviter.id) {
+      const [company] = await db.select({ name: companiesTable.name }).from(companiesTable).where(eq(companiesTable.id, companyId));
+      await notify(invitee!.id, { type: "company_invited", title: `${inviter.fullName} mời bạn vào nhóm tuyển dụng của ${company!.name}`, body: "Đăng nhập bằng đúng email này để bắt đầu xử lý hồ sơ cùng nhóm.", link: "/employer" });
+    }
     res.status(201).json({ id: member.id, role: member.role });
   });
 

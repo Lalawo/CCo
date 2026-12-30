@@ -2,13 +2,12 @@ import { useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { useClerk } from "@clerk/react";
 import {
-  Activity, BadgeCheck, BarChart3, BookOpen, ListChecks, BriefcaseBusiness, Building2, CalendarDays, Database, FileText, GraduationCap, Handshake,
+  BadgeCheck, BarChart3, BookOpen, ListChecks, BriefcaseBusiness, Building2, CalendarDays, Database, FileText, GraduationCap, Handshake,
   Globe, Inbox, MessageCircleQuestion, UserCheck, LayoutDashboard, Newspaper, PlusCircle, Settings2, Share2, TrendingUp, Users, Layers,
 } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
 import { useSiteFeatures } from "@/hooks/use-site-features";
 import { useSchoolAdminSchool } from "@/hooks/use-school-admin-school";
-import { DemoNotice } from "@/recruitment/shared";
+import { DemoNotice, SessionProblem } from "@/recruitment/shared";
 import { useEducationVerifications, useSession } from "@/recruitment/api";
 import { useSchoolInquiries } from "@/recruitment/admissions";
 import { useSchoolPlacements, useSchoolRegistrations } from "@/recruitment/internships";
@@ -42,7 +41,6 @@ export function schoolNav(opts: { pendingVerifications: number; internshipQueue?
     { label: "Tổng quan", items: [
       { href: R.dashboard, label: "Bảng điều khiển", icon: LayoutDashboard, exact: true },
       { href: R.analytics, label: "Thống kê", icon: BarChart3, keywords: "phân tích thực tập việc làm tuyển sinh tỷ lệ phễu sự kiện" },
-      { href: R.reports, label: "Báo cáo & kết quả", icon: Activity, exact: true },
     ]},
     { label: "Tuyển sinh", items: [
       { href: R.admissions, label: "Đợt & hồ sơ tuyển sinh", icon: GraduationCap, exact: true },
@@ -86,15 +84,14 @@ export function schoolNav(opts: { pendingVerifications: number; internshipQueue?
 export default function SchoolAdminLayout({ children }: { children: ReactNode }) {
   const { data: siteFeatures } = useSiteFeatures();
   const [, navigate] = useLocation();
-  const { user, logout } = useAuth();
   const { signOut } = useClerk();
   const schoolAccess = useSchoolAdminSchool();
-  const schoolName = schoolAccess.school?.name ?? user?.tenantName ?? "Trường học";
+  const schoolName = schoolAccess.school?.name ?? "Trường học";
   const pending = useEducationVerifications(schoolAccess.schoolId, { status: "unverified" });
   const placements = useSchoolPlacements(schoolAccess.schoolId, { view: "queue" });
   const registrations = useSchoolRegistrations(schoolAccess.schoolId, { status: "submitted" });
   const inquiries = useSchoolInquiries(schoolAccess.schoolId || null, {});
-  const { me } = useSession();
+  const { me, error: sessionError } = useSession();
   const unread = me?.unreadNotifications ?? 0;
   const [logoutError, setLogoutError] = useState("");
 
@@ -102,8 +99,7 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
     setLogoutError("");
     try {
       if (schoolAccess.isSignedIn) await signOut();
-      logout();
-      navigate("/login");
+      navigate("/");
     } catch {
       setLogoutError("Không thể đăng xuất tài khoản trường. Vui lòng thử lại.");
     }
@@ -133,13 +129,13 @@ export default function SchoolAdminLayout({ children }: { children: ReactNode })
       primaryAction={{ label: "Đăng tin cho sinh viên", href: "/school-admin/jobs/create", icon: PlusCircle }}
       notifications={schoolAccess.isSignedIn ? { href: R.notifications, unread } : undefined}
       footerLinks={schoolAccess.schoolId ? [{ href: `/truong-hoc/${schoolAccess.schoolId}`, label: "Trang trường công khai", icon: Globe, external: true }] : []}
-      user={{ name: user?.fullName ?? "Quản trị viên", detail: roleSummary }}
+      user={{ name: me?.user.fullName ?? "Quản trị viên", detail: roleSummary }}
       onSignOut={() => { void handleLogout(); }}
       signOutError={logoutError}
     >
       <div data-testid="school-admin-main">
         {/* Without a school every screen below could only report "no access". */}
-        {schoolAccess.isSignedIn && schoolAccess.isError ? <SchoolAccessRequest fallback={children} onRefresh={() => { void schoolAccess.refetch(); }} /> : <><DemoNotice />{children}</>}
+        {schoolAccess.isSignedIn && sessionError ? <SessionProblem error={sessionError} /> : schoolAccess.isSignedIn && schoolAccess.isError ? <SchoolAccessRequest fallback={children} onRefresh={() => { void schoolAccess.refetch(); }} /> : <><DemoNotice />{children}</>}
       </div>
     </PortalShell>
   );

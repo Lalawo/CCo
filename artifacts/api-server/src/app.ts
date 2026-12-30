@@ -13,8 +13,10 @@ import {
   clerkProxyMiddleware,
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
+import { siteFiles } from "./lib/site-files";
 import { precompressedAssets } from "./middlewares/precompressedAssets";
 import { apiSecurityMiddleware } from "./middlewares/apiSecurity";
+import { adminAudit } from "./middlewares/adminAudit";
 import { measureLatency } from "./recruitment/analytics-recording";
 import { withPostingMeta } from "./recruitment/share-card";
 
@@ -73,13 +75,14 @@ app.use(
     next();
   },
 );
-app.use("/api", apiSecurityMiddleware, router);
+app.use("/api", apiSecurityMiddleware, adminAudit(), router);
 
 // Single-container deployments set STATIC_DIR to the built web app so one process serves both the
 // interface and the API. Unset (the default) keeps the API-only behaviour used behind a path router.
 const staticDir = process.env["STATIC_DIR"];
 if (staticDir && existsSync(path.join(staticDir, "index.html"))) {
   const root = path.resolve(staticDir);
+  app.use(siteFiles(root));
   app.use(precompressedAssets(root));
   app.use(
     express.static(root, {

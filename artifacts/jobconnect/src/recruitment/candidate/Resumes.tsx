@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { FileText, Pencil, Plus, Printer, Star, Trash2 } from "lucide-react";
+import { ExternalLink, FileText, Pencil, Plus, Printer, Star, Trash2 } from "lucide-react";
 import CandidateLayout from "@/components/layout/CandidateLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useCandidateActions, useProfile, useResumes, type FullProfile, type Resume } from "../api";
+import { UploadCvButton, fileSize, myCvUrl } from "../workflows";
 import { Empty, ErrorNote, Field, PageTitle, Spinner, formatDate, inputClass } from "../shared";
 
 /** CV content kept as plain structured text: safe to store, render and print. */
@@ -63,10 +64,10 @@ function Content() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageTitle title="CV của tôi" subtitle="Tạo nhiều CV cho từng vị trí. CV mặc định được dùng khi ứng tuyển nhanh. Tối đa 10 CV."
-        actions={<Button size="sm" onClick={create} disabled={(resumes.data?.length ?? 0) >= 10}><Plus className="mr-1 h-4 w-4" />Tạo CV từ hồ sơ</Button>} />
+      <PageTitle title="CV của tôi" subtitle="Tải lên CV có sẵn (PDF, Word, tối đa 5 MB) hoặc tạo CV từ hồ sơ. CV mặc định được dùng khi ứng tuyển nhanh. Tối đa 10 CV, trong đó 5 tệp."
+        actions={<div className="flex flex-wrap gap-2"><UploadCvButton disabled={(resumes.data?.length ?? 0) >= 10} /><Button size="sm" onClick={create} disabled={(resumes.data?.length ?? 0) >= 10}><Plus className="mr-1 h-4 w-4" />Tạo CV từ hồ sơ</Button></div>} />
       {resumes.isLoading ? <Spinner /> : resumes.isError ? <ErrorNote error={resumes.error} onRetry={() => resumes.refetch()} /> : !resumes.data?.length ? (
-        <Empty title="Bạn chưa có CV nào" hint="Bấm “Tạo CV từ hồ sơ” để hệ thống điền sẵn thông tin từ hồ sơ cá nhân, sau đó chỉnh sửa theo từng vị trí." action={<Button size="sm" onClick={create}>Tạo CV đầu tiên</Button>} />
+        <Empty title="Bạn chưa có CV nào" hint="Tải lên tệp CV bạn đã có, hoặc để hệ thống điền sẵn từ hồ sơ cá nhân rồi chỉnh sửa theo từng vị trí." action={<div className="flex flex-wrap justify-center gap-2"><UploadCvButton /><Button size="sm" onClick={create}>Tạo CV từ hồ sơ</Button></div>} />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {resumes.data.map((r) => (
@@ -75,14 +76,15 @@ function Content() {
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fdf0f3] text-[#bd1e46]"><FileText className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold text-slate-900">{r.title}</p>
-                  <p className="text-xs text-slate-500">Cập nhật {formatDate(r.updatedAt)}</p>
+                  <p className="text-xs text-slate-500">{r.file ? `${r.file.contentType === "application/pdf" ? "PDF" : "Word"} · ${fileSize(r.file.size)} · tải lên` : "Cập nhật"} {formatDate(r.updatedAt)}</p>
                 </div>
                 {r.isDefault && <Badge className="border-0 bg-amber-100 text-amber-800">Mặc định</Badge>}
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                <Button size="sm" variant="outline" onClick={() => open(r)}><Pencil className="mr-1 h-3.5 w-3.5" />Sửa & xem</Button>
+                {r.fileId ? <Button asChild size="sm" variant="outline"><a href={myCvUrl(r.fileId)} target="_blank" rel="noopener"><ExternalLink className="mr-1 h-3.5 w-3.5" />Xem tệp</a></Button>
+                  : <Button size="sm" variant="outline" onClick={() => open(r)}><Pencil className="mr-1 h-3.5 w-3.5" />Sửa & xem</Button>}
                 {!r.isDefault && <Button size="sm" variant="ghost" onClick={() => actions.setDefaultResume.mutate(r.id, { onError: fail })}><Star className="mr-1 h-3.5 w-3.5" />Đặt mặc định</Button>}
-                <Button size="sm" variant="ghost" className="text-red-600" onClick={() => window.confirm(`Xóa CV “${r.title}”?`) && actions.deleteResume.mutate(r.id, { onError: fail })}><Trash2 className="mr-1 h-3.5 w-3.5" />Xóa</Button>
+                <Button size="sm" variant="ghost" className="text-red-600" onClick={() => window.confirm(`Xóa CV “${r.title}”? Các đơn đã nộp vẫn giữ bản đã gửi.`) && actions.deleteResume.mutate(r.id, { onError: fail })}><Trash2 className="mr-1 h-3.5 w-3.5" />Xóa</Button>
               </div>
             </li>
           ))}

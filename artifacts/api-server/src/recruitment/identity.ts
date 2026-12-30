@@ -98,7 +98,7 @@ export function createAuth(resolveIdentity: IdentityResolver) {
     if (res.locals.ccUserLoaded) return res.locals.ccUser as User | null;
     const identity = await resolveIdentity(req);
     const user = identity ? await provisionUser(identity, req) : null;
-    if (user && user.status !== "active") throw new HttpError(403, "Tài khoản đã bị khóa.");
+    if (user && user.status !== "active") throw new HttpError(403, `Tài khoản đã bị khóa.${user.suspendedReason ? ` Lý do: ${user.suspendedReason}` : ""}`);
     if (user) await markActive(user.id);
     res.locals.ccUserLoaded = true;
     res.locals.ccUser = user;

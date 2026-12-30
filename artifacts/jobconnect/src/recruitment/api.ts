@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/v2`;
+export const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/v2`;
 
 /** An invite link (?ref=CODE) is remembered until the invited person has an account to attach it to. */
 export const REFERRAL_STORAGE_KEY = "cc_ref";
@@ -123,23 +123,26 @@ export type ProfileInput = {
   experiences: Experience[]; educations: Education[]; skills: (number | string)[];
 };
 
-export type Resume = { id: number; title: string; template: string; data: Record<string, unknown>; isDefault: boolean; updatedAt: string };
+export type CvFile = { name: string; size: number; contentType: string };
+export type Resume = { id: number; title: string; template: string; data: Record<string, unknown>; isDefault: boolean; updatedAt: string; /** Set for an uploaded PDF or Word file. */ fileId: string | null; file: CvFile | null };
 export type MyApplication = {
   publicId: string; stage: Stage; status: ApplicationStatus; appliedAt: string; updatedAt: string; employerViewedAt: string | null;
   postingPublicId: string; postingSlug: string; postingTitle: string; postingKind: Kind; postingStatus: PostingStatus;
-  companyId: number | null; companyName: string | null; companyLogo: string | null; schoolName: string | null; provinceName: string | null;
+  companyId: number | null; companyName: string | null; companyLogo: string | null; schoolName: string | null; provinceName: string | null; unreadMessages: number;
 };
 export type ApplicationEvent = { id?: number; eventType: string; fromStage: Stage | null; toStage: Stage | null; note: string | null; isPrivate?: boolean; createdAt: string; actorName?: string | null };
-export type Interview = { id: number; mode: "onsite" | "video" | "phone"; scheduledStart: string; scheduledEnd: string; locationOrLink: string | null; note: string | null; status: string; candidateConfirmedAt: string | null };
+export type Interview = { id: number; mode: "onsite" | "video" | "phone"; scheduledStart: string; scheduledEnd: string; locationOrLink: string | null; note: string | null; status: string; candidateConfirmedAt: string | null;
+  candidateResponse: "confirmed" | "reschedule" | "declined" | null; candidateNote: string | null; cancelReason: string | null };
+export type ApplicationMessage = { id: number; side: "candidate" | "employer"; body: string; readAt: string | null; createdAt: string; senderName: string | null };
 export type MyInterview = Interview & { applicationPublicId: string; postingTitle: string; companyName: string | null };
-export type MyApplicationDetail = { publicId: string; stage: Stage; status: ApplicationStatus; appliedAt: string; coverLetter: string | null; employerViewedAt: string | null; postingTitle: string; postingSlug: string; events: ApplicationEvent[]; interviews: Interview[]; /** Points the candidate gave after the result. */ satisfaction: number | null };
+export type MyApplicationDetail = { publicId: string; stage: Stage; status: ApplicationStatus; appliedAt: string; coverLetter: string | null; employerViewedAt: string | null; postingTitle: string; postingSlug: string; postingKind: Kind; cvFileId: string | null; resumeTitle: string | null; events: ApplicationEvent[]; interviews: Interview[]; /** Points the candidate gave after the result. */ satisfaction: number | null };
 export type Notification = { id: number; type: string; title: string; body: string | null; link: string | null; readAt: string | null; createdAt: string };
 export type JobAlert = { id: number; name: string; frequency: "instant" | "daily" | "weekly"; active: boolean; criteria: { q?: string; kind?: Kind; provinceId?: number; industryId?: number; level?: Level; workMode?: WorkMode; salaryMin?: number }; createdAt: string };
 /** How well a posting and a profile fit each other, both ways. "strong" is the only tier that is pushed to people. */
 export type MatchTier = "strong" | "good" | "possible";
 export type MatchInfo = { tier: MatchTier; reasons: string[]; gaps: string[]; matchedSkills: string[]; missingSkills: string[] };
 export type Recommended = { reason: "no_skills" | "no_match" | "match"; items: (PostingSummary & MatchInfo)[] };
-export type NotificationPreferences = { jobMatches: "instant" | "daily" | "off"; jobMatchEmail: boolean; candidateMatches: "daily" | "off" };
+export type NotificationPreferences = { jobMatches: "instant" | "daily" | "off"; jobMatchEmail: boolean; candidateMatches: "daily" | "off"; /** E-mail about interviews, messages, results and approvals. */ importantEmail: boolean };
 export type InvitationStatus = "sent" | "applied" | "declined";
 export type RecommendedCandidate = TalentCandidate & MatchInfo & { invitation: InvitationStatus | null };
 export type JobInvitation = {
@@ -216,9 +219,10 @@ export type ModerationQueue = {
 export type EmployerApplication = {
   publicId: string; stage: Stage; rating: number | null; appliedAt: string; employerViewedAt: string | null; postingPublicId: string; postingTitle: string;
   candidateName: string; candidateAvatar: string | null; headline: string | null; yearsExperience: number; provinceName: string | null;
+  status: ApplicationStatus; hasCvFile: boolean; unreadMessages: number;
 };
 export type EmployerApplicationDetail = {
-  publicId: string; stage: Stage; status: ApplicationStatus; contactedAt: string | null; rating: number | null; rejectionReason: string | null; coverLetter: string | null; resumeSnapshot: Record<string, any> | null;
+  publicId: string; stage: Stage; status: ApplicationStatus; contactedAt: string | null; rating: number | null; rejectionReason: string | null; coverLetter: string | null; resumeSnapshot: Record<string, any> | null; hasCvFile: boolean;
   appliedAt: string; postingTitle: string; postingPublicId: string;
   candidate: { fullName: string; email: string; phone: string | null; avatarUrl: string | null; headline: string | null; summary: string | null; yearsExperience: number; currentLevel: Level | null; provinceName: string | null };
   skills: Skill[]; experiences: Experience[]; educations: Education[]; events: ApplicationEvent[]; interviews: Interview[];
@@ -313,7 +317,7 @@ export function useCandidateActions() {
     saveNotificationPreferences: m((body: NotificationPreferences) => api<NotificationPreferences>("/me/notification-preferences", { method: "PUT", body }), "notification-preferences"),
     declineInvitation: m((publicId: string) => api(`/me/job-invitations/${publicId}/decline`, { method: "POST" }), "job-invitations"),
     readNotifications: m((ids?: number[]) => api("/me/notifications/read", { method: "POST", body: ids ? { ids } : {} }), "notifications", "me"),
-    confirmInterview: m((id: number) => api(`/me/interviews/${id}/confirm`, { method: "POST" }), "interviews"),
+    answerInterview: m((v: { id: number; answer: "confirmed" | "reschedule" | "declined"; note?: string | null }) => api(`/me/interviews/${v.id}/answer`, { method: "POST", body: { answer: v.answer, note: v.note ?? null } }), "interviews", "applications"),
     review: m((v: { companyId: number; body: Record<string, unknown> }) => api(`/companies/${v.companyId}/reviews`, { method: "POST", body: v.body }), "reviews", "company", "reviewable"),
     follow: m((v: { companyId: number; following: boolean }) => api(`/me/followed-companies/${v.companyId}`, { method: v.following ? "PUT" : "DELETE" }), "company", "followed", "achievements"),
     reportSalary: m((body: Record<string, unknown>) => api("/salary-reports", { method: "POST", body }), "achievements"),
@@ -327,8 +331,8 @@ export const useEmployerPostings = (companyId: number, params: { status?: string
   useAuthed<{ items: EmployerPosting[]; total: number; page: number; pageSize: number }>(["employer", "postings", companyId, params], `/employer/companies/${companyId}/job-postings${toQuery(params)}`, companyId > 0);
 export const useOwnerPostings = (owner: OwnerRef, params: { status?: string; kind?: Kind; q?: string; page?: number; pageSize?: number }) =>
   useAuthed<{ items: EmployerPosting[]; total: number; page: number; pageSize: number }>(["employer", "postings", owner.type, owner.id, params], `${ownerPath(owner)}/job-postings${toQuery(params)}`, owner.id > 0);
-export const useOwnerApplications = (owner: OwnerRef, params: { posting?: string; stage?: Stage; page?: number; pageSize?: number }) =>
-  useAuthed<{ items: EmployerApplication[]; stageCounts: Partial<Record<Stage, number>> }>(["employer", "applications", owner.type, owner.id, params], `${ownerPath(owner)}/applications${toQuery(owner.type === "school" ? { ...params, pageSize: undefined } : params)}`, owner.id > 0);
+export const useOwnerApplications = (owner: OwnerRef, params: { posting?: string; stage?: Stage; q?: string; page?: number; pageSize?: number }) =>
+  useAuthed<{ items: EmployerApplication[]; stageCounts: Partial<Record<Stage, number>>; pageSize: number }>(["employer", "applications", owner.type, owner.id, params], `${ownerPath(owner)}/applications${toQuery(params)}`, owner.id > 0);
 export const useCompanyProfile = (companyId: number) => useAuthed<CompanyProfile>(["employer", "company", companyId], `/employer/companies/${companyId}`, companyId > 0);
 export const useMySchools = () => useAuthed<{ schoolId: number; name: string; logo: string | null; verified: boolean }[]>(["employer", "my-schools"], "/school/mine");
 export const useEmployerPosting = (publicId: string | null) => useAuthed<EmployerPostingDetail>(["employer", "posting", publicId], `/employer/job-postings/${publicId}`, !!publicId);
@@ -357,6 +361,8 @@ export function useEmployerActions(companyId: number, owner: OwnerRef = { type: 
     rateHire: m((v: { publicId: string; score: number; comment: string | null }) => api(`/employer/applications/${v.publicId}/satisfaction`, { method: "POST", body: { score: v.score, comment: v.comment } }), "employer"),
     addNote: m((v: { publicId: string; note: string }) => api(`/employer/applications/${v.publicId}/notes`, { method: "POST", body: { note: v.note } }), "employer"),
     scheduleInterview: m((v: { publicId: string; body: Record<string, unknown> }) => api(`/employer/applications/${v.publicId}/interviews`, { method: "POST", body: v.body }), "employer"),
+    moveInterview: m((v: { publicId: string; id: number; body: Record<string, unknown> }) => api(`/employer/applications/${v.publicId}/interviews/${v.id}`, { method: "PUT", body: v.body }), "employer"),
+    closeInterview: m((v: { publicId: string; id: number; status: "cancelled" | "completed" | "no_show"; reason?: string }) => api(`/employer/applications/${v.publicId}/interviews/${v.id}/close`, { method: "POST", body: { status: v.status, reason: v.reason ?? null } }), "employer"),
     invite: m((body: { email: string; fullName: string; role: string }) => api(`/employer/companies/${companyId}/members`, { method: "POST", body }), "employer"),
     setMemberDepartments: m((v: { id: number; departmentIds: number[] }) => api(`/employer/companies/${companyId}/members/${v.id}/departments`, { method: "PUT", body: { departmentIds: v.departmentIds } }), "employer"),
     removeMember: m((id: number) => api(`/employer/companies/${companyId}/members/${id}`, { method: "DELETE" }), "employer"),
@@ -421,7 +427,7 @@ export function useModerationActions() {
 // ── Portal workflows (0007): platform overview, school education verification and career outcomes ──
 export type AdminOverview = {
   totals: Record<
-    | "pending_postings" | "pending_events" | "pending_companies" | "pending_reviews" | "pending_salaries" | "pending_school_access" | "pending_scores" | "live_postings" | "new_postings_7d"
+    | "pending_postings" | "pending_reports" | "pending_events" | "pending_companies" | "pending_reviews" | "pending_salaries" | "pending_school_access" | "pending_scores" | "live_postings" | "new_postings_7d"
     | "applications_total" | "applications_7d" | "hires_total" | "unanswered_7d" | "users_total" | "users_7d"
     | "candidates_total" | "companies_active" | "verified_educations" | "expiring_7d", number>;
   daily: { day: string; applications: number; postings: number }[];

@@ -1,20 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearch } from "wouter";
-import { CalendarPlus, GraduationCap, KanbanSquare, List, Mail, Phone, Star } from "lucide-react";
+import { CalendarPlus, GraduationCap, KanbanSquare, List, Mail, MessageSquare, Paperclip, Phone, Star } from "lucide-react";
 import { formatDay } from "../internships";
 import EmployerAdminLayout from "@/components/layout/EmployerAdminLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
-import { useEmployerActions, useEmployerApplication, useOwnerApplications, useOwnerPostings, type ApplicationStatus, type EmployerApplication, type EmployerApplicationDetail, type Stage } from "../api";
+import { useEmployerActions, useEmployerApplication, useOwnerApplications, useOwnerPostings, type ApplicationStatus, type EmployerApplication, type EmployerApplicationDetail, type Interview, type Stage } from "../api";
 import { Empty, ErrorNote, Field, LEVEL_LABEL, PageTitle, STAGE_LABEL, STATUS_LABEL, Spinner, StageBadge, formatDate, formatDateTime, initials, inputClass, timeAgo } from "../shared";
+import { Conversation, CvFileLink, applicationCvUrl } from "../workflows";
 import SatisfactionPrompt from "../SatisfactionPrompt";
 import { usePostingOwner } from "./company";
 
+const PAGE_SIZE = 100;
 const STAGES: Stage[] = ["new", "screening", "interview", "offer", "hired", "rejected", "withdrawn"];
 const MOVE_TO: Stage[] = ["screening", "interview", "offer", "hired", "rejected"];
-const EVENT_LABEL: Record<string, string> = { applied: "Ứng viên nộp hồ sơ", stage_changed: "Chuyển bước", note: "Ghi chú nội bộ", viewed: "Đã mở hồ sơ", rated: "Đánh giá", withdrawn: "Ứng viên rút đơn", interview_scheduled: "Đặt lịch phỏng vấn", status_changed: "Cập nhật trạng thái", contacted: "Đã liên hệ ứng viên" };
+const EVENT_LABEL: Record<string, string> = { applied: "Ứng viên nộp hồ sơ", stage_changed: "Chuyển bước", note: "Ghi chú nội bộ", viewed: "Đã mở hồ sơ", rated: "Đánh giá", withdrawn: "Ứng viên rút đơn", interview_scheduled: "Đặt lịch phỏng vấn", interview_changed: "Lịch phỏng vấn", interview_answered: "Ứng viên trả lời lịch", status_changed: "Cập nhật trạng thái", contacted: "Đã liên hệ ứng viên" };
 
 export default function EmployerApplications() {
   return <EmployerAdminLayout><Content /></EmployerAdminLayout>;
@@ -31,10 +33,16 @@ function Content() {
   const [stage, setStage] = useState<Stage | "">(STAGES.includes(params.get("stage") as Stage) ? (params.get("stage") as Stage) : "");
   const [posting, setPosting] = useState(params.get("posting") ?? "");
   const [openId, setOpenId] = useState<string | null>(params.get("application"));
-  const list = useOwnerApplications(owner, { stage: stage || undefined, posting: posting || undefined, pageSize: 100 });
+  const [typed, setTyped] = useState("");
+  const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
+  useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), 350); return () => clearTimeout(t); }, [typed]);
+  useEffect(() => setPage(1), [q, stage, posting, owner.id]);
+  const list = useOwnerApplications(owner, { stage: stage || undefined, posting: posting || undefined, q: q || undefined, page, pageSize: PAGE_SIZE });
   const postings = useOwnerPostings(owner, { pageSize: 100 });
   const counts = list.data?.stageCounts ?? {};
   const total = Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
+  const pages = Math.max(1, Math.ceil((stage ? counts[stage] ?? 0 : total) / PAGE_SIZE));
   const [view, setView] = useState<"list" | "board">(() => (localStorage.getItem("cc_ats_view") === "board" ? "board" : "list"));
   const switchView = (v: "list" | "board") => { setView(v); localStorage.setItem("cc_ats_view", v); if (v === "board") setStage(""); };
 
@@ -50,6 +58,7 @@ function Content() {
           <option value="">Tất cả tin tuyển dụng</option>
           {postings.data?.items.map((p) => <option key={p.publicId} value={p.publicId}>{p.title}</option>)}
         </select>
+        <input type="search" className={`${inputClass} max-w-xs`} value={typed} maxLength={100} onChange={(e) => setTyped(e.target.value)} placeholder="Tìm theo tên, email, chức danh" aria-label="Tìm ứng viên trong hồ sơ" />
       </div>
       {view === "board" ? (list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : <Board items={list.data?.items ?? []} counts={counts} onOpen={setOpenId} />) : <>
       <div className="mb-4 flex flex-wrap gap-1.5" role="tablist">
@@ -58,7 +67,7 @@ function Content() {
       </div>
 
       {list.isLoading ? <Spinner /> : list.isError ? <ErrorNote error={list.error} onRetry={() => list.refetch()} /> : !list.data?.items.length ? (
-        <Empty title="Chưa có hồ sơ ở mục này" hint="Hồ sơ xuất hiện khi ứng viên nộp vào tin đang hiển thị." action={<Button asChild variant="outline" size="sm"><Link href={`${owner.base}/jobs`}>Quản lý tin tuyển dụng</Link></Button>} />
+        <Empty title="Chưa có hồ sơ ở mục này" hint={q ? `Không có hồ sơ nào khớp “${q}”.` : "Hồ sơ xuất hiện khi ứng viên nộp vào tin đang hiển thị."} action={<Button asChild variant="outline" size="sm"><Link href={`${owner.base}/jobs`}>Quản lý tin tuyển dụng</Link></Button>} />
       ) : (
         <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {list.data.items.map((a) => (
@@ -71,6 +80,8 @@ function Content() {
                   <span className="block truncate text-xs text-slate-500">Ứng tuyển: {a.postingTitle} · {timeAgo(a.appliedAt)}</span>
                 </span>
                 {a.rating && <span className="flex items-center gap-0.5 text-sm font-semibold text-amber-600"><Star className="h-4 w-4" fill="currentColor" />{a.rating}</span>}
+                {a.hasCvFile && <Paperclip className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block" aria-label="Có tệp CV" />}
+                {a.unreadMessages > 0 && <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#bd1e46] px-2 py-0.5 text-xs font-bold text-white"><MessageSquare className="h-3 w-3" aria-hidden />{a.unreadMessages}<span className="sr-only"> tin nhắn chưa đọc</span></span>}
                 <StageBadge stage={a.stage} />
               </button>
             </li>
@@ -78,6 +89,9 @@ function Content() {
         </ul>
       )}
       </>}
+      {pages > 1 && <nav className="mt-4 flex items-center justify-center gap-3 text-sm" aria-label="Trang hồ sơ">
+        <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Trang trước</Button><span>Trang {page} / {pages}</span><Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Trang sau</Button>
+      </nav>}
       <ApplicationSheet publicId={openId} onClose={() => setOpenId(null)} />
     </div>
   );
@@ -129,6 +143,7 @@ function Board({ items, counts, onOpen }: { items: EmployerApplication[]; counts
                       </span>
                       <span className="mt-1 block truncate text-xs text-slate-600">{a.headline ?? "Chưa có chức danh"}</span>
                       <span className="mt-0.5 block truncate text-[11px] text-slate-400">{a.postingTitle} · {timeAgo(a.appliedAt)}</span>
+                      {a.unreadMessages > 0 && <span className="mt-1 mr-2 inline-flex items-center gap-1 text-xs font-semibold text-[#bd1e46]"><MessageSquare className="h-3 w-3" aria-hidden />{a.unreadMessages} tin mới</span>}
                       {a.rating ? <span className="mt-1 flex items-center gap-0.5 text-xs font-semibold text-amber-600"><Star className="h-3 w-3" fill="currentColor" />{a.rating}</span> : null}
                     </button>
                     {owner.canReview && stage !== "hired" && (
@@ -214,7 +229,7 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
     actions.scheduleInterview.mutate({ publicId: d.publicId, body: { mode: interview.mode, scheduledStart: start.toISOString(), scheduledEnd: new Date(start.getTime() + Number(interview.minutes) * 60_000).toISOString(), locationOrLink: interview.where || null } },
       { onSuccess: () => { setInterview(null); toast({ title: "Đã đặt lịch phỏng vấn", description: "Ứng viên nhận thông báo và có thể xác nhận tham gia." }); }, onError: fail });
   }
-  const resume = d?.resumeSnapshot as { title?: string; data?: Record<string, string>; fromProfile?: boolean } | null | undefined;
+  const resume = d?.resumeSnapshot as { title?: string; data?: Record<string, string>; fromProfile?: boolean; file?: { name: string; contentType: string } } | null | undefined;
 
   return (
     <Sheet open={!!publicId} onOpenChange={(open) => !open && onClose()}>
@@ -265,12 +280,16 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
 
             {editable && d.status !== "withdrawn" && <StatusPanel key={`${d.publicId}:${d.status}`} detail={d} />}
 
-            {d.interviews.length > 0 && <section><h3 className="mb-1 font-bold text-slate-900">Lịch phỏng vấn</h3><ul className="space-y-1">{d.interviews.map((i) => <li key={i.id} className="rounded-lg bg-violet-50 p-2 text-violet-900">{formatDateTime(i.scheduledStart)} · {i.mode === "video" ? "Trực tuyến" : i.mode === "phone" ? "Điện thoại" : "Trực tiếp"}{i.locationOrLink ? ` · ${i.locationOrLink}` : ""} · {i.candidateConfirmedAt ? "Ứng viên đã xác nhận" : "Chờ ứng viên xác nhận"}</li>)}</ul></section>}
+            {d.interviews.length > 0 && <InterviewList key={`iv:${d.publicId}`} detail={d} />}
+            <Conversation key={`chat:${d.publicId}`} publicId={d.publicId} side="employer" closed={d.stage === "withdrawn"} readOnly={!editable} />
             {d.coverLetter && <section><h3 className="mb-1 font-bold text-slate-900">Thư giới thiệu</h3><p className="whitespace-pre-line rounded-lg bg-slate-50 p-3 text-slate-700">{d.coverLetter}</p></section>}
 
             <section>
               <h3 className="mb-1 font-bold text-slate-900">CV tại thời điểm nộp{resume?.title ? `: ${resume.title}` : ""}</h3>
-              {resume?.data && !resume.fromProfile ? (
+              {d.hasCvFile ? (
+                <p className="rounded-lg border border-slate-200 p-3"><CvFileLink href={applicationCvUrl(d.publicId)}>{resume?.file?.name ?? "Mở tệp CV"}</CvFileLink><span className="mt-1 block text-xs text-slate-500">{resume?.file?.contentType === "application/pdf" ? "Mở trong thẻ mới." : "Tệp Word sẽ được tải về máy."} Chỉ nhóm tuyển dụng của bạn mở được tệp này.</span></p>
+              ) : resume?.file ? <p className="text-slate-500">Tệp CV không còn trên hệ thống. Hãy nhắn ứng viên gửi lại.</p>
+              : resume?.data && !resume.fromProfile ? (
                 <div className="space-y-2 rounded-lg border border-slate-200 p-3">
                   {([["summary", "Mục tiêu"], ["experience", "Kinh nghiệm"], ["education", "Học vấn"], ["skills", "Kỹ năng"]] as const).map(([key, label]) => resume.data?.[key] ? <div key={key}><p className="text-xs font-bold uppercase text-slate-500">{label}</p><p className="whitespace-pre-line text-slate-700">{String(resume.data[key])}</p></div> : null)}
                 </div>
@@ -314,5 +333,70 @@ function ApplicationSheet({ publicId, onClose }: { publicId: string | null; onCl
         )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+const RESPONSE: Record<NonNullable<Interview["candidateResponse"]>, [string, string]> = {
+  confirmed: ["Ứng viên đã xác nhận", "text-emerald-700"], reschedule: ["Ứng viên xin đổi giờ", "text-amber-700"], declined: ["Ứng viên không tham gia", "text-red-700"],
+};
+const localDate = (iso: string) => { const d = new Date(iso); return { date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` }; };
+
+/** Every interview of the application with the candidate's answer, and what can still be done about it. */
+function InterviewList({ detail: d }: { detail: EmployerApplicationDetail }) {
+  const owner = usePostingOwner();
+  const { moveInterview, closeInterview } = useEmployerActions(owner.id, owner);
+  const { toast } = useToast();
+  const [form, setForm] = useState<{ id: number; kind: "move" | "cancel"; date: string; time: string; mode: string; where: string; reason: string } | null>(null);
+  const fail = (e: Error) => toast({ title: "Thao tác không thành công", description: e.message, variant: "destructive" });
+  const open = (i: Interview, kind: "move" | "cancel") => setForm({ id: i.id, kind, ...localDate(i.scheduledStart), mode: i.mode, where: i.locationOrLink ?? "", reason: "" });
+  function save(i: Interview) {
+    if (!form) return;
+    if (form.kind === "cancel") { closeInterview.mutate({ publicId: d.publicId, id: i.id, status: "cancelled", reason: form.reason.trim() }, { onSuccess: () => { setForm(null); toast({ title: "Đã hủy lịch phỏng vấn", description: "Ứng viên nhận được lý do hủy." }); }, onError: fail }); return; }
+    const start = new Date(`${form.date}T${form.time}`);
+    if (Number.isNaN(start.getTime()) || start < new Date()) { toast({ title: "Chọn ngày giờ phỏng vấn ở tương lai", variant: "destructive" }); return; }
+    const length = new Date(i.scheduledEnd).getTime() - new Date(i.scheduledStart).getTime();
+    moveInterview.mutate({ publicId: d.publicId, id: i.id, body: { mode: form.mode, scheduledStart: start.toISOString(), scheduledEnd: new Date(start.getTime() + length).toISOString(), locationOrLink: form.where.trim() || null, note: i.note } },
+      { onSuccess: () => { setForm(null); toast({ title: "Đã đổi lịch phỏng vấn", description: "Ứng viên được báo và cần xác nhận lại." }); }, onError: fail });
+  }
+  const busy = moveInterview.isPending || closeInterview.isPending;
+  return (
+    <section>
+      <h3 className="mb-1 font-bold text-slate-900">Lịch phỏng vấn</h3>
+      <ul className="space-y-2">
+        {d.interviews.map((i) => {
+          const started = new Date(i.scheduledStart) <= new Date(), live = i.status === "scheduled";
+          return (
+            <li key={i.id} className={`rounded-lg p-3 ${live ? "bg-violet-50 text-violet-900" : "bg-slate-50 text-slate-700"}`}>
+              <p className="font-medium">{formatDateTime(i.scheduledStart)} · {i.mode === "video" ? "Trực tuyến" : i.mode === "phone" ? "Điện thoại" : "Trực tiếp"}{i.locationOrLink && <span className="break-all font-normal"> · {i.locationOrLink}</span>}</p>
+              <p className="text-xs">
+                {i.status === "cancelled" ? `Đã hủy${i.cancelReason ? `: ${i.cancelReason}` : ""}` : i.status === "completed" ? "Đã phỏng vấn" : i.status === "no_show" ? "Ứng viên vắng mặt"
+                  : i.candidateResponse ? <span className={`font-semibold ${RESPONSE[i.candidateResponse][1]}`}>{RESPONSE[i.candidateResponse][0]}</span> : "Chờ ứng viên trả lời"}
+                {i.candidateNote && <span className="text-slate-700">: “{i.candidateNote}”</span>}
+              </p>
+              {live && owner.canReview && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {started ? <>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => closeInterview.mutate({ publicId: d.publicId, id: i.id, status: "completed" }, { onError: fail })}>Đã phỏng vấn</Button>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => closeInterview.mutate({ publicId: d.publicId, id: i.id, status: "no_show" }, { onError: fail })}>Ứng viên vắng mặt</Button>
+                  </> : <Button size="sm" variant="outline" onClick={() => open(i, "cancel")}>Hủy lịch</Button>}
+                  <Button size="sm" variant="outline" onClick={() => open(i, "move")}>Đổi lịch</Button>
+                </div>
+              )}
+              {form?.id === i.id && (
+                <form className="mt-2 grid gap-2 rounded-lg border border-slate-200 bg-white p-3 text-slate-900 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save(i); }}>
+                  {form.kind === "move" ? <>
+                    <Field label="Ngày" required><input type="date" required className={inputClass} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></Field>
+                    <Field label="Giờ bắt đầu" required><input type="time" required className={inputClass} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></Field>
+                    <Field label="Hình thức"><select className={inputClass} value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}><option value="video">Trực tuyến</option><option value="onsite">Trực tiếp</option><option value="phone">Điện thoại</option></select></Field>
+                    <Field label="Liên kết họp hoặc địa điểm"><input className={inputClass} maxLength={500} value={form.where} onChange={(e) => setForm({ ...form, where: e.target.value })} /></Field>
+                  </> : <div className="sm:col-span-2"><Field label="Lý do hủy" required hint="Ứng viên sẽ đọc được."><textarea rows={2} required maxLength={500} className={inputClass} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></Field></div>}
+                  <div className="flex gap-2 sm:col-span-2"><Button type="submit" size="sm" variant={form.kind === "cancel" ? "destructive" : "default"} disabled={busy}>{form.kind === "cancel" ? "Xác nhận hủy" : "Lưu lịch mới"}</Button><Button type="button" size="sm" variant="ghost" onClick={() => setForm(null)}>Bỏ qua</Button></div>
+                </form>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

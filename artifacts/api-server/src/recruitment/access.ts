@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { db, jobPostingsTable, notificationsTable, orgEventsTable, schoolMembershipsTable, schoolsTable, type User } from "@workspace/db";
+import { db, jobApplicationsTable, jobPostingsTable, notificationsTable, orgEventsTable, schoolMembershipsTable, schoolsTable, type User } from "@workspace/db";
 import { HttpError } from "./http";
 import { requireCompanyRole } from "./identity";
 import { enqueueMatch } from "./match-push";
@@ -60,13 +60,23 @@ export async function notifyFollowers(postingId: number): Promise<void> {
     where jp.id = ${postingId} and jp.status = 'published'`);
 }
 
-/** Tells everyone who can recruit for the owning company (or the poster, for schools) about a moderation or expiry event. */
-export async function notifyPostingOwners(postingId: number, n: { type: string; title: string; body?: string | null; link: string }): Promise<void> {
+/** Where the owner of a posting opens one application: companies and schools have their own screens. */
+export const applicationLink = (app: { publicId: string; schoolId: number | null }) =>
+  `${app.schoolId ? "/school-admin/job-applications" : "/employer/applications"}?application=${app.publicId}`;
+
+/**
+ * Tells everyone who can recruit for the owning company, or the admins of the owning school, plus whoever posted it.
+ * `replaceUnread` keeps one unread notification per person for repeated events with the same link, such as messages.
+ */
+export async function notifyPostingOwners(postingId: number, n: { type: string; title: string; body?: string | null; link: string }, options?: { replaceUnread?: boolean }): Promise<void> {
+  if (options?.replaceUnread) await db.execute(sql`delete from ${notificationsTable} where type = ${n.type} and link = ${n.link} and read_at is null and emailed_at is null`);
   await db.execute(sql`
     insert into ${notificationsTable} (user_id, type, title, body, link)
     select distinct u.user_id, ${n.type}, ${n.title}, ${n.body ?? null}, ${n.link} from (
       select m.user_id from job_postings jp join company_memberships m on m.company_id = jp.company_id
         where jp.id = ${postingId} and m.status = 'active' and m.role in ('OWNER','ADMIN','RECRUITER')
+      union select su.id from job_postings jp join school_memberships sm on sm.school_id = jp.school_id and sm.role = 'SCHOOL_ADMIN' join users su on su.auth_provider_id = sm.user_id
+        where jp.id = ${postingId} and su.status = 'active'
       union select jp.created_by from job_postings jp where jp.id = ${postingId} and jp.created_by is not null
     ) u`);
 }
@@ -90,4 +100,12 @@ export async function onCompanyReviewed(companyId: number, decision: string, not
   await db.update(orgEventsTable).set({ status: "published", publishedAt: sql`coalesce(${orgEventsTable.publishedAt}, now())`, moderatedAt: new Date() })
     .where(and(eq(orgEventsTable.companyId, companyId), eq(orgEventsTable.status, "pending_review"), sql`${orgEventsTable.moderationNote} is null and ${orgEventsTable.deletedAt} is null and ${orgEventsTable.endsAt} > now()`));
   for (const row of released) { await notifyFollowers(row.id); await enqueueMatch("posting", row.id); }
+}
+
+/** Finds applicants by name, e-mail or headline, with or without Vietnamese accents. */
+export function applicantMatches(q: string | undefined) {
+  if (!q) return undefined;
+  const like = `%${q.replace(/[%_\\]/g, "\\$&")}%`;
+  return sql`${jobApplicationsTable.profileId} in (select cp.id from candidate_profiles cp join users cu on cu.id = cp.user_id
+    where cc_unaccent(lower(cu.full_name || ' ' || cu.email || ' ' || coalesce(cp.headline, ''))) like cc_unaccent(lower(${like})))`;
 }

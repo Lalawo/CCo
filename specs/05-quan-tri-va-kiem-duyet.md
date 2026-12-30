@@ -11,11 +11,11 @@ Màn hình: `/super-admin/*`. API: `/api/admin/*`. Mọi đường dẫn `/api/a
 | ADM-05 | API quản trị từ chối người không phải quản trị | Người thường nhận 401 hoặc 403 | Đạt | T2 |
 | ADM-06 | Quản lý danh mục ngành nghề, tỉnh thành | Thêm, sửa, xóa ngành | Một phần | Có API; theo quét mã |
 | ADM-07 | Công cụ thu thập tin từ nguồn ngoài có duyệt | Tin thu thập chờ duyệt, trừ khi đạt điều kiện duyệt tự động (ADM-14); tin đã duyệt xuất hiện trong tìm kiếm kèm link tin gốc; tuân theo robots.txt; tin đã lấy không lấy lại | Một phần | T1 với trang tuyển dụng giả; CareerViet đọc từ trang danh sách công khai vì robots.txt cấm API nội bộ; phần này chưa chạy thử với trang thật |
-| ADM-08 | Quản lý người dùng | Xem, khóa, mở khóa tài khoản | Demo | Màn hình chỉ đọc; thao tác khóa chưa có mutation. GAP-12 |
-| ADM-09 | Phân quyền | Cấp, thu hồi vai trò qua giao diện | Demo | `/super-admin/permissions` dùng dữ liệu mẫu. GAP-12 |
-| ADM-10 | Nhật ký thao tác | Xem ai đã làm gì, khi nào | Demo | Bảng `audit_logs` có, màn hình `/super-admin/logs` dùng dữ liệu mẫu. GAP-12 |
-| ADM-11 | Phân tích và thanh toán | Số liệu thật về lượt xem, doanh thu | Một phần | `/super-admin/analytics` dùng số liệu thật (ANA-10); `/payments` và doanh thu chưa có dữ liệu. GAP-12, GAP-29 |
-| ADM-12 | Mẫu email, thư viện ảnh, cấu hình tuyển dụng | Lưu và áp dụng cấu hình | Demo | Ba màn hình dùng dữ liệu mẫu. GAP-12 |
+| ADM-08 | Quản lý người dùng | Xem, khóa, mở khóa tài khoản | Đạt | Tìm, xem, khóa kèm lý do, mở khóa; tài khoản bị khóa mất mọi quyền ngay. T1 `role-workflows` (30/12/2026) |
+| ADM-09 | Phân quyền | Cấp, thu hồi vai trò qua giao diện | Đạt | Chỉ quản trị cấp cao nhất cấp, thu hồi quyền nền tảng; quyền trong doanh nghiệp, trường do đơn vị tự quản lý. T1 `role-workflows` (30/12/2026) |
+| ADM-10 | Nhật ký thao tác | Xem ai đã làm gì, khi nào | Đạt | Ghi mọi thao tác thay đổi qua `/admin`, lọc và tải CSV; chỉ giữ trường quyết định, không giữ dữ liệu cá nhân. T1 `role-workflows` (30/12/2026) |
+| ADM-11 | Phân tích và thanh toán | Số liệu thật về lượt xem, doanh thu | Một phần | Thống kê và đơn hàng dùng dữ liệu thật; đơn hàng nhập tay. GAP-29 |
+| ADM-12 | Mẫu email, thư viện ảnh, cấu hình tuyển dụng | Lưu và áp dụng cấu hình | Một phần | Thư viện ảnh và trang Hệ thống dùng dữ liệu thật. Đã bỏ màn hình mẫu "Mẫu email" và "Cấu hình tuyển dụng" vì chưa có chức năng phía sau. GAP-12 |
 | ADM-13 | Duyệt tất cả tin thu thập đang chờ | Xác nhận trước khi đăng; báo số tin có cảnh báo và cho chọn chỉ duyệt tin không có cảnh báo; không đụng tới tin chờ duyệt của doanh nghiệp | Đạt | T1; thử trên trình duyệt với phiên giả lập |
 | ADM-14 | Duyệt tự động theo điều kiện | Bật tắt được; điều kiện về tên công ty, tỉnh thành, ngành nghề, độ dài mô tả, từ khóa cảnh báo; tin không đạt vẫn chờ và ghi rõ lý do | Đạt | T1; thử trên trình duyệt với phiên giả lập |
 | ADM-15 | Chọn trang web thu thập | Đánh dấu trang cần lấy; thêm trang mới có dữ liệu JobPosting, đọc thử trước khi thêm; từ chối trang đang khóa và địa chỉ mạng nội bộ; xóa được mọi trang, kể cả trang có sẵn, và trang đã xóa không tự hiện lại | Đạt | T1 |

@@ -1,3 +1,4 @@
+import { useClerk } from "@clerk/react";
 import type { ReactNode } from "react";
 import BrandAvatar from "@/components/public/BrandAvatar";
 import { Link, useLocation } from "wouter";
@@ -149,8 +150,18 @@ export function RequireSignIn({ children }: { children: ReactNode }) {
         </div>} />
     );
   }
-  if (error) return <ErrorNote error={error} />;
+  if (error) return <SessionProblem error={error} />;
   return <>{children}</>;
+}
+/** A locked account, or one the server cannot open, still needs a way to ask for help and to leave. */
+export function SessionProblem({ error }: { error: unknown }) {
+  const { signOut } = useClerk();
+  return (
+    <div className="mx-auto max-w-xl space-y-3">
+      <ErrorNote error={error} />
+      <div className="flex flex-wrap gap-2"><Button asChild size="sm" variant="outline"><Link href="/lien-he">Liên hệ C-Co</Link></Button><Button size="sm" variant="outline" onClick={() => void signOut({ redirectUrl: "/" })}>Đăng xuất</Button></div>
+    </div>
+  );
 }
 
 export function Field({ label, hint, error, children, required }: { label: string; hint?: string; error?: string; required?: boolean; children: ReactNode }) {
@@ -183,10 +194,8 @@ export function usePortalHref(): (href: string) => string {
 
 /** Screens that still show sample content. Listed here so every one of them carries the same visible label. */
 export const DEMO_PATHS = [
-  "/super-admin/recruitment-settings", "/super-admin/email-templates",
-  "/super-admin/media", "/super-admin/payments", "/super-admin/permissions", "/super-admin/logs", "/super-admin/system",
   "/super-admin/campus-engagement", "/super-admin/social-marketing",
-  "/employer/billing", "/employer/campus-tours", "/employer/social-connections",
+  "/employer/campus-tours", "/employer/social-connections",
   "/student/company-tour", "/student/career-fair", "/student/learning", "/student/ai-coach",
 ];
 

@@ -178,8 +178,8 @@ export default function SuperAdminProvinces() {
                   {[
                     [Building2, "Doanh nghiệp", selected.stats.companies, "text-blue-600", `/super-admin/companies?province=${encodeURIComponent(selected.name)}`],
                     [School, "Trường học", selected.stats.schools, "text-indigo-600", `/super-admin/schools?province=${encodeURIComponent(selected.name)}`],
-                    [GraduationCap, "Sinh viên", selected.stats.students ?? 0, "text-cyan-600", `/super-admin/users?role=STUDENT&province=${encodeURIComponent(selected.name)}`],
-                    [Users, "Ứng viên", selected.stats.candidates ?? 0, "text-violet-600", `/super-admin/users?role=CANDIDATE&province=${encodeURIComponent(selected.name)}`],
+                    [GraduationCap, "Sinh viên", selected.stats.students ?? 0, "text-cyan-600", "/super-admin/users?type=student"],
+                    [Users, "Ứng viên", selected.stats.candidates ?? 0, "text-violet-600", "/super-admin/users?type=candidate"],
                     [Briefcase, "Việc làm", selected.stats.jobs, "text-emerald-600", `/viec-lam?province=${encodeURIComponent(selected.name)}`],
                     [GraduationCap, "Thực tập", selected.stats.internships, "text-amber-600", `/super-admin/internship-exchange?province=${encodeURIComponent(selected.name)}`],
                     [Camera, "Company Tour", selected.stats.companyTours, "text-violet-600", `/student/company-tour?province=${encodeURIComponent(selected.name)}`],
@@ -197,7 +197,7 @@ export default function SuperAdminProvinces() {
                 </div>
 
                 <div className="p-4 border-t border-slate-100 space-y-2">
-                  <p className="text-xs text-slate-500 text-center">Nhấn từng chỉ số để xem đúng danh sách liên quan.</p>
+                  <p className="text-xs text-slate-500 text-center">Nhấn từng chỉ số để mở danh sách liên quan. Danh sách sinh viên, ứng viên chưa lọc được theo tỉnh.</p>
                 </div>
               </div>
             </div>

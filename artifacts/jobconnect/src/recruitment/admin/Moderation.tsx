@@ -1,22 +1,25 @@
 import { useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Check, X } from "lucide-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useModerationActions, useModerationQueue, useRemoveSampleData, useSampleData, useSchoolAccessQueue, type ModerationQueue, type SchoolAccessQueueItem } from "../api";
+import { adminApi, useInvalidate, useModerationActions, useModerationQueue, useRemoveSampleData, useSampleData, useSchoolAccessQueue, type ModerationQueue, type SchoolAccessQueueItem } from "../api";
 import { Empty, ErrorNote, LEVEL_LABEL, PageTitle, Spinner, formatSalary, inputClass, timeAgo } from "../shared";
+import { REPORT_REASON } from "../workflows";
 
 const REASONS = ["Thiếu mức lương hoặc địa chỉ làm việc", "Mô tả công việc chưa rõ ràng", "Nội dung trùng lặp với tin khác", "Có dấu hiệu thu phí hoặc đặt cọc ứng viên", "Tiêu đề không đúng với nội dung"];
-type Tab = "postings" | "schools" | "reviews" | "salaries";
+const TABS: [Tab, string][] = [["postings", "Tin tuyển dụng"], ["reports", "Tin bị báo cáo"], ["schools", "Tài khoản nhà trường"], ["reviews", "Đánh giá công ty"], ["salaries", "Báo cáo lương"]];
+type Tab = "postings" | "reports" | "schools" | "reviews" | "salaries";
 
 /** Queue of user-generated content waiting for a person to approve it before it becomes public. */
 export default function RecruitmentModeration() {
   const queue = useModerationQueue();
   const schools = useSchoolAccessQueue();
-  const [tab, setTab] = useState<Tab>("postings");
-  const counts = { postings: queue.data?.postings.length ?? 0, schools: schools.data?.length ?? 0, reviews: queue.data?.reviews.length ?? 0, salaries: queue.data?.salaries.length ?? 0 };
-  const tabs: [Tab, string][] = [["postings", "Tin tuyển dụng"], ["schools", "Tài khoản nhà trường"], ["reviews", "Đánh giá công ty"], ["salaries", "Báo cáo lương"]];
+  const reports = useReportQueue();
+  const [tab, setTab] = useState<Tab>(() => { const wanted = new URLSearchParams(window.location.search).get("tab"); return TABS.find(([key]) => key === wanted)?.[0] ?? "postings"; });
+  const counts = { postings: queue.data?.postings.length ?? 0, reports: reports.data?.length ?? 0, schools: schools.data?.length ?? 0, reviews: queue.data?.reviews.length ?? 0, salaries: queue.data?.salaries.length ?? 0 };
   return (
     <SuperAdminLayout>
       <div className="mx-auto max-w-5xl">
@@ -24,20 +27,66 @@ export default function RecruitmentModeration() {
           actions={<Button asChild variant="outline" size="sm"><Link href="/super-admin/companies">Duyệt hồ sơ doanh nghiệp</Link></Button>} />
         <SampleDataCard />
         <div className="mb-4 flex flex-wrap gap-2" role="tablist">
-          {tabs.map(([key, label]) => (
+          {TABS.map(([key, label]) => (
             <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
               className={`rounded-full border px-3 py-1.5 text-sm font-medium ${tab === key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
               {label} <span className="ml-1 opacity-70">{counts[key]}</span>
             </button>
           ))}
         </div>
-        {tab === "schools" ? (schools.isLoading ? <Spinner /> : schools.isError ? <ErrorNote error={schools.error} onRetry={() => schools.refetch()} /> : <SchoolAccounts items={schools.data!} />)
+        {tab === "reports" ? (reports.isLoading ? <Spinner /> : reports.isError ? <ErrorNote error={reports.error} onRetry={() => reports.refetch()} /> : <Reports items={reports.data!} />)
+          : tab === "schools" ? (schools.isLoading ? <Spinner /> : schools.isError ? <ErrorNote error={schools.error} onRetry={() => schools.refetch()} /> : <SchoolAccounts items={schools.data!} />)
           : queue.isLoading ? <Spinner /> : queue.isError ? <ErrorNote error={queue.error} onRetry={() => queue.refetch()} />
           : tab === "postings" ? <Postings items={queue.data!.postings} />
           : tab === "reviews" ? <Reviews items={queue.data!.reviews} />
           : <Salaries items={queue.data!.salaries} />}
       </div>
     </SuperAdminLayout>
+  );
+}
+
+type ReportCard = { publicId: string; slug: string; kind: string; title: string; status: string; companyName: string | null; companyStatus: string | null; schoolName: string | null; reports: { id: number; reason: string; detail: string | null; createdAt: string; reporterName: string | null; reporterEmail: string | null }[] };
+const useReportQueue = () => useQuery({ queryKey: ["v2", "moderation", "reports"], queryFn: () => adminApi<ReportCard[]>("/reports"), retry: false });
+
+/** Postings that signed-in people reported. One card per posting, whoever reported it is never shown to the owner. */
+function Reports({ items }: { items: ReportCard[] }) {
+  const invalidate = useInvalidate();
+  const { toast } = useToast();
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const act = useMutation({
+    mutationFn: (v: { publicId: string; action: "dismiss" | "take_down"; note?: string }) => adminApi(`/reports/${v.publicId}/decision`, { action: v.action, note: v.note }),
+    onSuccess: (_r, v) => { invalidate("moderation"); setRemoving(null); setNote(""); toast({ title: v.action === "dismiss" ? "Đã giữ tin và đóng báo cáo" : "Đã gỡ tin và báo cho người đăng" }); },
+    onError: (e) => toast({ title: "Không lưu được quyết định", description: e.message, variant: "destructive" }),
+  });
+  if (!items.length) return <Empty title="Không có tin nào bị báo cáo" hint="Người dùng đăng nhập có thể báo tin đáng ngờ ngay trên trang tin." />;
+  return (
+    <ul className="space-y-3">
+      {items.map((p) => (
+        <li key={p.publicId} className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/${p.kind === "internship" ? "thuc-tap" : "viec-lam"}/${p.slug}`} target="_blank" rel="noopener" className="font-bold text-slate-900 underline-offset-2 hover:underline">{p.title}</a>
+              <p className="text-sm text-slate-600">{p.schoolName ? `Trường: ${p.schoolName}` : p.companyName} · {p.reports.length} người báo cáo{p.status !== "published" && " · tin hiện không hiển thị"}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ publicId: p.publicId, action: "dismiss" })}>Tin hợp lệ</Button>
+              <Button size="sm" variant="outline" className="text-red-600" onClick={() => { setRemoving(p.publicId); setNote(""); }}>Gỡ tin</Button>
+            </div>
+          </div>
+          <ul className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-sm">
+            {p.reports.map((r) => <li key={r.id}><span className="font-semibold text-slate-900">{REPORT_REASON[r.reason] ?? r.reason}</span><span className="text-xs text-slate-500"> · {r.reporterName ?? "Tài khoản đã xóa"}{r.reporterEmail && ` (${r.reporterEmail})`} · {timeAgo(r.createdAt)}</span>{r.detail && <p className="whitespace-pre-line break-words text-slate-700">{r.detail}</p>}</li>)}
+          </ul>
+          {removing === p.publicId && (
+            <div className="mt-3 border-t border-slate-100 pt-3">
+              <label className="text-sm font-medium text-slate-900">Lý do gỡ (người đăng sẽ đọc được)<textarea rows={2} maxLength={1000} className={`${inputClass} mt-1.5`} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+              <div className="mt-2 flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={() => setRemoving(null)}>Hủy</Button>
+                <Button size="sm" variant="destructive" disabled={note.trim().length < 5 || act.isPending} onClick={() => act.mutate({ publicId: p.publicId, action: "take_down", note: note.trim() })}>Xác nhận gỡ tin</Button></div>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 

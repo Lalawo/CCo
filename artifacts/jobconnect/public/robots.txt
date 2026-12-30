@@ -10,6 +10,5 @@ Disallow: /sinh-vien
 Disallow: /sign-in
 Disallow: /sign-up
 Disallow: /login
-Disallow: /demo-login
 Disallow: /auth/
 Disallow: /dang-tin

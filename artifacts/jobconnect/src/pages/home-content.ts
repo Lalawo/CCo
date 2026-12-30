@@ -115,7 +115,7 @@ export const HOME_AUDIENCES: Record<HomeAudienceId, HomeAudience> = {
       { icon: Users, title: "Quản lý sinh viên", description: "Theo dõi hồ sơ và hành trình nghề nghiệp của người học.", href: "/school-admin/students" },
       { icon: Building2, title: "Kết nối doanh nghiệp", description: "Quản lý quan hệ hợp tác và cơ hội tuyển dụng.", href: "/school-admin/companies" },
       { icon: Camera, title: "Incoming Tours", description: "Phối hợp hoạt động Company Tour cùng doanh nghiệp.", href: "/school-admin/incoming-tours", feature: "companyTourVisible" },
-      { icon: BarChart3, title: "Báo cáo việc làm", description: "Xem các cơ hội việc làm và thực tập trên hệ thống.", href: "/school-admin/reports" },
+      { icon: BarChart3, title: "Thống kê việc làm", description: "Theo dõi tuyển dụng, thực tập và việc làm sau tốt nghiệp của trường.", href: "/school-admin/analytics" },
     ],
     fallbackFeatures: [
       { icon: School, title: "Danh mục đào tạo", description: "Quản lý chương trình và thông tin đào tạo.", href: "/school-admin/education/catalog" },

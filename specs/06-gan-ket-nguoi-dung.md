@@ -13,6 +13,6 @@ Mục tiêu: người dùng có lý do quay lại mỗi tuần, và mọi con s�
 | ENG-07 | Huy hiệu từ hoạt động thật | 14 huy hiệu, mỗi huy hiệu có điều kiện đếm được từ dữ liệu; chưa đạt thì hiện tiến độ | Đạt | T1 |
 | ENG-08 | Danh sách bước hoàn thiện hồ sơ | Nêu rõ từng bước còn thiếu và dẫn tới chỗ sửa | Đạt | T1 |
 | ENG-09 | Mời bạn bằng mã | Mỗi người một mã cố định; người mới nhập mã một lần trong 7 ngày đầu; không tự mời mình; người mời được báo | Đạt | T1 |
-| ENG-10 | Gửi thông báo qua email và Zalo | Thông báo việc làm, lịch phỏng vấn, bản tin tuần gửi ra ngoài ứng dụng; có nút hủy nhận | Chưa có | GAP-04 |
+| ENG-10 | Gửi thông báo qua email và Zalo | Thông báo việc làm, lịch phỏng vấn, bản tin tuần gửi ra ngoài ứng dụng; có nút hủy nhận | Một phần | Email cho việc quan trọng (lịch phỏng vấn, lời mời, tin nhắn), tắt được; cần SMTP và `PUBLIC_APP_URL`. Chưa có Zalo, bản tin tuần. GAP-04. T1 `role-workflows` (30/12/2026) |
 | ENG-11 | Cài như ứng dụng và thông báo đẩy | Có manifest, cài được lên màn hình chính, nhận thông báo đẩy | Chưa có | GAP-13 |
-| ENG-12 | Nhắn tin giữa ứng viên và nhà tuyển dụng sau khi nộp đơn | Hai bên trao đổi trong đơn | Chưa có | Hiện chỉ có lời nhắn một chiều khi đổi bước. GAP-14 |
+| ENG-12 | Nhắn tin giữa ứng viên và nhà tuyển dụng sau khi nộp đơn | Hai bên trao đổi trong đơn | Đạt | Trao đổi ngay trong đơn, có đã xem và thông báo. T1 `role-workflows` (30/12/2026) |

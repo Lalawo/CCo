@@ -7,12 +7,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useDepartments, useEmployerActions, useMembers, type Member } from "../api";
 import { ErrorNote, Field, PageTitle, Spinner, formatDate, initials, inputClass } from "../shared";
 import { ROLE_LABEL, canAdmin, useCompany } from "./company";
+import { ImportantEmailSetting } from "../workflows";
 import { NotificationList } from "../candidate/Notifications";
 
 const ROLE_HINT: Record<string, string> = { ADMIN: "Toàn quyền, trừ chuyển quyền sở hữu", RECRUITER: "Tạo, sửa tin và xử lý hồ sơ", HIRING_MANAGER: "Xem, đánh giá, chuyển bước hồ sơ", VIEWER: "Chỉ xem tin và hồ sơ" };
 
 export function EmployerNotifications() {
-  return <EmployerAdminLayout><NotificationList /></EmployerAdminLayout>;
+  return <EmployerAdminLayout><NotificationList /><ImportantEmailSetting audience="owner" /></EmployerAdminLayout>;
 }
 
 export default function EmployerTeam() {
