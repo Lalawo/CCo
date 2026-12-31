@@ -10,7 +10,12 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  // PostgreSQL compiles larger queries before running them (JIT). Our reports read thousands of rows, not millions, so compiling took
+  // several times as long as the query itself. A server that does not know the setting just keeps its own way.
+  onConnect: async (client) => { await client.query("set jit = off").catch(() => {}); },
+});
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";

@@ -36,6 +36,8 @@ export const recruitmentEventsTable = pgTable("recruitment_events", {
   index("recruitment_events_job").on(t.jobId, t.eventName, t.createdAt),
   index("recruitment_events_company_views").on(t.companyId, t.createdAt).where(sql`${t.eventName} = 'job_view'`),
   index("recruitment_events_time").on(t.eventName, t.createdAt),
+  // Also INCLUDEs the columns the reports read (0040), which drizzle cannot express.
+  index("recruitment_events_views").on(t.createdAt).where(sql`${t.eventName} = 'job_view'`),
   index("recruitment_events_anonymous").on(t.sessionId).where(sql`${t.userId} is null`),
 ]);
 
@@ -75,7 +77,7 @@ export const applicationMilestonesTable = pgTable("application_milestones", {
   eventId: uuid("event_id").notNull().defaultRandom(),
   reachedAt: timestamp("reached_at", { withTimezone: true }).notNull(),
   inferred: boolean("inferred").notNull().default(false),
-}, (t) => [primaryKey({ columns: [t.applicationId, t.eventName] }), index("application_milestones_name_time").on(t.eventName, t.reachedAt)]);
+}, (t) => [primaryKey({ columns: [t.applicationId, t.eventName] }), index("application_milestones_name_time").on(t.eventName, t.reachedAt), index("application_milestones_time").on(t.reachedAt)]);
 
 export const postingStatusHistoryTable = pgTable("posting_status_history", {
   id: bigserial("id", { mode: "number" }).primaryKey(),

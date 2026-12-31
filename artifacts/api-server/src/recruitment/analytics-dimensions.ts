@@ -8,6 +8,7 @@ import { JOB_LEVELS, db } from "@workspace/db";
 import { bucketsOf, conversionRates, emptyCounts, growthRate, lastMonths, percent, previousPeriod, ratio, type Counts } from "./analytics-kpi";
 import { stepTimes } from "./analytics-dashboard";
 import { DIMENSION_COLUMN, TZ, all, between, companyIs, countMetrics, jobStatus, live, pairKey, postings, registered, shownIn, totals, type Dimension, type Row, type Scope } from "./analytics-queries";
+import { sharedWhileRunning } from "./analytics-reuse";
 
 type By = "none" | Dimension | readonly [Dimension, Dimension];
 const column = (d: Dimension) => (d === "company" ? sql`jp.company_id::text` : DIMENSION_COLUMN[d]);
@@ -21,7 +22,7 @@ type Postings = {
 };
 const noPostings = (): Postings => ({ companies: 0, jobs: 0, new_jobs: 0, active_jobs: 0, openings: 0, new_openings: 0, active_openings: 0, positions: 0, salary_min: null, salary_max: null, salary_median: null, salary_average: null, salary_jobs: 0 });
 /** `jobs`, `openings`, companies and salaries: postings on show in the period. `new_…`: published in it. `active_…`: on show right now. */
-async function postingFigures(s: Scope, by: By): Promise<Map<string, Postings>> {
+const figuresOf = sharedWhileRunning(async (s: Omit<Scope, "basis" | "source">, by: By): Promise<Map<string, Postings>> => {
   const { rows } = await db.execute<Postings & { key: string }>(sql`
     select key, count(distinct company_id) filter (where shown)::int as companies, count(*) filter (where shown)::int as jobs, count(*) filter (where fresh)::int as new_jobs, count(*) filter (where active)::int as active_jobs,
       coalesce(sum(openings) filter (where shown), 0)::int as openings, coalesce(sum(openings) filter (where fresh), 0)::int as new_openings, coalesce(sum(openings) filter (where active), 0)::int as active_openings,
@@ -32,11 +33,20 @@ async function postingFigures(s: Scope, by: By): Promise<Map<string, Postings>> 
       from ${JOBS} where ${postings(s)}) x
     where shown or fresh or active group by key`);
   return new Map(rows.map(({ key, ...figures }) => [key, figures]));
-}
+});
+/** Postings know neither the source of a reader nor the way applications are counted, so both are left out before asking. */
+const postingFigures = ({ basis: _basis, source: _source, ...s }: Scope, by: By) => figuresOf(s, by);
+
+/** Only what was published in the period, for the comparison with the one before. */
+const publishedIn = sharedWhileRunning(async (s: Scope, by: By) => {
+  const { rows } = await db.execute<{ key: string; new_jobs: number; new_openings: number } & Row>(sql`select ${keyOf(by)} as key, count(*)::int as new_jobs, coalesce(sum(jd.openings), 0)::int as new_openings
+    from ${JOBS} where ${all([between(sql`jp.published_at`, s.period), postings(s)])} group by 1`);
+  return new Map(rows.map(({ key, ...found }) => [key, found]));
+});
 
 type Times = { hire: number | null; fill: number | null };
 /** Average days from application to hire, and from publishing to the last opening filled. Same rules as `efficiency`. */
-async function hiringTimes(s: Scope, by: By): Promise<Map<string, Times>> {
+const hiringTimes = sharedWhileRunning(async (s: Scope, by: By): Promise<Map<string, Times>> => {
   const hired = sql`application_milestones m join job_applications a on a.id = m.application_id join (${JOBS}) on jp.id = a.job_posting_id`;
   const channel = s.source ? sql`a.channel = ${s.source}` : undefined;
   const [hire, fill] = await Promise.all([
@@ -51,14 +61,14 @@ async function hiringTimes(s: Scope, by: By): Promise<Map<string, Times>> {
   for (const r of hire.rows) out.set(r.key, { hire: r.days, fill: null });
   for (const r of fill.rows) out.set(r.key, { hire: out.get(r.key)?.hire ?? null, fill: r.days });
   return out;
-}
+});
 
 /** When a figure is worth a warning. Small groups are left alone: a handful of people proves nothing. */
 export const SIGNAL_RULES = { min_viewers: 100, apply_rate_below: 2, min_applications: 20, hire_rate_below: 2, min_hires: 3, slower_than_average: 1.5, min_openings: 5, applicants_per_opening_below: 1, growth_gap: 20 } as const;
 export const SIGNALS = ["low_apply", "low_hire", "slow_hiring", "shortage", "demand_ahead"] as const;
 export type Signal = (typeof SIGNALS)[number];
 
-function figure(c: Counts, before: Counts, p: Postings, pBefore: Postings, t: Times | undefined) {
+function figure(c: Counts, before: Counts, p: Postings, pBefore: Pick<Postings, "new_jobs" | "new_openings">, t: Times | undefined) {
   return {
     ...p, metrics: c, conversion: conversionRates(c),
     applications_per_job: ratio(c.total_applications, p.jobs, 1), hired_per_job: ratio(c.hired, p.jobs, 2), applicants_per_opening: ratio(c.unique_applicants, p.openings, 1),
@@ -80,7 +90,7 @@ function signalsOf(f: Figure, averageDays: number | null): Signal[] {
 
 async function figures(s: Scope, by: By): Promise<Map<string, Figure>> {
   const before = { ...s, period: previousPeriod(s.period) };
-  const [counts, countsBefore, jobs, jobsBefore, times] = await Promise.all([countMetrics(s, by), countMetrics(before, by), postingFigures(s, by), postingFigures(before, by), hiringTimes(s, by)]);
+  const [counts, countsBefore, jobs, jobsBefore, times] = await Promise.all([countMetrics(s, by), countMetrics(before, by, "applications"), postingFigures(s, by), publishedIn(before, by), hiringTimes(s, by)]);
   // Postings that only appear as "on show right now" keep their row; one that only existed in the period before does not.
   const keys = new Set([...counts.keys(), ...jobs.keys()]);
   return new Map([...keys].map((k) => [k, figure(counts.get(k) ?? emptyCounts(), countsBefore.get(k) ?? emptyCounts(), jobs.get(k) ?? noPostings(), jobsBefore.get(k) ?? noPostings(), times.get(k))]));
@@ -118,7 +128,7 @@ export async function dimensionReport(s: Scope, by: Dimension) {
   const total = whole.get("") ?? nothing();
   const names = await namesOf(by, [...groups.keys()]);
   const items = [...groups].filter(([key]) => by !== "company" || key).map(([key, f]) => ({ key: key || null, name: names.get(key)?.name ?? null, parent: names.get(key)?.parent ?? null, ...f, signals: signalsOf(f, total.average_time_to_hire) }))
-    .sort((a, b) => (by === "level" ? levelOrder(a.key ?? "") - levelOrder(b.key ?? "") : 0) || b.openings - a.openings || b.jobs - a.jobs || b.metrics.total_applications - a.metrics.total_applications);
+    .sort((a, b) => (by === "level" ? levelOrder(a.key ?? "") - levelOrder(b.key ?? "") : 0) || b.openings - a.openings || b.jobs - a.jobs || b.metrics.total_applications - a.metrics.total_applications || Number(a.key) - Number(b.key));
   return { by, total: { ...total, signals: signalsOf(total, null) }, groups: items.length, items: items.slice(0, MAX_GROUPS), coverage: complete, rules: SIGNAL_RULES };
 }
 
@@ -126,7 +136,7 @@ export async function dimensionReport(s: Scope, by: Dimension) {
 export async function dimensionTrend(s: Scope, by: Dimension, keys: string[]) {
   const months = { ...s, basis: "period" as const, period: lastMonths(s.period.to, 12) };
   const [counts, jobs] = await Promise.all([
-    countMetrics(months, [by, "month"]),
+    countMetrics(months, [by, "month"], "steps"),
     db.execute<{ key: string; month: string; jobs: number; openings: number } & Row>(sql`select ${keyOf(by)} as key, to_char(jp.published_at at time zone ${TZ}, 'YYYY-MM') as month, count(*)::int as jobs, coalesce(sum(jp.headcount), 0)::int as openings
       from ${JOBS} where ${all([between(sql`jp.published_at`, months.period), postings(s)])} group by 1, 2`),
   ]);
@@ -194,7 +204,7 @@ export async function companyActivity(s: Scope) {
           (select max(greatest(jp.published_at, coalesce((select max(h.changed_at) from posting_status_history h where h.job_posting_id = jp.id and h.from_status = 'published'), least(jp.expires_at, now()))))
             from job_postings jp where jp.company_id = c.id and jp.published_at is not null) as last_shown
         from companies c where ${companyIs(s)} and ${registered}) x order by last_shown nulls last, company_id limit 5000`),
-    postingFigures({ ...s, owner: "company" }, "company"), postingFigures({ ...before, owner: "company" }, "company"),
+    publishedIn({ ...s, owner: "company" }, "company"), publishedIn({ ...before, owner: "company" }, "company"),
   ]);
   const companies = rows.map((r) => {
     const days = r.days ?? 0, openings = now.get(String(r.company_id))?.new_openings ?? 0, earlier = then.get(String(r.company_id))?.new_openings ?? 0;

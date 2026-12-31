@@ -18,6 +18,7 @@ import { precompressedAssets } from "./middlewares/precompressedAssets";
 import { apiSecurityMiddleware } from "./middlewares/apiSecurity";
 import { adminAudit } from "./middlewares/adminAudit";
 import { measureLatency } from "./recruitment/analytics-recording";
+import { reportCache } from "./recruitment/analytics-reuse";
 import { withPostingMeta } from "./recruitment/share-card";
 
 const app: Express = express();
@@ -75,7 +76,10 @@ app.use(
     next();
   },
 );
-app.use("/api", apiSecurityMiddleware, adminAudit(), router);
+app.use("/api", apiSecurityMiddleware, adminAudit());
+// Behind the check for platform admins above.
+app.use("/api/admin/analytics", reportCache());
+app.use("/api", router);
 
 // Single-container deployments set STATIC_DIR to the built web app so one process serves both the
 // interface and the API. Unset (the default) keeps the API-only behaviour used behind a path router.

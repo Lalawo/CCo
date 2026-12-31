@@ -1,6 +1,6 @@
 # ANA: Thống kê tuyển dụng và thống kê trường
 
-Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032 đến 0037. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
+Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032 đến 0037, chỉ mục cho báo cáo ở 0040. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
 
 ## Nguyên tắc tính
 
@@ -150,3 +150,11 @@ Mỗi vai đọc theo cùng thứ tự: một con số trả lời câu hỏi ch
 | ANA-74 | Chỉ tiêu tuyển sinh theo đợt | Tính mọi hồ sơ của đợt, không cắt theo kỳ đang chọn | Đạt | Đọc mã; chưa có kiểm thử riêng |
 | ANA-75 | Tháng chưa hết, nền nhỏ | Tháng đang chạy được đánh dấu. Kỳ trước dưới 10 thì ghi số, không ghi phần trăm thay đổi. Đồng hồ có vạch mục tiêu nếu đã đặt | Đạt | Trình duyệt với phiên giả lập |
 | ANA-76 | Ảnh chia sẻ kết quả | Nền tảng, doanh nghiệp, trường, ứng viên tự tải; C-Co không tự đăng. Số người dưới 5 và tỷ lệ dưới 20 trường hợp không lên ảnh. Không tạo khi đang lọc hoặc khi người xem bị giới hạn phòng ban. Ảnh của ứng viên không có tên nhà tuyển dụng | Đạt | `test:share-card`; trình duyệt với phiên giả lập |
+
+## Phần K: tốc độ tải
+
+- Báo cáo toàn hệ thống (`/api/admin/analytics/*`) được máy chủ giữ lại trong bộ nhớ (`analytics-reuse.ts`). Trong 5 phút đầu, mở lại là có ngay. Sau 5 phút, trang vẫn hiện số cũ trước rồi tự tính lại và thay số mới. Quá 12 giờ thì tính lại từ đầu.
+- Đầu trang ghi giờ tính số liệu cũ nhất đang hiện, kèm nút Làm mới để tính lại ngay. Sửa chi phí, đơn hàng, mục tiêu hoặc khách tiềm năng trong menu này thì các kết quả đã giữ bị xóa.
+- Không giữ: danh sách người dùng tự sửa (mục tiêu, báo cáo đã lưu, đơn hàng, khách tiềm năng, chi phí), ô tìm kiếm, và báo cáo của từng doanh nghiệp hoặc trường.
+- Các báo cáo của một màn hình thường hỏi cùng một con số cùng lúc, nên `countMetrics` chỉ tính một lần cho những lời gọi giống nhau đang chạy.
+- Màn hình Toàn cảnh tải phần đầu trước, các chương 2 đến 4 tải sau. `trend=0` ở `/dimensions/:by` bỏ phần 12 tháng khi màn hình không vẽ.

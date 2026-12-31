@@ -82,8 +82,9 @@ async function monthlyRetention(p: Period, since: string) {
   const people = sql`users u where ${realUser} and u.auth_provider_id is not null and ${between(sql`u.created_at`, months)} and ${joined} >= ${since}::date`;
   const [size, back] = await Promise.all([
     db.execute<{ month: string; n: number }>(sql`select ${monthOf(sql`u.created_at`)} as month, count(*)::int as n from ${people} group by 1`),
-    db.execute<{ month: string; active: string; n: number }>(sql`select x.month, ${label(sql`a.day`)} as active, count(distinct x.id)::int as n from (select u.id, ${joined} as joined, ${monthOf(sql`u.created_at`)} as month from ${people}) x
-      join user_activity_days a on a.user_id = x.id and a.day > x.joined and a.day <= ${p.to}::date and ${label(sql`a.day`)} > x.month group by 1, 2`),
+    db.execute<{ month: string; active: string; n: number }>(sql`select to_char(x.month, 'YYYY-MM') as month, ${label(sql`x.active`)} as active, count(*)::int as n from (
+        select distinct u.id, date_trunc('month', u.joined)::date as month, date_trunc('month', a.day)::date as active from (select u.id, ${joined} as joined from ${people}) u
+        join user_activity_days a on a.user_id = u.id and a.day > u.joined and a.day <= ${p.to}::date and date_trunc('month', a.day) > date_trunc('month', u.joined)) x group by x.month, x.active`),
   ]);
   const today = vietnamToday(), last = p.to < today ? p.to : today, keys = bucketsOf(months, "month").filter((m) => m <= last.slice(0, 7));
   // Until its last day has passed, the newest month can only grow.

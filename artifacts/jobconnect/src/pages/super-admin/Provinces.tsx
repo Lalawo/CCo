@@ -45,8 +45,7 @@ export default function SuperAdminProvinces() {
       if (!response.ok) throw new Error("Không thể tải thống kê tỉnh thành");
       return response.json();
     },
-    refetchInterval: 10_000,
-    refetchIntervalInBackground: true,
+    refetchInterval: 60_000,
   });
   const provinces = data?.data ?? [];
   const selected = provinces.find(province => province.id === selectedId) ?? null;
@@ -68,7 +67,7 @@ export default function SuperAdminProvinces() {
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Quản lý Tỉnh Thành</h1>
             <p className="text-slate-500 text-sm mt-0.5">
-              {isLoading ? "Đang tải dữ liệu..." : `${provinces.length} tỉnh/thành · cập nhật realtime mỗi 10 giây`}
+              {isLoading ? "Đang tải dữ liệu..." : `${provinces.length} tỉnh/thành · tự cập nhật mỗi phút`}
               {data?.updatedAt && ` · ${new Date(data.updatedAt).toLocaleTimeString("vi-VN")}`}
             </p>
           </div>

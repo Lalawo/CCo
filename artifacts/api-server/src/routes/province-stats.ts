@@ -133,7 +133,7 @@ router.get("/admin/province-stats", async (_req, res): Promise<void> => {
     data,
     summary: { totals, classified, unclassified },
     updatedAt: new Date().toISOString(),
-    refreshIntervalMs: 10_000,
+    refreshIntervalMs: 60_000,
   });
 });
 
