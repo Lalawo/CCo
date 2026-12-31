@@ -97,12 +97,13 @@ function dimensionRoutes(report: (path: string, build: (s: Scope, req: Request) 
     const { row, column } = parse(pairOf(dimensions), { row: req.query["row"], column: req.query["column"] });
     return { ...(await head(s)), ...(await crossReport(s, row, column)) };
   });
+  // `trend=0`: a screen that only draws the groups leaves out the twelve months behind them.
   report("/dimensions/:by", async (s, req) => {
     const { by } = parse(z.object({ by: z.enum(dimensions as [Dimension, ...Dimension[]]) }), { by: req.params["by"] });
     const before = previousPeriod(s.period);
     const [info, found] = await Promise.all([head(s), dimensionReport(s, by)]);
     const top = [...found.items].filter((i) => i.key).sort((a, b) => b.new_openings - a.new_openings || b.new_jobs - a.new_jobs || b.openings - a.openings).slice(0, 5).map((i) => i.key!);
-    return { ...info, previous_period: { from: before.from, to: before.to }, ...found, trend: { keys: top, months: await dimensionTrend(s, by, top) } };
+    return { ...info, previous_period: { from: before.from, to: before.to }, ...found, ...(req.query["trend"] === "0" ? {} : { trend: { keys: top, months: await dimensionTrend(s, by, top) } }) };
   });
 }
 const costBody = z.object({

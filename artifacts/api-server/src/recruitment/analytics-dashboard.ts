@@ -38,7 +38,7 @@ async function offers(s: Scope, by: "none" | "month" = "none") {
 async function monthly(s: Scope) {
   const months = { ...s, basis: "period" as const, period: lastMonths(s.period.to, 6) };
   const [taken, counts, speed] = await Promise.all([
-    offers(months, "month"), countMetrics(months, "month"),
+    offers(months, "month"), countMetrics(months, "month", "steps"),
     db.execute<{ month: string; days: number } & Row>(sql`select to_char(m.reached_at at time zone ${TZ}, 'YYYY-MM') as month, round(avg(extract(epoch from m.reached_at - a.applied_at) / 86400)::numeric, 1)::float8 as days
       from application_milestones m join job_applications a on a.id = m.application_id join job_postings jp on jp.id = a.job_posting_id
       where ${all([sql`m.event_name = 'candidate_hired'`, between(sql`m.reached_at`, months.period), applicationsOf(s)])} group by 1`),
@@ -154,14 +154,14 @@ export async function accounts(s: Scope) {
 
 /** Companies without an account whose postings still receive applications: nobody can open these, and an applicant is the best reason to call. */
 export async function unclaimed(s: Scope) {
-  const { rows } = await db.execute<{ company_id: number; name: string; province: string | null; applications: number; waiting: number; active_jobs: number; viewers: number } & Row>(sql`select * from (
-      select c.id as company_id, c.name, c.province, (select count(*)::int from job_applications a join job_postings jp on jp.id = a.job_posting_id where jp.company_id = c.id and ${all([postings(s), between(sql`a.applied_at`, s.period)])}) as applications,
-        (select count(*)::int from job_applications a join job_postings jp on jp.id = a.job_posting_id where jp.company_id = c.id and ${postings(s)} and cc_status_stage(a.status) = 'new') as waiting,
-        (select count(*)::int from job_postings jp where jp.company_id = c.id and ${all([live, postings(s), sql`${jobStatus} = 'published'`])}) as active_jobs,
-        (select count(distinct e.viewer_key)::int from recruitment_events e join job_postings jp on jp.id = e.job_id where jp.company_id = c.id and e.event_name = 'job_view' and ${all([postings(s), between(sql`e.created_at`, s.period)])}) as viewers
-      from companies c where ${companyIs(s)} and not ${registered}
-        and (exists (select 1 from job_applications a join job_postings jp on jp.id = a.job_posting_id where jp.company_id = c.id and cc_status_stage(a.status) = 'new') or exists (select 1 from job_applications a join job_postings jp on jp.id = a.job_posting_id where jp.company_id = c.id and ${between(sql`a.applied_at`, s.period)}))
-    ) x where applications > 0 or waiting > 0 order by waiting desc, applications desc, viewers desc, name`);
+  const { rows } = await db.execute<{ company_id: number; name: string; province: string | null; applications: number; waiting: number; active_jobs: number; viewers: number } & Row>(sql`
+    with sent as (select jp.company_id, count(*) filter (where ${between(sql`a.applied_at`, s.period)})::int as applications, count(*) filter (where cc_status_stage(a.status) = 'new')::int as waiting
+        from job_applications a join job_postings jp on jp.id = a.job_posting_id where ${postings(s)} and jp.company_id is not null group by 1),
+      shown as (select jp.company_id, count(*)::int as n from job_postings jp where ${all([live, postings(s), sql`${jobStatus} = 'published'`])} group by 1),
+      seen as (select jp.company_id, count(distinct e.viewer_key collate "C")::int as n from recruitment_events e join job_postings jp on jp.id = e.job_id where e.event_name = 'job_view' and ${all([postings(s), between(sql`e.created_at`, s.period)])} group by 1)
+    select c.id as company_id, c.name, c.province, sent.applications, sent.waiting, coalesce(shown.n, 0)::int as active_jobs, coalesce(seen.n, 0)::int as viewers
+    from companies c join sent on sent.company_id = c.id left join shown on shown.company_id = c.id left join seen on seen.company_id = c.id
+    where ${companyIs(s)} and not ${registered} and (sent.applications > 0 or sent.waiting > 0) order by waiting desc, applications desc, viewers desc, c.name`);
   const sum = (key: "applications" | "waiting") => rows.reduce((n, r) => n + r[key], 0);
   return { companies: rows.length, applications: sum("applications"), waiting: sum("waiting"), items: rows.slice(0, 20) };
 }

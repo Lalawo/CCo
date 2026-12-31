@@ -5,6 +5,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { bucketsOf, conversionRates, daysIn, emptyCounts, percent, ratio, type CountKey, type Counts, type Period } from "./analytics-kpi";
+import { sharedWhileRunning } from "./analytics-reuse";
 
 export type Row = Record<string, unknown>;
 export type Scope = {
@@ -96,7 +97,10 @@ const MILESTONE_KEY: Record<string, CountKey> = {
   probation_failed: "probation_failed", application_withdrawn: "withdrawn",
 };
 
-export async function countMetrics(s: Scope, by: GroupBy = "none"): Promise<Map<string, Counts>> {
+/** "steps" counts what happened to applications, "applications" also the people who sent them. What is left out stays at zero, so only ask for less when nothing else is read. */
+type Parts = "all" | "applications" | "steps";
+/** The reports of one screen ask for the same totals at the same time, so equal calls share one answer. */
+const count = sharedWhileRunning(async (s: Scope, by: GroupBy, parts: Parts) => {
   const part = (group: Group, time: SQL, source: SQL) => ({
     ...DIMENSION_COLUMN, none: sql`''`, job: sql`jp.public_id::text`, company: sql`jp.company_id::text`, source, industry: sql`${ownerIndustry}::text`, province: sql`${ownerProvince}::text`, kind: sql`jp.kind`,
     day: sql`to_char(${time} at time zone ${TZ}, 'YYYY-MM-DD')`, month: sql`to_char(${time} at time zone ${TZ}, 'YYYY-MM')`,
@@ -110,18 +114,20 @@ export async function countMetrics(s: Scope, by: GroupBy = "none"): Promise<Map<
   const appliedIn = between(sql`a.applied_at`, s.period);
   const channel = s.source ? sql`a.channel = ${s.source}` : undefined;
   const reached = s.basis === "cohort" ? sql`a.applied_at` : sql`m.reached_at`;
+  const nothing: { rows: Row[] } = { rows: [] }, whole = parts === "all";
   const [behaviour, viewers, milestones, applicants] = await Promise.all([
-    db.execute<Row>(sql`select ${key(sql`now()`, sql`d.source`, sql`d.day`)} as key, sum(impressions)::int as impressions, sum(views)::int as total_views, sum(clicks)::int as clicks,
+    !whole ? nothing : db.execute<Row>(sql`select ${key(sql`now()`, sql`d.source`, sql`d.day`)} as key, sum(impressions)::int as impressions, sum(views)::int as total_views, sum(clicks)::int as clicks,
         sum(saves)::int as saved_count, sum(shares)::int as shared_count, sum(apply_clicks)::int as apply_clicks
       from analytics_daily d join ${jobs} on jp.id = d.job_id
       where ${all([sql`d.day between ${s.period.from}::date and ${s.period.to}::date`, scope, s.source ? sql`d.source = ${s.source}` : undefined])} group by 1`),
-    db.execute<Row>(sql`select ${key(sql`e.created_at`, sql`e.source`)} as key, count(distinct e.viewer_key)::int as unique_viewers
+    // Compared byte by byte: sorting these keys by the rules of a language gives the same number, far more slowly.
+    !whole ? nothing : db.execute<Row>(sql`select ${key(sql`e.created_at`, sql`e.source`)} as key, count(distinct e.viewer_key collate "C")::int as unique_viewers
       from recruitment_events e join ${jobs} on jp.id = e.job_id
       where ${all([sql`e.event_name = 'job_view'`, between(sql`e.created_at`, s.period), s.companyId ? sql`e.company_id = ${s.companyId}` : undefined, scope, s.source ? sql`e.source = ${s.source}` : undefined])} group by 1`),
     db.execute<Row>(sql`select ${key(reached, sql`a.channel`)} as key, m.event_name, count(*)::int as n
       from application_milestones m join job_applications a on a.id = m.application_id join ${jobs} on jp.id = a.job_posting_id
       where ${all([between(reached, s.period), scope, channel])} group by 1, 2`),
-    db.execute<Row>(sql`select ${key(sql`a.applied_at`, sql`a.channel`)} as key, count(distinct a.profile_id)::int as unique_applicants
+    parts === "steps" ? nothing : db.execute<Row>(sql`select ${key(sql`a.applied_at`, sql`a.channel`)} as key, count(distinct a.profile_id)::int as unique_applicants
       from job_applications a join ${jobs} on jp.id = a.job_posting_id where ${all([appliedIn, scope, channel])} group by 1`),
   ]);
   const out = new Map<string, Counts>();
@@ -133,8 +139,9 @@ export async function countMetrics(s: Scope, by: GroupBy = "none"): Promise<Map<
   for (const { key: k, ...counts } of [...behaviour.rows, ...viewers.rows, ...applicants.rows]) for (const [name, n] of Object.entries(counts)) at(k)[name as CountKey] = Number(n);
   for (const row of milestones.rows) { const name = MILESTONE_KEY[String(row["event_name"])]; if (name) at(row["key"])[name] = Number(row["n"]); }
   return out;
-}
-export const totals = async (s: Scope) => (await countMetrics(s)).get("") ?? emptyCounts();
+});
+export const countMetrics = (s: Scope, by: GroupBy, parts: Parts = "all"): Promise<ReadonlyMap<string, Counts>> => count(s, by, parts);
+export const totals = async (s: Scope) => (await countMetrics(s, "none")).get("") ?? emptyCounts();
 
 /** Daily up to three months, monthly beyond. */
 export async function series(s: Scope) {
