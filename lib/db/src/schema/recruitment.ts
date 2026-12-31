@@ -348,6 +348,7 @@ export const jobApplicationsTable = pgTable("job_applications", {
 }, (t) => [
   uniqueIndex("job_applications_posting_profile").on(t.jobPostingId, t.profileId),
   index("job_applications_posting_stage").on(t.jobPostingId, t.stage, t.appliedAt.desc()),
+  index("job_applications_applied").on(t.appliedAt),
   index("job_applications_profile").on(t.profileId, t.appliedAt.desc()),
   check("job_applications_stage_check", sql`${t.stage} in (${inList(APPLICATION_STAGES)})`),
   check("job_applications_rating_check", sql`${t.rating} is null or ${t.rating} between 1 and 5`),

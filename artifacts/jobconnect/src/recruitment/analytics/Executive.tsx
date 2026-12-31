@@ -13,7 +13,7 @@ import { ShareButton } from "./Share";
 import { countFact, known, wholeMonths, type ShareCard } from "./share-card";
 import { Chapter, Hero, type Side } from "./story";
 import { Card, NoData, RankedChart, TrackingNote, TrendChart, type FilterState } from "./parts";
-import { inputClass } from "../shared";
+import { Spinner, inputClass } from "../shared";
 import { Alerts, BandColumns, CohortTable, Gauge, Gauges, HeatTable, KpiSummary, KpiTiles, ProvinceMap, Sankey, type Alert, type Flow, type FlowNode } from "./visuals";
 
 const ROOT = { root: "/admin/analytics" };
@@ -27,9 +27,11 @@ export default function Executive({ filters: all, state }: { filters: AdminFilte
   const filters = { ...all, basis: undefined }, grouped = !!(filters.owner || filters.industry_id || filters.province_id || filters.kind || filters.source);
   const to = (muc: string, extra = "") => `${BASE}?muc=${muc}&${extra}${state.periodQuery}`;
   const overview = useReport<AdminOverview & { growth: Growth }>(ROOT, "overview", filters), dashboard = useReport<Dashboard>(ROOT, "dashboard", filters);
-  const operations = useReport<Operations>(ROOT, "operations", filters), provinces = useReport<DimensionData>(ROOT, "dimensions/job_province", filters);
-  const industries = useReport<DimensionData>(ROOT, "dimensions/job_industry", filters), connections = useReport<Connections>(ROOT, "connections", { from: filters.from, to: filters.to }, !grouped);
+  const operations = useReport<Operations>(ROOT, "operations", filters), provinces = useReport<DimensionData>(ROOT, "dimensions/job_province", { ...filters, trend: "0" });
+  const industries = useReport<DimensionData>(ROOT, "dimensions/job_industry", { ...filters, trend: "0" }), connections = useReport<Connections>(ROOT, "connections", { from: filters.from, to: filters.to }, !grouped);
   const unclaimed = useReport<Unclaimed>(ROOT, "unclaimed", filters, filters.owner !== "school");
+  // What a reader sees first is computed first; the chapters further down wait for it instead of competing with it.
+  const next = !overview.isPending && !dashboard.isPending;
   return (
     <div className="space-y-4">
       <div className="grid gap-4 xl:grid-cols-12">
@@ -72,20 +74,20 @@ export default function Executive({ filters: all, state }: { filters: AdminFilte
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <div className={cell}><Loaded query={dashboard}>{(d) => <HireSources d={d} />}</Loaded></div>
           <div className={cell}><Loaded query={dashboard}>{(d) => <Summary d={d} />}</Loaded></div>
-          <div className={`${cell} md:col-span-2 xl:col-span-1`}><Scores filters={filters} /></div>
+          <div className={`${cell} md:col-span-2 xl:col-span-1`}>{next ? <Scores filters={filters} /> : <Spinner />}</div>
         </div>
-        <Comparison filters={filters} />
+        {next ? <Comparison filters={filters} /> : <Spinner />}
       </Chapter>
 
       <Chapter n={3} title="Có phục vụ đúng hẹn không?">
-        <ServiceGauges filters={filters} platform={!grouped} />
-        {!grouped && <TargetsNow source={ROOT} onOpen={() => state.set({ muc: "muc-tieu" })} />}
+        {next ? <ServiceGauges filters={filters} platform={!grouped} /> : <Spinner />}
+        {next && !grouped && <TargetsNow source={ROOT} onOpen={() => state.set({ muc: "muc-tieu" })} />}
       </Chapter>
 
       <Chapter n={4} title="Xem sâu hơn">
         <div className="grid gap-4 xl:grid-cols-2">
-          <div className={cell}><Paths filters={filters} /></div>
-          {!grouped && <div className={cell}><Cohorts filters={filters} /></div>}
+          <div className={cell}>{next ? <Paths filters={filters} /> : <Spinner />}</div>
+          {next && !grouped && <div className={cell}><Cohorts filters={filters} /></div>}
         </div>
       </Chapter>
     </div>
@@ -155,7 +157,7 @@ function Scores({ filters }: { filters: AdminFilters }) {
 
 const COMPARED: Dimension[] = ["job_industry", "function_group", "level", "region", "company"];
 function Comparison({ filters }: { filters: AdminFilters }) {
-  const [by, setBy] = useState<Dimension>("job_industry"), query = useReport<DimensionData>(ROOT, `dimensions/${by}`, { ...filters, basis: "cohort", managed: "1" });
+  const [by, setBy] = useState<Dimension>("job_industry"), query = useReport<DimensionData>(ROOT, `dimensions/${by}`, { ...filters, basis: "cohort", managed: "1", trend: "0" });
   const days = (n: number | null) => (n == null ? "–" : `${num(n)} ngày`), change = (n: number | null) => (n == null ? "–" : `${n > 0 ? "+" : ""}${pct(n)}`);
   return <Loaded query={query}>{(d) => { const t = d.total; return <HeatTable title={`Hiệu quả theo ${DIMENSION_LABEL[d.by].toLowerCase()}`} hint="Tám nhóm có nhu cầu tuyển nhiều nhất. Theo hồ sơ nộp trong kỳ đến hôm nay, chỉ gồm tin có người quản lý." first={DIMENSION_LABEL[d.by]} rows={d.items.filter((g) => g.key)} rowKey={(g) => g.key!} name={(g) => dimensionName(d.by, g)}
     control={<select aria-label="So sánh theo" className={`${select} print:hidden`} value={by} onChange={(e) => setBy(e.target.value as Dimension)}>{COMPARED.map((k) => <option key={k} value={k}>{DIMENSION_LABEL[k]}</option>)}</select>}

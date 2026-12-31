@@ -1,11 +1,11 @@
 /** Thống kê toàn hệ thống, with drill-down to one company or school and one of its postings. */
 import { useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
-import { Download, X } from "lucide-react";
+import { Download, RefreshCw, X } from "lucide-react";
 import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import { Button } from "@/components/ui/button";
 import { LEVEL_LABEL, PageTitle, inputClass } from "../shared";
-import { KIND_LABEL, SOURCE_LABEL, exportWorkbook, jobSheet, num, pct, useReport, type AdminOverview, type BreakdownRow, type Growth, type GroupFilters, type Dimension, type DimensionChoices, type DimensionData, type DimensionFilters, type CompanyKpis, type CompanyRow, type Conversion, type Efficiency, type Filters, type FunnelStep, type Head, type JobKpis, type JobRow, type SourceRow, type Withdrawal } from "./data";
+import { KIND_LABEL, SOURCE_LABEL, exportWorkbook, jobSheet, num, pct, useReport, useReportTime, type AdminOverview, type BreakdownRow, type Growth, type GroupFilters, type Dimension, type DimensionChoices, type DimensionData, type DimensionFilters, type CompanyKpis, type CompanyRow, type Conversion, type Efficiency, type Filters, type FunnelStep, type Head, type JobKpis, type JobRow, type SourceRow, type Withdrawal } from "./data";
 import CompanyReport, { EfficiencyStats, Loaded, PeriodStats } from "./CompanyReport";
 import { CompanyMoves, AdminReport } from "./AdminReport";
 import { CrossView, DimensionSelects, REGION_LABEL, DimensionView, PerformanceCards } from "./DimensionReport";
@@ -70,7 +70,7 @@ function System() {
   const select = `${inputClass} !w-auto max-w-[220px]`;
   return (
     <div className="mx-auto max-w-[1600px]">
-      <PageTitle title={section.label} subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." actions={<PartnerSearch periodQuery={state.periodQuery} />} />
+      <PageTitle title={section.label} subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." actions={<div className="flex flex-wrap items-center gap-3"><ReportTime /><PartnerSearch periodQuery={state.periodQuery} /></div>} />
       {tab === "thi-truong" && <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Bộ lọc"><DimensionSelects state={state} choices={choices.data} functions={false} /><SavedReports source={ROOT} /></div>}
       {tab !== "muc-tieu" && tab !== "thi-truong" && tab !== "tot-nghiep" && <FilterBar state={state} bySource={recruiting && tab !== "thuong-hieu"} byKind={recruiting && tab !== "thuong-hieu"}>
         {postings ? <><DimensionSelects state={state} choices={choices.data} /><CompanyFilter state={state} /></> : <>
@@ -110,6 +110,14 @@ function System() {
       {tab === "tot-nghiep" && <OutcomesTab source={ROOT} state={state} />}
     </div>
   );
+}
+
+/** Platform reports are kept for a few minutes, so the page says how old they are. */
+function ReportTime() {
+  const { at, loading, refresh } = useReportTime();
+  if (!at) return null;
+  return <div className="flex items-center gap-1 text-xs text-slate-600"><span>Số liệu lúc <time dateTime={at}>{new Date(at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" })}</time></span>
+    <Button size="sm" variant="ghost" className="print:hidden" disabled={loading} onClick={refresh}><RefreshCw aria-hidden className={`mr-1 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />{loading ? "Đang cập nhật" : "Làm mới"}</Button></div>;
 }
 
 function PlacesMap({ filters, onPick }: { filters: AdminFilters; onPick: (key: string) => void }) {

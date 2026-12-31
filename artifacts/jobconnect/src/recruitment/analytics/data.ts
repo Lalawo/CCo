@@ -1,6 +1,6 @@
 /** Types, labels and requests of the recruitment reports. Field names are the KPI codes of specs/10-thong-ke-tuyen-dung.md. */
 import { useAuth } from "@clerk/react";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, toQuery } from "../api";
 
 export type Counts = Record<
@@ -159,18 +159,46 @@ export type DimensionFilters = { job_industry_id?: string; function_id?: string;
 /** Platform filters on who posts: companies or schools, their industry and home province. */
 export type GroupFilters = { owner?: string; industry_id?: string; province_id?: string };
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/api`;
-export async function call<T>(path: string, init?: { method: string; body?: unknown }): Promise<T> {
+async function request(path: string, init?: { method: string; body?: unknown }, headers?: Record<string, string>): Promise<Response> {
   const response = await fetch(`${base}${path}`, {
-    method: init?.method ?? "GET", credentials: "same-origin", headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" }, body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    method: init?.method ?? "GET", credentials: "same-origin", headers: init?.body === undefined ? headers : { "Content-Type": "application/json" }, body: init?.body === undefined ? undefined : JSON.stringify(init.body),
   });
   if (!response.ok) throw new ApiError(response.status, (await response.json().catch(() => ({}))).error || `Yêu cầu thất bại (${response.status})`);
+  return response;
+}
+export async function call<T>(path: string, init?: { method: string; body?: unknown }): Promise<T> {
+  const response = await request(path, init);
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
+/** When the server computed each platform report, by path. Reports of one company or school are always computed when asked for. */
+const computedAt = new Map<string, string>();
+/** Paths whose next request must not be answered with an earlier result. */
+const wantNew = new Set<string>();
 export function useReport<T>(source: Source, name: string, filters: Partial<Filters> & Record<string, string | number | undefined>, enabled = true) {
-  const { userId } = useAuth();
+  const { userId } = useAuth(), client = useQueryClient();
   const path = `${source.root}/${name}${toQuery({ ...filters, ...(source.jobId ? { job_id: source.jobId } : {}), company_id: source.companyId, school_id: source.schoolId })}`;
-  // The figures of the previous filter stay on screen, dimmed, while the new ones load.
-  return useQuery({ queryKey: ["analytics", path, userId ?? null], queryFn: () => call<T>(path), placeholderData: keepPreviousData, retry: false, enabled });
+  const queryKey = ["analytics", path, userId ?? null];
+  const load = async (): Promise<T> => {
+    const again = wantNew.delete(path), response = await request(path, undefined, again ? { "X-Report-Refresh": "1" } : undefined);
+    const at = response.headers.get("X-Report-Time");
+    if (at) computedAt.set(path, at);
+    const data = await response.json() as T;
+    if (response.headers.get("X-Report-Stale") && !again) {
+      // After this request has ended, or the new one would be taken for the same.
+      // Earlier figures now, new ones as soon as they are ready. If that fails, the earlier ones stay, with their time beside them.
+      window.setTimeout(() => { wantNew.add(path); void client.fetchQuery({ queryKey, queryFn: () => load().catch(() => client.getQueryData<T>(queryKey) as T), staleTime: 0 }); }, 0);
+    }
+    return data;
+  };
+  // The figures of the previous filter stay on screen, dimmed, while the new ones load. Going back to a section shows it at once.
+  return useQuery({ queryKey, queryFn: load, placeholderData: keepPreviousData, retry: false, enabled, staleTime: source.root === "/admin/analytics" ? 5 * 60_000 : 60_000, gcTime: 30 * 60_000 });
+}
+/** The oldest figures on screen, and a way to have all of them computed again. */
+export function useReportTime() {
+  const client = useQueryClient(), loading = useIsFetching({ queryKey: ["analytics"] }) > 0;
+  const paths = client.getQueryCache().findAll({ queryKey: ["analytics"], type: "active" }).map((q) => String(q.queryKey[1]));
+  const at = paths.map((p) => computedAt.get(p)).filter((x): x is string => !!x).sort()[0] ?? null;
+  return { at, loading, refresh: () => { for (const p of paths) wantNew.add(p); void client.refetchQueries({ queryKey: ["analytics"], type: "active" }); } };
 }
 export function useCostActions(source: Source) {
   const client = useQueryClient();
