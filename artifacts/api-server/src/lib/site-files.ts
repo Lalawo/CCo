@@ -8,7 +8,7 @@ import { db } from "@workspace/db";
 const PAGES = [
   "/", "/viec-lam", "/thuc-tap", "/thuc-tap/tot-nghiep", "/doanh-nghiep", "/luong", "/su-kien", "/truong-hoc", "/tuyen-sinh", "/nganh-hoc", "/chuong-trinh", "/diem-chuan", "/diem-san",
   "/tuyen-sinh/phuong-thuc", "/tuyen-sinh/to-hop", "/tuyen-sinh/chi-tieu", "/tuyen-sinh/lich", "/hoc-bong", "/quy-doi-diem", "/tin-tuyen-sinh", "/so-sanh/truong-hoc", "/so-sanh/nganh", "/ban-do",
-  "/dinh-huong/thu-vien", "/dinh-huong/ban-do-360", "/dinh-huong/nganh-nghe", "/blog", "/cong-cu", "/cong-cu/tinh-luong-gross-net", "/cong-cu/tinh-bhxh-mot-lan", "/cong-cu/tinh-tro-cap-that-nghiep",
+  "/dinh-huong/thu-vien", "/dinh-huong/ban-do-360", "/dinh-huong/nganh-nghe", "/blog", "/cong-cu", "/cong-cu/kha-nang-dau-dai-hoc", "/cong-cu/tinh-luong-gross-net", "/cong-cu/tinh-bhxh-mot-lan", "/cong-cu/tinh-tro-cap-that-nghiep",
   "/cong-cu/tinh-thue-tncn", "/cong-cu/ke-hoach-tiet-kiem", "/cong-cu/cau-hoi-phong-van", "/cong-cu/la-ban-huong-nghiep", "/cong-cu/trac-nghiem-tinh-cach",
   "/nha-tuyen-dung", "/nha-truong", "/gioi-thieu", "/lien-he", "/hoi-dap", "/tim-viec-an-toan", "/dieu-khoan-su-dung", "/chinh-sach-bao-mat", "/quy-che-hoat-dong",
 ];

@@ -43,6 +43,7 @@ export default function AdmissionScores({ type }: { type: ScoreType }) {
           <p className="text-xs font-bold uppercase tracking-[.16em] text-[#f2a6b8]">Bằng chứng tuyển sinh</p>
           <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">{isFloor ? "Điểm sàn" : "Điểm chuẩn"}</h1>
           <p className="mt-2 max-w-2xl text-sm text-[#b7bdcd]">Chỉ hiển thị bản ghi có nguồn chính thức. Nếu không có bản ghi, nghĩa là CareerConnect chưa có nguồn chính thức, không có nghĩa trường chưa công bố. Không quy đổi hay xếp hạng điểm.</p>
+          <Link href="/cong-cu/kha-nang-dau-dai-hoc" className="mt-4 inline-flex min-h-11 items-center rounded-md bg-white px-4 text-sm font-semibold text-[#0c142b]">Nhập điểm của em, xem khả năng đậu</Link>
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
