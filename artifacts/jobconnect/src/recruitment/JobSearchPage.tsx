@@ -219,7 +219,7 @@ export default function JobSearchPage({ kind = "job" }: { kind?: Kind }) {
   const params = useMemo(() => readParams(search, kind), [search, kind]);
   const { data: meta } = useMeta();
   const functions = useJobFunctions(kind).data?.groups;
-  const result = useJobSearch(params);
+  const result = useJobSearch(params, true);
   const { isSignedIn } = useSession();
   const savedIds = useSavedIds();
   const actions = useCandidateActions();

@@ -21,11 +21,11 @@ try {
   if (ref && /^[A-Za-z2-9]{8}$/.test(ref)) window.localStorage.setItem(REFERRAL_STORAGE_KEY, ref.toUpperCase());
 } catch { /* storage unavailable: the code can still be typed in by hand */ }
 
-export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+export async function api<T>(path: string, init?: { method?: string; body?: unknown; headers?: Record<string, string> }): Promise<T> {
   const response = await fetch(`${base}${path}`, {
     method: init?.method ?? "GET",
     credentials: "same-origin",
-    headers: { ...visitHeader(), ...(init?.body === undefined ? {} : { "Content-Type": "application/json" }) },
+    headers: { ...visitHeader(), ...init?.headers, ...(init?.body === undefined ? {} : { "Content-Type": "application/json" }) },
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
   });
   if (!response.ok) {
@@ -255,8 +255,9 @@ export function useInvalidate() {
 export const useMeta = () => useQuery({ queryKey: ["v2", "meta"], queryFn: () => api<Meta>("/meta"), staleTime: 3_600_000 });
 export const useJobFunctions = (kind?: Kind) =>
   useQuery({ queryKey: ["v2", "job-functions", kind ?? "all"], queryFn: () => api<{ groups: JobFunctionGroup[] }>(`/job-functions${toQuery({ kind })}`), staleTime: 300_000 });
-export const useJobSearch = (params: SearchParams) =>
-  useQuery({ queryKey: ["v2", "postings", params], queryFn: () => api<SearchResult>(`/job-postings${toQuery(params)}`), placeholderData: keepPreviousData });
+/** `asked`: a person is searching, as opposed to a page that lists postings. Only then does it count as what people look for. */
+export const useJobSearch = (params: SearchParams, asked = false) =>
+  useQuery({ queryKey: ["v2", "postings", params], queryFn: () => api<SearchResult>(`/job-postings${toQuery(params)}`, asked ? { headers: { "X-CC-Search": "1" } } : undefined), placeholderData: keepPreviousData });
 export const useSuggest = (q: string) =>
   useQuery({ queryKey: ["v2", "suggest", q], queryFn: () => api<{ titles: string[]; companies: { id: number; name: string; logo: string | null }[] }>(`/job-postings/suggest${toQuery({ q })}`), enabled: q.trim().length >= 2, staleTime: 300_000 });
 export const usePosting = (ref: string) => {

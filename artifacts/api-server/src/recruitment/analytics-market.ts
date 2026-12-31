@@ -33,9 +33,9 @@ export const SALARY_RULES = { min_jobs: 3, min_candidates: 5 } as const;
 const marketScope = (s: Scope): Omit<Scope, "period" | "basis"> => ({ jobIndustryId: s.jobIndustryId, level: s.level, jobProvinceId: s.jobProvinceId, region: s.region });
 
 /** Where someone would work: what they picked, otherwise where they live; alias `cp`. */
-const places = sql`(case when cardinality(cp.desired_province_ids) > 0 then cp.desired_province_ids::int[] when cp.province_id is not null then array[cp.province_id::int] else '{}'::int[] end)`;
+export const places = sql`(case when cardinality(cp.desired_province_ids) > 0 then cp.desired_province_ids::int[] when cp.province_id is not null then array[cp.province_id::int] else '{}'::int[] end)`;
 /** Open to offers, visible to employers, filled in, and on the site in the last 30 days. */
-const reachable = (s: Scope) => all([
+export const reachable = (s: Scope) => all([
   sql`u.deleted_at is null and u.status = 'active' and cp.visibility <> 'hidden' and cp.job_seeking_status <> 'not_looking' and cp.completeness >= ${MIN_COMPLETENESS} and (u.last_active_on > ${vietnamToday()}::date - ${REACHABLE_DAYS}::int or exists (select 1 from user_activity_days ad where ad.user_id = u.id and ad.day > ${vietnamToday()}::date - ${REACHABLE_DAYS}::int))`,
   s.jobIndustryId ? sql`${s.jobIndustryId}::int = any(cp.desired_industry_ids)` : undefined, s.level ? sql`cp.current_level = ${s.level}` : undefined,
   s.jobProvinceId ? sql`${s.jobProvinceId}::int = any(${places})` : undefined, s.region ? sql`exists (select 1 from provinces rp where rp.id = any(${places}) and rp.region = ${s.region})` : undefined,

@@ -10,6 +10,7 @@ import CompanyReport, { EfficiencyStats, Loaded, PeriodStats } from "./CompanyRe
 import { CompanyMoves, AdminReport } from "./AdminReport";
 import { CrossView, DimensionSelects, REGION_LABEL, DimensionView, PerformanceCards } from "./DimensionReport";
 import AdminDashboard from "./AdminDashboard";
+import InteractiveReport from "./InteractiveReport";
 import { PLACE_MEASURES, placesOf } from "./Executive";
 import { ALL_SECTIONS, SECTIONS, analyticsMenu, sectionOf } from "./sections";
 import { ProvinceMap } from "./visuals";
@@ -72,7 +73,8 @@ function System() {
     <div className="mx-auto max-w-[1600px]">
       <PageTitle title={section.label} subtitle="Không tính doanh nghiệp và tin mẫu. Theo giờ Việt Nam." actions={<div className="flex flex-wrap items-center gap-3"><ReportTime /><PartnerSearch periodQuery={state.periodQuery} /></div>} />
       {tab === "thi-truong" && <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Bộ lọc"><DimensionSelects state={state} choices={choices.data} functions={false} /><SavedReports source={ROOT} /></div>}
-      {tab !== "muc-tieu" && tab !== "thi-truong" && tab !== "tot-nghiep" && <FilterBar state={state} bySource={recruiting && tab !== "thuong-hieu"} byKind={recruiting && tab !== "thuong-hieu"}>
+      {tab === "tuong-tac" && <FilterBar state={state} bySource={false}><SavedReports source={ROOT} /></FilterBar>}
+      {tab !== "tuong-tac" && tab !== "muc-tieu" && tab !== "thi-truong" && tab !== "tot-nghiep" && <FilterBar state={state} bySource={recruiting && tab !== "thuong-hieu"} byKind={recruiting && tab !== "thuong-hieu"}>
         {postings ? <><DimensionSelects state={state} choices={choices.data} /><CompanyFilter state={state} /></> : <>
         {recruiting && !companiesOnly && <select aria-label="Đơn vị đăng tin" className={select} value={group.owner ?? ""} onChange={(e) => set({ donvi: e.target.value, ...(e.target.value === "school" ? { nganh: undefined } : {}) })}>
           <option value="">Doanh nghiệp và trường</option><option value="company">Chỉ doanh nghiệp</option><option value="school">Chỉ trường</option></select>}
@@ -84,8 +86,9 @@ function System() {
         <SavedReports source={ROOT} />
       </FilterBar>}
       {/* On a phone the menu is behind a button, so the sections are one tap away here too. */}
-      <select aria-label="Mục thống kê" className={`${inputClass} mb-4 font-semibold md:!hidden print:hidden`} value={tab} onChange={(e) => state.set({ muc: e.target.value, vai: undefined })}>
+      <select aria-label="Mục thống kê" className={`${inputClass} mb-4 font-semibold md:!hidden print:hidden`} value={tab} onChange={(e) => state.set({ muc: e.target.value, vai: undefined, trang: undefined, loc: undefined })}>
         {SECTIONS.map((g) => <optgroup key={g.label} label={g.label}>{g.items.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>)}</select>
+      {tab === "tuong-tac" && <InteractiveReport platform source={ROOT} state={state} filters={{ from: state.filters.from, to: state.filters.to }} />}
       {tab === "toan-canh" && <AdminDashboard filters={filters} state={state} />}
       {tab === "tong-quan" && <OverviewTab filters={filters} />}
       {tab === "doanh-nghiep" && <CompaniesTab filters={filters} state={state} />}

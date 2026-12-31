@@ -1,7 +1,7 @@
 /** Building blocks shared by the company and the platform reports. */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { ArrowDownRight, ArrowUpRight, Banknote, Briefcase, Building2, CalendarCheck, CircleCheck, CircleX, Clock, Eye, FileText, GraduationCap, Handshake, Info, MessageCircle, Percent, Send, Star, Users, type LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Banknote, Briefcase, Building2, CalendarCheck, CircleCheck, CircleX, Clock, Eye, FileText, GraduationCap, Handshake, Info, MessageCircle, Percent, Search, Send, Star, Users, type LucideIcon } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "../shared";
@@ -40,7 +40,7 @@ export function Delta({ now, before, lower }: { now: number; before: number | nu
 /** A picture for each kind of figure, so a wall of tiles can be scanned. The first pattern that fits the label wins. */
 const LOOKS: [RegExp, LucideIcon, string][] = [
   [/chi phí|lương|doanh thu|tiền|giá trị|mrr|arpa|ltv|cac/i, Banknote, "#b45309"], [/từ chối|không|dừng|bỏ|hủy|quá|chưa|hết hạn/i, CircleX, "#b42318"], [/thời gian|giờ|ngày|chờ/i, Clock, "#b45309"], [/phỏng vấn|sự kiện|lịch/i, CalendarCheck, "#6a4ce2"],
-  [/được tuyển|kết nối|offer|đi làm|nhận việc/i, Handshake, "#0f7a55"], [/tỷ lệ|đáp ứng|trên lượt|phản hồi/i, Percent, "#0f7a55"], [/xem|hiển thị/i, Eye, "#2a78d6"], [/doanh nghiệp|công ty/i, Building2, "#6a4ce2"], [/sinh viên|thực tập|trường|nhập học/i, GraduationCap, "#0e7490"],
+  [/được tuyển|kết nối|offer|đi làm|nhận việc/i, Handshake, "#0f7a55"], [/tỷ lệ|đáp ứng|trên lượt|phản hồi/i, Percent, "#0f7a55"], [/tìm việc/i, Search, "#0e7490"], [/chỗ (đang )?tuyển/i, Briefcase, "#b45309"], [/xem|hiển thị/i, Eye, "#2a78d6"], [/doanh nghiệp|công ty/i, Building2, "#6a4ce2"], [/sinh viên|thực tập|trường|nhập học/i, GraduationCap, "#0e7490"],
   [/hồ sơ|cv/i, FileText, "#2a78d6"], [/đánh giá|điểm/i, Star, "#b45309"], [/câu hỏi|hỗ trợ|yêu cầu|trả lời/i, MessageCircle, "#0e7490"], [/tin/i, Briefcase, "#b45309"], [/ứng tuyển|đăng ký|gửi/i, Send, "#2a78d6"], [/ứng viên|người|tài khoản|theo dõi/i, Users, "#0e7490"],
 ];
 export function TileIcon({ label, className = "h-9 w-9" }: { label: string; className?: string }) {
@@ -181,14 +181,14 @@ function FunnelBand({ from, to, shade }: { from: number; to: number; shade: numb
     </svg>
   );
 }
-export function FunnelChart({ steps: raw, labels = STEP_LABEL, base = "người xem", title = "Phễu tuyển dụng" }: { steps: FunnelStep[]; labels?: Record<string, string>; base?: string; title?: string }) {
+export function FunnelChart({ steps: raw, labels = STEP_LABEL, base = "người xem", title = "Phễu tuyển dụng", narrow }: { /** In half a page: without the drop between steps. */ narrow?: boolean; steps: FunnelStep[]; labels?: Record<string, string>; base?: string; title?: string }) {
   const steps = raw.map((s) => ({ ...s, share: s.percent_of_viewers ?? s.percent_of_first ?? null }));
   const max = Math.max(1, ...steps.map((s) => s.count)), width = (n: number) => (n ? Math.max(1, (n / max) * 100) : 0);
-  const columns = "grid grid-cols-[5.75rem_minmax(0,1fr)_2.75rem_3.75rem] gap-x-2 sm:gap-x-3 sm:grid-cols-[9.5rem_minmax(0,1fr)_4rem_5rem_6rem]";
+  const columns = `grid grid-cols-[5.75rem_minmax(0,1fr)_2.75rem_3.75rem] gap-x-2 ${narrow ? "" : "sm:gap-x-3 sm:grid-cols-[9.5rem_minmax(0,1fr)_4rem_5rem_6rem]"}`, last = narrow ? "hidden" : "hidden text-right sm:block";
   return (
     <div role="table" aria-label={title} className="text-sm">
       <div role="row" className={`mb-1 items-end text-xs text-slate-500 ${columns}`}>
-        <span role="columnheader">Bước</span><span aria-hidden /><span role="columnheader" className="text-right">Số lượng</span><span role="columnheader" className="text-right">So với {base}</span><span role="columnheader" className="hidden text-right sm:block">Rơi so với bước trước</span>
+        <span role="columnheader">Bước</span><span aria-hidden /><span role="columnheader" className="text-right">Số lượng</span><span role="columnheader" className="text-right">So với {base}</span><span role="columnheader" className={last}>Rơi so với bước trước</span>
       </div>
       {steps.map((s, i) => (
         <div role="row" key={s.step} title={`${labels[s.step]}: ${num(s.count)} · ${s.share == null ? `chưa có ${base} để so sánh` : `${pct(s.share)} so với ${base}`}${s.percent_of_previous == null ? "" : ` · ${pct(s.percent_of_previous)} bước trước`}`}
@@ -197,7 +197,7 @@ export function FunnelChart({ steps: raw, labels = STEP_LABEL, base = "người 
           <span aria-hidden className="h-10">{s.count > 0 && <FunnelBand from={width(s.count)} to={width(steps[i + 1]?.count ?? s.count)} shade={i / Math.max(1, steps.length - 1)} />}</span>
           <span role="cell" className="text-right font-bold tabular-nums text-slate-900">{num(s.count)}</span>
           <span role="cell" className="text-right tabular-nums text-slate-700">{pct(s.share)}</span>
-          <span role="cell" className="hidden text-right tabular-nums text-slate-600 sm:block">{pct(s.drop_off_rate)}</span>
+          <span role="cell" className={`tabular-nums text-slate-600 ${last}`}>{pct(s.drop_off_rate)}</span>
         </div>
       ))}
     </div>

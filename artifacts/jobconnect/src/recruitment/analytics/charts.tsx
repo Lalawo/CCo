@@ -5,21 +5,21 @@ import { num, pct, today } from "./data";
 import { INK, Card, DataTable, NoData, bucketLabel } from "./parts";
 
 /** Fixed order, checked for colour blindness. A sixth group is folded into the grey "Khác". */
-const COLORS = [INK, "#1baf7a", "#f2a600", "#6a4ce2", "#bd1e46"], REST = "#98a2b3";
+export const COLORS = [INK, "#1baf7a", "#f2a600", "#6a4ce2", "#bd1e46"], REST = "#98a2b3";
 /** One hue, light to dark: the darker, the longer the wait. */
 const AGE_COLORS = ["#e48fa4", "#cf4d6c", "#9a1737", "#560a1d"];
 export type Series = { key: string; label: string };
 type Row = { label: string } & Record<string, string | number | null>;
 export const AXIS = { fontSize: 11, fill: "#667085" };
-const axisX = { tick: AXIS, tickLine: false, axisLine: { stroke: "#d0d5dd" } } as const, axisY = { tick: AXIS, tickLine: false, axisLine: false, width: 44 } as const;
+export const axisX = { tick: AXIS, tickLine: false, axisLine: { stroke: "#d0d5dd" } } as const, axisY = { tick: AXIS, tickLine: false, axisLine: false, width: 44 } as const;
 
 const Legend = ({ items, line }: { items: { label: string; color: string }[]; line?: boolean }) => (
   <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">{items.map((i) => <li key={i.label} className="inline-flex items-center gap-1.5"><span aria-hidden className={line ? "h-0.5 w-4 rounded" : "h-2.5 w-2.5 rounded-sm"} style={{ background: i.color }} />{i.label}</li>)}</ul>
 );
-export function ChartCard({ title, hint, table, empty, control, children }: { title: string; hint?: ReactNode; table: ReactNode; empty: string | false; /** What the chart measures. */ control?: ReactNode; children: ReactNode }) {
+export function ChartCard({ title, hint, table, empty, control, className, children }: { className?: string; title: string; hint?: ReactNode; table: ReactNode; empty: string | false; /** What the chart measures. */ control?: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <Card title={title} hint={hint} action={<div className="flex items-center gap-3 print:hidden">{control}{!empty && <button type="button" className="text-xs font-semibold text-slate-600 underline" onClick={() => setOpen(!open)}>{open ? "Xem biểu đồ" : "Xem bảng số"}</button>}</div>}>
+    <Card title={title} hint={hint} className={className} action={<div className="flex items-center gap-3 print:hidden">{control}{!empty && <button type="button" className="text-xs font-semibold text-slate-600 underline" onClick={() => setOpen(!open)}>{open ? "Xem biểu đồ" : "Xem bảng số"}</button>}</div>}>
       {empty ? <p className="grid min-h-40 place-items-center text-center"><NoData>{empty}</NoData></p> : open ? table : children}
     </Card>
   );
