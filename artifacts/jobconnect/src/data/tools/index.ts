@@ -21,6 +21,7 @@ export const TOOL_CARDS: ToolCard[] = [
   { id: "pit", label: "Quyết toán thuế TNCN", href: "/cong-cu/tinh-thue-tncn", description: "Tính thuế thu nhập cá nhân cả năm, biết mình được hoàn hay phải nộp thêm.", badge: "Thuế" },
   { id: "savings", label: "Kế hoạch tiết kiệm", href: "/cong-cu/ke-hoach-tiet-kiem", description: "Tiết kiệm đều mỗi tháng với lãi kép, xem số tiền tích luỹ theo từng năm.", badge: "Tài chính" },
   { id: "interview", label: "Câu hỏi phỏng vấn", href: "/cong-cu/cau-hoi-phong-van", description: "Hơn 20 câu hỏi thường gặp kèm mục đích, cách trả lời và câu trả lời mẫu.", badge: "Phỏng vấn" },
+  { id: "admission", label: "Tính điểm tốt nghiệp, khả năng đậu đại học", href: "/cong-cu/kha-nang-dau-dai-hoc", description: "Nhập điểm bốn môn thi và học bạ để biết đậu tốt nghiệp chưa, hợp với ngành và trường nào theo điểm chuẩn 2026.", badge: "Tuyển sinh" },
   { id: "map-360", label: "Bản đồ 360° chọn ngành, chọn trường", href: "/dinh-huong/ban-do-360", description: "Dành cho học sinh: tìm khối ngành hợp, so sánh trường, điểm chuẩn, chi phí và xếp nguyện vọng.", badge: "Hướng nghiệp" },
   { id: "compass", label: "La bàn hướng nghiệp", href: "/cong-cu/la-ban-huong-nghiep", description: "Chọn khối ngành để xem vị trí công việc, lộ trình thăng tiến và kỹ năng cần có.", badge: "Hướng nghiệp" },
   { id: "personality", label: "Trắc nghiệm tính cách", href: "/cong-cu/trac-nghiem-tinh-cach", description: "Sáu bài trắc nghiệm: MBTI, Enneagram, DISC, Holland, IQ và EQ, có kết quả ngay.", badge: "Trắc nghiệm" },
@@ -34,6 +35,7 @@ export const TOOLS_MENU_ITEMS: PublicMenuItem[] = [
   { id: "tools-pit", label: "Quyết toán thuế TNCN", href: "/cong-cu/tinh-thue-tncn" },
   { id: "tools-savings", label: "Kế hoạch tiết kiệm", href: "/cong-cu/ke-hoach-tiet-kiem" },
   { id: "tools-interview", label: "Câu hỏi phỏng vấn", href: "/cong-cu/cau-hoi-phong-van" },
+  { id: "tools-admission", label: "Khả năng đậu đại học", href: "/cong-cu/kha-nang-dau-dai-hoc" },
   { id: "tools-compass", label: "La bàn hướng nghiệp", href: "/cong-cu/la-ban-huong-nghiep" },
   {
     id: "tools-personality", label: "Trắc nghiệm tính cách",

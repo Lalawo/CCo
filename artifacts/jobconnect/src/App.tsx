@@ -200,6 +200,7 @@ const BlogCategoryPage = lazyPage(() => import("./pages/blog/BlogPages").then((m
 const BlogPostPage = lazyPage(() => import("./pages/blog/BlogPages").then((m) => ({ default: m.BlogPostPage })));
 const EmployerLanding = lazyPage(() => import("./pages/partners/PartnerLanding").then((m) => ({ default: m.EmployerLanding })));
 const SchoolLanding = lazyPage(() => import("./pages/partners/PartnerLanding").then((m) => ({ default: m.SchoolLanding })));
+const AdmissionChancePage = lazyPage(() => import("./pages/tools/AdmissionChance"));
 const SalaryCalculatorPage = lazyPage(() => import("./pages/tools/SalaryCalculator"));
 const BhxhCalculatorPage = lazyPage(() => import("./pages/tools/BhxhCalculator"));
 const PersonalityHubPage = lazyPage(() => import("./pages/tools/QuizPages").then((m) => ({ default: m.PersonalityHubPage })));
@@ -359,6 +360,7 @@ function Router() {
       <Route path="/blog/chuyen-muc/:category/:sub" component={BlogCategoryPage} />
       <Route path="/blog/:slug" component={BlogPostPage} />
       <Route path="/cong-cu" component={ToolsHubPage} />
+      <Route path="/cong-cu/kha-nang-dau-dai-hoc" component={AdmissionChancePage} />
       <Route path="/cong-cu/tinh-luong-gross-net" component={SalaryCalculatorPage} />
       <Route path="/cong-cu/tinh-bhxh-mot-lan" component={BhxhCalculatorPage} />
       <Route path="/cong-cu/tinh-tro-cap-that-nghiep" component={UnemploymentCalculatorPage} />

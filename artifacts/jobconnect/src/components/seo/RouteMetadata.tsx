@@ -73,6 +73,7 @@ const PUBLIC_PAGES: Record<string, Omit<PageMetadata, "indexable">> = {
   "/dieu-khoan-su-dung": { title: "Điều khoản sử dụng", description: "Các quy định áp dụng khi truy cập và sử dụng dịch vụ của CareerConnect." },
   "/chinh-sach-bao-mat": { title: "Chính sách bảo vệ dữ liệu cá nhân", description: "CareerConnect thu thập dữ liệu gì, dùng vào việc gì, chia sẻ với ai và quyền của bạn với dữ liệu của mình." },
   "/quy-che-hoat-dong": { title: "Quy chế hoạt động", description: "Nguyên tắc vận hành, quy trình đăng tin, kiểm duyệt và giải quyết khiếu nại trên CareerConnect." },
+  "/cong-cu/kha-nang-dau-dai-hoc": { title: "Tính điểm tốt nghiệp THPT và khả năng đậu đại học", description: "Nhập điểm thi và học bạ để tính điểm xét tốt nghiệp, điểm xét tuyển có ưu tiên, rồi so với điểm chuẩn 2026 của từng ngành, từng trường." },
   "/cong-cu/tinh-tro-cap-that-nghiep": { title: "Tính trợ cấp thất nghiệp", description: "Ước tính mức hưởng và số tháng nhận trợ cấp thất nghiệp theo Luật Việc làm 2025." },
   "/cong-cu/tinh-thue-tncn": { title: "Quyết toán thuế TNCN", description: "Tính thuế thu nhập cá nhân cả năm theo biểu thuế lũy tiến, biết mình được hoàn hay phải nộp thêm." },
   "/cong-cu/ke-hoach-tiet-kiem": { title: "Kế hoạch tiết kiệm", description: "Tính số tiền tích lũy khi tiết kiệm đều mỗi tháng với lãi kép." },

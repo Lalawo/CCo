@@ -59,6 +59,7 @@ const META: Record<string, Omit<Slot, "id">> = {
   "admissions-schools": { desc: "Hồ sơ, ngành đào tạo và học phí từng trường", icon: "school", managed: true },
   "admissions-majors": { desc: "Ngành đang tuyển sinh và trường đào tạo", icon: "book", managed: true },
   "admissions-benchmark": { desc: "Điểm chuẩn theo trường, ngành và năm", icon: "target", managed: true },
+  "admissions-chance": { label: "Tính khả năng đậu", href: "/cong-cu/kha-nang-dau-dai-hoc", desc: "Nhập điểm thi, xem trường vừa sức", icon: "calculator" },
   "admissions-news": { desc: "Thông báo tuyển sinh mới từ các trường", icon: "newspaper", managed: true },
   "companies-directory": { desc: "Hồ sơ, văn hoá và việc làm của từng công ty", icon: "building", managed: true },
   "companies-tour": { desc: "Tham quan doanh nghiệp cùng nhà trường", icon: "bus", managed: true },
@@ -82,6 +83,7 @@ const META: Record<string, Omit<Slot, "id">> = {
   "tools-pit": { desc: "Biết mình được hoàn hay nộp thêm thuế", icon: "calculator" },
   "tools-savings": { desc: "Tích luỹ đều mỗi tháng với lãi kép", icon: "wallet" },
   "tools-interview": { desc: "Câu hỏi thường gặp và câu trả lời mẫu", icon: "sparkles" },
+  "tools-admission": { desc: "Tính điểm tốt nghiệp, xem trường vừa sức", icon: "graduation" },
   "tools-compass": { desc: "Vị trí, lộ trình, kỹ năng theo khối ngành", icon: "compass" },
   "tools-quiz-all": { label: "Trắc nghiệm tính cách", desc: "MBTI, Holland, DISC, IQ, EQ…", icon: "brain" },
 };
@@ -169,7 +171,7 @@ export function buildHeaderMenus(
     {
       id: "admissions", label: groupById.get("admissions")?.label ?? "Tuyển sinh", icon: "school",
       columns: [
-        column("admissions-start", "Bắt đầu tìm hiểu", managed("admissions-schools", "admissions-majors", "admissions-benchmark", "admissions-news"), { rich: true }),
+        column("admissions-start", "Bắt đầu tìm hiểu", ["admissions-chance", ...managed("admissions-schools", "admissions-majors", "admissions-benchmark", "admissions-news")], { rich: true }),
         column("admissions-info", "Thông tin tuyển sinh", managed("admissions-programs", "admissions-methods", "admissions-combinations", "admissions-targets", "admissions-calendar", "admissions-floor", "admissions-conversion", "admissions-scholarships")),
         column("admissions-compare", "So sánh & bản đồ", managed("compare-schools", "compare-majors", "compare-programs", "compare-benchmarks", "explore-map")),
       ],
@@ -188,7 +190,7 @@ export function buildHeaderMenus(
       id: "tools", label: "Công cụ", icon: "calculator",
       columns: [
         column("tools-money", "Lương & bảo hiểm", ["tools-salary-lookup", "tools-gross-net", "tools-pit", "tools-bhxh", "tools-unemployment", "tools-savings"].map(toolLink), { rich: true }),
-        column("tools-career", "Hướng nghiệp", ["tools-interview", "tools-compass", "tools-quiz-all"].map(toolLink), { rich: true }),
+        column("tools-career", "Hướng nghiệp", ["tools-admission", "tools-interview", "tools-compass", "tools-quiz-all"].map(toolLink), { rich: true }),
         column("tools-quizzes", "Bài trắc nghiệm", quizzes.map(quiz => ({ id: quiz.id, label: quiz.label, href: quiz.href }))),
       ],
       all: { label: "Xem tất cả công cụ", href: "/cong-cu" },
