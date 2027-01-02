@@ -24,6 +24,7 @@ const schoolPublicSelection = {
   description: schoolsTable.description,
   type: schoolsTable.type,
   ownership: schoolsTable.ownership,
+  trainingField: schoolsTable.trainingField,
   establishedYear: schoolsTable.establishedYear,
   studentCount: schoolsTable.studentCount,
   studentCountNote: schoolsTable.studentCountNote,

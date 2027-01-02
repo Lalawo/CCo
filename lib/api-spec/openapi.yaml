@@ -2513,6 +2513,7 @@ components:
         description: { type: string }
         type: { type: string }
         ownership: { type: ["string", "null"] }
+        trainingField: { type: ["string", "null"], description: "Lĩnh vực đào tạo chính, suy ra từ tên trường" }
         establishedYear: { type: ["string", "null"] }
         studentCount: { type: ["integer", "null"] }
         studentCountNote: { type: ["string", "null"] }
@@ -2863,6 +2864,7 @@ components:
         description: { type: string }
         type: { type: string }
         ownership: { type: ["string", "null"] }
+        trainingField: { type: ["string", "null"], description: "Lĩnh vực đào tạo chính, suy ra từ tên trường" }
         establishedYear: { type: ["string", "null"] }
         studentCount: { type: ["integer", "null"] }
         studentCountNote: { type: ["string", "null"] }

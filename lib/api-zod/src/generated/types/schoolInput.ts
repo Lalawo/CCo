@@ -26,6 +26,11 @@ export interface SchoolInput {
   type: string;
   /** @nullable */
   ownership?: string | null;
+  /**
+     * Lĩnh vực đào tạo chính, suy ra từ tên trường
+     * @nullable
+     */
+  trainingField?: string | null;
   /** @nullable */
   establishedYear?: string | null;
   /** @nullable */

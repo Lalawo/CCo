@@ -7,11 +7,12 @@ import { GraduationCap, MapPin, Search, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PublicLayout from "@/components/layout/PublicLayout";
 import ScrollRow from "@/components/public/ScrollRow";
+import SchoolFilterSelects from "@/components/schools/SchoolFilterSelects";
+import { LEVELS, NO_FILTER, filterSchools, options } from "@/lib/school-classification";
 import PageHero, { heroButton, heroField } from "@/components/public/PageHero";
 
-/** Cards shown at once; the directory has 150+ schools and rendering all of them makes an endless page on phones. */
+/** Cards shown at once; the directory has hundreds of schools and rendering all of them makes an endless page on phones. */
 const PAGE_SIZE = 12;
-const REGIONS = ["Tất cả", "Hà Nội", "TP.HCM", "Đà Nẵng", "Cần Thơ"];
 
 function getInitialSearch() {
   const params = new URLSearchParams(window.location.search);
@@ -20,18 +21,18 @@ function getInitialSearch() {
 
 export default function Schools() {
   const [keyword, setKeyword] = useState(getInitialSearch);
-  const [activeRegion, setActiveRegion] = useState("Tất cả");
+  const [filter, setFilter] = useState(NO_FILTER);
 
   const [shown, setShown] = useState(PAGE_SIZE);
-  useEffect(() => setShown(PAGE_SIZE), [keyword, activeRegion]);
+  useEffect(() => setShown(PAGE_SIZE), [keyword, filter]);
 
-  const params = {
-    search: keyword.trim() || undefined,
-    province: activeRegion === "Tất cả" ? undefined : activeRegion,
-  };
-  const { data: schools = [], isLoading, isError, error } = useListSchools(params, {
+  const params = { search: keyword.trim() || undefined };
+  const { data: found = [], isLoading, isError, error } = useListSchools(params, {
     query: { queryKey: getListSchoolsQueryKey(params) },
   });
+  const schools = filterSchools(found, filter);
+  const levels = options(found, filter, "level");
+  const filtered = Object.values(filter).some(Boolean);
 
   return (
     <PublicLayout>
@@ -54,24 +55,27 @@ export default function Schools() {
       </PageHero>
 
       <div className="container mx-auto px-4 py-6 sm:py-10">
-        {/* Region filter */}
-        <ScrollRow className="-mx-4 mb-5 gap-2 px-4 sm:mx-0 sm:mb-8 sm:px-0">
-          {REGIONS.map((region) => (
+        <ScrollRow className="-mx-4 mb-4 gap-2 px-4 sm:mx-0 sm:px-0">
+          {["", ...LEVELS].map((level) => (
             <button
-              key={region}
+              key={level}
               type="button"
-              aria-pressed={activeRegion === region}
-              onClick={() => setActiveRegion(region)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                activeRegion === region
+              aria-pressed={filter.level === level}
+              onClick={() => setFilter({ ...filter, level })}
+              className={`min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                filter.level === level
                   ? "bg-[#141d2f] text-white shadow-sm"
                   : "border border-[#dfe3ea] bg-white text-[#475467] hover:border-[#c51e4b] hover:text-[#bd1e46]"
               }`}
             >
-              {region}
+              {level || "Tất cả"} ({(level ? levels.find((option) => option.value === level)?.count ?? 0 : levels.reduce((sum, option) => sum + option.count, 0)).toLocaleString("vi-VN")})
             </button>
           ))}
         </ScrollRow>
+        <div className="mb-6 flex flex-wrap items-end gap-3">
+          <SchoolFilterSelects schools={found} filter={filter} onChange={setFilter} />
+          {filtered && <Button variant="ghost" className="h-11 text-[#bd1e46]" onClick={() => setFilter(NO_FILTER)}>Xóa bộ lọc</Button>}
+        </div>
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

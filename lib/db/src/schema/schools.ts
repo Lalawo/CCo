@@ -17,6 +17,8 @@ export const schoolsTable = pgTable("schools", {
   description: text("description").notNull(),
   type: text("type").notNull(),
   ownership: text("ownership"),
+  /** Lĩnh vực đào tạo chính, suy ra từ tên trường. Null: chưa phân loại. */
+  trainingField: text("training_field"),
   establishedYear: text("established_year"),
   studentCount: integer("student_count"),
   studentCountNote: text("student_count_note"),

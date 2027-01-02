@@ -11,6 +11,9 @@ import SuperAdminLayout from "@/components/layout/SuperAdminLayout";
 import ImageInput, { isImageAddress } from "@/components/ImageInput";
 import BrandAvatar from "@/components/public/BrandAvatar";
 import { CompanyCover } from "@/pages/Companies";
+import SchoolBreakdown from "@/components/schools/SchoolBreakdown";
+import SchoolFilterSelects from "@/components/schools/SchoolFilterSelects";
+import { NO_FILTER, filterSchools, levelOf } from "@/lib/school-classification";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +37,7 @@ type SchoolImportRow = {
 
 type SchoolEditForm = {
   name: string; code: string; region: string; taxCode: string; province: string;
-  address: string; website: string; type: string; ownership: string;
+  address: string; website: string; type: string; ownership: string; trainingField: string;
   establishedYear: string; studentCount: string; studentCountNote: string;
   contactName: string; contactPhone: string; faculties: string;
   businessPartnerships: string; description: string; logo: string; coverImage: string;
@@ -43,7 +46,7 @@ type SchoolDetailTab = "profile" | "contacts" | "faculties" | "majors" | "partne
 
 const emptyEditForm: SchoolEditForm = {
   name: "", code: "", region: "", taxCode: "", province: "", address: "",
-  website: "", type: "", ownership: "", establishedYear: "", studentCount: "",
+  website: "", type: "", ownership: "", trainingField: "", establishedYear: "", studentCount: "",
   studentCountNote: "", contactName: "", contactPhone: "", faculties: "",
   businessPartnerships: "", description: "", logo: "", coverImage: "",
 };
@@ -228,6 +231,7 @@ interface DisplaySchool {
   code: string;
   type: string;
   publicPrivate: string;
+  trainingField: string;
   taxCode: string;
   website: string;
   logo: string;
@@ -257,6 +261,7 @@ function mapDbSchool(s: SchoolRecord): DisplaySchool {
     code: s.code ?? "",
     type: s.type,
     publicPrivate: s.ownership ?? "Chưa cập nhật",
+    trainingField: s.trainingField ?? "Chưa cập nhật",
     taxCode: s.taxCode ?? "Chưa cập nhật",
     website: s.website ?? "",
     logo: s.logo ?? "",
@@ -303,7 +308,9 @@ export default function SuperAdminSchools() {
   const { data: schoolsRaw = [], isLoading: loadingSchools, isError: schoolsError, error: schoolsErrorDetails } = useListSchools(schoolParams, {
     query: { queryKey: getListSchoolsQueryKey(schoolParams) },
   });
-  const schools: DisplaySchool[] = schoolsRaw.map(mapDbSchool);
+  const [filter, setFilter] = useState(NO_FILTER);
+  const matching = filterSchools(schoolsRaw, filter);
+  const schools: DisplaySchool[] = matching.map(mapDbSchool);
   const [selectedSchool, setSelectedSchool] = useState<DisplaySchool | null>(null);
   const [detailTab, setDetailTab] = useState<SchoolDetailTab>("profile");
   const [showAddSchool, setShowAddSchool] = useState(false);
@@ -351,7 +358,7 @@ export default function SuperAdminSchools() {
     setEditForm({
       name: raw.name, code: raw.code ?? "", region: raw.region ?? "", taxCode: raw.taxCode ?? "",
       province: raw.province, address: raw.address ?? "", website: raw.website ?? "",
-      type: raw.type, ownership: raw.ownership ?? "", establishedYear: raw.establishedYear ?? "",
+      type: raw.type, ownership: raw.ownership ?? "", trainingField: raw.trainingField ?? "", establishedYear: raw.establishedYear ?? "",
       studentCount: raw.studentCount == null ? "" : String(raw.studentCount),
       studentCountNote: raw.studentCountNote ?? "", contactName: raw.contactName ?? "",
       contactPhone: raw.contactPhone ?? "", faculties: raw.faculties ?? "",
@@ -383,6 +390,7 @@ export default function SuperAdminSchools() {
         address: editForm.address.trim() || null,
         website: editForm.website.trim() || undefined,
         ownership: editForm.ownership.trim() || null,
+        trainingField: editForm.trainingField.trim() || null,
         establishedYear: editForm.establishedYear.trim() || null,
         studentCount: editForm.studentCount.trim() ? Number(editForm.studentCount) : null,
         studentCountNote: editForm.studentCountNote.trim() || null,
@@ -394,6 +402,18 @@ export default function SuperAdminSchools() {
         coverImage: editForm.coverImage || null,
       },
     });
+  };
+
+  const exportSchools = () => {
+    const columns: [string, (s: SchoolRecord) => unknown][] = [
+      ["Tên trường", s => s.name], ["Mã trường", s => s.code], ["Bậc", s => levelOf(s.type)], ["Loại trường", s => s.type], ["Loại hình", s => s.ownership],
+      ["Lĩnh vực", s => s.trainingField], ["Tỉnh/Thành phố", s => s.province], ["Vùng miền", s => s.region], ["Địa chỉ", s => s.address],
+      ["Điện thoại", s => s.contactPhone], ["Website", s => s.website], ["Mã số thuế", s => s.taxCode], ["Năm thành lập", s => s.establishedYear], ["Số sinh viên", s => s.studentCount ?? s.studentCountNote],
+      ["Nguồn", s => s.verificationSource], ["Mức xác minh", s => s.verificationLevel],
+    ];
+    // A leading ' keeps Excel from running a value as a formula.
+    const cell = (value: unknown) => `"${String(value ?? "").replace(/^[=+\-@]/, "'$&").replaceAll('"', '""')}"`;
+    downloadCsv([columns.map(([label]) => cell(label)), ...matching.map(s => columns.map(([, read]) => cell(read(s))))].map(row => row.join(",")).join("\r\n"), "danh-sach-truong.csv");
   };
 
   const downloadImportTemplate = () => {
@@ -590,6 +610,7 @@ export default function SuperAdminSchools() {
                       ["Mã số thuế", selectedSchool.taxCode],
                       ["Loại trường", selectedSchool.type],
                       ["Công/Tư", selectedSchool.publicPrivate],
+                      ["Lĩnh vực", selectedSchool.trainingField],
                       ["Năm thành lập", selectedSchool.yearEstablished ?? "Chưa cập nhật"],
                       ["Nguồn xác minh", selectedSchool.verificationSource || "Chưa cập nhật"],
                       ["Số sinh viên", displayStudentCount(selectedSchool)],
@@ -742,7 +763,7 @@ export default function SuperAdminSchools() {
                   {([
                     ["name","Tên trường *"],["code","Mã trường"],["region","Khu vực"],["taxCode","Mã số thuế"],
                     ["province","Tỉnh/Thành phố *"],["address","Địa chỉ"],["website","Website"],["type","Loại trường"],
-                    ["ownership","Công/Tư"],["establishedYear","Năm thành lập"],["studentCount","Số sinh viên"],["studentCountNote","Ghi chú số sinh viên"],
+                    ["ownership","Công/Tư"],["trainingField","Lĩnh vực đào tạo"],["establishedYear","Năm thành lập"],["studentCount","Số sinh viên"],["studentCountNote","Ghi chú số sinh viên"],
                     ["contactName","Người liên hệ"],["contactPhone","Số điện thoại"],
                   ] as [keyof SchoolEditForm,string][]).map(([key,label]) => (
                     <label key={key} className="block">
@@ -780,11 +801,7 @@ export default function SuperAdminSchools() {
             <p className="text-slate-500 text-sm mt-0.5">{schoolsError ? "Không thể tải danh sách trường" : `${schools.length} trường trong dữ liệu · ${filtered.length} kết quả`}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => {
-              const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
-              const rows = filtered.map(s => [s.name, s.code, s.province, s.type, s.studentCount == null ? s.studentCountNote : String(s.studentCount)]);
-              downloadCsv([["Tên trường", "Mã trường", "Tỉnh/Thành phố", "Loại trường", "Số sinh viên"], ...rows].map(row => row.map(escape).join(",")).join("\n"), "danh-sach-truong.csv");
-            }}><Download className="w-4 h-4" />Xuất CSV</Button>
+            <Button variant="outline" size="sm" className="gap-1.5" disabled={!matching.length} onClick={exportSchools}><Download className="w-4 h-4" />Xuất CSV</Button>
             <Button variant="outline" size="sm" className="gap-1.5 border-violet-200 text-violet-700 hover:bg-violet-50" onClick={() => { setShowImportSchool(true); setImportRows([]); setImportErrors([]); setImportProgress(0); }}>
               <Upload className="w-4 h-4" />Import danh sách
             </Button>
@@ -797,7 +814,12 @@ export default function SuperAdminSchools() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input className="pl-9 h-9" placeholder="Tìm tên trường..." value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }} />
           </div>
+          <div className="flex w-full flex-wrap items-end gap-3">
+            <SchoolFilterSelects withLevel schools={schoolsRaw} filter={filter} onChange={(next) => { setFilter(next); setCurrentPage(1); }} />
+          </div>
         </div>
+
+        {!loadingSchools && !schoolsError && <SchoolBreakdown schools={matching} />}
 
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
           <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-sm md:min-w-[840px]">
