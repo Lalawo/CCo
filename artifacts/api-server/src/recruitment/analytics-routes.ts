@@ -18,6 +18,7 @@ import {
 import { accounts, dashboard, operations, unclaimed } from "./analytics-dashboard";
 import { companyActivity, crossReport, dimensionReport, dimensionTrend, performance } from "./analytics-dimensions";
 import { MARKET_BY, acquisition, brandConversion, brandingPeers, marketBalance, marketSkills, recruiters, strategicIndexes, talent } from "./analytics-market";
+import { analyticsModel } from "./analytics-model";
 import { pathways } from "./analytics-pathways";
 import { adminCustomerRoutes, companyCustomerRoutes, paidCompanies, revenueReport, satisfaction, supportFigures } from "./analytics-customers";
 import { outcomeReport } from "./analytics-outcomes";
@@ -151,6 +152,7 @@ function postingReports(resolve: Resolve<Owner>): Router {
   report("/overview", overviewOf);
   report("/dashboard", async (s) => ({ ...(await head(s)), ...(await dashboard(s)) }));
   report("/jobs", async (s) => ({ ...(await head(s)), items: await jobTable(s) }));
+  report("/model", (s) => analyticsModel(s, false));
   report("/funnel", funnelOf);
   report("/candidates", async (s) => {
     const [info, counts, sources, current] = await Promise.all([head(s), totals(s), sourceTable(s), currentState(s)]);
@@ -452,6 +454,7 @@ export function adminAnalyticsRoutes(auth: ReturnType<typeof createAuth>): Route
   about("/health", async (s) => { const [up, api] = await Promise.all([uptime(s.period), apiHealth(s.period)]); return { ...up, ...api }; });
   about("/talent", talent);
   about("/pathways", pathways);
+  about("/model", (s) => analyticsModel(s, true));
   about("/indexes", (s) => strategicIndexes(s.period.to));
   about("/acquisition", (s) => acquisition(s.period));
   router.get("/market/balance", async (req, res) => { res.json(await marketBalance(platformScope(req.query), parse(marketBy, only(req.query, marketBy)).by, false)); });

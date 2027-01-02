@@ -1,5 +1,5 @@
 /** Forms of the overview board that recharts does not draw: map, gauge, Sankey, cohort triangle, comparison table, tiles with a sparkline. */
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "wouter";
 import { AlertTriangle, CheckCircle2, ChevronRight } from "lucide-react";
 import { inputClass } from "../shared";
@@ -48,8 +48,8 @@ const STEPS: [number, string][] = [[0, "#d6e6f8"], [0.05, "#a9cbf0"], [0.2, "#6e
 const EMPTY = "#eceff3";
 export type Place = { name: string | null; key: string | null; values: Record<string, number> };
 /** `provinces.name` to the outline it is drawn with. Bình Dương is still in the catalogue but has been part of TP.HCM since 01/07/2025. */
-const slugOf = (name: string) => { const s = name.normalize("NFD").replace(/[\u0300-\u036f.]/g, "").replace(/đ/gi, "d").toLowerCase().trim().replace(/\s+/g, "-"); return s === "tphcm" || s === "ho-chi-minh" || s === "binh-duong" ? "tp-hcm" : s; };
-export function ProvinceMap({ title, hint, places, measures, onPick, wide }: { title: string; hint?: ReactNode; places: Place[]; measures: (Series & { unit: string; /** People who may appear in several provinces: merged groups cannot be added up exactly. */ people?: boolean })[]; onPick?: (key: string) => void; /** A page of its own: the list sits beside the map and is longer. */ wide?: boolean }) {
+export const slugOf = (name: string) => { const s = name.normalize("NFD").replace(/[\u0300-\u036f.]/g, "").replace(/đ/gi, "d").toLowerCase().trim().replace(/\s+/g, "-"); return s === "tphcm" || s === "ho-chi-minh" || s === "binh-duong" ? "tp-hcm" : s; };
+export function ProvinceMap({ title, hint, places, measures, onPick, picked, wide }: { /** Keys of the provinces chosen; the others are drawn paler. */ picked?: string[]; title: string; hint?: ReactNode; places: Place[]; measures: (Series & { unit: string; /** People who may appear in several provinces: merged groups cannot be added up exactly. */ people?: boolean })[]; onPick?: (key: string) => void; /** A page of its own: the list sits beside the map and is longer. */ wide?: boolean }) {
   const [key, setKey] = useState(measures[0]!.key), [over, setOver] = useState<string | null>(null);
   const measure = measures.find((m) => m.key === key) ?? measures[0]!;
   const { rows, elsewhere } = useMemo(() => {
@@ -66,6 +66,7 @@ export function ProvinceMap({ title, hint, places, measures, onPick, wide }: { t
   const max = Math.max(1, ...rows.map((r) => r.value)), of = (slug: string) => rows.find((r) => r.slug === slug);
   const color = (value: number) => (value ? STEPS.findLast(([from]) => value / max >= from)![1] : EMPTY);
   const hovered = over ? of(over) : undefined, overName = hovered?.name ?? places.find((p) => p.name && slugOf(p.name) === over)?.name;
+  const pale = (slug: string) => !!picked?.length && !picked.includes(of(slug)?.key ?? "");
   const pick = (slug: string) => { const k = of(slug)?.key; if (k && onPick) onPick(k); };
   return (
     <ChartCard title={title} hint={hint} empty={false} table={<DataTable rows={rows} rowKey={(r) => r.slug} columns={[{ label: "Tỉnh thành", value: (r) => r.name }, { label: measure.label, value: (r) => num(r.value) }]} />}
@@ -73,7 +74,7 @@ export function ProvinceMap({ title, hint, places, measures, onPick, wide }: { t
       <div className={wide ? "grid items-center gap-x-8 lg:grid-cols-2" : ""}>
       <div><div className="relative">
         <svg viewBox={MAP_VIEW} role="img" aria-label={`${title}: ${rows.slice(0, 5).map((r) => `${r.name} ${num(r.value)}`).join(", ") || "chưa có dữ liệu"}`} className="mx-auto block max-h-[440px] w-full" onMouseLeave={() => setOver(null)}>
-          {MAP_PROVINCES.map((p) => <path key={p.slug} d={p.path} fillRule="evenodd" fill={color(of(p.slug)?.value ?? 0)} stroke={over === p.slug ? "#141d2f" : "#fff"} strokeWidth={over === p.slug ? 3 : 1.5} className={onPick && of(p.slug)?.key ? "cursor-pointer" : ""} onMouseEnter={() => setOver(p.slug)} onClick={() => pick(p.slug)} />)}
+          {MAP_PROVINCES.map((p) => <path key={p.slug} d={p.path} fillRule="evenodd" fill={color(of(p.slug)?.value ?? 0)} fillOpacity={pale(p.slug) ? 0.35 : 1} stroke={over === p.slug ? "#141d2f" : "#fff"} strokeWidth={over === p.slug ? 3 : 1.5} className={onPick && of(p.slug)?.key ? "cursor-pointer" : ""} onMouseEnter={() => setOver(p.slug)} onClick={() => pick(p.slug)} />)}
           {MAP_ISLANDS.map((g) => <g key={g.name} onMouseEnter={() => setOver(g.slug)}>{g.points.map(([x, y]) => <circle key={`${x}:${y}`} cx={x} cy={y} r={4} fill={color(of(g.slug)?.value ?? 0)} stroke="#667085" strokeWidth={1.5} />)}<text x={g.x} y={g.y} textAnchor="middle" fontSize={24} fill="#667085">{g.name}</text></g>)}
           {rows.slice(0, 3).map((r) => { const p = MAP_PROVINCES.find((m) => m.slug === r.slug)!; return <g key={r.slug} pointerEvents="none"><circle cx={p.x} cy={p.y} r={9} fill="#fff" stroke="#141d2f" strokeWidth={4} /><text x={p.x + 18} y={p.y + 9} fontSize={28} fontWeight={700} fill="#141d2f" stroke="#fff" strokeWidth={6} paintOrder="stroke">{r.name}</text></g>; })}
         </svg>
@@ -83,7 +84,7 @@ export function ProvinceMap({ title, hint, places, measures, onPick, wide }: { t
       {rows.length ? <ol className="mt-3 space-y-1.5 text-sm">{rows.slice(0, wide ? 15 : 5).map((r) => (
         <li key={r.slug} className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_3rem] items-center gap-2" onMouseEnter={() => setOver(r.slug)} onMouseLeave={() => setOver(null)}>
           {onPick && r.key ? <button type="button" className="truncate text-left font-medium text-slate-800 hover:underline" onClick={() => pick(r.slug)}>{r.name}</button> : <span className="truncate font-medium text-slate-800">{r.name}</span>}
-          <span aria-hidden className="h-2.5 rounded bg-slate-100"><span className="block h-full rounded" style={{ width: `${(r.value / max) * 100}%`, background: INK }} /></span><b className="text-right tabular-nums text-slate-900">{num(r.value)}</b>
+          <span aria-hidden className="h-2.5 rounded bg-slate-100"><span className="block h-full rounded" style={{ width: `${(r.value / max) * 100}%`, background: INK, opacity: pale(r.slug) ? 0.35 : 1 }} /></span><b className="text-right tabular-nums text-slate-900">{num(r.value)}</b>
         </li>))}</ol> : <p className="mt-3 text-center"><NoData>Chưa có {measure.label.toLowerCase()} ở tỉnh thành nào</NoData></p>}
       </div>
       {elsewhere > 0 && <p className="mt-2 text-xs text-slate-500">{num(elsewhere)} {measure.unit} không rõ tỉnh thành nên không có trên bản đồ.</p>}
@@ -142,7 +143,7 @@ export type Flow = { from: string; via: string; to: string; value: number };
 export type FlowNode = { key: string; label: string; color: string };
 const W = 620, H = 340, BAR = 14, GAP = 10;
 /** Three columns of nodes. The first half is coloured by where people come from, the second by where they end up. */
-export function Sankey({ title, hint, flows, left, middle, right, unit, empty = "Chưa có dữ liệu trong kỳ này" }: { title: string; hint?: ReactNode; flows: Flow[]; left: FlowNode[]; middle: FlowNode[]; right: FlowNode[]; unit: string; empty?: string }) {
+export function Sankey({ title, hint, flows, left, middle, right, unit, onPick, empty = "Chưa có dữ liệu trong kỳ này" }: { title: string; hint?: ReactNode; flows: Flow[]; left: FlowNode[]; middle: FlowNode[]; right: FlowNode[]; unit: string; onPick?: (side: "from" | "via" | "to", key: string, add: boolean) => void; empty?: string }) {
   const [over, setOver] = useState<string | null>(null);
   const total = flows.reduce((n, f) => n + f.value, 0), sum = (test: (f: Flow) => boolean) => flows.filter(test).reduce((n, f) => n + f.value, 0);
   const sides = ([[left, "from"], [middle, "via"], [right, "to"]] as const).map(([nodes, side]) => nodes.map((n) => ({ ...n, value: sum((f) => f[side] === n.key) })).filter((n) => n.value));
@@ -157,14 +158,20 @@ export function Sankey({ title, hint, flows, left, middle, right, unit, empty = 
       return [{ id: `${c}:${s.key}:${t.key}`, d: `M${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}`, h, color: c === 0 ? s.color : t.color, text: `${s.label} → ${t.label}: ${num(value)} ${unit}`, from: s.label, to: t.label, value }];
     }));
   });
+  const SIDES = ["from", "via", "to"] as const;
+  const pickable = (c: number, n: FlowNode) => (onPick ? {
+    role: "button", tabIndex: 0, "aria-label": n.label, className: "cursor-pointer outline-none focus-visible:[&>rect]:stroke-[#141d2f] focus-visible:[&>rect]:stroke-2",
+    onClick: (e: { ctrlKey: boolean; metaKey: boolean }) => onPick(SIDES[c]!, n.key, e.ctrlKey || e.metaKey),
+    onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(SIDES[c]!, n.key, e.ctrlKey || e.metaKey); } },
+  } : {});
   return (
     <ChartCard title={title} hint={hint} empty={!total && empty} table={<DataTable rows={links} rowKey={(l) => l.id} columns={[{ label: "Từ", value: (l) => l.from }, { label: "Đến", left: true, value: (l) => l.to }, { label: "Số lượng", value: (l) => num(l.value) }]} />}>
-      <div className="overflow-x-auto"><svg viewBox={`0 -6 ${W} ${H + 12}`} role="img" aria-label={`${title}: ${num(total)} ${unit}`} className="block w-full min-w-[440px]" onMouseLeave={() => setOver(null)}>
+      <div className="overflow-x-auto"><svg viewBox={`0 -6 ${W} ${H + 12}`} role={onPick ? "group" : "img"} aria-label={`${title}: ${num(total)} ${unit}`} className="block w-full min-w-[440px]" onMouseLeave={() => setOver(null)}>
         {links.map((l) => <path key={l.id} d={l.d} fill="none" stroke={l.color} strokeWidth={Math.max(1, l.h)} strokeOpacity={over === l.id ? 0.75 : over ? 0.15 : 0.38} onMouseEnter={() => setOver(l.id)}><title>{l.text}</title></path>)}
-        {placed.map((nodes, c) => nodes.map((n) => <g key={`${c}${n.key}`}><rect x={n.x} y={n.y} width={BAR} height={Math.max(1, n.h)} rx={2} fill={n.color}><title>{`${n.label}: ${num(n.value)} ${unit}`}</title></rect>
-          <text x={c === 2 ? n.x - 6 : n.x + BAR + 6} y={n.y + n.h / 2 + 4} textAnchor={c === 2 ? "end" : "start"} fontSize={12} fontWeight={600} fill="#141d2f" stroke="#fff" strokeWidth={3} strokeOpacity={0.85} paintOrder="stroke" pointerEvents="none">{n.label} · {num(n.value)}</text></g>))}
+        {placed.map((nodes, c) => nodes.map((n) => <g key={`${c}${n.key}`} {...pickable(c, n)}><rect x={n.x} y={n.y} width={BAR} height={Math.max(1, n.h)} rx={2} fill={n.color}><title>{`${n.label}: ${num(n.value)} ${unit}`}</title></rect>
+          <text x={c === 2 ? n.x - 6 : n.x + BAR + 6} y={n.y + n.h / 2 + 4} textAnchor={c === 2 ? "end" : "start"} fontSize={12} fontWeight={600} fill="#141d2f" stroke="#fff" strokeWidth={3} strokeOpacity={0.85} paintOrder="stroke" pointerEvents={onPick ? undefined : "none"}>{n.label} · {num(n.value)}</text></g>))}
       </svg></div>
-      <p className="mt-1 h-4 text-xs text-slate-600" aria-live="polite">{links.find((l) => l.id === over)?.text ?? "Đưa chuột vào một dải để xem số."}</p>
+      <p className="mt-1 h-4 text-xs text-slate-600" aria-live="polite">{links.find((l) => l.id === over)?.text ?? (onPick ? "Đưa chuột vào một dải để xem số, bấm vào một khối để lọc cả trang." : "Đưa chuột vào một dải để xem số.")}</p>
     </ChartCard>
   );
 }

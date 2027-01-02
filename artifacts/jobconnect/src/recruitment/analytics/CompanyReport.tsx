@@ -12,6 +12,7 @@ import {
 import { CrossView, DimensionSelects, DimensionView, PerformanceCards } from "./DimensionReport";
 import { BrandingTab, ServiceSection, TargetsTab } from "./growth";
 import CompanyDashboard from "./CompanyDashboard";
+import InteractiveReport from "./InteractiveReport";
 import { CandidateSurvey, PostingReturns } from "./customers";
 import { MarketTab, RecruitersTab, SavedReports, TalentSection } from "./market";
 import { CompanyDiscussion } from "./PartnerReport";
@@ -38,7 +39,7 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
   const school = source.root.includes("/school/");
   // Costs belong to the whole company, so someone limited to departments does not see them.
   const costs = !school && !options.data?.limited;
-  const tabs: [string, string][] = [...(single ? [] : [["vai-tro", "Dành cho bạn"]] as [string, string][]), ["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tin", "Theo tin"], ["theo-chieu", "Vị trí, địa điểm"], ["ket-hop", "Phân tích kết hợp"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", costs ? "Hiệu quả và chi phí" : "Hiệu quả"], ...(single || school ? [] : [["thuong-hieu", "Thương hiệu"], ["nguoi-tuyen-dung", "Người tuyển dụng"], ["thi-truong", "Thị trường"], ...(options.data?.limited ? [] : [["muc-tieu", "Mục tiêu"]])] as [string, string][]), ["nhat-ky", "Đối soát"]];
+  const tabs: [string, string][] = [...(single ? [] : [["vai-tro", "Dành cho bạn"]] as [string, string][]), ["tong-quan", "Tổng quan"], ...(partnerId && !single ? [["trao-doi", "Báo cáo trao đổi"]] as [string, string][] : []), ["pheu", "Phễu và tỷ lệ"], ...(single ? [] : [["tuong-tac", "Báo cáo tương tác"], ["tin", "Theo tin"], ["theo-chieu", "Vị trí, địa điểm"], ["ket-hop", "Phân tích kết hợp"]] as [string, string][]), ["nguon", "Nguồn ứng viên"], ["hieu-qua", costs ? "Hiệu quả và chi phí" : "Hiệu quả"], ...(single || school ? [] : [["thuong-hieu", "Thương hiệu"], ["nguoi-tuyen-dung", "Người tuyển dụng"], ["thi-truong", "Thị trường"], ...(options.data?.limited ? [] : [["muc-tieu", "Mục tiêu"]])] as [string, string][]), ["nhat-ky", "Đối soát"]];
   const tab = tabs.some(([key]) => key === state.tab) ? state.tab! : tabs[0]![0];
   const title = single ? options.data?.jobs.find((j) => j.job_id === source.jobId)?.title ?? "Thống kê tin tuyển dụng" : source.root.startsWith("/admin") ? options.data?.company.name ?? "Thống kê doanh nghiệp" : "Thống kê tuyển dụng";
   const byDimension = tab === "theo-chieu" || tab === "ket-hop", market = tab === "thi-truong";
@@ -65,7 +66,7 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
       {back && <Link href={`${back.href}${back.href.includes("?") ? "&" : "?"}${periodQuery}`} className="mb-2 inline-flex items-center gap-1 text-sm font-semibold text-slate-600 print:hidden hover:text-slate-900"><ArrowLeft className="h-4 w-4" />{back.label}</Link>}
       <PageTitle title={title} subtitle={single ? options.data?.company.name : "Tính trực tiếp từ sự kiện trên tin và lịch sử xử lý hồ sơ, theo giờ Việt Nam."}
         actions={<Button variant="outline" size="sm" className="print:hidden" onClick={() => void download()} disabled={!overview.data}><Download className="mr-1.5 h-4 w-4" />Xuất Excel</Button>} />
-      {market ? <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Bộ lọc">{options.data?.functions && <DimensionSelects state={state} choices={options.data as DimensionChoices} functions={false} />}<SavedReports source={source} /></div> : <FilterBar state={state} byKind={!single}>
+      {market ? <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Bộ lọc">{options.data?.functions && <DimensionSelects state={state} choices={options.data as DimensionChoices} functions={false} />}<SavedReports source={source} /></div> : <FilterBar state={state} byKind={!single && tab !== "tuong-tac"} bySource={tab !== "tuong-tac"}>
         {byDimension && options.data?.functions && <DimensionSelects state={state} choices={options.data as DimensionChoices} />}
         {!single && <select aria-label="Tin tuyển dụng" className={`${inputClass} !w-auto max-w-[220px]`} value={filters.job_id ?? ""} onChange={(e) => set({ tin: e.target.value })}>
           <option value="">Tất cả tin</option>{options.data?.jobs.map((j) => <option key={j.job_id} value={j.job_id}>{j.title}</option>)}</select>}
@@ -74,8 +75,9 @@ export default function CompanyReport({ source, optionsRoot = source.root, base,
         {!single && !school && <SavedReports source={source} />}
       </FilterBar>}
       {options.data?.limited && <p role="note" className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">Bạn đang xem số liệu của phòng ban được phân quyền: {options.data.departments.map((d) => d.name).join(", ")}.</p>}
-      <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key })} />
+      <Tabs tabs={tabs} value={tab} onChange={(key) => set({ muc: key === tabs[0]![0] ? undefined : key, trang: undefined, loc: undefined })} />
       {tab === "vai-tro" && <CompanyDashboard source={source} filters={filters} state={state} role={role} base={base} costs={costs} name={source.root === "/company/analytics" && options.data && !options.data.limited ? options.data.company.name : undefined} />}
+      {tab === "tuong-tac" && <InteractiveReport source={source} state={state} filters={{ ...filters, source: undefined, kind: undefined }} />}
       {tab === "theo-chieu" && <DimensionView source={source} filters={mine} state={state} options={OWN_DIMENSIONS} />}
       {tab === "ket-hop" && <CrossView source={source} filters={mine} state={state} options={OWN_DIMENSIONS} />}
       {tab === "tong-quan" && <OverviewTab query={overview} source={source} filters={filters} single={single} onOpenFunnel={() => set({ muc: "pheu" })} />}

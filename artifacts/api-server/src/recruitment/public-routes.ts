@@ -10,6 +10,8 @@ import { HttpError, idParam, parse } from "./http";
 import { attachSkills, jobSearchQuery, postingListColumns, postingListQuery, publicPostingCondition, searchJobPostings, toPrefixTsQuery, viewablePostingCondition } from "./job-search";
 import { companyFacetQuery, companyFacets, companySearchQuery, searchCompanies } from "./company-search";
 import type { createAuth } from "./identity";
+import { visitOf } from "./analytics-events";
+import { recordJobSearch } from "./analytics-recording";
 
 const p = jobPostingsTable;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -64,9 +66,11 @@ export function publicRoutes(auth: ReturnType<typeof createAuth>): Router {
   });
 
   router.get("/job-postings", async (req, res) => {
-    const result = await searchJobPostings(parse(jobSearchQuery, req.query));
+    const query = parse(jobSearchQuery, req.query), result = await searchJobPostings(query);
     if (result.tooDeep) throw new HttpError(400, "Vui lòng thu hẹp bộ lọc để xem thêm kết quả.");
     res.json(result);
+    // Other pages list postings here too. Only the search page says that a person is searching.
+    if (req.header("x-cc-search") === "1") void auth.currentUser(req, res).then((user) => recordJobSearch(visitOf(req), user, query, result.total)).catch(() => {});
   });
 
   /** Autocomplete for the search box: titles + companies, accent-insensitive. */

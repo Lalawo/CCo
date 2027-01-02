@@ -28,7 +28,7 @@ const MAX_BYTES = 32 * 1024 * 1024;
  * Reports on the whole platform: the same for every platform admin. Left out are lists people edit (leads, orders, costs, targets, saved
  * views), searches, and everything of one company or school, which is quick and must stay behind its own access check.
  */
-const REPORT = /^\/(overview|dashboard|operations|accounts|unclaimed|connections|service|customers|health|talent|pathways|indexes|acquisition|outcomes|care|branding|companies|jobs|recruitment|revenue|schools|breakdown|cross|performance|company-activity|users\/(activity|retention)|market\/(balance|skills)|dimensions\/[a-z_]+)$/;
+const REPORT = /^\/(model|overview|dashboard|operations|accounts|unclaimed|connections|service|customers|health|talent|pathways|indexes|acquisition|outcomes|care|branding|companies|jobs|recruitment|revenue|schools|breakdown|cross|performance|company-activity|users\/(activity|retention)|market\/(balance|skills)|dimensions\/[a-z_]+)$/;
 type Entry = { body: string; at: number };
 
 /** Mount behind the check for platform admins: it answers without asking who is reading. */

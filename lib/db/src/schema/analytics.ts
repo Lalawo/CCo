@@ -4,12 +4,14 @@
  * the view `recruitment_job_dimensions` in `0034_analytics_dimensions.sql`,
  * activity days, page views, follower history, targets and uptime in `0035_growth_analytics.sql`,
  * visits, sign-up sources, marketing costs, talent searches, match scores, API latency and saved reports in `0036_market_analytics.sql`,
- * graduate outcomes, service orders, sales leads, satisfaction answers and support tickets in `0037_outcomes_and_customers.sql`.
+ * graduate outcomes, service orders, sales leads, satisfaction answers and support tickets in `0037_outcomes_and_customers.sql`,
+ * job searches and the views `bi_dim_job`, `bi_fact_…` in `0041_analytics_model.sql`.
  */
 import { sql } from "drizzle-orm";
 import { bigint, bigserial, boolean, check, date, index, integer, jsonb, numeric, pgTable, primaryKey, serial, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { companiesTable } from "./companies";
-import { companyMembershipsTable, jobApplicationsTable, jobPostingsTable, usersTable } from "./recruitment";
+import { jobIndustriesTable } from "./job-industries";
+import { companyMembershipsTable, jobApplicationsTable, jobFunctionsTable, jobPostingsTable, provincesTable, usersTable } from "./recruitment";
 import { schoolsTable } from "./schools";
 import { studentsTable } from "./students";
 
@@ -61,6 +63,8 @@ export const analyticsMetaTable = pgTable("analytics_meta", {
   growthSince: timestamp("growth_since", { withTimezone: true }).notNull().defaultNow(),
   /** Start of visits, sign-up sources, talent searches, match scores and API latency (0036). */
   marketSince: timestamp("market_since", { withTimezone: true }).notNull().defaultNow(),
+  /** Start of job searches (0041). */
+  searchSince: timestamp("search_since", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const applicationStageHistoryTable = pgTable("application_stage_history", {
@@ -365,3 +369,23 @@ export const supportTicketsTable = pgTable("support_tickets", {
   index("support_tickets_company").on(t.companyId, t.createdAt), index("support_tickets_open").on(t.dueAt).where(sql`${t.status} = 'open'`), index("support_tickets_closed").on(t.closedAt).where(sql`${t.status} = 'closed'`),
   check("support_tickets_topic_check", sql`${t.topic} in ('posting', 'candidates', 'account', 'billing', 'other')`), check("support_tickets_status_check", sql`${t.status} in ('open', 'closed')`), check("support_tickets_closed_check", sql`(${t.status} = 'closed') = (${t.closedAt} is not null)`),
 ]);
+
+// ── 0041: lượt tìm việc ─────────────────────────────────────────────────────
+/** One search on the job search page. A filter with several choices is null here, like a filter that was not used. */
+export const jobSearchEventsTable = pgTable("job_search_events", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  userId: bigint("user_id", { mode: "number" }).references(() => usersTable.id, { onDelete: "set null" }),
+  sessionId: uuid("session_id").notNull(),
+  viewerKey: text("viewer_key").generatedAlwaysAs(sql`coalesce('u' || user_id::text, 's' || session_id::text)`),
+  kind: text("kind"),
+  term: text("term"),
+  industryId: integer("industry_id").references(() => jobIndustriesTable.id, { onDelete: "set null" }),
+  functionGroupId: integer("function_group_id").references(() => jobFunctionsTable.id, { onDelete: "set null" }),
+  provinceId: smallint("province_id").references(() => provincesTable.id, { onDelete: "set null" }),
+  level: text("level"),
+  fingerprint: text("fingerprint").notNull(),
+  resultCount: integer("result_count").notNull(),
+  source: text("source").notNull().default("unknown"),
+  device: text("device").notNull().default("unknown"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("job_search_events_time").on(t.createdAt), index("job_search_events_repeat").on(t.sessionId, t.createdAt), index("job_search_events_user").on(t.userId).where(sql`${t.userId} is not null`)]);

@@ -1,6 +1,6 @@
 # ANA: Thống kê tuyển dụng và thống kê trường
 
-Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032 đến 0037, chỉ mục cho báo cáo ở 0040. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
+Màn hình: `/super-admin/analytics` (toàn hệ thống, từng doanh nghiệp, từng trường), `/employer/analytics` (doanh nghiệp, từng tin), `/school-admin/analytics` (trường, tin của trường). API: `/api/admin/analytics/*`, `/api/company/analytics/*`, `/api/school/analytics/*`. Dữ liệu: migration 0032 đến 0037, chỉ mục cho báo cáo ở 0040, mô hình dữ liệu và lượt tìm việc ở 0041. Công thức: `artifacts/api-server/src/recruitment/analytics-kpi.ts`.
 
 ## Nguyên tắc tính
 
@@ -158,3 +158,18 @@ Mỗi vai đọc theo cùng thứ tự: một con số trả lời câu hỏi ch
 - Không giữ: danh sách người dùng tự sửa (mục tiêu, báo cáo đã lưu, đơn hàng, khách tiềm năng, chi phí), ô tìm kiếm, và báo cáo của từng doanh nghiệp hoặc trường.
 - Các báo cáo của một màn hình thường hỏi cùng một con số cùng lúc, nên `countMetrics` chỉ tính một lần cho những lời gọi giống nhau đang chạy.
 - Màn hình Toàn cảnh tải phần đầu trước, các chương 2 đến 4 tải sau. `trend=0` ở `/dimensions/:by` bỏ phần 12 tháng khi màn hình không vẽ.
+
+## Phần L: báo cáo tương tác kiểu Power BI
+
+Mục "Báo cáo tương tác" mở đầu trang thống kê của quản trị nền tảng; Toàn cảnh và các mục khác giữ nguyên. Một lời gọi `/model` trả về các bảng số liệu dùng chung chiều (mô hình hình sao), trình duyệt tự lọc nên bấm vào biểu đồ nào thì cả trang đổi ngay. Doanh nghiệp và trường có trang Luồng tuyển dụng và Mô hình dữ liệu trên tin của mình.
+
+| Mã | Nội dung | Quy tắc | Trạng thái | Kiểm chứng |
+|---|---|---|---|---|
+| ANA-77 | Mô hình hình sao | Hồ sơ, lượt xem, lượt tìm việc, tin mới, tin đang hiển thị, ứng viên nối với cùng các chiều. Chỉ có số cộng được; người xem không trùng và trung vị xem ở mục khác. Kỳ trước để riêng để so sánh. Kỳ trên 92 ngày gộp theo tháng; quá 60.000 dòng thì yêu cầu chọn kỳ ngắn hơn | Đạt | T1 |
+| ANA-78 | View `bi_dim_job`, `bi_fact_application`, `bi_fact_engagement`, `bi_fact_search` | Không có tên, liên hệ, CV của ứng viên hay từ khóa đã gõ. Không gồm doanh nghiệp mẫu. Power BI Desktop có thể đọc trực tiếp bằng một tài khoản cơ sở dữ liệu chỉ đọc các view này | Đạt | T1 qua `/model`; chưa nối thử Power BI Desktop |
+| ANA-79 | Ghi lượt tìm việc | Chỉ trang tìm việc. Không ghi: bot, quản trị nền tảng, trang kết quả thứ hai trở đi, tìm không có điều kiện, cùng một lượt tìm trong 30 phút. Chọn nhiều giá trị ở một điều kiện thì để trống điều kiện đó. Giữ 400 ngày rồi xóa. Có từ ngày triển khai 0041 | Đạt | T1 |
+| ANA-80 | Từ khóa được tìm nhiều | Chỉ hiện từ khóa có từ 3 người tìm trong kỳ. Có dấu và không dấu là một | Đạt | T1 |
+| ANA-81 | Trang Luồng tuyển dụng | Nguồn đến ngành đến kết quả, phễu, cây phân rã. Tính trên hồ sơ nộp trong kỳ, kết quả là lúc xem. Phễu và tỷ lệ trên thẻ chỉ gồm tin có người quản lý; tỷ lệ dưới 20 hồ sơ ghi "mẫu nhỏ" | Đạt | T1; trình duyệt với dữ liệu mô phỏng, 1440 và 390 px |
+| ANA-82 | Trang Nhu cầu thông tin | Người tìm gì, lượt tìm không ra tin, tỷ trọng lượt xem so với chỗ đang tuyển. Chỉ quản trị nền tảng | Đạt | Như trên |
+| ANA-83 | Trang Thị trường | Chỗ đang tuyển và ứng viên tiếp cận được là lúc này, không theo kỳ. Chỉ quản trị nền tảng | Đạt | T1; như trên |
+| ANA-84 | Lọc chéo | Bấm để lọc, Ctrl để chọn thêm, bấm lại để bỏ. Lựa chọn nằm trên địa chỉ trang nên gửi được và lưu được. Biểu đồ không theo được một điều kiện thì ghi rõ | Đạt | `model.test.ts`; trình duyệt |

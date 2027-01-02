@@ -2,6 +2,7 @@
  * Ghi nhận lượt ghé website, nguồn của tài khoản mới, lượt tìm ứng viên, điểm phù hợp lúc nộp và độ trễ API (phần G).
  * Recording never fails the request it is part of, except for the endpoint whose only job is to record.
  */
+import { createHash } from "node:crypto";
 import type { RequestHandler } from "express";
 import { sql } from "drizzle-orm";
 import { Router } from "express";
@@ -11,6 +12,7 @@ import { visitOf, type Visit } from "./analytics-events";
 import { latencyBucket } from "./analytics-kpi";
 import { parse, plainText, rateLimit } from "./http";
 import type { createAuth } from "./identity";
+import type { JobSearchQuery } from "./job-search";
 import { loadPostings, loadProfiles } from "./match-data";
 import { scorePair } from "./matching";
 
@@ -63,6 +65,34 @@ export const recordSearch = (companyId: number, userId: number, filters: Record<
   return quiet(db.execute(sql`insert into candidate_search_events (company_id, user_id, filters, result_count) select ${companyId}, ${userId}, ${used}::jsonb, ${results}
     where not exists (select 1 from candidate_search_events e where e.company_id = ${companyId} and e.user_id = ${userId} and e.filters = ${used}::jsonb and e.created_at > now() - interval '5 minutes')`), "Talent search");
 };
+
+// ── Tìm việc ──
+/** Long enough to compare a month with the same month a year before. */
+export const JOB_SEARCH_RETENTION_DAYS = 400;
+const REPEAT_SEARCH_MINUTES = 30;
+const single = <T>(list: T[] | undefined) => (list?.length === 1 ? list[0]! : null);
+/**
+ * What somebody looked for and how many postings there were. Not counted: bots, browsers without an id, platform admins, further pages, a list
+ * without any criterion, and the same search by the same browser again within half an hour.
+ */
+export const recordJobSearch = (visit: Visit, user: User | null, query: JobSearchQuery, results: number) => {
+  const { page, pageSize: _size, sort: _sort, kind, ...asked } = query;
+  const used = Object.entries(asked).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length)).sort(([a], [b]) => a.localeCompare(b));
+  if (visit.bot || !visit.sessionId || page !== 1 || !used.length) return Promise.resolve();
+  const term = query.q ? plainText(query.q).toLowerCase().replace(/\s+/g, " ").trim() || null : null;
+  const fingerprint = createHash("sha256").update(JSON.stringify([kind, ...used.map(([k, v]) => (k === "q" ? [k, term] : [k, v]))])).digest("hex").slice(0, 32);
+  return quiet(db.execute(sql`
+    insert into job_search_events (user_id, session_id, kind, term, industry_id, function_group_id, province_id, level, fingerprint, result_count, source, device)
+    select ${user?.id ?? null}::bigint, ${visit.sessionId}::uuid, ${kind ?? null}, ${term}, (select id from job_industries where id = ${single(query.industryIds)}::int),
+      (select coalesce(parent_id, id) from job_functions where id = ${single(query.functionIds)}::int), (select id from provinces where id = ${single(query.provinceIds)}::int), ${single(query.levels)}, ${fingerprint}, ${results}, ${visit.source}, ${visit.device}
+    where not exists (select 1 from job_search_events e where e.session_id = ${visit.sessionId}::uuid and e.fingerprint = ${fingerprint} and e.created_at > now() - make_interval(mins => ${REPEAT_SEARCH_MINUTES}))
+      and not exists (select 1 from school_memberships m where m.user_id = ${user?.authProviderId ?? null}::text and m.role in ('SYSTEM_ADMIN', 'SUPER_ADMIN'))`), "Job search");
+};
+/** Bounded per run; the worker calls it once an hour. */
+export async function purgeOldJobSearches(): Promise<number> {
+  const result = await db.execute(sql`delete from job_search_events where id in (select id from job_search_events where created_at < now() - make_interval(days => ${JOB_SEARCH_RETENTION_DAYS}) limit 50000)`);
+  return result.rowCount ?? 0;
+}
 
 // ── Mức phù hợp lúc nộp ──
 /** Raised whenever the rules in matching.ts change, so scores of different rules are never mixed up. */
